@@ -116,6 +116,7 @@ gtag('config','G-FM1RLPT7RK');
         </div>
         <div class="row">
           <button type="button" class="l30-btn l30-btn--secondary" id="saveDraft">Save draft</button>
+          <button type="button" class="l30-btn l30-btn--secondary" id="unpublish" hidden>Unpublish (back to draft)</button>
           <button type="submit" class="l30-btn l30-btn--primary" id="publish">Publish</button>
         </div>
         <div class="status" id="entryMsg" role="status" aria-live="polite"></div>
@@ -222,23 +223,32 @@ gtag('config','G-FM1RLPT7RK');
     if (e.hidden) note = "An organiser has hidden this post. Contact us if you think that's a mistake.";
     $("entryNote").textContent = note;
     $("entryMsg").className = "status";
+    // A published post is edited in place: "Save changes" keeps it live; unpublishing is a separate, explicit action.
+    var live = e.status === "published";
+    $("saveDraft").hidden = live; $("unpublish").hidden = !live;
+    $("publish").textContent = live ? "Save changes" : "Publish";
   }
   function entryPayload(publish) {
     var t = document.querySelector('input[name="ptype"]:checked');
     return { product_name: $("pn").value, pitch: $("pitch").value, product_url: $("purl").value, price: $("price").value, type: t ? t.value : "Digital", body: $("body").value, publish: publish };
   }
   function save(publish) {
-    $("saveDraft").disabled = true; $("publish").disabled = true;
+    var wasLive = !!(state.entries[state.day] && state.entries[state.day].status === "published");
+    ["saveDraft", "unpublish", "publish"].forEach(function (id) { $(id).disabled = true; });
     return L30.api("/api/entry/" + state.day, { method: "PUT", json: entryPayload(publish) }).then(function (r) {
-      $("saveDraft").disabled = false; $("publish").disabled = false;
+      ["saveDraft", "unpublish", "publish"].forEach(function (id) { $(id).disabled = false; });
       if (!r.ok) { L30.status($("entryMsg"), r.data.error || "That didn't save. Try again.", "err"); return false; }
       state.entries[state.day] = r.data.entry; renderDays(); fillEntry();
-      L30.status($("entryMsg"), publish ? (r.data.reveals_today ? "Published. Your door is open." : "Saved. Your door opens on " + L30.dayDate(state.day).label + ".") : "Draft saved.", "ok");
-      if (window.track) track(publish ? "entry_publish" : "entry_draft", { challenge_day: state.day });
+      var msg = !publish ? (wasLive ? "Unpublished. Your post is a draft again." : "Draft saved.")
+        : wasLive ? "Changes saved."
+        : (r.data.reveals_today ? "Published. Your door is open." : "Saved. Your door opens on " + L30.dayDate(state.day).label + ".");
+      L30.status($("entryMsg"), msg, "ok");
+      if (window.track) track(publish ? (wasLive ? "entry_edit" : "entry_publish") : "entry_draft", { challenge_day: state.day });
       return true;
     });
   }
   $("saveDraft").addEventListener("click", function () { save(false); });
+  $("unpublish").addEventListener("click", function () { save(false); });
   $("entryForm").addEventListener("submit", function (e) { e.preventDefault(); save(true); });
   $("imgFile").addEventListener("change", function () {
     var f = this.files[0]; if (!f) return;
@@ -269,6 +279,8 @@ gtag('config','G-FM1RLPT7RK');
       });
       $("adminLink").hidden = !state.me.is_admin;
       state.day = Math.min(30, Math.max(1, state.today));
+      var dp = location.search.match(/[?&]day=(\d{1,2})\b/);   // deep link: /account/?day=7 opens that day for editing
+      if (dp && +dp[1] >= 1 && +dp[1] <= 30) state.day = +dp[1];
       renderDays(); fillEntry(); show("dash");
     });
   }
