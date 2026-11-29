@@ -13,7 +13,7 @@ Env:
   BUFFER_LINKEDIN_CHANNEL         channel id or name of the LinkedIn profile channel
   IMAGE_URL                       public https URL of the square image (Instagram, Facebook)
   IMAGE_URL_LINKEDIN              public https URL of the landscape 1200x628 image (LinkedIn)
-  BUFFER_MODE                     addToQueue (default, Buffer picks the next slot) or shareNow
+  BUFFER_MODE                     ignored: posts always go out immediately (shareNow), never queued
 The channel is never guessed: if it is not set or not found, the script lists what Buffer has and stops,
 so a launch can never land on another project's account. State is kept in social/posted.json.
 """
@@ -70,7 +70,7 @@ def mutation(ch, service, text, image_url, alt, level):
         meta = {"instagram": "metadata: { instagram: { type: post, shouldShareToFeed: true } }",
                 "facebook": "metadata: { facebook: { type: post } }"}.get(service, "")
     img_meta = f"metadata: {{ altText: {q(alt)} }}" if level <= 1 else ""
-    mode = os.environ.get("BUFFER_MODE") or "addToQueue"  # an empty variable counts as unset
+    mode = "shareNow"  # always post instantly, no queue delay (BUFFER_MODE is deliberately ignored)
     return f"""mutation {{
   createPost(input: {{
     text: {q(text)}
