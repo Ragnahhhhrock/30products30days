@@ -20,6 +20,7 @@ date: 2026-12-04
 summary: One sentence.
 price: Free
 link: https://example.com
+image: /blog/img/day-07-name.webp   (optional: product screenshot, 1600x1000 WebP)
 ---
 Body in Markdown: paragraphs, ## headings, - lists, **bold**, [links](https://...).
 ```

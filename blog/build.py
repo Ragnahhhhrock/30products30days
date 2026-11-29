@@ -7,6 +7,7 @@ Run from anywhere:  python3 blog/build.py
 Front matter (between --- lines):
   day: 7            title: Product name      type: Digital | Physical | Service
   date: 2026-12-04  summary: One sentence.   price: Free or $9   link: https://...
+  image: /blog/img/day-07-name.webp   (optional product screenshot, 1600x1000)
 A post with an empty link, empty price or any {{placeholder}} is refused.
 """
 import datetime as dt, html, pathlib, re, shutil, sys
@@ -101,6 +102,9 @@ CSS = """
   .post p,.post li{max-width:64ch}
   .post ul{padding-left:22px}
   .note{color:var(--ink-muted);font-size:15px}
+  .shot{margin:var(--space-5) 0;max-width:100%}
+  .shot img{display:block;width:100%;height:auto;border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);background:var(--surface-card)}
+  .shot figcaption{margin-top:var(--space-2);color:var(--ink-muted);font-size:15px}
   .actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-5) 0 0}
   .list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-4)}
   .item{display:flex;gap:var(--space-3);align-items:center;background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);padding:var(--space-3) var(--space-4);text-decoration:none;color:var(--ink)}
@@ -221,7 +225,11 @@ def build_post(p):
     card = f"""<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day {n:02d}</span><span class="l30-card__type">{E(p['type'])}</span></header>
 <div class="l30-card__body"><h3 class="l30-card__title">{E(p['title'])}</h3><p class="l30-card__text">{E(p['summary'])}</p>
 <div class="l30-card__foot"><b class="l30-card__price">{E(p['price'])}</b><a class="l30-btn l30-btn--primary" href="{E(p['link'])}" rel="noopener">Grab it</a></div></div></article>"""
-    main = f'<div class="post">{md(p["body"])}</div>\n{card}\n{share_block(p)}\n<div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>'
+    shot = ""
+    if p.get("image"):
+        shot = (f'<figure class="shot"><img src="{E(p["image"])}" alt="Screenshot of {E(p["title"])}" width="1600" height="1000" loading="lazy">'
+                f'<figcaption>{E(p["title"])}, live at {E(p["link"].removeprefix("https://"))}</figcaption></figure>')
+    main = f'{shot}<div class="post">{md(p["body"])}</div>\n{card}\n{share_block(p)}\n<div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>'
     d = ROOT / p["slug"]; d.mkdir(exist_ok=True)
     (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS), encoding="utf-8")
 
