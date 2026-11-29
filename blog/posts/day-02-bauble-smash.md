@@ -7,6 +7,7 @@ summary: A free, festive tap-smash game for your phone: smash the baubles before
 price: Free
 link: https://baublesmash.com
 image: /blog/img/day-02-bauble-smash.webp
+thumb: /blog/img/day-02-bauble-smash-thumb.webp
 ---
 Day 2 is **Bauble Smash**: a free Christmas tap-smash game that runs in your phone's browser. It is for anyone who wants a quick, festive game to play in a spare minute.
 

@@ -7,6 +7,7 @@ summary: Turn your photos into a 24-door digital advent calendar with snow and s
 price: Free
 link: https://adventcalendarcreator.com
 image: /blog/img/day-01-advent-calendar-creator.webp
+thumb: /blog/img/day-01-advent-calendar-creator-thumb.webp
 ---
 Day 1 is **Advent calendar creator**: a free way to turn your own photos into a digital advent calendar for Christmas 2026. It is for anyone who wants to give someone a calendar that is personal, not a box of chocolate.
 

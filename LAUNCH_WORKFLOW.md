@@ -9,6 +9,8 @@ Before launch, make sure the product's page carries the challenge badge (snippet
 
 ## 1. Blog post
 - Create `blog/posts/day-NN-product-name.md` with front matter (`day`, `title`, `type`, `date`, `summary`, `price`, `link`). Format and voice: see `blog/README.md`.
+- Make the product images: `python3 blog/make_images.py blog/posts/day-NN-name.md`. It screenshots the product's homepage (`link`) at 1600x1000 (`blog/img/day-NN-name.webp`, shown at the top of the post) and saves a 640x400 thumbnail (`blog/img/day-NN-name-thumb.webp`), adding `image:` and `thumb:` to the front matter. Check both look right (no cookie banner or error page).
+- The thumbnail replaces the summary text in the blog list, so every post needs one.
 - Replace every `{{placeholder}}`, then run `python3 blog/build.py`.
 - The blog post is the official launch notification.
 
@@ -49,6 +51,7 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 ## Checklist
 - [ ] Challenge badge on the product page
 - [ ] Blog post built, no placeholders
+- [ ] Product screenshot + thumbnail made (`image`, `thumb`) and the thumbnail shows in the blog list
 - [ ] Advent thumbnail + link + `data-post="1"`
 - [ ] Social workflow run succeeded (Instagram, Facebook, LinkedIn)
 - [ ] Participant sync run succeeded (`/u/malgordon/` shows the post)

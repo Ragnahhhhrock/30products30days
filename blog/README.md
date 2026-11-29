@@ -10,6 +10,8 @@ Only files in `blog/posts/` are built, so only those go live. Drafts live on the
 3. `python3 blog/build.py`
 4. Commit `blog/` and `index.html` to `main` and push. (The build also updates the "products launched" count on the homepage; day number and days remaining update automatically.)
 
+Make both images with `python3 blog/make_images.py blog/posts/day-07-name.md` (screenshots the product homepage, writes the thumbnail, fills `image` and `thumb`).
+
 ## Post format
 ```
 ---
@@ -20,7 +22,8 @@ date: 2026-12-04
 summary: One sentence.
 price: Free
 link: https://example.com
-image: /blog/img/day-07-name.webp   (optional: product screenshot, 1600x1000 WebP)
+image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000 WebP)
+thumb: /blog/img/day-07-name-thumb.webp   (list thumbnail, 640x400 WebP; shown in the blog list instead of the summary text)
 ---
 Body in Markdown: paragraphs, ## headings, - lists, **bold**, [links](https://...).
 ```

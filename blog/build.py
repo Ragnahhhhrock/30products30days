@@ -7,7 +7,9 @@ Run from anywhere:  python3 blog/build.py
 Front matter (between --- lines):
   day: 7            title: Product name      type: Digital | Physical | Service
   date: 2026-12-04  summary: One sentence.   price: Free or $9   link: https://...
-  image: /blog/img/day-07-name.webp   (optional product screenshot, 1600x1000)
+  image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000)
+  thumb: /blog/img/day-07-name-thumb.webp   (list thumbnail, 640x400; replaces the summary text in the blog list)
+  (both made by blog/make_images.py)
 A post with an empty link, empty price or any {{placeholder}} is refused.
 """
 import datetime as dt, html, pathlib, re, shutil, sys
@@ -111,6 +113,7 @@ CSS = """
   .item:hover{transform:translate(2px,2px);box-shadow:6px 6px 0 0 var(--outline)}
   .item:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
   .item h2{font:800 24px/1.1 var(--font-display);letter-spacing:-.5px;margin:0 0 4px}
+  .item__thumb{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:8/5;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md,12px);box-shadow:var(--shadow-hard-sm,3px 3px 0 0 var(--outline))}
   .item p{margin:0;color:var(--ink-muted);font-size:16px}
   .panel{background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);padding:var(--space-4)}
   .l30-card{margin-top:var(--space-5)}
@@ -233,11 +236,17 @@ def build_post(p):
     d = ROOT / p["slug"]; d.mkdir(exist_ok=True)
     (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS), encoding="utf-8")
 
+def list_visual(p):
+    """Blog list: the product thumbnail (640x400) in place of the summary text; text only if a post has no thumb."""
+    if p.get("thumb"):
+        return f'<img class="item__thumb" src="{E(p["thumb"])}" alt="{E(p["title"])}: {E(p["summary"])}" width="640" height="400" loading="lazy">'
+    return f"<p>{E(p['summary'])}</p>"
+
 def build_index(posts):
     hero = """<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">The blog</p>
 <h1>One launch, <mark>one post</mark></h1><p class="lead">Every product gets its own post the day it ships.</p></div></div></header>"""
     if posts:
-        items = "".join(f"""<li><a class="item" href="/blog/{p['slug']}/">{badge(p['day'],56)}<div><h2>Day {p['day']:02d}: {E(p['title'])}</h2><p>{E(p['summary'])}</p></div></a></li>""" for p in posts)
+        items = "".join(f"""<li><a class="item" href="/blog/{p['slug']}/">{badge(p['day'],56)}<div><h2>Day {p['day']:02d}: {E(p['title'])}</h2>{list_visual(p)}</div></a></li>""" for p in posts)
         main = f'<ol class="list" reversed>{items}</ol>'
     else:
         main = '<div class="panel"><p style="margin:0"><strong>First post lands on 28 November 2026.</strong> Check back on launch day, or follow along on <a href="https://x.com/30days30prods" rel="me noopener">X</a>.</p></div>'
