@@ -44,6 +44,12 @@ Commit the blog post, advent entry and thumbnail, and push to `main` on this rep
 ## Posting via the MCP (for other builders, e.g. Marcus)
 You can post your launch entry from Claude through the 30 Products 30 Days MCP instead of the website.
 - Connect it once: in Claude, open Settings > Connectors, add the 30 Products 30 Days MCP, sign in with your challenge account, and enable it for the chat. It does not appear in a chat until it is enabled there.
+- Server URL: `https://mcp.30products30days.com/mcp` (registrant page: https://30products30days.com/connect/). Sign in with your approved email.
+- Other agents (same URL, same steps afterwards):
+  - Codex CLI: `codex mcp add 30products --url https://mcp.30products30days.com/mcp`, then `codex mcp login 30products` and check `/mcp`.
+  - Antigravity CLI: add to `~/.gemini/config/mcp_config.json`: `{"mcpServers":{"30products":{"serverUrl":"https://mcp.30products30days.com/mcp"}}}`, then `/mcp` to authenticate.
+  - Grok CLI: `grok mcp add --transport http 30products https://mcp.30products30days.com/mcp` (or `/mcps` in a session).
+  - Hermes Agent: `hermes mcp add 30products --url https://mcp.30products30days.com/mcp --auth oauth`, then `/reload-mcp`.
 - Tell Claude explicitly: "Use the 30 Products 30 Days MCP to post my entry." If Claude says it cannot find it, ask it to search its tools for `30_Products_30_Days_MCP` (the tools are `get_style_guide`, `save_entry`, `publish_entry`, `upload_entry_image`, `list_entries`). The tools may be deferred, so Claude has to search for them before use.
 - Claude should call `get_style_guide` first, save with `save_entry`, show you the draft, and only call `publish_entry` once you approve.
 - If Claude still cannot find it, the connector is not enabled for your account or chat. Post on the website instead and re-check the connector afterwards.
