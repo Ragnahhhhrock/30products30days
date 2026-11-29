@@ -390,7 +390,7 @@ def update_home_count(posts):
     h.write_text(s, encoding="utf-8")
 
 def main():
-    posts = sorted((parse(f) for f in (ROOT / "posts").glob("*.md")), key=lambda p: p["day"], reverse=True)
+    posts = sorted((parse(f) for f in (ROOT / "posts").glob("*.md")), key=lambda p: (p["day"], p["date"]), reverse=True)
     live = {p["slug"] for p in posts}
     for d in ROOT.iterdir():  # drop pages for posts that were unpublished
         if d.is_dir() and d.name.startswith("day-") and d.name not in live: shutil.rmtree(d)
