@@ -74,7 +74,8 @@ def pick(chans, service, want):
 def mutation(ch, service, text, image_url, alt, level, story=False):
     meta = ""
     if story:  # never falls back to a feed post: the story type stays in every attempt
-        meta = f"metadata: {{ {service}: {{ type: story }} }}"
+        extra = ", shouldShareToFeed: false" if service == "instagram" else ""  # Buffer requires it on Instagram
+        meta = f"metadata: {{ {service}: {{ type: story{extra} }} }}"
     elif level == 0:  # LinkedIn needs no platform metadata
         meta = {"instagram": "metadata: { instagram: { type: post, shouldShareToFeed: true } }",
                 "facebook": "metadata: { facebook: { type: post } }"}.get(service, "")
