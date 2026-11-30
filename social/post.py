@@ -21,6 +21,7 @@ import json, os, pathlib, sys, time
 import urllib.error, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from launchpost import parse, caption, alt_text
+from community import launches
 
 API = os.environ.get("BUFFER_API_URL", "https://api.buffer.com")
 STATE = pathlib.Path(__file__).resolve().parent / "posted.json"
@@ -127,6 +128,7 @@ def main():
     day = str(meta["day"])
     if meta["day"] < 1:
         print(f"Day {day} is not a launch; skipping."); return
+    meta["items"] = launches(meta)   # every product launched that day, not only this post's
     urls = {p: os.environ.get("IMAGE_URL_LINKEDIN" if p == "linkedin" else "IMAGE_URL", "") for p, _ in PLATFORMS}
     for p, u in urls.items():
         if not u.startswith("https://"):

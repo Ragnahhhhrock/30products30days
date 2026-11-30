@@ -31,6 +31,15 @@ Order is fixed: blog post, advent entry, Instagram, Facebook, LinkedIn. Push the
   N of 30 shipped.
   #30products30days
   ```
+- **Every product launched that day, not only Malcolm's.** `social/community.py` reads the public participants API (the data behind `/community/`) and lists each participant's launch for that day. When more than one product launched, the image becomes a list card (up to 5 rows square, 3 LinkedIn, 4 X, then "+N more") and the caption becomes:
+  ```
+  Day NN of 30: N products launched today.
+  • Product name, by Maker. Price. <launch post link>   (Malcolm's: blog post; others: https://30products30days.com/u/<username>/day-NN/)
+  Everyone taking part: https://30products30days.com/community/
+  N of 30 shipped.
+  #30products30days
+  ```
+  Instagram shows the links without `https://` (not clickable). With one product, or if the API cannot be reached, the single-product image and caption above are used. The list is a snapshot taken when the blog post is pushed and cached in `social/out/day-NN-launches.json`, so push the blog post late in the day to catch more launches. Delete that file and rerun to refresh.
 - records the result in `social/posted.json`, so a rerun never double-posts.
 
 Before pushing, preview the image: `python3 social/render.py blog/posts/day-NN-name.md out.png`. Check the run in the repo's Actions tab after the push. Requires secret `BUFFER_API_KEY` (the channel ids are built into the workflow). Test without posting via the workflow's manual run with `dry_run` on.
