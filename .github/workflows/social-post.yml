@@ -1,7 +1,7 @@
 name: Post launch to social
 
 # When a launch blog post lands on main, render the square image, then post it
-# to the 30products30days Instagram account and Facebook page, then Malcolm's LinkedIn.
+# to the 30products30days Instagram account and Facebook page, then Malcolm's LinkedIn, then an Instagram story and a Facebook story (same channels).
 # Posts through Buffer (same account as the other autoposters).
 # Needs: secret BUFFER_API_KEY. Channel ids default to the 30products30days Instagram and Facebook
 # channels; override with variables BUFFER_INSTAGRAM_CHANNEL / BUFFER_FACEBOOK_CHANNEL. BUFFER_ORGANIZATION_ID is optional.
@@ -81,6 +81,7 @@ jobs:
             [ -z "$f" ] && continue
             python3 social/render.py "$f"             # square: Instagram, Facebook
             python3 social/render.py "$f" --linkedin  # landscape: LinkedIn
+            python3 social/render.py "$f" --story     # 9:16: Instagram story, Facebook story
           done < /tmp/posts.txt
 
       - name: Publish images (Instagram needs a public URL)
@@ -115,6 +116,7 @@ jobs:
             img=$(printf 'social/out/day-%02d.png' "$((10#$d))")
             export IMAGE_URL="https://raw.githubusercontent.com/$REPO/$SHA/$img"
             export IMAGE_URL_LINKEDIN="https://raw.githubusercontent.com/$REPO/$SHA/${img%.png}-linkedin.png"
+            export IMAGE_URL_STORY="https://raw.githubusercontent.com/$REPO/$SHA/${img%.png}-story.png"
             flags=""; [ "$DRY_RUN" = "true" ] && flags="--dry-run"
             python3 social/post.py "$f" $flags
           done < /tmp/posts.txt

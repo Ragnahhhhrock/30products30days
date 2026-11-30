@@ -20,8 +20,8 @@ Follow "Advent calendar entries" in `CLAUDE.md`:
 - Insert it in that day's `.door__inside`, wrapped in a link to the product URL (not the blog post). Set `data-post="1"` on the door.
 - Re-run `python3 blog/build.py` and check the door opens on its date.
 
-## 3. Instagram post, 4. Facebook post, 5. LinkedIn post (automatic)
-Order is fixed: blog post, advent entry, Instagram, Facebook, LinkedIn. Push the blog post and the advent entry together (or the advent entry first). Pushing the blog post to `main` triggers `.github/workflows/social-post.yml`, which first checks the day's advent entry exists (it stops and posts nothing if not), then:
+## 3. Instagram post, 4. Facebook post, 5. LinkedIn post, 5a. Instagram and Facebook stories (automatic)
+Order is fixed: blog post, advent entry, Instagram, Facebook, LinkedIn, then the stories. Push the blog post and the advent entry together (or the advent entry first). Pushing the blog post to `main` triggers `.github/workflows/social-post.yml`, which first checks the day's advent entry exists (it stops and posts nothing if not), then:
 - renders the images from the post's front matter (`social/render.py`, design-system tokens only): square 1080x1080 for Instagram and Facebook, landscape 1200x628 for LinkedIn;
 - posts it immediately to the 30products30days Instagram account, the Facebook page and Malcolm's personal LinkedIn through Buffer (`social/post.py`; Buffer mode shareNow, no queue delay) with the daily caption:
   ```
@@ -40,6 +40,7 @@ Order is fixed: blog post, advent entry, Instagram, Facebook, LinkedIn. Push the
   #30products30days
   ```
   Instagram shows the links without `https://` (not clickable). With one product, or if the API cannot be reached, the single-product image and caption above are used. The list is a snapshot taken when the blog post is pushed and cached in `social/out/day-NN-launches.json`, so push the blog post late in the day to catch more launches. Delete that file and rerun to refresh.
+- **Stories (every launch, automatic):** whenever the Instagram post is created, the same run also posts an Instagram story to the 30products30days account and shares a story to the Facebook page. The story is a 1080x1920 (9:16) card rendered by `python3 social/render.py <post> --story` (`social/out/day-NN-story.png`; card kept in the middle band clear of the app UI; lists every product when several launched). It is queued through Buffer on the same two channels with `metadata: { <service>: { type: story } }` and never falls back to a feed post. Stories go last so a story problem never holds up a feed post. State keys `instagram_story` and `facebook_story` in `social/posted.json`.
 - records the result in `social/posted.json`, so a rerun never double-posts.
 
 Before pushing, preview the image: `python3 social/render.py blog/posts/day-NN-name.md out.png`. Check the run in the repo's Actions tab after the push. Requires secret `BUFFER_API_KEY` (the channel ids are built into the workflow). Test without posting via the workflow's manual run with `dry_run` on.
@@ -68,6 +69,6 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 - [ ] Blog post built, no placeholders
 - [ ] Product screenshot + thumbnail made (`image`, `thumb`) and the thumbnail shows in the blog list
 - [ ] Advent thumbnail + link + `data-post="1"`
-- [ ] Social workflow run succeeded (Instagram, Facebook, LinkedIn)
+- [ ] Social workflow run succeeded (Instagram, Facebook, LinkedIn, Instagram story, Facebook story)
 - [ ] Participant sync run succeeded (`/u/malgordon/` shows the post)
 - [ ] Committed and pushed

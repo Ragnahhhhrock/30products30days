@@ -1,0 +1,16 @@
+[
+  {
+    "maker": "Malcolm Gordon",
+    "name": "My Birthday Video",
+    "price": "Free",
+    "url": "https://30products30days.com/blog/day-03-my-birthday-video/",
+    "own": true
+  },
+  {
+    "maker": "The Gentleman Technologist",
+    "name": "The Anglo-Saxon Chronicle",
+    "price": "Free",
+    "url": "https://30products30days.com/u/marcush/day-03/",
+    "own": false
+  }
+]
