@@ -212,7 +212,7 @@ SHARE_JS = """<script>
 def share_block(p):
     """Share links for a post: plain URLs (no third-party scripts), plus Copy link and the native share sheet where supported."""
     url = f"{SITE}/blog/{p['slug']}/"
-    title = f"Day {p['day']:02d}: {p['title']}" if p["day"] >= 1 else p["title"]
+    title = full_title(p)
     text = f"{title} | 30 Products in 30 Days"
     u, t = quote(url, safe=""), quote(text, safe="")
     links = [
@@ -232,13 +232,14 @@ def share_block(p):
 
 def build_post(p):
     n = p["day"]; nice = p["date"].strftime("%-d %B %Y")
-    title = f"Day {n:02d}: {p['title']}"
+    title = full_title(p)
+    launch = p["category"] == "Launch"
     hero = f"""<header class="hero"><div class="wrap">
-  {badge(n,96)}
+  {badge(n,96) if launch else ""}
   <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><span class="pill">{E(p['category'])}</span><time datetime="{p['date']}">{nice}</time></div>
   <h1>{E(title)}</h1><p class="lead">{E(p['summary'])}</p></div>
 </div></header>"""
-    card = f"""<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day {n:02d}</span><span class="l30-card__type">{E(p['type'])}</span></header>
+    card = f"""<article class="l30-card"><header class="l30-card__head">{f'<span class="l30-card__day">Day {n:02d}</span>' if launch else ""}<span class="l30-card__type">{E(p['type'])}</span></header>
 <div class="l30-card__body"><h3 class="l30-card__title">{E(p['title'])}</h3><p class="l30-card__text">{E(p['summary'])}</p>
 <div class="l30-card__foot"><b class="l30-card__price">{E(p['price'])}</b><a class="l30-btn l30-btn--primary" href="{E(p['link'])}" rel="noopener">Grab it</a></div></div></article>"""
     shot = ""
@@ -254,6 +255,10 @@ def list_visual(p):
     if p.get("thumb"):
         return f'<img class="item__thumb" src="{E(p["thumb"])}" alt="{E(p["title"])}: {E(p["summary"])}" width="640" height="400" loading="lazy">'
     return f"<p>{E(p['summary'])}</p>"
+
+def full_title(p):
+    """Launch posts carry the day ("Day 04: Name"); non-launch posts are just the title."""
+    return f"Day {p['day']:02d}: {p['title']}" if p["category"] == "Launch" else p["title"]
 
 def cat_slug(c):
     return c.lower()
@@ -279,7 +284,7 @@ def build_index(posts):
     hero = """<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">The blog</p>
 <h1>One launch, <mark>one post</mark></h1><p class="lead">Every product gets its own post the day it ships.</p></div></div></header>"""
     if posts:
-        items = "".join(f"""<li data-category="{cat_slug(p['category'])}"><a class="item" href="/blog/{p['slug']}/">{badge(p['day'],56)}<div><p class="label item__cat">{E(p['category'])}</p><h2>Day {p['day']:02d}: {E(p['title'])}</h2>{list_visual(p)}</div></a></li>""" for p in posts)
+        items = "".join(f"""<li data-category="{cat_slug(p['category'])}"><a class="item" href="/blog/{p['slug']}/">{badge(p['day'],56) if p['category'] == 'Launch' else ''}<div><p class="label item__cat">{E(p['category'])}</p><h2>{E(full_title(p))}</h2>{list_visual(p)}</div></a></li>""" for p in posts)
         counts = {c: sum(1 for p in posts if p["category"] == c) for c in CATEGORIES}
         btns = f'<li><button type="button" class="l30-btn" data-filter="all" aria-pressed="true">All ({len(posts)})</button></li>'
         btns += "".join(f'<li><button type="button" class="l30-btn" data-filter="{cat_slug(c)}" aria-pressed="false">{E(lbl)} ({counts[c]})</button></li>' for c, lbl in CATEGORIES.items())
@@ -291,7 +296,7 @@ def build_index(posts):
     (ROOT / "index.html").write_text(page("Blog | 30 Products in 30 Days", "One launch and one post every day from 28 November 2026.", "/blog/", hero, main, script=FILTER_JS if posts else "").replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
 
 def build_feed(posts):
-    items = "".join(f"""<item><title>{E(f"Day {p['day']:02d}: {p['title']}")}</title><link>{SITE}/blog/{p['slug']}/</link><guid>{SITE}/blog/{p['slug']}/</guid><pubDate>{format_datetime(dt.datetime.combine(p['date'], dt.time(8,0), dt.timezone(dt.timedelta(hours=8))))}</pubDate><description>{E(p['summary'])}</description></item>""" for p in posts)
+    items = "".join(f"""<item><title>{E(full_title(p))}</title><link>{SITE}/blog/{p['slug']}/</link><guid>{SITE}/blog/{p['slug']}/</guid><pubDate>{format_datetime(dt.datetime.combine(p['date'], dt.time(8,0), dt.timezone(dt.timedelta(hours=8))))}</pubDate><description>{E(p['summary'])}</description></item>""" for p in posts)
     (ROOT / "feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>30 Products in 30 Days</title><link>{SITE}/blog/</link><description>One launch and one post every day from 28 November 2026.</description><language>en-AU</language>{items}</channel></rss>
 """, encoding="utf-8")
