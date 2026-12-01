@@ -95,8 +95,8 @@ def mutation(ch, service, text, image_url, alt, level, story=False):
   }}
 }}"""
 
-def create(ch, service, meta, image_url, key, dry, story=False):
-    text, alt = caption(meta, service), alt_text(meta)
+def create(ch, service, meta, image_url, key, dry, story=False, text=None, alt=None):
+    text, alt = text or caption(meta, service), alt or alt_text(meta)
     err = ""
     # feed: full metadata, then alt text only, then the bare image post. story: with, then without alt text.
     for level in ((0, 1) if story else (0, 1, 2)):
@@ -124,6 +124,49 @@ def wait_live(url, minutes=5):
         time.sleep(15)
     return False
 
+ANNOUNCE = pathlib.Path(__file__).resolve().parent / "announce"
+
+def announce(meta, dry, key):
+    """Announcement posts (day 0): custom captions from social/announce/<slug>.json, images from social/announce.py.
+    Feed posts only (Instagram, Facebook, LinkedIn); state is kept under the post's slug."""
+    cfg_path = ANNOUNCE / f"{meta['slug']}.json"
+    if not cfg_path.exists():
+        print(f"Day {meta['day']} is not a launch and has no {cfg_path.name}; skipping."); return
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    base = os.environ.get("IMAGE_URL", "").rsplit("/", 1)[0]
+    if not base.startswith("https://"):
+        sys.exit("IMAGE_URL must be a public https URL")
+    slug = meta["slug"]
+    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    done = state.get(slug, {})
+    todo = [(p, v) for p, v in PLATFORMS if p not in done]
+    if not todo:
+        print(f"{slug} already posted: {done}"); return
+    if not key and not dry:
+        sys.exit("BUFFER_API_KEY is not set, so nothing can be posted")
+    chans = channels(key) if key else []
+    picked = {}
+    for p, var in todo:
+        want = os.environ.get(var, "").strip()
+        if dry and not key:
+            picked[p] = {"id": want or f"dry-{p}", "name": want or p, "service": p}; continue
+        ch = pick(chans, p, want) if want else None
+        if not ch:
+            show(chans); sys.exit(f"Set {var} to the id or exact name of the 30products30days {p} channel.")
+        picked[p] = ch
+    urls = {p: f"{base}/{slug}{'-linkedin' if p == 'linkedin' else ''}.png" for p, _ in todo}
+    for u in sorted(set(urls.values())):
+        if not dry and not wait_live(u):
+            sys.exit(f"Image is not live yet: {u}")
+    for p, _ in todo:
+        print(f"== {p} -> {picked[p]['name']}")
+        pid = create(picked[p], p, meta, urls[p], key, dry, text=cfg[p], alt=cfg["alt"])
+        if not dry:
+            done[p] = pid
+            state[slug] = done
+            STATE.write_text(json.dumps(state, indent=2) + "\n")
+            print(f"  queued ({pid})")
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry = "--dry-run" in sys.argv
@@ -137,7 +180,7 @@ def main():
     meta = parse(args[0])
     day = str(meta["day"])
     if meta["day"] < 1:
-        print(f"Day {day} is not a launch; skipping."); return
+        announce(meta, dry, key); return
     meta["items"] = launches(meta)   # every product launched that day, not only this post's
     urls = {p: os.environ.get("IMAGE_URL_LINKEDIN" if p == "linkedin" else "IMAGE_URL", "") for p, _ in PLATFORMS}
     for p, u in urls.items():

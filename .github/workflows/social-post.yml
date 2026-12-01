@@ -82,6 +82,7 @@ jobs:
             python3 social/render.py "$f"             # square: Instagram, Facebook
             python3 social/render.py "$f" --linkedin  # landscape: LinkedIn
             python3 social/render.py "$f" --story     # 9:16: Instagram story, Facebook story
+            [ -f "social/announce/$(basename "$f" .md).json" ] && python3 social/announce.py "$f"  # announcement posts (day 0)
           done < /tmp/posts.txt
 
       - name: Publish images (Instagram needs a public URL)
