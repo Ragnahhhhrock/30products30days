@@ -18,6 +18,7 @@ Make both images with `python3 blog/make_images.py blog/posts/day-07-name.md` (s
 day: 7
 title: Product name
 type: Digital
+category: Launch   (optional; Launch or Non-launch. Day 0 posts default to Non-launch, all others to Launch. Drives the blog filter. Adding it to an existing post file re-triggers the social workflow, so leave it off unless needed)
 date: 2026-12-04
 summary: One sentence.
 price: Free

@@ -6,6 +6,7 @@ Run from anywhere:  python3 blog/build.py
 
 Front matter (between --- lines):
   day: 7            title: Product name      type: Digital | Physical | Service
+  category: Launch | Non-launch   (optional; Day 0 posts default to Non-launch, everything else to Launch)
   date: 2026-12-04  summary: One sentence.   price: Free or $9   link: https://...
   image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000)
   thumb: /blog/img/day-07-name-thumb.webp   (list thumbnail, 640x400; replaces the summary text in the blog list)
@@ -20,6 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SITE = "https://30products30days.com"
 E = html.escape
 
+CATEGORIES = {"Launch": "Launch posts", "Non-launch": "Non-launch posts"}  # front matter value -> filter label
+
 def parse(path):
     t = path.read_text(encoding="utf-8")
     m = re.match(r"---\n(.*?)\n---\n(.*)", t, re.S)
@@ -33,6 +36,9 @@ def parse(path):
     if "{{" in t: sys.exit(f"{path.name}: unfilled {{{{placeholder}}}} left in post")
     if not meta["link"].startswith("https://"): sys.exit(f"{path.name}: link must start with https://")
     meta["day"] = int(meta["day"]); meta["slug"] = path.stem
+    cat = meta.get("category", "Non-launch" if meta["day"] == 0 else "Launch")  # Day 00 posts are never launches
+    if cat not in CATEGORIES: sys.exit(f"{path.name}: category must be one of {', '.join(CATEGORIES)}")
+    meta["category"] = cat
     meta["date"] = dt.date.fromisoformat(meta["date"])
     meta["body"] = m.group(2).strip()
     return meta
@@ -114,6 +120,13 @@ CSS = """
   .item:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
   .item h2{font:800 24px/1.1 var(--font-display);letter-spacing:-.5px;margin:0 0 4px}
   .item__thumb{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:8/5;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md,12px);box-shadow:var(--shadow-hard-sm,3px 3px 0 0 var(--outline))}
+  .item__cat{margin:0 0 var(--space-2)}
+  .filter{margin:0 0 var(--space-4)}
+  .filter__list{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
+  .filter .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body)}
+  .filter .l30-btn[aria-pressed="true"]{background:var(--brand-orbit);color:var(--on-orbit)}
+  .filter__status{margin:var(--space-2) 0 0;min-height:1.6em;color:var(--ink-muted);font-size:15px}
+  .list>li[hidden]{display:none}
   .item p{margin:0;color:var(--ink-muted);font-size:16px}
   .panel{background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);padding:var(--space-4)}
   .l30-card{margin-top:var(--space-5)}
@@ -222,7 +235,7 @@ def build_post(p):
     title = f"Day {n:02d}: {p['title']}"
     hero = f"""<header class="hero"><div class="wrap">
   {badge(n,96)}
-  <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><time datetime="{p['date']}">{nice}</time></div>
+  <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><span class="pill">{E(p['category'])}</span><time datetime="{p['date']}">{nice}</time></div>
   <h1>{E(title)}</h1><p class="lead">{E(p['summary'])}</p></div>
 </div></header>"""
     card = f"""<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day {n:02d}</span><span class="l30-card__type">{E(p['type'])}</span></header>
@@ -242,15 +255,40 @@ def list_visual(p):
         return f'<img class="item__thumb" src="{E(p["thumb"])}" alt="{E(p["title"])}: {E(p["summary"])}" width="640" height="400" loading="lazy">'
     return f"<p>{E(p['summary'])}</p>"
 
+def cat_slug(c):
+    return c.lower()
+
+FILTER_JS = """<script>
+(function(){
+  var box=document.querySelector(".filter");if(!box)return;
+  var btns=box.querySelectorAll("[data-filter]"),items=document.querySelectorAll(".list>li"),st=box.querySelector(".filter__status");
+  var names={all:"all posts",launch:"launch posts","non-launch":"non-launch posts"};
+  function apply(f,push){
+    if(!names[f])f="all";var n=0;
+    btns.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.filter===f?"true":"false")});
+    items.forEach(function(li){var show=f==="all"||li.dataset.category===f;li.hidden=!show;if(show)n++});
+    st.textContent="Showing "+n+" "+names[f]+".";
+    if(push){try{history.replaceState(null,"",f==="all"?location.pathname:"?category="+f)}catch(e){}}
+  }
+  btns.forEach(function(b){b.addEventListener("click",function(){apply(b.dataset.filter,true)})});
+  var q=new URLSearchParams(location.search).get("category");if(q){apply(q,false);st.textContent=""}
+})();
+</script>"""
+
 def build_index(posts):
     hero = """<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">The blog</p>
 <h1>One launch, <mark>one post</mark></h1><p class="lead">Every product gets its own post the day it ships.</p></div></div></header>"""
     if posts:
-        items = "".join(f"""<li><a class="item" href="/blog/{p['slug']}/">{badge(p['day'],56)}<div><h2>Day {p['day']:02d}: {E(p['title'])}</h2>{list_visual(p)}</div></a></li>""" for p in posts)
-        main = f'<ol class="list" reversed>{items}</ol>'
+        items = "".join(f"""<li data-category="{cat_slug(p['category'])}"><a class="item" href="/blog/{p['slug']}/">{badge(p['day'],56)}<div><p class="label item__cat">{E(p['category'])}</p><h2>Day {p['day']:02d}: {E(p['title'])}</h2>{list_visual(p)}</div></a></li>""" for p in posts)
+        counts = {c: sum(1 for p in posts if p["category"] == c) for c in CATEGORIES}
+        btns = f'<li><button type="button" class="l30-btn" data-filter="all" aria-pressed="true">All ({len(posts)})</button></li>'
+        btns += "".join(f'<li><button type="button" class="l30-btn" data-filter="{cat_slug(c)}" aria-pressed="false">{E(lbl)} ({counts[c]})</button></li>' for c, lbl in CATEGORIES.items())
+        filt = (f'<section class="filter" aria-label="Filter posts by category"><ul class="filter__list">{btns}</ul>'
+                f'<p class="filter__status" role="status" aria-live="polite"></p></section>')
+        main = f'{filt}<ol class="list" reversed>{items}</ol>'
     else:
         main = '<div class="panel"><p style="margin:0"><strong>First post lands on 28 November 2026.</strong> Check back on launch day, or follow along on <a href="https://x.com/30days30prods" rel="me noopener">X</a>.</p></div>'
-    (ROOT / "index.html").write_text(page("Blog | 30 Products in 30 Days", "One launch and one post every day from 28 November 2026.", "/blog/", hero, main).replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
+    (ROOT / "index.html").write_text(page("Blog | 30 Products in 30 Days", "One launch and one post every day from 28 November 2026.", "/blog/", hero, main, script=FILTER_JS if posts else "").replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
 
 def build_feed(posts):
     items = "".join(f"""<item><title>{E(f"Day {p['day']:02d}: {p['title']}")}</title><link>{SITE}/blog/{p['slug']}/</link><guid>{SITE}/blog/{p['slug']}/</guid><pubDate>{format_datetime(dt.datetime.combine(p['date'], dt.time(8,0), dt.timezone(dt.timedelta(hours=8))))}</pubDate><description>{E(p['summary'])}</description></item>""" for p in posts)
