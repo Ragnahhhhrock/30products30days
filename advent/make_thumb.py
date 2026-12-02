@@ -68,7 +68,7 @@ def thumb(meta):
     size, maxlines = 40, (2 if shot and shot.exists() else 3)
     while True:  # shrink until the name fits (2 lines with a screenshot, else 3-4)
         lines = wrap(title, BRICO, size, -1.0, 262)
-        if len(lines) <= (maxlines if size > 30 else maxlines + 1) and all(width(l, BRICO, size, -1.0) <= 262 for l in lines):
+        if len(lines) <= (maxlines if size > (20 if maxlines == 2 else 30) else maxlines + 1) and all(width(l, BRICO, size, -1.0) <= 262 for l in lines):
             break
         size -= 2
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 410" width="310" height="410" role="img" aria-label="Day {day}: {title}">',

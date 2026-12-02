@@ -21,6 +21,9 @@ Follow "Advent calendar entries" in `CLAUDE.md`:
 - Insert it in that day's `.door__inside`, wrapped in a link to the product URL (not the blog post). Set `data-post="1"` on the door.
 - Re-run `python3 blog/build.py` and check the door opens on its date.
 
+### Community launches in the advent calendar (automatic)
+Every participant's published launch appears in the "Community launches" section of `/advent/`, grouped by day, with a design-system thumbnail linked to the product's own URL and a "Read the post" button. `.github/workflows/advent-community.yml` runs `python3 advent/build_community.py` every 30 minutes (and on manual run), pulls the participants API, makes missing thumbnails in `advent/thumbs/community/`, rewrites the block between `<!-- community:start -->` and `<!-- community:end -->` in `advent/index.html`, and commits only when something changed. Do not hand-edit that block.
+
 ## 3-5a. Social posts: daily digest (replaces per-push posting from 2 Dec 2026)
 Social posting no longer fires when a blog post is pushed. `.github/workflows/social-digest.yml` runs on a schedule (Perth time):
 - **00:00:** review every launch on the site from the previous day (blog post plus every participant's launch), build ONE combined image using each product's thumbnail (square for Instagram and Facebook, landscape for LinkedIn, 9:16 for the stories) and the captions (`python3 social/digest.py --render`; output `social/out/digest-YYYY-MM-DD.*`).
