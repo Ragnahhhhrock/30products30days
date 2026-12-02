@@ -41,6 +41,8 @@ gtag('config','G-FM1RLPT7RK');
   .prod__thumb:hover{transform:translate(2px,2px)}
   .prod__thumb:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
   .prod__thumb img{display:block;width:100%;height:100%;object-fit:cover}
+  .prod__thumb--art{width:66px;height:88px;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+  .prod__thumb--art img{object-fit:contain}
   .prod__thumb--blank{display:flex;align-items:center;justify-content:center;font:800 32px/1 var(--font-display);letter-spacing:-1px}
   .prod__txt{min-width:0}
   .prod__txt h3{margin:0 0 2px;font:800 20px/1.15 var(--font-display);letter-spacing:-.5px;overflow-wrap:anywhere}
@@ -54,6 +56,7 @@ gtag('config','G-FM1RLPT7RK');
     .tl__day{grid-template-columns:48px 1fr;gap:var(--space-3)}
     .tl__badge,.tl__badge svg{width:48px;height:48px}
     .prod__thumb{width:72px;height:72px}
+    .prod__thumb--art{width:54px;height:72px}
   }
   @media (prefers-reduced-motion:reduce){.prod__thumb:hover{transform:none}}
 </style>
@@ -78,15 +81,25 @@ gtag('config','G-FM1RLPT7RK');
   var ol = document.getElementById("tl"), total = document.getElementById("total");
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function safeUrl(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
+  function blank(t) { return '<span class="prod__thumb--blank" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center" aria-hidden="true">' + t + "</span>"; }
+  window.tlBlank = function (img) {
+    var p = img.parentNode, t = img.getAttribute("data-day");
+    p.classList.remove("prod__thumb--art");
+    p.innerHTML = blank(t);
+  };
   function card(e) {
     var t = pad(e.day), name = L30.esc(e.product_name || "Untitled"), url = safeUrl(e.product_url);
     var label = "Open Day " + t + ": " + name;
+    var art = !e.image && e.username === "malgordon" ? "/advent/thumbs/day-" + t + ".svg" : "";
     var thumb = e.image
-      ? '<img src="' + L30.esc(L30.img(e.image)) + '" alt="Day ' + t + ': ' + name + '" width="88" height="88" loading="lazy">'
-      : '<span class="prod__thumb--blank" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center" aria-hidden="true">' + t + '</span>';
+      ? '<img src="' + L30.esc(L30.img(e.image)) + '" alt="Day ' + t + ': ' + name + '" width="88" height="88" loading="lazy" data-day="' + t + '" onerror="tlBlank(this)">'
+      : art
+        ? '<img src="' + art + '" alt="Day ' + t + ': ' + name + '" width="66" height="88" loading="lazy" data-day="' + t + '" onerror="tlBlank(this)">'
+        : blank(t);
+    var cls = art ? "prod__thumb prod__thumb--art" : "prod__thumb";
     var thumbEl = url
-      ? '<a class="prod__thumb" href="' + L30.esc(url) + '" target="_blank" rel="noopener" aria-label="' + label + '">' + thumb + "</a>"
-      : '<span class="prod__thumb">' + thumb + "</span>";
+      ? '<a class="' + cls + '" href="' + L30.esc(url) + '" target="_blank" rel="noopener" aria-label="' + label + '">' + thumb + "</a>"
+      : '<span class="' + cls + '">' + thumb + "</span>";
     var title = url ? '<a href="' + L30.esc(url) + '" target="_blank" rel="noopener">' + name + "</a>" : name;
     var meta = [e.type, e.price].filter(Boolean).map(L30.esc).join(" · ");
     return '<li class="prod">' + thumbEl + '<div class="prod__txt"><h3>' + title + '</h3><p class="prod__by">by ' + L30.esc(e.display_name || e.username) + "</p>" + (meta ? '<p class="prod__meta">' + meta + "</p>" : "") + "</div></li>";
