@@ -8,7 +8,8 @@ Launch yellow body and Flamingo band (two brand colours), Bricolage Grotesque 80
 DM Sans for the type label. The DayBadge is the component's own geometry with only the number swapped.
 Text is converted to outlines from design-system/fonts so it renders correctly inside an <img>.
 """
-import pathlib, re, sys
+import base64, io, pathlib, re, sys
+from PIL import Image
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -63,10 +64,11 @@ def parse(p):
 def thumb(meta):
     n = int(meta["day"]); day = f"{n:02d}"
     title, kind, price = meta["title"], meta["type"], meta["price"]
-    size = 40
-    while True:  # shrink until the name fits in 4 lines
+    shot = ROOT / meta["thumb"].lstrip("/") if meta.get("thumb") else None
+    size, maxlines = 40, (2 if shot and shot.exists() else 3)
+    while True:  # shrink until the name fits (2 lines with a screenshot, else 3-4)
         lines = wrap(title, BRICO, size, -1.0, 262)
-        if len(lines) <= (3 if size > 32 else 4) and all(width(l, BRICO, size, -1.0) <= 262 for l in lines):
+        if len(lines) <= (maxlines if size > 30 else maxlines + 1) and all(width(l, BRICO, size, -1.0) <= 262 for l in lines):
             break
         size -= 2
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 410" width="310" height="410" role="img" aria-label="Day {day}: {title}">',
@@ -86,9 +88,17 @@ def thumb(meta):
     pw = width(kind, DMSANS, 12) + 24
     out.append(f'<rect x="{289 - pw}" y="34" width="{pw}" height="26" rx="13" fill="{WHITE}" stroke="{INK}" stroke-width="2"/>'
                f'<path d="{path(kind, DMSANS, 12, 289 - pw / 2, 51.5, 0, "middle")}" fill="{INK}"/>')
-    y = 148
+    y = 134 if maxlines == 2 else 148
     for l in lines:
         out.append(f'<path d="{path(l, BRICO, size, 20, y, -1.0)}" fill="{INK}"/>'); y += size * 1.05
+    if maxlines == 2:  # product screenshot (blog thumbnail, 640x400 -> 262x152), ink outline, no blur
+        im = Image.open(shot).convert("RGB").resize((524, 328), Image.LANCZOS)
+        buf = io.BytesIO(); im.save(buf, "WEBP", quality=80)
+        uri = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+        top = 200
+        out.append(f'<clipPath id="s"><rect x="20" y="{top:.0f}" width="262" height="152" rx="10"/></clipPath>'
+                   f'<image href="{uri}" x="20" y="{top:.0f}" width="262" height="152" clip-path="url(#s)" preserveAspectRatio="xMidYMid slice"/>'
+                   f'<rect x="20" y="{top:.0f}" width="262" height="152" rx="10" fill="none" stroke="{INK}" stroke-width="3"/>')
     out.append(f'<path d="{path(price, BRICO, 30, 20, 375, -1.0)}" fill="{INK}"/>')
     out.append('</svg>')
     return "\n".join(out)

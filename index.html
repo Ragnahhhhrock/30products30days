@@ -106,6 +106,7 @@ gtag('config','G-FM1RLPT7RK');
   .feed__by{display:flex;align-items:center;gap:var(--space-2);font-weight:700;font-size:15px}
   .feed__av{flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover;background:#FFFFFF;border:var(--border-w) solid var(--outline)}
   .feed__meta{font-size:14px;font-weight:700}
+  .feed__thumb{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:top;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md,20px);background:#FFFFFF}
   .feed__link{position:absolute;inset:0;border-radius:var(--radius-lg)}
   .feed__link:focus-visible{outline:3px solid var(--focus-ring);outline-offset:4px}
   .feed__more{display:flex;gap:var(--space-3);flex-wrap:wrap}
@@ -392,10 +393,16 @@ gtag('config','G-FM1RLPT7RK');
       });
     });
   }
+  var THUMBS={};
+  function thumbFor(p){
+    if(p.image)return p.image.charAt(0)==='/'?API+p.image:p.image;
+    return (p.username==='malgordon'&&THUMBS[p.day])||'';
+  }
   function load(){
     return get('/api/public/latest?limit='+N).then(function(d){return d.posts||[]}).catch(viaParticipants);
   }
-  Promise.all([load(),fetch('/u/',{method:'HEAD'}).then(function(r){return r.ok}).catch(function(){return false})]).then(function(r){
+  var thumbs=fetch('/blog/img/thumbs.json').then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(t){THUMBS=t});
+  Promise.all([load(),fetch('/u/',{method:'HEAD'}).then(function(r){return r.ok}).catch(function(){return false}),thumbs]).then(function(r){
     var posts=r[0]||[],live=r[1];
     if(!posts.length){empty.hidden=false;return}
     ul.innerHTML=posts.map(function(p,i){
@@ -404,8 +411,10 @@ gtag('config','G-FM1RLPT7RK');
       var av=p.avatar?'<img class="feed__av" src="'+esc(API+p.avatar)+'" alt="" width="32" height="32" loading="lazy">':'';
       var head=['pink','yellow','blue'][i%3];
       var meta=[p.type,p.price].filter(Boolean).map(esc).join(' · ');
+      var th=thumbFor(p);
+      var body=th?'<img class="feed__thumb" src="'+esc(th)+'" alt="Screenshot of '+name+'" width="640" height="400" loading="lazy">':(p.summary||p.pitch?'<p>'+esc(p.summary||p.pitch)+'</p>':'');
       return '<li><article class="panel feed__card"><div class="panel__head panel__head--'+head+'"><span>Day '+t+'</span><span class="latest__type">'+esc(p.type||'Digital')+'</span></div>'+
-        '<div class="panel__body"><h3>'+name+'</h3>'+(p.summary||p.pitch?'<p>'+esc(p.summary||p.pitch)+'</p>':'')+
+        '<div class="panel__body"><h3>'+name+'</h3>'+body+
         '<div class="feed__by">'+av+'<span>'+esc(p.display_name||p.username)+'</span></div>'+
         (p.price?'<span class="feed__meta">'+esc(p.price)+'</span>':'')+'</div>'+
         '<a class="feed__link" href="'+href+'" aria-label="Read Day '+t+': '+name+' by '+esc(p.display_name||p.username)+'"></a></article></li>';

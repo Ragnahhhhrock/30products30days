@@ -6,6 +6,7 @@
 Screenshots the product's homepage (front matter `link`) at 1600x1000 and saves:
   blog/img/day-NN-name.webp        screenshot, shown at the top of the post (`image`)
   blog/img/day-NN-name-thumb.webp  640x400 thumbnail, shown in the blog list in place of the summary text (`thumb`)
+Also rewrites blog/img/thumbs.json (day -> thumbnail, for the homepage feed).
 Then adds `image:` and `thumb:` to the post's front matter if missing.
 --from-screenshot skips the browser and rebuilds the thumbnail from the existing screenshot.
 Needs playwright (pip) and Chrome/Chromium; no other dependencies.
@@ -38,4 +39,12 @@ im.resize((640, 400), Image.LANCZOS).save(thumb, "WEBP", quality=80)
 
 add = [f"{k}: /blog/img/{f.name}" for k, f in (("image", shot), ("thumb", thumb)) if not re.search(rf"^{k}:", text, re.M)]
 if add: post.write_text(text.replace("\n---\n", "\n" + "\n".join(add) + "\n---\n", 1), encoding="utf-8")
+# day -> thumbnail map, used by the homepage "Latest posts" feed (organiser's own launches)
+import json
+tm = {}
+for f in sorted((ROOT / "posts").glob("day-*.md")):
+    t = f.read_text(encoding="utf-8")
+    d, th = re.search(r"^day:\s*(\d+)", t, re.M), re.search(r"^thumb:\s*(\S+)", t, re.M)
+    if d and th and int(d.group(1)) > 0: tm[str(int(d.group(1)))] = th.group(1)
+(ROOT / "img" / "thumbs.json").write_text(json.dumps(tm, indent=1) + "\n", encoding="utf-8")
 print(f"{shot.name} {Image.open(shot).size}, {thumb.name} {Image.open(thumb).size}")

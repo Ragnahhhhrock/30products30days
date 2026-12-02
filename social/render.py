@@ -22,6 +22,23 @@ FONTS = (ROOT / "design-system" / "fonts").as_uri()
 STAR = "M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z"  # from DayBadge
 E = html.escape
 
+
+def row(i, m):
+    """One row of a multi-product card. The organiser's own launch (own: true) gets its product screenshot."""
+    t = shot(m, "rt") if i.get("own") else ""
+    txt = f'<div class="name">{E(i["name"])}</div><div class="sub">by {E(i["maker"])} \u00b7 {E(i["price"])}</div>'
+    return f'<div class="row has-t"><div class="rtxt">{txt}</div>{t}</div>' if t else f'<div class="row">{txt}</div>'
+
+def shot(m, cls="shot"):
+    """Product screenshot (blog thumbnail, 640x400) as an inline data URI image, or "" if the post has none."""
+    import base64
+    t = m.get("thumb")
+    f = ROOT / t.lstrip("/") if t else None
+    if not f or not f.exists():
+        return ""
+    return f'<img class="{cls}" alt="" src="data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode()}">'
+
+
 def page(m):
     n = m["day"]
     day = f"{n:02d}"
@@ -46,10 +63,11 @@ p{{font:400 20px/1.55 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-lin
 .label{{font:700 13px/1.3 "DM Sans",Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}}
 .track{{height:16px;border:3px solid #0F1B3D;border-radius:999px;background:#FFFFFF;overflow:hidden}}
 .fill{{height:100%;width:{pct}%;background:#FFD21F;border-right:3px solid #0F1B3D}}
+.shot{{flex:1 1 0;height:0;width:100%;border:3px solid #0F1B3D;border-radius:12px;object-fit:cover;object-position:top;min-height:0;display:block}}
 </style><body><div class="card">
 <div class="head"><svg width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day {day}"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">{day}</text><path d="{STAR}" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
 <span class="day">{E(day_label(m))}</span><span class="type">{E(m['type'])}</span></div>
-<div class="body"><h1>{E(title)}</h1><p>{E(m['summary'])}</p><div class="price">{E(m['price'])}</div></div>
+<div class="body"><h1>{E(title)}</h1>{shot(m) or "<p>" + E(m['summary']) + "</p>"}<div class="price" style="{'margin-top:0' if shot(m) else ''}">{E(m['price'])}</div></div>
 <div class="foot"><div class="label">{n} of 30 shipped</div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="{n}"><div class="fill"></div></div></div>
 </div></body></html>"""
 
@@ -77,10 +95,12 @@ p{{font:400 16px/1.5 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line
 .track{{flex:1;height:16px;border:3px solid #0F1B3D;border-radius:999px;background:#FFFFFF;overflow:hidden}}
 .fill{{height:100%;width:{pct}%;background:#FFD21F;border-right:3px solid #0F1B3D}}
 .price{{font:800 22px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.5px;white-space:nowrap}}
+.body.has-shot{{flex-direction:row;gap:20px}}.body.has-shot .txt{{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}}
+.shot{{height:100%;aspect-ratio:8/5;border:3px solid #0F1B3D;border-radius:12px;object-fit:cover;object-position:top;display:block;min-height:0}}
 </style><body><div class="card">
 <div class="head"><svg width="40" height="40" viewBox="0 0 120 120" role="img" aria-label="Day {day}"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">{day}</text><path d="{STAR}" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
 <span class="day">{E(day_label(m))}</span><span class="type">{E(m['type'])}</span></div>
-<div class="body"><h1>{E(title)}</h1><p>{E(m['summary'])}</p></div>
+<div class="body{' has-shot' if shot(m) else ''}"><div class="txt"><h1>{E(title)}</h1><p>{E(m['summary'])}</p></div>{shot(m)}</div>
 <div class="foot"><div class="label">{n} of 30 shipped</div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="{n}"><div class="fill"></div></div><div class="price">{E(m['price'])}</div></div>
 </div></body></html>"""
 
@@ -108,10 +128,12 @@ p{{font:400 21px/1.5 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line
 .label{{font:700 13px/1.3 "DM Sans",Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;white-space:nowrap}}
 .track{{flex:1;height:16px;border:3px solid #0F1B3D;border-radius:999px;background:#FFFFFF;overflow:hidden}}
 .fill{{height:100%;width:{pct}%;background:#FFD21F;border-right:3px solid #0F1B3D}}
+.body.has-shot h1{{font-size:40px!important}}.body.has-shot{{flex-direction:row;gap:24px}}.body.has-shot .txt{{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}}
+.shot{{height:100%;aspect-ratio:8/5;border:3px solid #0F1B3D;border-radius:12px;object-fit:cover;object-position:top;display:block;min-height:0}}
 </style><body><div class="card">
 <div class="head"><svg width="52" height="52" viewBox="0 0 120 120" role="img" aria-label="Day {day}"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">{day}</text><path d="{STAR}" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
 <span class="day">{E(day_label(m))}</span><span class="type">{E(m['type'])}</span></div>
-<div class="body"><h1>{E(m['title'])}</h1><p>{E(m['summary'])}</p><div class="price">{E(m['price'])}</div></div>
+<div class="body{' has-shot' if shot(m) else ''}"><div class="txt"><h1>{E(m['title'])}</h1><p>{E(m['summary'])}</p><div class="price">{E(m['price'])}</div></div>{shot(m)}</div>
 <div class="foot"><div class="label">{n} of 30 shipped</div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="{n}"><div class="fill"></div></div></div>
 </div></body></html>"""
 
@@ -123,7 +145,7 @@ def page_story(m, items):
     if len(items) > 1:
         cap = 5
         shown = items if len(items) <= cap else items[:cap - 1]
-        rows = "".join(f'<div class="row"><div class="name">{E(i["name"])}</div><div class="sub">by {E(i["maker"])} \u00b7 {E(i["price"])}</div></div>' for i in shown)
+        rows = "".join(row(i, m) for i in shown)
         if len(shown) < len(items):
             rows += f'<div class="row"><div class="name">+{len(items) - len(shown)} more</div><div class="sub">30products30days.com/community</div></div>'
         badge_txt = f"{len(items)} products"
@@ -132,8 +154,10 @@ def page_story(m, items):
         title = m["title"]
         tsize = 64 if len(title) <= 12 else 48 if len(title) <= 24 else 36
         badge_txt = m["type"]
-        body = (f'<div class="body"><h1 style="font-size:{tsize}px">{E(title)}</h1><p>{E(m["summary"])}</p>'
-                f'<div class="price">{E(m["price"])}</div></div>')
+        sh = shot(m)
+        body = (f'<div class="body"><h1 style="font-size:{tsize}px">{E(title)}</h1>'
+                + (f'{sh}' if sh else f'<p>{E(m["summary"])}</p>')
+                + f'<div class="price" style="{"margin-top:0" if sh else ""}">{E(m["price"])}</div></div>')
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><style>
 @font-face{{font-family:"Bricolage Grotesque";font-weight:800;src:url({FONTS}/BricolageGrotesque-ExtraBold.ttf)}}
 @font-face{{font-family:"DM Sans";font-weight:400;src:url({FONTS}/DMSans-Regular.ttf)}}
@@ -157,6 +181,9 @@ p{{font:400 22px/1.5 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line
 .label{{font:700 13px/1.3 "DM Sans",Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}}
 .track{{height:16px;border:3px solid #0F1B3D;border-radius:999px;background:#FFFFFF;overflow:hidden}}
 .fill{{height:100%;width:{pct}%;background:#FFD21F;border-right:3px solid #0F1B3D}}
+.shot{{flex:1 1 0;height:0;width:100%;border:3px solid #0F1B3D;border-radius:12px;object-fit:cover;object-position:top;display:block;min-height:0}}
+.row.has-t{{flex-direction:row;align-items:center;gap:14px}}.row.has-t .rtxt{{flex:1;min-width:0}}
+.rt{{height:78%;max-height:110px;aspect-ratio:8/5;border:2px solid #0F1B3D;border-radius:8px;object-fit:cover;object-position:top;display:block}}
 .url{{position:absolute;left:30px;width:480px;top:740px;text-align:center;font:800 26px/1.2 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.5px}}
 </style><body><div class="card">
 <div class="head"><svg width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day {day}"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">{day}</text><path d="{STAR}" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
@@ -179,7 +206,7 @@ def page_multi(m, items, kind):
     n = m["day"]; day = f"{n:02d}"
     pct = round(n / 30 * 100)
     shown = items if len(items) <= c["cap"] else items[:c["cap"] - 1]
-    rows = "".join(f'<div class="row"><div class="name">{E(i["name"])}</div><div class="sub">by {E(i["maker"])} · {E(i["price"])}</div></div>' for i in shown)
+    rows = "".join(row(i, m) for i in shown)
     if len(shown) < len(items):
         rows += f'<div class="row"><div class="name">+{len(items) - len(shown)} more</div><div class="sub">30products30days.com/community</div></div>'
     x, y, w, h = c["card"]
@@ -196,6 +223,8 @@ body{{width:{c['vw']}px;height:{c['vh']}px;background:#F2F5FA;font-family:"DM Sa
 .body{{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}}
 .row{{flex:1;max-height:130px;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:0 24px;border-bottom:2px solid #0F1B3D}}
 .row:last-child{{border-bottom:0}}
+.row.has-t{{flex-direction:row;align-items:center;gap:14px}}.row.has-t .rtxt{{flex:1;min-width:0}}
+.rt{{height:78%;max-height:92px;aspect-ratio:8/5;border:2px solid #0F1B3D;border-radius:8px;object-fit:cover;object-position:top;display:block}}
 .name{{font:800 {c['name']}px/1.1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .sub{{font:400 {c['sub']}px/1.4 "DM Sans",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .foot{{display:flex;align-items:center;gap:16px;padding:10px 24px;border-top:3px solid #0F1B3D;background:#FFFFFF}}
