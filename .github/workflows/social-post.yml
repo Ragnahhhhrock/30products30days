@@ -1,14 +1,12 @@
 name: Post launch to social
 
-# When a launch blog post lands on main, render the square image, then post it
+# SUPERSEDED for daily launches by social-digest.yml (midnight review, 10am post, 2 Dec 2026). Manual runs only now.
+# Previously: when a launch blog post landed on main, render the square image, then post it
 # to the 30products30days Instagram account and Facebook page, then Malcolm's LinkedIn, then an Instagram story and a Facebook story (same channels).
 # Posts through Buffer (same account as the other autoposters).
 # Needs: secret BUFFER_API_KEY. Channel ids default to the 30products30days Instagram and Facebook
 # channels; override with variables BUFFER_INSTAGRAM_CHANNEL / BUFFER_FACEBOOK_CHANNEL. BUFFER_ORGANIZATION_ID is optional.
 on:
-  push:
-    branches: [main]
-    paths: ['blog/posts/day-*.md']
   workflow_dispatch:
     inputs:
       post:

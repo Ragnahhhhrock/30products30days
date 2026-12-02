@@ -1,0 +1,89 @@
+name: Daily launch digest
+
+# Rules (set 2 Dec 2026):
+#  - 00:00 Perth (16:00 UTC): review every launch on the site from the previous day, compile one combined
+#    image (product thumbnails) and the captions, and commit them.
+#  - 10:00 Perth (02:00 UTC): post that digest to Instagram, Facebook and LinkedIn (plus the two stories),
+#    saying the products launched yesterday.
+# Perth has no daylight saving, so the UTC times are fixed. GitHub can start scheduled runs a few minutes late.
+# Needs: secret BUFFER_API_KEY; channel ids default to the same ones as social-post.yml.
+on:
+  schedule:
+    - cron: '0 16 * * *'   # 00:00 Perth: review
+    - cron: '0 2 * * *'    # 10:00 Perth: post
+  workflow_dispatch:
+    inputs:
+      step:
+        description: 'review or post'
+        type: choice
+        options: [review, post]
+        default: review
+      date:
+        description: 'Launch day to review, YYYY-MM-DD (default: yesterday, Perth time)'
+        required: false
+      dry_run:
+        description: 'Post step only: print what would be posted'
+        type: boolean
+        default: true
+
+concurrency:
+  group: social-digest
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    env:
+      STEP: ${{ github.event_name == 'workflow_dispatch' && inputs.step || (github.event.schedule == '0 16 * * *' && 'review' || 'post') }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+      LAUNCH_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.date || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install renderer
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Review launches and build the digest
+        if: env.STEP == 'review'
+        run: |
+          python3 social/digest.py --render ${LAUNCH_DATE:+--date "$LAUNCH_DATE"}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add social/out
+          if ! git diff --cached --quiet; then
+            git commit -m "Daily digest review [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Post the digest
+        if: env.STEP == 'post'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORGANIZATION_ID: ${{ vars.BUFFER_ORGANIZATION_ID }}
+          BUFFER_INSTAGRAM_CHANNEL: ${{ vars.BUFFER_INSTAGRAM_CHANNEL || '6b0a78a18541f09ecbcf5144' }}
+          BUFFER_FACEBOOK_CHANNEL: ${{ vars.BUFFER_FACEBOOK_CHANNEL || '6b0a790d8541f09ecbcf53dc' }}
+          BUFFER_LINKEDIN_CHANNEL: ${{ vars.BUFFER_LINKEDIN_CHANNEL || '6b0a81258541f09ecbcfb9e9' }}
+          REPO: ${{ github.repository }}
+        run: |
+          git pull --rebase origin main
+          export IMAGE_BASE="https://raw.githubusercontent.com/$REPO/$(git rev-parse HEAD)/social/out"
+          flags=""; [ "$DRY_RUN" = "true" ] && flags="--dry-run"
+          python3 social/digest.py --post ${LAUNCH_DATE:+--date "$LAUNCH_DATE"} $flags
+          if [ "$DRY_RUN" != "true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add social/posted.json social/out
+            if ! git diff --cached --quiet; then
+              git commit -m "Record daily digest post [skip ci]"
+              git pull --rebase origin main
+              git push origin HEAD:main
+            fi
+          fi

@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Daily launch digest: review yesterday's launches at midnight, post them at 10am (Perth time).
+
+  python3 social/digest.py --render [--date YYYY-MM-DD]            00:00 Perth: review the previous day's launches, build the images and captions
+  python3 social/digest.py --post   [--date YYYY-MM-DD] [--dry-run] 10:00 Perth: post to Instagram, Facebook, LinkedIn and the two stories
+
+--date is the launch day being reviewed (default: yesterday, Perth time). Rules (set 2 Dec 2026):
+  1. review every launch on the site for that day (blog post plus every participant's launch)
+  2. compile them into one post, with one combined image that uses each product's thumbnail
+  3. post at 10am the following day, saying clearly that the products launched yesterday
+
+State: social/out/digest-YYYY-MM-DD.json (what was reviewed), social/posted.json under "digest-YYYY-MM-DD" (what was posted).
+Env for --post: BUFFER_API_KEY, BUFFER_INSTAGRAM_CHANNEL, BUFFER_FACEBOOK_CHANNEL, BUFFER_LINKEDIN_CHANNEL, IMAGE_BASE (public https
+folder of social/out), see post.py. Set CHROME_PATH to use a local Chrome for --render.
+"""
+import base64, datetime as dt, json, os, pathlib, sys, urllib.request
+from zoneinfo import ZoneInfo
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import render, post
+from launchpost import parse, SITE, blog_url
+from community import _get, OWNER, OWNER_NAME, OUT
+
+PERTH = ZoneInfo("Australia/Perth")
+DAY1 = dt.date(2026, 11, 28)
+POSTS = HERE.parent / "blog" / "posts"
+COMMUNITY = f"{SITE}/community/"
+
+
+def launch_date(argv):
+    if "--date" in argv:
+        return dt.date.fromisoformat(argv[argv.index("--date") + 1])
+    return dt.datetime.now(PERTH).date() - dt.timedelta(days=1)
+
+
+def data_uri(url=None, path=None):
+    """Thumbnail as an inline data URI, or None if it cannot be fetched (the row then shows text only)."""
+    try:
+        if path:
+            data, mime = path.read_bytes(), "image/webp" if path.suffix == ".webp" else "image/png"
+        else:
+            req = urllib.request.Request(url, headers={"Origin": SITE, "User-Agent": "30products30days-social/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data, mime = r.read(), r.headers.get_content_type()
+        return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+    except Exception as e:
+        print(f"thumbnail unavailable ({url or path}): {e}", file=sys.stderr)
+        return None
+
+
+def review(day):
+    """Every product launched on challenge day `day`: the organiser's blog post first, then the other participants'."""
+    items, meta = [], None
+    for f in sorted(POSTS.glob(f"day-{day:02d}-*.md")):
+        meta = parse(f)
+        thumb = HERE.parent / meta["thumb"].lstrip("/") if meta.get("thumb") else None
+        items.append({"maker": OWNER_NAME, "name": meta["title"], "price": meta["price"], "url": blog_url(meta),
+                      "own": True, "thumb_uri": data_uri(path=thumb) if thumb and thumb.exists() else None})
+    people = [p["username"] for p in _get("/api/public/participants")["participants"] if p.get("shipped")]
+    for u in people:
+        if u == OWNER:
+            continue
+        d = _get(f"/api/public/u/{u}")
+        for e in d["entries"]:
+            if e["day"] == day:
+                items.append({"maker": d["profile"]["display_name"], "name": e["product_name"], "price": e.get("price") or "Free",
+                              "url": f"{SITE}/u/{u}/day-{day:02d}/", "own": False,
+                              "image": e.get("image"), "thumb_uri": data_uri(url=e["image"]) if e.get("image") else None})
+    others = sorted((i for i in items if not i["own"]), key=lambda i: i["name"].lower())
+    items = [i for i in items if i["own"]] + others
+    meta = dict(meta or {"title": "", "type": "", "summary": "", "price": "", "thumb": None, "slug": f"day-{day:02d}"})
+    meta["day"] = day
+    return meta, items
+
+
+def plural(n, one, many):
+    return f"{n} {one if n == 1 else many}"
+
+
+def caption(day, date, items, platform):
+    """Says plainly that these launched yesterday. Instagram links are not clickable, so https:// is dropped."""
+    strip = (lambda u: u.replace("https://", "")) if platform == "instagram" else (lambda u: u)
+    when = f"{date:%a} {date.day} {date:%b}"
+    lines = [f"Yesterday's launches: Day {day:02d} of 30 ({when}). {plural(len(items), 'new product', 'new products')} launched yesterday."]
+    lines += [f"• {i['name']}, by {i['maker']}. {i['price']}. {strip(i['url'])}" for i in items]
+    lines += [f"Everyone taking part: {strip(COMMUNITY)}", f"{day} of 30 shipped.", "#30products30days"]
+    return "\n".join(lines)
+
+
+def alt(day, items):
+    names = "; ".join(f"{i['name']} by {i['maker']}, {i['price'].lower()}" for i in items)
+    return (f"Card for Day {day:02d} of 30 listing {plural(len(items), 'product', 'products')} launched yesterday, with a thumbnail of each: {names}. "
+            f"Progress bar showing {day} of 30 shipped.")
+
+
+def shoot(html, out, size, scale):
+    from playwright.sync_api import sync_playwright
+    tmp = out.with_suffix(".html")
+    tmp.write_text(html, encoding="utf-8")
+    with sync_playwright() as p:
+        kw = {"executable_path": os.environ["CHROME_PATH"]} if os.environ.get("CHROME_PATH") else {}
+        b = p.chromium.launch(args=["--allow-file-access-from-files"], **kw)
+        pg = b.new_page(viewport=size, device_scale_factor=scale)
+        pg.goto(tmp.as_uri())
+        pg.evaluate("document.fonts.ready")
+        pg.wait_for_timeout(300)
+        pg.screenshot(path=str(out))
+        b.close()
+    tmp.unlink()
+
+
+def images(meta, items, stem):
+    """One combined image per format (square: Instagram and Facebook, landscape: LinkedIn, 9:16: stories)."""
+    m = dict(meta, badge="Launched yesterday")
+    M = render.MULTI
+    shoot(render.page_multi(m, items, "square"), OUT / f"{stem}.png", {"width": 540, "height": 540}, 2)
+    shoot(render.page_multi(m, items, "linkedin"), OUT / f"{stem}-linkedin.png", {"width": 600, "height": 314}, 2)
+    shoot(render.page_story(m, items), OUT / f"{stem}-story.png", {"width": 540, "height": 960}, 2)
+
+
+def do_render(date):
+    day = (date - DAY1).days + 1
+    if not 1 <= day <= 30:
+        print(f"{date} is not a challenge day (Day 1 is {DAY1}); nothing to review."); return
+    meta, items = review(day)
+    if not items:
+        print(f"Day {day} ({date}): no launches found; nothing to post."); return
+    OUT.mkdir(parents=True, exist_ok=True)
+    stem = f"digest-{date}"
+    images(meta, items, stem)
+    manifest = {"date": str(date), "day": day, "reviewed_at": dt.datetime.now(PERTH).isoformat(timespec="minutes"),
+                "items": [{k: v for k, v in i.items() if k != "thumb_uri"} for i in items],
+                "captions": {p: caption(day, date, items, p) for p in ("instagram", "facebook", "linkedin")},
+                "alt": alt(day, items)}
+    (OUT / f"{stem}.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Day {day} ({date}): {len(items)} launch(es) reviewed; images and captions ready.")
+
+
+def do_post(date, dry):
+    stem = f"digest-{date}"
+    mf = OUT / f"{stem}.json"
+    if not mf.exists():
+        print("No midnight review found for this day; running it now.")
+        do_render(date)
+    if not mf.exists():
+        return
+    manifest = json.loads(mf.read_text(encoding="utf-8"))
+    base = os.environ.get("IMAGE_BASE", "").rstrip("/")
+    if not base.startswith("https://"):
+        sys.exit("IMAGE_BASE must be the public https folder holding social/out")
+    key = os.environ.get("BUFFER_API_KEY", "")
+    if not key and not dry:
+        sys.exit("BUFFER_API_KEY is not set, so nothing can be posted")
+    state = json.loads(post.STATE.read_text()) if post.STATE.exists() else {}
+    done = state.get(stem, {})
+    feed = [(p, v) for p, v in post.PLATFORMS if p not in done]
+    stories = [(k, v, s) for k, v, s in post.STORIES if k not in done]
+    if not feed and not stories:
+        print(f"{stem} already posted: {done}"); return
+    chans = post.channels(key) if key else []
+    picked = {}
+    for p, var in feed + [(s, v) for _, v, s in stories if s not in {x for x, _ in feed}]:
+        want = os.environ.get(var, "").strip()
+        if dry and not key:
+            picked[p] = {"id": want or f"dry-{p}", "name": want or p, "service": p}; continue
+        ch = post.pick(chans, p, want) if want else None
+        if not ch:
+            post.show(chans); sys.exit(f"Set {var} to the id or exact name of the 30products30days {p} channel.")
+        picked[p] = ch
+    img = {"square": f"{base}/{stem}.png", "linkedin": f"{base}/{stem}-linkedin.png", "story": f"{base}/{stem}-story.png"}
+    if not dry:
+        for u in img.values():
+            if not post.wait_live(u):
+                sys.exit(f"Image is not live yet: {u}")
+    caps, a = manifest["captions"], manifest["alt"]
+    for p, _ in feed:
+        print(f"== {p} -> {picked[p]['name']}")
+        pid = post.create(picked[p], p, {}, img["linkedin" if p == "linkedin" else "square"], key, dry, text=caps[p], alt=a)
+        if not dry:
+            done[p] = pid; state[stem] = done
+            post.STATE.write_text(json.dumps(state, indent=2) + "\n"); print(f"  posted ({pid})")
+    for k, _, s in stories:
+        print(f"== {s} story -> {picked[s]['name']}")
+        pid = post.create(picked[s], s, {}, img["story"], key, dry, story=True, text=caps[s], alt=a)
+        if not dry:
+            done[k] = pid; state[stem] = done
+            post.STATE.write_text(json.dumps(state, indent=2) + "\n"); print(f"  posted ({pid})")
+
+
+if __name__ == "__main__":
+    argv = sys.argv[1:]
+    date = launch_date(argv)
+    if "--render" in argv:
+        do_render(date)
+    elif "--post" in argv:
+        do_post(date, "--dry-run" in argv)
+    else:
+        sys.exit(__doc__)

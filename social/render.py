@@ -25,7 +25,7 @@ E = html.escape
 
 def row(i, m):
     """One row of a multi-product card. The organiser's own launch (own: true) gets its product screenshot."""
-    t = shot(m, "rt") if i.get("own") else ""
+    t = f'<img class="rt" alt="" src="{i["thumb_uri"]}">' if i.get("thumb_uri") else (shot(m, "rt") if i.get("own") else "")
     txt = f'<div class="name">{E(i["name"])}</div><div class="sub">by {E(i["maker"])} \u00b7 {E(i["price"])}</div>'
     return f'<div class="row has-t"><div class="rtxt">{txt}</div>{t}</div>' if t else f'<div class="row">{txt}</div>'
 
@@ -148,12 +148,12 @@ def page_story(m, items):
         rows = "".join(row(i, m) for i in shown)
         if len(shown) < len(items):
             rows += f'<div class="row"><div class="name">+{len(items) - len(shown)} more</div><div class="sub">30products30days.com/community</div></div>'
-        badge_txt = f"{len(items)} products"
+        badge_txt = m.get("badge") or f"{len(items)} products"
         body = f'<div class="rows">{rows}</div>'
     else:
         title = m["title"]
         tsize = 64 if len(title) <= 12 else 48 if len(title) <= 24 else 36
-        badge_txt = m["type"]
+        badge_txt = m.get("badge") or m["type"]
         sh = shot(m)
         body = (f'<div class="body"><h1 style="font-size:{tsize}px">{E(title)}</h1>'
                 + (f'{sh}' if sh else f'<p>{E(m["summary"])}</p>')
@@ -233,7 +233,7 @@ body{{width:{c['vw']}px;height:{c['vh']}px;background:#F2F5FA;font-family:"DM Sa
 .fill{{height:100%;width:{pct}%;background:#FFD21F;border-right:3px solid #0F1B3D}}
 </style><body><div class="card">
 <div class="head"><svg width="{c['badge']}" height="{c['badge']}" viewBox="0 0 120 120" role="img" aria-label="Day {day}"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">{day}</text><path d="{STAR}" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
-<span class="day">{E(day_label(m))}</span><span class="type">{len(items)} products</span></div>
+<span class="day">{E(day_label(m))}</span><span class="type">{E(m.get("badge") or f"{len(items)} products")}</span></div>
 <div class="body">{rows}</div>
 <div class="foot"><div class="label">{n} of 30 shipped</div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="{n}"><div class="fill"></div></div></div>
 </div></body></html>"""
