@@ -8,19 +8,13 @@ For every new product launch, follow `LAUNCH_WORKFLOW.md` (blog post, advent cal
 
 ## Advent calendar entries (`advent/index.html`)
 
-Whenever you create or fill an advent calendar entry (a `.door` for a given day), do both of these, every time:
+The calendar is one door per day, and each door holds every launch made that day (the organiser's and all community members'). The doors are generated; do not hand-write or hand-edit them.
 
-1. **Create a thumbnail** for the product using the design system, and insert it into that day's door (`.door__inside`).
-   - Save it as `advent/thumbs/day-NN.svg` (NN is the zero-padded day, e.g. `day-07.svg`). PNG only if SVG is not practical.
-   - 3:4 portrait to match the door (`aspect-ratio: 3/4`), in a rounded frame with the 3px `outline` border and a hard bottom-right offset shadow (`shadow-hard-sm`). No blurred shadows, no stock photos.
-   - Tokens only: `ink` outlines and text; `brand-launch`, `brand-flamingo`, `brand-orbit` fills (at most three brand colours); Bricolage Grotesque 800 for the day number and product name, DM Sans for anything else. Include the day badge (swap only the number, never redraw or recolour it) and the product name in sentence case.
-   - Text contrast 4.5:1 or better. `alt` text: "Day NN: Product name".
-2. **Make the thumbnail clickable**, linking to the product.
-   - Wrap the thumbnail `<img>` in an `<a>` pointing at the product's own URL (the product site or page, not the blog post), inside `.door__inside`.
-   - Visible focus state, 44px or larger touch target, accessible name such as "Open Day NN: Product name". Use `target="_blank" rel="noopener"` only for external product URLs.
-   - Set `data-post="1"` on the door so the page script unlocks it on its date.
-
-After editing, check the door opens on its date, the thumbnail renders and the link goes to the right product. Then commit and push to this repo.
+- Run `python3 advent/build_advent.py` after a launch (it also runs daily at 00:05 Perth via `.github/workflows/advent-daily.yml`). It reads the participants API, saves each launch image as a 320x200 webp in `advent/thumbs/launches/`, and rewrites the doors and hero counter.
+- Each launch card: image inside a rounded frame with the 3px `outline` border and hard bottom-right `shadow-hard-sm` (no blurred shadows, no stock photos), wrapped in an `<a>` to the product's own URL (not the blog post) with `aria-label` "Open Day NN: Product name", visible focus state, 44px or larger touch target, `target="_blank" rel="noopener"`; then the product name (Bricolage Grotesque 800), the maker (DM Sans) and a "Read the post" link. Alt text "Day NN: Product name". Text contrast 4.5:1 or better.
+- A door with at least one launch has `data-post="1"` so the page script unlocks it on its date.
+- To change the design, edit the CSS in `advent/index.html` and the generator, then check the door opens on its date, images render and links go to the right products. Then commit and push to this repo.
+- The older per-day SVG thumbnails (`advent/thumbs/day-NN.svg`, `advent/make_thumb.py`) are no longer used by the doors.
 
 ## Challenge badge (every product)
 Every product built for the challenge must carry the "Part of 30 Products 30 Days" badge (source: https://30products30days.com/badge/). Put it on the product's own page, in the footer or main page area, linking to https://30products30days.com/?ref=badge. Paste the snippet as is: no script, no tracking, nothing to host. Do not recolour or redraw it. Use the light snippet on light pages, the dark one on dark pages. If the product has no HTML (physical, service), use a plain link to the same URL on its page or link-in-bio.

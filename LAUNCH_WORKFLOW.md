@@ -17,12 +17,11 @@ Before launch, make sure the product's page carries the challenge badge (snippet
 
 ## 2. Advent calendar entry
 Follow "Advent calendar entries" in `CLAUDE.md`:
-- Create `advent/thumbs/day-NN.svg` (3:4, design-system tokens only, day badge, product name, alt text "Day NN: Product name").
-- Insert it in that day's `.door__inside`, wrapped in a link to the product URL (not the blog post). Set `data-post="1"` on the door.
+- Doors are generated: run `python3 advent/build_advent.py` (also runs at midnight Perth). It puts the launch in that day's door with its image linked to the product URL (not the blog post) and sets `data-post="1"`.
 - Re-run `python3 blog/build.py` and check the door opens on its date.
 
-### Community launches in the advent calendar (automatic)
-Every participant's published launch appears in the "Community launches" section of `/advent/`, grouped by day, with a design-system thumbnail linked to the product's own URL and a "Read the post" button. `.github/workflows/advent-community.yml` runs `python3 advent/build_community.py` every 30 minutes (and on manual run), pulls the participants API, makes missing thumbnails in `advent/thumbs/community/`, rewrites the block between `<!-- community:start -->` and `<!-- community:end -->` in `advent/index.html`, and commits only when something changed. Do not hand-edit that block.
+### Community launches in the advent calendar (automatic, midnight)
+The advent calendar has one door per day, and each door holds every launch made that day: the organiser's and every community member's, each with its image linked to the product's own URL, the maker's name and a "Read the post" link. `.github/workflows/advent-daily.yml` runs `python3 advent/build_advent.py` at 00:05 Perth (16:05 UTC) every day, pulls the participants API, saves launch images to `advent/thumbs/launches/`, rewrites the doors and the hero counter in `advent/index.html`, and commits only when something changed. Do not hand-edit the doors; edit the script. It can also be run by hand (Actions, "Advent calendar daily compile").
 
 ## 3-5a. Social posts: daily digest (replaces per-push posting from 2 Dec 2026)
 Social posting no longer fires when a blog post is pushed. `.github/workflows/social-digest.yml` runs on a schedule (Perth time):
