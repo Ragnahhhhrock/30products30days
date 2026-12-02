@@ -263,43 +263,42 @@ def full_title(p):
 def cat_slug(c):
     return c.lower()
 
-FILTER_JS = """<script>
-(function(){
-  var box=document.querySelector(".filter");if(!box)return;
-  var btns=box.querySelectorAll("[data-filter]"),items=document.querySelectorAll("ol.list[reversed]>li"),st=box.querySelector(".filter__status");
-  var names={all:"all posts",launch:"launch posts","non-launch":"non-launch posts"};
-  function apply(f,push){
-    if(!names[f])f="all";var n=0;
-    btns.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.filter===f?"true":"false")});
-    items.forEach(function(li){var show=f==="all"||li.dataset.category===f;li.hidden=!show;if(show)n++});
-    st.textContent="Showing "+n+" "+names[f]+".";
-    if(push){try{history.replaceState(null,"",f==="all"?location.pathname:"?category="+f)}catch(e){}}
-  }
-  btns.forEach(function(b){b.addEventListener("click",function(){apply(b.dataset.filter,true)})});
-  var q=new URLSearchParams(location.search).get("category");if(q){apply(q,false);st.textContent=""}
-})();
-</script>"""
-
-
-COMMUNITY_JS = """<script src="/participants/p.js"></script>
+FILTER_JS = """<script src="/participants/p.js"></script>
 <script>
 (function(){
-  var box=document.getElementById("community-launches");if(!box)return;
-  var list=box.querySelector(".list"),st=box.querySelector(".community__status");
+  var box=document.querySelector(".filter"),list=document.querySelector(".list");if(!box||!list)return;
+  var btns=box.querySelectorAll("[data-filter]"),st=box.querySelector(".filter__status");
+  var names={all:"all posts",launch:"launch posts","non-launch":"non-launch posts"},labels={all:"All",launch:"Launch posts","non-launch":"Non-launch posts"};
+  var cur="all",quiet=false,owner=list.dataset.owner;
+  function items(){return list.querySelectorAll(":scope>li")}
+  function apply(f,push){
+    if(!names[f])f="all";cur=f;var n=0,c={all:0,launch:0,"non-launch":0};
+    items().forEach(function(li){c.all++;c[li.dataset.category]++;var show=f==="all"||li.dataset.category===f;li.hidden=!show;if(show)n++});
+    btns.forEach(function(b){var k=b.dataset.filter;b.setAttribute("aria-pressed",k===f?"true":"false");b.textContent=labels[k]+" ("+c[k]+")"});
+    st.textContent=quiet?"":"Showing "+n+" "+names[f]+".";
+    if(push){try{history.replaceState(null,"",f==="all"?location.pathname:"?category="+f)}catch(e){}}
+  }
+  btns.forEach(function(b){b.addEventListener("click",function(){quiet=false;apply(b.dataset.filter,true)})});
+  var q=new URLSearchParams(location.search).get("category");if(q){quiet=true;apply(q,false)}
   function badge(n){var t=(n<10?"0":"")+n;return '<svg class="l30-badge" width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day '+t+'"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">'+t+'</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>'}
-  function fail(){st.textContent="Couldn't load community launches. Refresh to try again."}
+  if(!window.L30)return;
+  var have={};items().forEach(function(li){if(li.dataset.category==="launch")have[li.dataset.day]=1});
   L30.api("/api/public/participants").then(function(r){
-    if(!r.ok){fail();return}
+    if(!r.ok)return;
     var people=r.data.participants.filter(function(p){return p.shipped>0});
     return Promise.all(people.map(function(p){return L30.api("/api/public/u/"+encodeURIComponent(p.username)).then(function(x){return x.ok?{p:p,entries:x.data.entries}:null})})).then(function(res){
-      var all=[];res.forEach(function(x){if(x)x.entries.forEach(function(e){all.push({who:x.p.display_name,user:x.p.username,e:e})})});
-      all.sort(function(a,b){return b.e.day-a.e.day||a.who.localeCompare(b.who)});
-      if(!all.length){st.textContent="Community launches will appear here as members ship.";return}
-      list.innerHTML=all.map(function(o){var e=o.e,t=(e.day<10?"0":"")+e.day;
-        return '<li><a class="item" href="/u/'+encodeURIComponent(o.user)+'/day-'+t+'/">'+badge(e.day)+'<div><p class="label item__cat">'+L30.esc(o.who)+'</p><h2>Day '+t+': '+L30.esc(e.product_name)+'</h2><p>'+L30.esc(e.pitch||"")+'</p></div></a></li>'}).join("");
-      st.textContent=all.length+" launches from "+res.filter(Boolean).length+" community members."
+      res.forEach(function(x){if(!x)return;x.entries.forEach(function(e){
+        if(x.p.username===owner&&have[e.day])return;
+        var t=(e.day<10?"0":"")+e.day,li=document.createElement("li");
+        li.dataset.category="launch";li.dataset.day=e.day;li.dataset.who=x.p.display_name;
+        li.innerHTML='<a class="item" href="/u/'+encodeURIComponent(x.p.username)+'/day-'+t+'/">'+badge(e.day)+'<div><p class="label item__cat">Launch by '+L30.esc(x.p.display_name)+'</p><h2>Day '+t+': '+L30.esc(e.product_name)+'</h2><p>'+L30.esc(e.pitch||"")+'</p></div></a>';
+        list.appendChild(li)})});
+      var arr=Array.prototype.slice.call(items());
+      arr.sort(function(a,b){return (b.dataset.day-a.dataset.day)||((a.dataset.who?1:0)-(b.dataset.who?1:0))||(a.dataset.who||"").localeCompare(b.dataset.who||"")});
+      arr.forEach(function(li){list.appendChild(li)});
+      apply(cur,false);
     });
-  }).catch(fail);
+  }).catch(function(){});
 })();
 </script>"""
 
@@ -307,19 +306,16 @@ def build_index(posts):
     hero = """<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">The blog</p>
 <h1>One launch, <mark>one post</mark></h1><p class="lead">Every product gets its own post the day it ships.</p></div></div></header>"""
     if posts:
-        items = "".join(f"""<li data-category="{cat_slug(p['category'])}"><a class="item" href="/blog/{p['slug']}/">{badge(p['day'],56) if p['category'] == 'Launch' else ''}<div><p class="label item__cat">{E(p['category'])}</p><h2>{E(full_title(p))}</h2>{list_visual(p)}</div></a></li>""" for p in posts)
+        items = "".join(f"""<li data-category="{cat_slug(p['category'])}" data-day="{p['day']}"><a class="item" href="/blog/{p['slug']}/">{badge(p['day'],56) if p['category'] == 'Launch' else ''}<div><p class="label item__cat">{E(p['category'])}</p><h2>{E(full_title(p))}</h2>{list_visual(p)}</div></a></li>""" for p in posts)
         counts = {c: sum(1 for p in posts if p["category"] == c) for c in CATEGORIES}
         btns = f'<li><button type="button" class="l30-btn" data-filter="all" aria-pressed="true">All ({len(posts)})</button></li>'
         btns += "".join(f'<li><button type="button" class="l30-btn" data-filter="{cat_slug(c)}" aria-pressed="false">{E(lbl)} ({counts[c]})</button></li>' for c, lbl in CATEGORIES.items())
         filt = (f'<section class="filter" aria-label="Filter posts by category"><ul class="filter__list">{btns}</ul>'
                 f'<p class="filter__status" role="status" aria-live="polite"></p></section>')
-        community = ('<section id="community-launches" aria-labelledby="community-h"><h2 id="community-h">Community launches</h2>'
-                     '<p class="note">Every product launched by every member of the community, newest first. Each links to the member\'s own launch post.</p>'
-                     '<p class="community__status" role="status" aria-live="polite">Loading community launches.</p><ol class="list"></ol></section>')
-        main = f'{filt}<ol class="list" reversed>{items}</ol>{community}'
+        main = f'{filt}<ol class="list" data-owner="malgordon">{items}</ol>'
     else:
         main = '<div class="panel"><p style="margin:0"><strong>First post lands on 28 November 2026.</strong> Check back on launch day, or follow along on <a href="https://x.com/30days30prods" rel="me noopener">X</a>.</p></div>'
-    (ROOT / "index.html").write_text(page("Blog | 30 Products in 30 Days", "One launch and one post every day from 28 November 2026.", "/blog/", hero, main, script=(FILTER_JS + COMMUNITY_JS) if posts else "").replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
+    (ROOT / "index.html").write_text(page("Blog | 30 Products in 30 Days", "One launch and one post every day from 28 November 2026.", "/blog/", hero, main, script=FILTER_JS if posts else "").replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
 
 def build_feed(posts):
     items = "".join(f"""<item><title>{E(full_title(p))}</title><link>{SITE}/blog/{p['slug']}/</link><guid>{SITE}/blog/{p['slug']}/</guid><pubDate>{format_datetime(dt.datetime.combine(p['date'], dt.time(8,0), dt.timezone(dt.timedelta(hours=8))))}</pubDate><description>{E(p['summary'])}</description></item>""" for p in posts)
