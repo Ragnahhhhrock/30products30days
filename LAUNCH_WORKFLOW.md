@@ -11,6 +11,7 @@ Before launch, make sure the product's page carries the challenge badge (snippet
 - Create `blog/posts/day-NN-product-name.md` with front matter (`day`, `title`, `type`, `date`, `summary`, `price`, `link`). Format and voice: see `blog/README.md`.
 - Make the product images: `python3 blog/make_images.py blog/posts/day-NN-name.md`. It screenshots the product's homepage (`link`) at 1600x1000 (`blog/img/day-NN-name.webp`, shown at the top of the post) and saves a 640x400 thumbnail (`blog/img/day-NN-name-thumb.webp`), adding `image:` and `thumb:` to the front matter. Check both look right (no cookie banner or error page).
 - The thumbnail replaces the summary text in the blog list, so every post needs one.
+- **Rule (2 Dec 2026): EVERY product launch post has a product thumbnail image, including community (participant) posts.** Never publish or submit a launch without one. For community launches made through the MCP (`start_launch` / `submit_launch`), make a thumbnail from the product's homepage and attach it with `upload_launch_image` before submitting.
 - Replace every `{{placeholder}}`, then run `python3 blog/build.py`.
 - The blog post is the official launch notification.
 
