@@ -1,5 +1,6 @@
 /* Site header menu. Uses the design-system tokens each page already defines. */
-.site-nav{background:var(--surface-card);border-bottom:var(--border-w) solid var(--outline);color:var(--ink)}
+html{scrollbar-gutter:stable}
+.site-nav{min-height:61px;background:var(--surface-card);border-bottom:var(--border-w) solid var(--outline);color:var(--ink)}
 .site-nav__in{max-width:1240px;margin:0 auto;padding:var(--space-2) var(--space-3);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4)}
 .site-nav__brand{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;color:var(--ink);text-decoration:none;font:800 20px/1 var(--font-display,"Bricolage Grotesque","Arial Black",Arial,sans-serif);letter-spacing:-.5px}
 .site-nav__brand img{width:36px;height:36px;display:block}
