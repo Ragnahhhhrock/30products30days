@@ -291,7 +291,7 @@ FILTER_JS = """<script src="/participants/p.js"></script>
         if(x.p.username===owner&&have[e.day])return;
         var t=(e.day<10?"0":"")+e.day,li=document.createElement("li");
         li.dataset.category="launch";li.dataset.day=e.day;li.dataset.who=x.p.display_name;
-        li.innerHTML='<a class="item" href="/u/'+encodeURIComponent(x.p.username)+'/day-'+t+'/">'+badge(e.day)+'<div><p class="label item__cat">Launch by '+L30.esc(x.p.display_name)+'</p><h2>Day '+t+': '+L30.esc(e.product_name)+'</h2><p>'+L30.esc(e.pitch||"")+'</p></div></a>';
+        li.innerHTML='<a class="item" href="/u/'+encodeURIComponent(x.p.username)+'/day-'+t+'/">'+badge(e.day)+'<div><p class="label item__cat">Launch by '+L30.esc(x.p.display_name)+'</p><h2>Day '+t+': '+L30.esc(e.product_name)+'</h2>'+(e.image?'<img class="item__thumb" src="'+L30.esc(L30.img(e.image))+'" alt="'+L30.esc(e.product_name)+': '+L30.esc(e.pitch||"")+'" width="640" height="400" loading="lazy" style="object-fit:cover">':'<p>'+L30.esc(e.pitch||"")+'</p>')+'</div></a>';
         list.appendChild(li)})});
       var arr=Array.prototype.slice.call(items());
       arr.sort(function(a,b){return (b.dataset.day-a.dataset.day)||((a.dataset.who?1:0)-(b.dataset.who?1:0))||(a.dataset.who||"").localeCompare(b.dataset.who||"")});
