@@ -50,7 +50,7 @@
         '<path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>';
     },
     nav: function (cur) {
-      var items = [["home","/","Home"],["blog","/blog/","Blog"],["advent","/advent/","Advent calendar"],["community","/community/","Community"],["timeline","/timeline/","Timeline"],["account","/account/","My account"],["join","/register.html","Join"]];
+      var items = [["home","/","Home"],["blog","/blog/","Blog"],["advent","/advent/","Advent calendar"],["community","/community/","Community"],["products-launched","/products-launched/","Products launched"],["account","/account/","My account"],["join","/register.html","Join"]];
       var li = items.map(function (i) { return '<li><a class="site-nav__link" href="' + i[1] + '"' + (i[0] === cur ? ' aria-current="page"' : "") + ">" + i[2] + "</a></li>"; }).join("");
       var el = document.getElementById("nav");
       if (el) el.innerHTML = '<div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list">' + li + "</ul></nav></div>";
