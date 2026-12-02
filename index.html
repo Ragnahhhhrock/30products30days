@@ -415,7 +415,17 @@ gtag('config','G-FM1RLPT7RK');
   var thumbs=fetch('/blog/img/thumbs.json').then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(t){THUMBS=t});
   Promise.all([load(),fetch('/u/',{method:'HEAD'}).then(function(r){return r.ok}).catch(function(){return false}),thumbs]).then(function(r){
     var posts=r[0]||[],live=r[1];
-    if(!posts.length){empty.hidden=false;return}
+    if(!posts.length){empty.hidden=false;return [[],live]}
+    // /api/public/latest carries no image field, so look the product image up on each maker's entries.
+    var need={};posts.forEach(function(p){if(!p.image)need[p.username]=1});
+    return Promise.all(Object.keys(need).map(function(u){
+      return get('/api/public/u/'+encodeURIComponent(u)).then(function(d){
+        (d.entries||[]).forEach(function(e){posts.forEach(function(p){if(p.username===u&&p.day===e.day&&!p.image&&e.image)p.image=e.image})});
+      }).catch(function(){});
+    })).then(function(){return [posts,live]});
+  }).then(function(r){
+    var posts=r[0],live=r[1];
+    if(!posts.length)return;
     ul.innerHTML=posts.map(function(p,i){
       var t=(p.day<10?'0':'')+p.day, name=esc(p.product_name||'Untitled');
       var href=live?'/u/'+encodeURIComponent(p.username)+'/day-'+t+'/':'/calendar/?u='+encodeURIComponent(p.username);
