@@ -74,6 +74,11 @@ gtag('config','G-FM1RLPT7RK');
 
   <!-- dashboard -->
   <div id="dash" class="stack" hidden>
+    <div class="notice" id="badgeNotice" role="status" aria-live="polite" hidden><span id="badgeNoticeImgs" style="display:flex;gap:8px"></span><div style="flex:1 1 220px"><strong>Badge awarded!</strong><span id="badgeNoticeText"></span></div><button type="button" class="l30-btn" id="badgeNoticeOk">Nice</button></div>
+    <section class="panel" id="badgePanel" hidden>
+      <div class="panel__head">Your streak badges</div>
+      <div class="panel__body"><ul class="streaks__list" id="myBadges"></ul></div>
+    </section>
     <section class="panel">
       <div class="panel__head" id="dashHead">Your calendar</div>
       <div class="panel__body stack">
@@ -231,6 +236,18 @@ gtag('config','G-FM1RLPT7RK');
     var t = document.querySelector('input[name="ptype"]:checked');
     return { product_name: $("pn").value, pitch: $("pitch").value, product_url: $("purl").value, price: $("price").value, type: t ? t.value : "Digital", body: $("body").value, publish: publish };
   }
+  function showBadges(list, fresh) {
+    list = list || [];
+    $("badgePanel").hidden = !list.length;
+    $("myBadges").innerHTML = list.map(function (id) { var b = L30.BADGES.filter(function (x) { return x.id === id; })[0]; return b ? '<li class="streak"><img src="/brand/badges/' + id + '.svg" alt="" width="64" height="64"><span><strong>' + b.name + "</strong><small>" + b.desc + "</small></span></li>" : ""; }).join("");
+    if (fresh && fresh.length) {
+      var names = fresh.map(function (id) { var b = L30.BADGES.filter(function (x) { return x.id === id; })[0]; return b ? b.name + " (" + b.desc + ")" : ""; }).join(", ");
+      $("badgeNoticeImgs").innerHTML = L30.streakBadges(fresh, 56);
+      $("badgeNoticeText").textContent = " You earned " + names + ". It now shows on your profile and the community page.";
+      $("badgeNotice").hidden = false;
+    }
+  }
+  $("badgeNoticeOk").addEventListener("click", function () { $("badgeNotice").hidden = true; L30.api("/api/me/badges/seen", { method: "POST" }); });
   function save(publish) {
     var wasLive = !!(state.entries[state.day] && state.entries[state.day].status === "published");
     ["saveDraft", "unpublish", "publish"].forEach(function (id) { $(id).disabled = true; });
@@ -242,6 +259,10 @@ gtag('config','G-FM1RLPT7RK');
         : wasLive ? "Changes saved."
         : (r.data.reveals_today ? "Published. Your door is open." : "Saved. Your door opens on " + L30.dayDate(state.day).label + ".");
       L30.status($("entryMsg"), msg, "ok");
+      if (r.data.badges_awarded && r.data.badges_awarded.length) {
+        state.badgeIds = state.badgeIds || {}; r.data.badges_awarded.forEach(function (b) { state.badgeIds[b.id] = 1; });
+        showBadges(Object.keys(state.badgeIds), r.data.badges_awarded.map(function (b) { return b.id; }));
+      }
       if (window.track) track(publish ? (wasLive ? "entry_edit" : "entry_publish") : "entry_draft", { challenge_day: state.day });
       return true;
     });
@@ -266,6 +287,8 @@ gtag('config','G-FM1RLPT7RK');
       if (!r.ok) { $("loading").textContent = "Couldn't load your account. Refresh to try again."; $("loading").className = "status err"; return; }
       state.me = r.data.profile; state.today = r.data.today_day;
       state.entries = {}; r.data.entries.forEach(function (e) { state.entries[e.day] = e; });
+      state.badgeIds = {}; (r.data.badges || []).forEach(function (b) { state.badgeIds[b.id] = 1; });
+      showBadges(Object.keys(state.badgeIds), (r.data.badges || []).filter(function (b) { return !b.seen; }).map(function (b) { return b.id; }));
       if (!state.me.username) { $("lead").textContent = "Pick your name and calendar address to get started."; fillProfile(); return show("profilePanel"); }
       $("lead").textContent = "Publish one product post a day. Each one appears on your public blog.";
       $("dashHead").textContent = state.me.display_name;

@@ -36,6 +36,11 @@ gtag('config','G-FM1RLPT7RK');
 </div></div></header>
 <main class="wrap wrap--wide" style="padding-top:var(--space-5);padding-bottom:var(--space-6)">
   <ul class="people" id="people"><li class="nodata">Loading</li></ul>
+  <section class="legend" aria-labelledby="legendH">
+    <h2 id="legendH">Streak badges</h2>
+    <p>Post a launch every day to earn one. They show on your profile and here.</p>
+    <ul class="streaks__list" id="legend"></ul>
+  </section>
   <div class="actions"><a class="l30-btn l30-btn--primary" href="/account/">Sign in to publish</a></div>
 </main>
 <footer><div class="wrap"><img src="/brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><a href="/">Home</a><a href="/blog/">Blog</a><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span></div></footer>
@@ -44,13 +49,14 @@ gtag('config','G-FM1RLPT7RK');
 (function () {
   L30.nav("community");
   var ul = document.getElementById("people");
+  document.getElementById("legend").innerHTML = L30.BADGES.map(function (b) { return '<li class="streak"><img src="/brand/badges/' + b.id + '.svg" alt="" width="64" height="64"><span><strong>' + b.name + "</strong><small>" + b.desc + "</small></span></li>"; }).join("");
   L30.api("/api/public/participants").then(function (r) {
     if (!r.ok) { ul.innerHTML = '<li class="nodata">Couldn\'t load the community. Refresh to try again.</li>'; return; }
     var list = r.data.participants;
     if (!list.length) { ul.innerHTML = '<li class="nodata"><strong>Calendars appear here as participants set up their profiles.</strong> Day 1 is 28 November 2026.</li>'; return; }
     L30.publicPages().then(function (live) {
     ul.innerHTML = list.map(function (p) {
-      return '<li><a class="person' + (p.avatar ? " person--av" : "") + '" href="' + (live ? "/u/" + encodeURIComponent(p.username) + "/" : "/calendar/?u=" + encodeURIComponent(p.username)) + '">' + (p.avatar ? '<img class="avatar avatar--sm" src="' + L30.esc(L30.img(p.avatar)) + '" alt="" width="56" height="56">' : "") + "<div><h2>" + L30.esc(p.display_name) + "</h2><p>" + p.shipped + " of 30 shipped</p></div></a></li>";
+      return '<li><a class="person' + (p.avatar ? " person--av" : "") + '" href="' + (live ? "/u/" + encodeURIComponent(p.username) + "/" : "/calendar/?u=" + encodeURIComponent(p.username)) + '">' + (p.avatar ? '<img class="avatar avatar--sm" src="' + L30.esc(L30.img(p.avatar)) + '" alt="" width="56" height="56">' : "") + "<div><h2>" + L30.esc(p.display_name) + "</h2><p>" + p.shipped + " of 30 shipped</p>" + ((p.badges || []).length ? '<div class="mini-badges">' + L30.streakBadges(p.badges, 56) + "</div>" : "") + "</div></a></li>";
     }).join("");
     });
   });

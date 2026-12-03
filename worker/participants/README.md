@@ -14,6 +14,9 @@ Powers `/account/`, the public pages `/u/<username>/` (blog), `/u/<username>/adv
 ## Profile picture and links
 Participants can add a profile picture (PNG, JPG or WebP, 2 MB or less, stored in R2) and links to a personal site, X, Instagram and LinkedIn from `/account/`. Handles are turned into clean https links on save and only the matching site is accepted. They show in the hero of the public blog and advent pages (with `sameAs` in the page's JSON-LD) and the picture shows on the community list. **Existing database:** run `npx wrangler d1 execute 30p30d-participants --remote --file=migrations/001-profile-picture-and-links.sql` before deploying the Worker.
 
+## Streak badges
+Badges for 3, 10, 20 and 30 posts in consecutive days (art in `/brand/badges/`, rebuild with `python3 brand/badges/build.py`; logic in `badges.js`, shared with the MCP Worker). A streak counts published, visible posts whose date has arrived. A badge is awarded once, when a post is published (web, MCP `submit_launch`, or launch sync) or the next time the participant loads `/account/` (covers posts published ahead whose door has since opened). The participant is told in the publish response, in a banner on `/account/`, by email (best effort) and in the MCP result. Badges show on `/account/`, the public `/u/<username>/` hero and the community cards (`badges` in `/api/public/participants`). **Existing database:** run `npx wrangler d1 execute 30p30d-participants --remote --file=migrations/002-streak-badges.sql` before deploying both Workers.
+
 ## Notes
 - Only approved emails receive a link; the login response is identical for everyone else.
 - Link tokens are single use, expire in 15 minutes, and live in the URL fragment. Sessions last 30 days and are stored hashed.

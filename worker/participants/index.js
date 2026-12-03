@@ -18,6 +18,7 @@ const SOCIAL = {   // profile links: accept a handle or a link, store a clean ht
 const RESERVED = new Set(["admin", "api", "account", "calendar", "community", "blog", "advent", "register", "contact", "support", "help"]);
 
 import { handlePublic } from "./pages.js";
+import { earnedBadges, awardBadges, awardMessage, emailBadges, BADGES } from "./badges.js";
 
 const API_ORIGIN = "https://30p30d-participants.malgordonperth.workers.dev";   // serves /api/img for og:image
 const enc = new TextEncoder();
@@ -157,11 +158,11 @@ export default {
       if (request.method === "GET" && path === "/api/public/participants") {
         const td = todayDay();
         const rows = await env.DB.prepare(
-          `SELECT p.username, p.display_name, p.avatar_key, COUNT(e.id) AS shipped, MAX(e.day) AS latest_day
+          `SELECT p.username, p.display_name, p.avatar_key, COUNT(e.id) AS shipped, MAX(e.day) AS latest_day, GROUP_CONCAT(e.day) AS days
            FROM participants p LEFT JOIN entries e ON e.participant_id=p.id AND e.status='published' AND e.hidden=0 AND e.day<=?
            WHERE p.status='approved' AND p.username IS NOT NULL GROUP BY p.id ORDER BY shipped DESC, p.display_name`
         ).bind(td).all();
-        return json({ today_day: td, participants: rows.results.map(({ avatar_key, ...r }) => ({ ...r, avatar: imgUrl(avatar_key) })) }, 200, o);
+        return json({ today_day: td, participants: rows.results.map(({ avatar_key, days, ...r }) => ({ ...r, avatar: imgUrl(avatar_key), badges: earnedBadges(String(days || "").split(",")) })) }, 200, o);
       }
       if (request.method === "GET" && path === "/api/public/latest") {
         const td = todayDay();
@@ -180,7 +181,7 @@ export default {
         const p = await env.DB.prepare("SELECT id, username, display_name, bio, avatar_key, website, x_url, instagram_url, linkedin_url FROM participants WHERE username=? AND status='approved'").bind(m[1]).first();
         if (!p) return json({ error: "not_found" }, 404, o);
         const rows = await env.DB.prepare("SELECT * FROM entries WHERE participant_id=? AND status='published' AND hidden=0 AND day<=? ORDER BY day").bind(p.id, td).all();
-        return json({ today_day: td, profile: publicProfile(p), entries: rows.results.map(publicEntry) }, 200, o);
+        return json({ today_day: td, profile: publicProfile(p), badges: earnedBadges(rows.results.map((e) => e.day)), entries: rows.results.map(publicEntry) }, 200, o);
       }
 
       // ---------- login ----------
@@ -228,7 +229,15 @@ export default {
       }
       if (request.method === "GET" && path === "/api/me") {
         const rows = await env.DB.prepare("SELECT * FROM entries WHERE participant_id=? ORDER BY day").bind(me.id).all();
-        return json({ today_day: todayDay(), profile: profileOut(env, me), entries: rows.results.map(entryOut) }, 200, o);
+        const td = todayDay();
+        const fresh = await awardBadges(env, me.id, td);   // catches streaks completed when a pre-published door opened
+        if (fresh.length) await emailBadges(env, me, fresh);
+        const bs = await env.DB.prepare("SELECT badge, awarded_at, seen FROM badges WHERE participant_id=? ORDER BY awarded_at").bind(me.id).all();
+        return json({ today_day: td, profile: profileOut(env, me), badges: bs.results.map((b) => ({ id: b.badge, awarded_at: b.awarded_at, seen: !!b.seen })), entries: rows.results.map(entryOut) }, 200, o);
+      }
+      if (request.method === "POST" && path === "/api/me/badges/seen") {
+        await env.DB.prepare("UPDATE badges SET seen=1 WHERE participant_id=?").bind(me.id).run();
+        return json({ ok: true }, 200, o);
       }
       if (request.method === "PUT" && path === "/api/me") {
         const d = await readJson(request);
@@ -290,7 +299,9 @@ export default {
              price=excluded.price, type=excluded.type, body=excluded.body, status=excluded.status, updated_at=excluded.updated_at`
         ).bind(me.id, day, e.product_name, e.pitch, e.product_url, e.price, e.type, e.body, status, nowSec()).run();
         const row = await env.DB.prepare("SELECT * FROM entries WHERE participant_id=? AND day=?").bind(me.id, day).first();
-        return json({ ok: true, entry: entryOut(row), reveals_today: day <= todayDay() }, 200, o);
+        const fresh = status === "published" ? await awardBadges(env, me.id, todayDay()) : [];
+        if (fresh.length) await emailBadges(env, me, fresh);
+        return json({ ok: true, entry: entryOut(row), reveals_today: day <= todayDay(), badges_awarded: fresh, badge_message: awardMessage(fresh) }, 200, o);
       }
       m = path.match(/^\/api\/entry\/(\d{1,2})\/image$/);
       if (request.method === "POST" && m) {
@@ -394,5 +405,6 @@ async function syncEntry(request, env) {
      ON CONFLICT (participant_id, day) DO UPDATE SET product_name=excluded.product_name, pitch=excluded.pitch, product_url=excluded.product_url,
        price=excluded.price, type=excluded.type, body=excluded.body, status='published', updated_at=excluded.updated_at`
   ).bind(p.id, day, e.product_name, e.pitch, e.product_url, e.price, e.type, e.body, nowSec()).run();
-  return jr({ ok: true, username, day, reveals_on_day: day, today_day: todayDay() });
+  const fresh = await awardBadges(env, p.id, todayDay());
+  return jr({ ok: true, username, day, reveals_on_day: day, today_day: todayDay(), badges_awarded: fresh.map((b) => b.id) });
 }

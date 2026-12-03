@@ -4,6 +4,8 @@
 //   /sitemap-participants.xml  every public page above
 // Only published, visible entries whose date has arrived are ever rendered (same rule as the JSON API).
 
+import { BADGES, earnedBadges, badgeById } from "./badges.js";
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const pad = (n) => (n < 10 ? "0" : "") + n;
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -120,6 +122,9 @@ const linksHtml = (p, name) => {
   const l = profileLinks(p);
   return l.length ? `<ul class="links" aria-label="Links for ${esc(name)}">${l.map(([k, label]) => `<li><a class="l30-btn l30-btn--secondary" href="${esc(p[k])}" target="_blank" rel="me noopener nofollow ugc" aria-label="${esc(name)}'s ${label} (opens in a new tab)">${label}</a></li>`).join("")}</ul>` : "";
 };
+const badgesHtml = (ids, name) => ids.length
+  ? `<section class="streaks" aria-label="Streak badges earned by ${esc(name)}"><ul class="streaks__list">${ids.map((id) => { const b = badgeById(id); return `<li class="streak"><img src="/brand/badges/${id}.svg" alt="" width="64" height="64"><span><strong>${esc(b.name)}</strong><small>${esc(b.desc)}</small></span></li>`; }).join("")}</ul></section>`
+  : "";
 const imgAbs = (c, e) => (e.image_key ? `${c.api}/api/img/${e.image_key}` : null);
 
 function html(body, status, extra) {
@@ -184,7 +189,7 @@ ${shareBar(pageUrl, `Day ${t}: ${e.product_name} by ${name} #30products30days`, 
     }));
   }
 
-  const hero = (label, h1) => `<header class="hero hero--advent"><div class="wrap"><div class="who">${avatar ? `<img class="avatar" src="${esc(avatar)}" alt="${esc(name)}" width="96" height="96">` : ""}<div class="who__text"><p class="label">${label}</p><h1>${h1}</h1><p class="lead">${esc(bio)}</p></div></div>${linksHtml(p, name)}${progress(shipped)}</div></header>`;
+  const hero = (label, h1) => `<header class="hero hero--advent"><div class="wrap"><div class="who">${avatar ? `<img class="avatar" src="${esc(avatar)}" alt="${esc(name)}" width="96" height="96">` : ""}<div class="who__text"><p class="label">${label}</p><h1>${h1}</h1><p class="lead">${esc(bio)}</p></div></div>${linksHtml(p, name)}${badgesHtml(earnedBadges(entries.map((e) => e.day)), name)}${progress(shipped)}</div></header>`;
   const noindex = shipped === 0;   // thin pages stay out of search until the first post opens
 
   // blog index

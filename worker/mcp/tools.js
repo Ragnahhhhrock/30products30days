@@ -1,5 +1,7 @@
 // MCP tools for registrants' agents. Streamable HTTP, stateless JSON-RPC. Every call is scoped to the signed-in participant.
 
+import { awardBadges, awardMessage, emailBadges } from "../participants/badges.js";
+
 export const SITE = "https://30products30days.com";
 const API_ORIGIN = "https://30p30d-participants.malgordonperth.workers.dev";   // serves /api/img
 const START = Date.UTC(2026, 10, 28);            // Day 1 = 28 Nov 2026 (Perth calendar date)
@@ -369,7 +371,10 @@ async function callTool(name, a, env, me, spamOk) {
       const err = await writeEntry(env, me, day, merged, "published", spamOk);
       if (err) return err;
       const row = await getEntryRow(env, me, day);
-      return ok(launchOut(me, row, { result: day <= todayDay() ? "Submitted and live now." : `Submitted. It goes public when Day ${day} opens on ${dayDate(day)} (Perth time).` }));
+      const fresh = await awardBadges(env, me.id, todayDay());
+      if (fresh.length) await emailBadges(env, me, fresh);
+      const base = day <= todayDay() ? "Submitted and live now." : `Submitted. It goes public when Day ${day} opens on ${dayDate(day)} (Perth time).`;
+      return ok(launchOut(me, row, { result: fresh.length ? `${base} ${awardMessage(fresh)} Tell the registrant.` : base, badges_awarded: fresh.map((b) => b.id) }));
     }
     case "withdraw_launch": {
       const day = parseDay(a); if (!day) return fail("day must be 1 to 30.");
