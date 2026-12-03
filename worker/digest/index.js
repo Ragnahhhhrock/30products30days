@@ -1,0 +1,150 @@
+// Daily launch digest. At midnight Perth (cron 0 16 * * * UTC) it emails everyone who subscribed on the home page
+// (signups.role = 'digest') the launches from the day that just ended. Also serves the unsubscribe page.
+// Bindings: DB (D1 30p30d-signups), EMAIL (Email Service). Secrets: UNSUB_SECRET, DIGEST_ADMIN_TOKEN.
+
+const SITE = "https://30products30days.com";
+const API = "https://30p30d-participants.malgordonperth.workers.dev";
+const FROM = "30 Products 30 Days <contact@30products30days.com>";
+const START = Date.UTC(2026, 10, 28);   // Day 1 = 28 Nov 2026 (Perth calendar date)
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const EMAIL_RE = /^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/;
+
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => (n < 10 ? "0" : "") + n;
+const perthDate = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(now);   // YYYY-MM-DD
+const dayFor = (ymd) => { const [y, m, d] = ymd.split("-").map(Number); return Math.floor((Date.UTC(y, m - 1, d) - START) / 864e5) + 1; };
+export const yesterdayDay = (now = new Date()) => dayFor(perthDate(now)) - 1;
+const dayDate = (day) => { const d = new Date(START + (day - 1) * 864e5); return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+
+// ---------- unsubscribe tokens ----------
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+export async function sign(env, email) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(env.UNSUB_SECRET || "")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(email.toLowerCase()))).slice(0, 40);
+}
+function same(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+export const unsubUrl = async (env, email) => `${SITE}/digest/unsubscribe?e=${encodeURIComponent(email)}&t=${await sign(env, email)}`;
+
+// ---------- data ----------
+async function ensure(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS digest_unsub (email TEXT PRIMARY KEY, at TEXT NOT NULL)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS digest_log (day INTEGER PRIMARY KEY, sent_at TEXT NOT NULL, sent INTEGER NOT NULL, failed INTEGER NOT NULL)"),
+  ]);
+}
+const apiGet = (path) => fetch(API + path, { headers: { Origin: SITE } }).then((r) => { if (!r.ok) throw new Error(path + " " + r.status); return r.json(); });
+
+export async function launchesFor(day, fetcher = apiGet) {
+  const d = await fetcher("/api/public/participants");
+  const people = (d.participants || []).filter((p) => p.shipped > 0);
+  const tags = await fetch(SITE + "/data/launch-tags.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const lists = await Promise.all(people.map((p) => fetcher("/api/public/u/" + encodeURIComponent(p.username)).then((u) =>
+    (u.entries || []).filter((e) => e.day === day).map((e) => ({ ...e, username: p.username, by: p.display_name || p.username, tags: tags[p.username + "/" + e.day] || [] }))).catch(() => [])));
+  return [].concat(...lists).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
+}
+
+async function subscribers(env) {
+  await ensure(env);
+  const r = await env.DB.prepare("SELECT s.email, s.name FROM signups s WHERE s.role = 'digest' AND s.email NOT IN (SELECT email FROM digest_unsub)").all();
+  return (r.results || []).filter((x) => EMAIL_RE.test(x.email));
+}
+
+// ---------- email ----------
+const postUrl = (e) => `${SITE}/u/${encodeURIComponent(e.username)}/day-${pad(e.day)}/`;
+export function subjectFor(day, n) { return `Day ${pad(day)}: ${n} launch${n === 1 ? "" : "es"} from yesterday`; }
+
+export function renderEmail(day, launches, unsub) {
+  const when = dayDate(day);
+  const rows = launches.map((e) => {
+    const meta = [e.by ? "by " + e.by : "", e.price || "", (e.tags || []).join(" · ")].filter(Boolean).join("  ·  ");
+    return `<tr><td style="padding:0 0 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:3px solid #0F1B3D;border-radius:20px"><tr><td style="padding:16px 20px">` +
+      `<a href="${esc(postUrl(e))}" style="font:800 20px/1.2 'Arial Black',Arial,sans-serif;color:#0F1B3D;text-decoration:underline">${esc(e.product_name || "Untitled")}</a>` +
+      `<p style="margin:8px 0 0;font:400 16px/1.5 Arial,sans-serif;color:#33415F">${esc(e.pitch || "")}</p>` +
+      `<p style="margin:8px 0 0;font:700 13px/1.4 Arial,sans-serif;color:#0F1B3D">${esc(meta)}</p>` +
+      `</td></tr></table></td></tr>`;
+  }).join("");
+  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:0;background:#F2F5FA"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F5FA"><tr><td align="center" style="padding:24px 12px">` +
+    `<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px">` +
+    `<tr><td style="padding:0 0 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFD21F;border:3px solid #0F1B3D;border-radius:28px"><tr><td style="padding:24px">` +
+    `<p style="margin:0 0 8px;font:700 13px/1.3 Arial,sans-serif;letter-spacing:2px;color:#0F1B3D">DAY ${pad(day)} · ${esc(when.toUpperCase())}</p>` +
+    `<h1 style="margin:0;font:800 32px/1.1 'Arial Black',Arial,sans-serif;color:#0F1B3D">Yesterday’s launches</h1>` +
+    `<p style="margin:8px 0 0;font:400 16px/1.5 Arial,sans-serif;color:#0F1B3D">${launches.length} new product${launches.length === 1 ? "" : "s"} from the 30 Products 30 Days challenge.</p>` +
+    `</td></tr></table></td></tr>${rows}` +
+    `<tr><td style="padding:8px 4px 0"><a href="${SITE}/" style="display:inline-block;padding:12px 28px;background:#4B5BFF;color:#FFFFFF;border:3px solid #0F1B3D;border-radius:999px;font:700 15px/1 Arial,sans-serif;text-decoration:none">See every launch</a></td></tr>` +
+    `<tr><td style="padding:24px 4px 0;font:400 13px/1.5 Arial,sans-serif;color:#33415F">You get this because you subscribed on 30products30days.com. <a href="${esc(unsub)}" style="color:#3A49E6">Unsubscribe</a>.</td></tr>` +
+    `</table></td></tr></table></body></html>`;
+  const text = [`Day ${pad(day)} · ${when}`, "Yesterday's launches", ""]
+    .concat(launches.map((e) => `${e.product_name || "Untitled"} (${e.by || e.username}${e.price ? ", " + e.price : ""})\n${e.pitch || ""}\n${postUrl(e)}\n`))
+    .concat([`See every launch: ${SITE}/`, "", `Unsubscribe: ${unsub}`]).join("\n");
+  return { html, text };
+}
+
+async function sendOne(env, to, day, launches) {
+  const unsub = await unsubUrl(env, to);
+  const { html, text } = renderEmail(day, launches, unsub);
+  const msg = { to, from: FROM, subject: subjectFor(day, launches.length), text, html };
+  try { await env.EMAIL.send({ ...msg, headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }); }
+  catch (e) { await env.EMAIL.send(msg); }   // retry without headers in case the binding rejects them
+}
+
+export async function runDigest(env, day, { force = false, only = null, fetcher } = {}) {
+  await ensure(env);
+  if (day < 1 || day > 30) return { skipped: "outside the challenge" };
+  if (!only && !force && await env.DB.prepare("SELECT 1 FROM digest_log WHERE day=?").bind(day).first()) return { skipped: "already sent" };
+  const launches = await launchesFor(day, fetcher);
+  if (!launches.length) return { skipped: "no launches" };
+  const list = only ? [{ email: only }] : await subscribers(env);
+  let sent = 0, failed = 0;
+  for (let i = 0; i < list.length; i += 10) {
+    await Promise.all(list.slice(i, i + 10).map((s) => sendOne(env, s.email, day, launches).then(() => { sent++; }, () => { failed++; })));
+  }
+  if (!only) await env.DB.prepare("INSERT OR REPLACE INTO digest_log (day, sent_at, sent, failed) VALUES (?,?,?,?)").bind(day, new Date().toISOString(), sent, failed).run();
+  return { day, launches: launches.length, subscribers: list.length, sent, failed };
+}
+
+// ---------- unsubscribe pages ----------
+const page = (title, body, status = 200) => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>` +
+  `<style>@font-face{font-family:"Bricolage Grotesque";font-weight:800;src:url(/design-system/fonts/BricolageGrotesque-ExtraBold.ttf)}body{margin:0;background:#F2F5FA;color:#0F1B3D;font:400 17px/1.55 "DM Sans",Arial,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px}` +
+  `main{max-width:480px;background:#FFFFFF;border:3px solid #0F1B3D;border-radius:28px;box-shadow:8px 8px 0 0 #0F1B3D;padding:32px}h1{margin:0 0 12px;font:800 32px/1.1 "Bricolage Grotesque","Arial Black",Arial,sans-serif;letter-spacing:-1px}p{margin:0 0 16px}` +
+  `button,a.b{display:inline-flex;align-items:center;min-height:44px;padding:12px 28px;background:#4B5BFF;color:#FFFFFF;border:3px solid #0F1B3D;border-radius:999px;box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1 "DM Sans",Arial,sans-serif;text-decoration:none;cursor:pointer}</style></head><body><main>${body}</main></body></html>`,
+  { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+
+async function unsubscribe(request, env, url) {
+  let email = url.searchParams.get("e") || "", token = url.searchParams.get("t") || "";
+  if (request.method === "POST") { try { const f = await request.formData(); email = String(f.get("e") || email); token = String(f.get("t") || token); } catch (e) {} }
+  email = email.trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || !same(await sign(env, email), token)) return page("Link not valid", `<h1>That link didn’t work</h1><p>The unsubscribe link looks incomplete. Use the link from the latest digest email.</p><a class="b" href="${SITE}/">Back to the site</a>`, 400);
+  if (request.method === "POST") {
+    await ensure(env);
+    await env.DB.prepare("INSERT OR REPLACE INTO digest_unsub (email, at) VALUES (?,?)").bind(email, new Date().toISOString()).run();
+    return page("Unsubscribed", `<h1>You’re unsubscribed</h1><p>No more daily digest emails to ${esc(email)}.</p><a class="b" href="${SITE}/">Back to the site</a>`);
+  }
+  return page("Unsubscribe", `<h1>Stop the daily digest?</h1><p>This stops the midnight launch digest going to ${esc(email)}.</p><form method="post" action="/digest/unsubscribe"><input type="hidden" name="e" value="${esc(email)}"><input type="hidden" name="t" value="${esc(token)}"><button type="submit">Unsubscribe</button></form>`);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/digest/unsubscribe" && (request.method === "GET" || request.method === "POST")) return unsubscribe(request, env, url);
+    if (url.pathname.startsWith("/digest/admin/")) {
+      const ok = env.DIGEST_ADMIN_TOKEN && same(request.headers.get("Authorization") || "", "Bearer " + env.DIGEST_ADMIN_TOKEN);
+      if (!ok) return new Response("Forbidden", { status: 403 });
+      const day = parseInt(url.searchParams.get("day"), 10) || yesterdayDay();
+      if (url.pathname === "/digest/admin/preview") {
+        const launches = await launchesFor(day);
+        return new Response(renderEmail(day, launches, SITE + "/digest/unsubscribe?e=preview&t=preview").html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+      }
+      if (url.pathname === "/digest/admin/test" && request.method === "POST") {   // sends one copy to ?to=
+        const to = (url.searchParams.get("to") || "").toLowerCase();
+        if (!EMAIL_RE.test(to)) return new Response("Add ?to=address", { status: 400 });
+        return Response.json(await runDigest(env, day, { only: to }));
+      }
+      if (url.pathname === "/digest/admin/run" && request.method === "POST") return Response.json(await runDigest(env, day, { force: url.searchParams.get("force") === "1" }));
+    }
+    return new Response("Not found", { status: 404 });
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runDigest(env, yesterdayDay(new Date(event.scheduledTime))).then((r) => console.log("digest", JSON.stringify(r))));
+  },
+};

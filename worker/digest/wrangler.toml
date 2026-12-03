@@ -1,0 +1,27 @@
+name = "30p30d-digest"
+main = "index.js"
+compatibility_date = "2026-11-01"
+
+# Midnight Perth (UTC+8) is 16:00 UTC. Sends yesterday's launches to everyone who subscribed on the home page.
+[triggers]
+crons = ["0 16 * * *"]
+
+# Unsubscribe pages are served from the main domain (needs the domain proxied through Cloudflare).
+routes = [
+  { pattern = "30products30days.com/digest/*", zone_name = "30products30days.com" },
+  { pattern = "www.30products30days.com/digest/*", zone_name = "30products30days.com" },
+]
+workers_dev = true
+
+# Cloudflare Email Service sending binding, same as the participants Worker (domain already onboarded for sending).
+send_email = [{ name = "EMAIL" }]
+
+# Subscribers are the rows of the signups table with role 'digest' (written by the home page card via the 30p30d-signup Worker).
+[[d1_databases]]
+binding = "DB"
+database_name = "30p30d-signups"
+database_id = "2a9d95ee-f838-4480-b912-b4d88092f023"
+
+# Secrets: UNSUB_SECRET (signs unsubscribe links, any long random string) and DIGEST_ADMIN_TOKEN (guards the preview and test routes).
+#   npx wrangler secret put UNSUB_SECRET
+#   npx wrangler secret put DIGEST_ADMIN_TOKEN
