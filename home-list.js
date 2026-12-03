@@ -70,6 +70,46 @@
       '<div class="launch__meta"><span class="label">Day ' + t + '</span>' + (e.price ? '<b>' + esc(e.price) + '</b>' : '') + '</div>' +
       '</article></li>';
   }
+  // Daily digest signup card: sits between the 2nd and 3rd launch and is built like a launch card.
+  var SIGNUP = 'https://30p30d-signup.malgordonperth.workers.dev';
+  function digestCard() {
+    return '<li><article class="launch launch--digest">' +
+      '<div class="launch__icon"><img src="/launch-icons/digest.svg" alt="" width="104" height="104" loading="lazy"></div>' +
+      '<div class="launch__main"><h3 class="launch__title">Get the daily launch digest</h3>' +
+      '<p class="launch__pitch digest__status" id="digest-status" role="status" aria-live="polite">Every launch from the last day, in your inbox each midnight. Free, unsubscribe any time.</p>' +
+      '<form class="digest__form" id="digest-form" novalidate>' +
+      '<label class="sr-only" for="digest-name">Your name</label><input class="digest__in" id="digest-name" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="100" required>' +
+      '<label class="sr-only" for="digest-email">Email address</label><input class="digest__in" id="digest-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="200" required>' +
+      '<div class="hp" aria-hidden="true"><label>Leave blank <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>' +
+      '<button class="l30-btn l30-btn--primary" type="submit" id="digest-go">Subscribe</button></form></div>' +
+      '<div class="launch__meta"><span class="label">Midnight Perth</span><b>Free</b></div>' +
+      '</article></li>';
+  }
+  function bindDigest() {
+    var form = document.getElementById('digest-form');
+    if (!form) return;
+    var status = document.getElementById('digest-status'), go = document.getElementById('digest-go');
+    var original = status.textContent;
+    function say(t, cls) { status.textContent = t; status.className = 'launch__pitch digest__status' + (cls ? ' ' + cls : ''); }
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var f = new FormData(form);
+      if (f.get('_gotcha')) return;
+      var name = String(f.get('name') || '').trim(), email = String(f.get('email') || '').trim();
+      if (!name) return say('Add your name.', 'err');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Add a valid email address.', 'err');
+      go.disabled = true; go.textContent = 'Sending';
+      fetch(SIGNUP, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ name: name, email: email, role: 'digest', consent: true, notes: 'Daily launch digest subscription', submittedAt: new Date().toISOString() }) })
+        .then(function (r) { if (!r.ok) throw 0; })
+        .then(function () {
+          if (window.track) track('sign_up', { method: 'digest' });
+          form.reset(); say('You’re in. Your first digest arrives at midnight.', '');
+        })
+        .catch(function () { say('That didn’t send. Try again in a moment.', 'err'); })
+        .then(function () { go.disabled = false; go.textContent = 'Subscribe'; });
+    });
+  }
   function setProgress(done) {
     var d = Math.min(done, 30);
     document.getElementById('plabel').textContent = d + ' OF 30 SHIPPED';
@@ -100,10 +140,15 @@
     all.sort(function (a, b) { return (b.day - a.day) || ((b.updated_at || 0) - (a.updated_at || 0)); });
     var days = {}, order = [];
     all.forEach(function (e) { if (!days[e.day]) { days[e.day] = []; order.push(e.day); } days[e.day].push(e); });
+    var n = 0, total = all.length;
     box.innerHTML = order.map(function (day) {
       return '<div class="launches__day"><h2>' + esc(dayLabel(day, today)) + '</h2><ul>' +
-        days[day].map(function (e) { return card(e, live, icons, assigned); }).join('') + '</ul></div>';
+        days[day].map(function (e) {
+          n++;
+          return card(e, live, icons, assigned) + ((n === 2 || (total < 2 && n === total)) ? digestCard() : '');
+        }).join('') + '</ul></div>';
     }).join('');
+    bindDigest();
     setProgress(order.length);
   }).catch(fail);
 })();
