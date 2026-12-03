@@ -83,7 +83,7 @@ gtag('config','G-FM1RLPT7RK');
 <meta name="twitter:image" content="${esc(image)}">
 <link rel="stylesheet" href="/design-system/components/bundle.css">
 <link rel="stylesheet" href="/site-nav.css">
-<link rel="stylesheet" href="/participants/p.css">
+<link rel="stylesheet" href="/participants/p.css?v=20261203b">
 ${o.ld ? `<script type="application/ld+json">${ld(o.ld)}</script>` : ""}
 </head>
 <body>
