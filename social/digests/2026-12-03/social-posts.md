@@ -1,40 +1,39 @@
 # Social posts: Day 06 of 30 (Thu 3 Dec 2026)
 
-Drafts only. Nothing here has been posted. Bubble Bauble's per-launch posts, if any, are handled by the existing Buffer automation (see social/posted.json); this digest is additive.
+Drafts only. Nothing here has been posted. Two launches today. Per-launch posts, if any, are handled by the existing Buffer automation (see social/posted.json); this digest is additive.
 
 ## Instagram caption (square card, story card)
 ```
-Day 06 of 30: Bubble Bauble.
-A festive bubble shooter puzzle game for your phone browser. Match baubles, pop them, keep them off the mantel.
-Free. Read the launch post: 30products30days.com/u/malgordon/day-06/
-6 of 30 shipped.
+Day 06 of 30: 2 products launched today.
+• Bubble Bauble, by Malcolm Gordon. Free. 30products30days.com/u/malgordon/day-06/
+• The Fan Plan, by The Gentleman Technologist. Free. 30products30days.com/u/marcush/day-06/
+Everyone taking part: 30products30days.com/community/
 #30products30days
 ```
 
 ## Facebook caption
 ```
-Day 06 of 30: Bubble Bauble.
-A festive bubble shooter puzzle game for your phone browser. Match baubles, pop them, keep them off the mantel.
-Free. Read the launch post: https://30products30days.com/u/malgordon/day-06/
-6 of 30 shipped.
+Day 06 of 30: 2 products launched today.
+• Bubble Bauble, by Malcolm Gordon. Free. https://30products30days.com/u/malgordon/day-06/
+• The Fan Plan, by The Gentleman Technologist. Free. https://30products30days.com/u/marcush/day-06/
+Everyone taking part: https://30products30days.com/community/
 #30products30days
 ```
 
 ## X (@30days30prods)
 ```
-Day 06 of 30: Bubble Bauble. A festive bubble shooter puzzle game for your phone browser. Free. https://30products30days.com/u/malgordon/day-06/ #30products30days @30days30prods
+Day 06 of 30: 2 launches today. Bubble Bauble, a festive bubble shooter for your phone. The Fan Plan, a private runway planner for Australian households. Both free. https://30products30days.com/community/ #30products30days @30days30prods
 ```
 
 ## LinkedIn
 ```
-Day 06 of 30: Bubble Bauble launched today.
+Day 06 of 30 in the 30 Products 30 Days challenge: two products launched today.
 
-It is a free Christmas bubble shooter for anyone who wants a quick, festive puzzle on their phone. Drag to aim, match three or more baubles to pop them, and keep them from crossing the mantel. There are two elf helpers, a cheerful soundtrack and a global high score table.
+Bubble Bauble, by Malcolm Gordon: a free Christmas bubble shooter for your phone browser. Match baubles, pop them, keep them off the mantel.
+https://30products30days.com/u/malgordon/day-06/
 
-Play free in your browser: https://bubblebauble.com/
-Launch post: https://30products30days.com/u/malgordon/day-06/
-
-6 of 30 shipped in the 30 Products 30 Days challenge.
+The Fan Plan, by The Gentleman Technologist: a free, private runway planner for Australian households that shows how long your cash would last if you lost your job.
+https://30products30days.com/u/marcush/day-06/
 
 #30products30days
 ```
@@ -44,5 +43,5 @@ Launch post: https://30products30days.com/u/malgordon/day-06/
 - `story-card-1080x1920.png` (Instagram story, Facebook story)
 
 ## Alt text
-- Daily card: Product card for Day 06 of 30: Bubble Bauble, a digital product, free. It shows the product thumbnail of white, yellow and pink baubles on a blue tile. Progress bar showing 6 of 30 shipped.
-- Story card: Story card on a yellow background for Day 06 of 30: Bubble Bauble, a free digital product, with its bauble thumbnail. Progress bar showing 6 of 30 shipped, and the address 30products30days.com below.
+- Daily card: Card for Day 06 of 30 listing 2 products launched today: Bubble Bauble by Malcolm Gordon, free, and The Fan Plan by The Gentleman Technologist, free.
+- Story card: Story card for Day 06 of 30 listing 2 products launched today: Bubble Bauble by Malcolm Gordon and The Fan Plan by The Gentleman Technologist, both free, with the address 30products30days.com below.

@@ -1,20 +1,30 @@
-# Day 06 of 30: Bubble Bauble launched today
+# Day 06 of 30: Bubble Bauble and The Fan Plan launched today
 
-**To:** malgordonperth@gmail.com
-**Subject:** Day 06 of 30: Bubble Bauble launched today
+**Subject:** Day 06 of 30: Bubble Bauble and The Fan Plan launched today
 
-Day 06 of 30 is live: one launch today, **Bubble Bauble**. That makes 6 of 30 shipped.
+Delivered by the digest Worker (`worker/digest`), not by Gmail. This file is the reference copy.
+
+Day 06 of 30 is live: two launches today, **Bubble Bauble** and **The Fan Plan**. That makes 6 days shipped.
 
 ## Bubble Bauble
 
 A festive bubble shooter puzzle game for your phone browser.
 
+- Maker: Malcolm Gordon
 - Price: Free
 - Product: https://bubblebauble.com/
 - Launch post: https://30products30days.com/u/malgordon/day-06/
-- Progress: Day 06 of 30, 6 of 30 shipped
+- Progress: Day 06 of 30
 
-Drag to aim, release to fire, and match three or more baubles to pop them before they cross the mantel. Drop floating baubles for a bonus, swap baubles from the sack, and chase the global high score table. Free to play in your browser, no download needed.
+## The Fan Plan
+
+If it hits the fan tomorrow, how long would you last? A calm, private runway planner for Australian households.
+
+- Maker: The Gentleman Technologist
+- Price: Free
+- Product: https://fanplan.marcusholmes.me/
+- Launch post: https://30products30days.com/u/marcush/day-06/
+- Progress: Day 06 of 30
 
 ## Next
 
