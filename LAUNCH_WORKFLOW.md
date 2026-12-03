@@ -23,6 +23,11 @@ Follow "Advent calendar entries" in `CLAUDE.md`:
 ### Community launches in the advent calendar (automatic, midnight)
 The advent calendar has one door per day, and each door holds every launch made that day: the organiser's and every community member's, each with its image linked to the product's own URL, the maker's name and a "Read the post" link. `.github/workflows/advent-daily.yml` runs `python3 advent/build_advent.py` at 00:05 Perth (16:05 UTC) every day, pulls the participants API, saves launch images to `advent/thumbs/launches/`, rewrites the doors and the hero counter in `advent/index.html`, and commits only when something changed. Do not hand-edit the doors; edit the script. It can also be run by hand (Actions, "Advent calendar daily compile").
 
+## 2b. Home page listing: icon and category tags
+The home page lists every launch (organiser and community) newest first: icon, title, description, category tags.
+- Icon: add a square 160x160 SVG to `launch-icons/day-NN.svg` (design-system colours, 5px Midnight outlines, one simple glyph, no screenshots) and map it in `data/launch-icons.json` as `"username/day"`. Launches with no entry get an initials tile automatically.
+- Tags: assign 2 or 3 from `data/launch-tag-list.json` in `data/launch-tags.json` as `"username/day"`. Community launches with no entry get automatic tags from `home-list.js`; correct them by adding an entry.
+
 ## 3-5a. Social posts: daily digest (replaces per-push posting from 2 Dec 2026)
 Social posting no longer fires when a blog post is pushed. `.github/workflows/social-digest.yml` runs on a schedule (Perth time):
 - **00:00:** review every launch on the site from the previous day (blog post plus every participant's launch), build ONE combined image using each product's thumbnail (square for Instagram and Facebook, landscape for LinkedIn, 9:16 for the stories) and the captions (`python3 social/digest.py --render`; output `social/out/digest-YYYY-MM-DD.*`).
@@ -77,6 +82,7 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 ## Checklist
 - [ ] Challenge badge on the product page
 - [ ] Blog post built, no placeholders
+- [ ] Home page icon and category tags added (step 2b)
 - [ ] Product screenshot + thumbnail made (`image`, `thumb`) and the thumbnail shows in the blog list
 - [ ] Advent thumbnail + link + `data-post="1"`
 - [ ] Social workflow run succeeded (Instagram, Facebook, LinkedIn, Instagram story, Facebook story)

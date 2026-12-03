@@ -160,362 +160,69 @@ gtag('config','G-FM1RLPT7RK');
   footer{margin-top:var(--space-6);padding:var(--space-5) 0;border-top:var(--border-w) solid var(--outline);color:var(--ink-muted);font-size:14px}
   footer .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3)}
   footer .wrap>img{width:32px;height:32px}
+
+  /* Launch list (home) */
+  .home-hero{background:var(--brand-launch);color:#0F1B3D;border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-lg);padding:var(--space-5);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-4) var(--space-5);margin:var(--space-5) 0}
+  .home-hero__text{flex:1 1 420px;min-width:0}
+  .home-hero h1{margin:0 0 var(--space-2);font:800 56px/1 var(--font-display);letter-spacing:-2px}
+  .home-hero .lead{margin:0;max-width:none}
+  .home-hero .l30-progress{flex:0 1 360px;width:100%}
+  .launches{display:flex;flex-direction:column;gap:var(--space-5);padding-bottom:var(--space-6)}
+  .launches__day{display:flex;flex-direction:column;gap:var(--space-3)}
+  .launches__day h2{margin:0;font:700 13px/1.3 var(--font-body);letter-spacing:2px;text-transform:uppercase;color:var(--ink-muted)}
+  .launches ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-4)}
+  .launch{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4);padding:var(--space-3) 20px;background:var(--surface-card);color:var(--ink);border:var(--border-w) solid var(--outline);border-radius:var(--radius-md);box-shadow:var(--shadow-hard-sm)}
+  .launch__icon{flex:none;width:104px;height:104px;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md);box-shadow:var(--shadow-hard-sm);overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--brand-launch)}
+  .launch__icon img{display:block;width:100%;height:100%}
+  .launch__icon--tile{font:800 40px/1 var(--font-display);letter-spacing:-1px;color:#0F1B3D}
+  .launch__main{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}
+  .launch__title{margin:0;font:800 22px/1.15 var(--font-display);letter-spacing:-.5px}
+  .launch__title a{color:var(--ink);text-decoration:none}
+  .launch__title a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--brand-orbit)}
+  .launch__title a:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px;border-radius:4px}
+  .launch__pitch{margin:0;font-size:16px;line-height:1.5;color:var(--ink-muted)}
+  .launch__tags{display:flex;flex-direction:row!important;flex-wrap:wrap;gap:var(--space-2)!important;margin-top:4px!important}
+  .cat{display:inline-flex;align-items:center;min-height:28px;padding:4px 14px;font:700 12px/1 var(--font-body);border:2px solid var(--outline);border-radius:var(--radius-pill);background:var(--surface-card);color:var(--ink)}
+  .launch__by{display:flex;align-items:center;gap:var(--space-2);margin:0;font-size:14px;font-weight:700;color:var(--ink-muted)}
+  .launch__av{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid var(--outline);background:#FFFFFF}
+  .launch__meta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .launch__meta .label{margin:0;color:var(--ink-muted)}
+  .launch__meta b{font:800 22px/1 var(--font-display)}
+  @media (max-width:640px){
+    .home-hero{padding:var(--space-4);box-shadow:6px 6px 0 0 #0F1B3D}
+    .home-hero h1{font-size:40px;letter-spacing:-1.5px}
+    .home-hero .lead{font-size:16px}
+    .launch{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px 16px;align-items:start}
+    .launch__icon{width:72px;height:72px;border-radius:var(--radius-sm);box-shadow:3px 3px 0 0 #0F1B3D}.launch__icon--tile{font-size:28px}
+    .launch__main{grid-column:1 / -1;order:3}
+    .launch__meta{align-items:flex-start;order:2}
+  }
 </style>
 <link rel="stylesheet" href="/site-nav.css">
 </head>
+
 <body>
-<header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/" aria-current="page">Home</a></li><li><a class="site-nav__link" href="/blog/">Blog</a></li><li><a class="site-nav__link" href="/advent/">Advent calendar</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/products-launched/">Products launched</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li><a class="site-nav__link" href="/#about">About</a></li><li><a class="site-nav__link" href="/follow/">Follow</a></li><li><a class="site-nav__link" href="/register.html">Join</a></li><li><a class="site-nav__link" href="/#cf">Contact</a></li></ul></nav></div></header>
-<header class="hero">
-  <div class="wrap">
-    <div class="hero__text">
-      <span class="l30-tag l30-tag--building">Starts 28 November 2026</span>
-      <h1>30 products.<br><mark>30 days.</mark></h1>
-      <p class="lead">One new product, every day, for a month. Digital, physical or service, built in the open and shipped fast.</p>
-      <div class="count" id="count" aria-live="polite">
-        <div><b id="d">--</b><small>days</small></div>
-        <div><b id="h">--</b><small>hours</small></div>
-        <div><b id="m">--</b><small>mins</small></div>
-        <div><b id="s">--</b><small>secs</small></div>
-      </div>
-      <div class="progress" id="progress" aria-live="polite">
-        <div class="progress__day"><small>Day</small><b id="pday">--</b><small>of 30</small></div>
-        <div><b id="pleft">--</b><small>days remaining</small></div>
-        <a class="progress__tally" href="/products-launched/" aria-label="Products launched so far, updated live. View all products launched"><b id="plaunched"><!--launched-->5<!--/launched--></b><small>products launched &middot; live</small><span class="progress__more">View them all &rarr;</span></a>
-      </div>
-      <div class="note" id="note">until day 1 (Perth time)</div>
+<header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/" aria-current="page">Home</a></li><li><a class="site-nav__link" href="/blog/">Blog</a></li><li><a class="site-nav__link" href="/advent/">Advent calendar</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/products-launched/">Products launched</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li><a class="site-nav__link" href="/about/">About</a></li><li><a class="site-nav__link" href="/follow/">Follow</a></li><li><a class="site-nav__link" href="/register.html">Join</a></li><li><a class="site-nav__link" href="/contact/">Contact</a></li></ul></nav></div></header>
+<main class="wrap wrap--wide" style="max-width:1100px">
+  <header class="home-hero">
+    <div class="home-hero__text">
+      <h1>Made today, live tonight.</h1>
+      <p class="lead">Every launch from everyone in the challenge, newest first. One product a day, for 30 days.</p>
     </div>
-    <img class="hero__badge" src="brand/logos/launch-badge.svg" alt="" width="200" height="200">
-  </div>
-</header>
-
-<main class="wrap">
-
-  <section class="community-feed" id="community-feed" aria-labelledby="feed-h">
-    <p class="label">Community</p>
-    <h2 id="feed-h">Latest products from the community</h2>
-    <ul class="feed" id="feed"></ul>
-    <p class="muted" id="feed-empty" hidden>No community posts yet. The first ones land today.</p>
-    <div class="feed__more"><a class="l30-btn l30-btn--secondary" href="/community/">See everyone</a><a class="l30-btn l30-btn--secondary" href="/register.html">Join the challenge</a></div>
-  </section>
-
-  <section class="watch">
-    <p class="label">The idea in 18 seconds</p>
-    <h2>How it works</h2>
-    <div class="panel video-panel">
-      <video id="explainer" muted loop playsinline autoplay preload="metadata" poster="/media/promo-explainer-poster.png" aria-label="30 products in 30 days. One product a day, digital, physical or a service. Each launch gets its own blog post. Starts Saturday 28 November 2026.">
-        <source src="/media/promo-explainer.mp4" type="video/mp4">
-        <p>Your browser can't play this video. <a href="/media/promo-explainer.mp4">Download the explainer (MP4)</a>.</p>
-      </video>
+    <div class="l30-progress" id="progress">
+      <div class="l30-progress__label" id="plabel">-- OF 30 SHIPPED</div>
+      <div class="l30-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-labelledby="plabel" id="ptrack"><div class="l30-progress__fill" id="pfill" style="width:0"></div></div>
     </div>
-  </section>
-  <script>
-  (function(){var v=document.getElementById('explainer');if(v&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();v.controls=true;}})();
-  </script>
+  </header>
 
-  <section>
-    <p class="label">What counts</p>
-    <h2>The challenge</h2>
-    <div class="grid">
-      <article class="panel"><div class="panel__head panel__head--pink">Digital</div><div class="panel__body"><p>Apps, tools, templates, games, sites.</p></div></article>
-      <article class="panel"><div class="panel__head panel__head--yellow">Physical</div><div class="panel__body"><p>Things you can hold, made and sent out.</p></div></article>
-      <article class="panel"><div class="panel__head panel__head--blue">Service</div><div class="panel__body"><p>Something useful done for someone, packaged up.</p></div></article>
-    </div>
-    <p>Each day produces one finished product that someone can use. Every launch will be posted here as the 30 days unfold.</p>
-  </section>
-
-  <section>
-    <p class="label">Day by day</p>
-    <h2>Follow along</h2>
-    <p>Every launch is posted daily on X, Instagram and Facebook. Want to join in with your own 30 days? Sign up below.</p>
-    <p class="social-links">
-      <a class="l30-btn l30-btn--secondary" href="blog/">Blog</a>
-      <a class="l30-btn l30-btn--secondary" href="advent/">Advent calendar</a>
-      <a class="l30-btn l30-btn--secondary" href="https://x.com/30days30prods" rel="me noopener">X</a>
-      <a class="l30-btn l30-btn--secondary" href="https://www.instagram.com/30products30days" rel="me noopener">Instagram</a>
-      <a class="l30-btn l30-btn--secondary" href="https://www.facebook.com/30products30days" rel="me noopener">Facebook</a>
-    </p>
-  </section>
-
-  <section id="about">
-    <p class="label">The story</p>
-    <h2>About</h2>
-    <div class="panel">
-      <div class="panel__body">
-        <h3>How the challenge came about</h3>
-        <p>I keep a long list of product ideas, and most of them stay on the list. Planning and polishing can feel productive, but only shipping tells you whether an idea works. 30 Products 30 Days is a way to force the issue: one finished product a day for a month, built in the open, starting 28 November 2026.</p>
-        <p>The rules are simple. Each day produces one product that someone can use, whether digital, physical or a service. Small and finished beats big and perfect. If you want to run your own 30 days, you are welcome to join in.</p>
-        <h3>Who I am</h3>
-        <p>I'm Malcolm Gordon, a builder based in Perth, Western Australia. I make websites, tools and games as personal projects, and I collect them on my portfolio site.</p>
-        <p><a class="l30-btn l30-btn--secondary" href="https://malgordon.com" rel="noopener">See my work at malgordon.com</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section id="join">
-    <p class="label">Starts 28 Nov 2026</p>
-    <h2>Join the challenge</h2>
-    <p class="muted">One product a day, digital, physical or service. Build your own or follow along.</p>
-    <div class="panel signup">
-      <div class="panel__head panel__head--pink">Sign up</div>
-      <form id="reg" novalidate>
-        <div class="field">
-          <label for="name">Name</label>
-          <input type="text" id="name" name="name" required autocomplete="name">
-        </div>
-
-        <div class="field">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" required autocomplete="email">
-        </div>
-
-        <div class="field">
-          <label for="link">Website or social link <span class="hint">optional</span></label>
-          <input type="url" id="link" name="link" placeholder="https://">
-        </div>
-
-        <div class="field">
-          <label for="location">Country and time zone <span class="hint">optional</span></label>
-          <input type="text" id="location" name="location" placeholder="Australia, Perth">
-        </div>
-
-        <div class="field">
-          <label for="role">How do you want to take part?</label>
-          <select id="role" name="role" required>
-            <option value="">Choose one</option>
-            <option value="builder-full">Build all 30 products</option>
-            <option value="builder-part">Build some products</option>
-            <option value="follower">Follow along</option>
-            <option value="customer">Buy or pre-order products</option>
-            <option value="sponsor">Sponsor or partner</option>
-          </select>
-        </div>
-
-        <div id="builderFields" hidden>
-          <fieldset class="field">
-            <legend>What will you make? <span class="hint">pick any</span></legend>
-            <div class="opts">
-              <label><input type="checkbox" name="types" value="digital"><span>Digital</span></label>
-              <label><input type="checkbox" name="types" value="physical"><span>Physical</span></label>
-              <label><input type="checkbox" name="types" value="service"><span>Service</span></label>
-            </div>
-          </fieldset>
-
-          <div class="field" style="margin-top:var(--space-4)">
-            <label for="plan">What do you plan to build? <span class="hint">a rough idea is fine</span></label>
-            <textarea id="plan" name="plan"></textarea>
-          </div>
-
-          <div class="field" style="margin-top:var(--space-4)">
-            <label for="tools">Tools you will use <span class="hint">optional</span></label>
-            <input type="text" id="tools" name="tools" placeholder="Claude, Cloudflare">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="notes">Anything else? <span class="hint">optional</span></label>
-          <textarea id="notes" name="notes"></textarea>
-        </div>
-
-        <label class="consent"><input type="checkbox" id="consent" name="consent" required>
-          <span>Email me challenge updates. I can unsubscribe any time.</span></label>
-
-        <div class="hp" aria-hidden="true"><label>Leave blank <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
-
-        <button type="submit" id="go" class="l30-btn l30-btn--primary">Join the list</button>
-        <div class="status" id="msg" role="status" aria-live="polite"></div>
-      </form>
-    </div>
-  </section>
-
-  <section>
-    <p class="label">Say hello</p>
-    <h2>Get in touch</h2>
-    <div class="panel">
-      <form id="cf" novalidate>
-        <div class="field">
-          <label for="cf-topic">What is this about?</label>
-          <select id="cf-topic" name="topic"><option value="general">General: questions, ideas, collaboration</option><option value="sponsors">Sponsors: back the challenge</option></select>
-        </div>
-        <div class="field"><label for="cf-name">Name</label><input type="text" id="cf-name" name="name" required autocomplete="name" maxlength="100"></div>
-        <div class="field"><label for="cf-email">Email</label><input type="email" id="cf-email" name="email" required autocomplete="email" maxlength="200"></div>
-        <div class="field"><label for="cf-message">Message</label><textarea id="cf-message" name="message" required minlength="10" maxlength="4000"></textarea></div>
-        <div class="hp" aria-hidden="true"><label>Leave blank <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
-        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGF6g2TF2JRMYtWo"></div>
-        <button type="submit" id="cf-go" class="l30-btn l30-btn--primary">Send message</button>
-        <div class="status" id="cf-msg" role="status" aria-live="polite"></div>
-      </form>
-    </div>
+  <section class="launches" id="launches" aria-label="Launches" aria-live="polite">
+    <p class="muted" id="launches-status">Loading launches</p>
   </section>
 </main>
 
 <footer>
   <div class="wrap"><img src="brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><a href="https://x.com/30days30prods" rel="me noopener">@30days30prods on X</a><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span><a href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px 6px 8px;background:#FFD21F;color:#0F1B3D;border:3px solid #0F1B3D;border-radius:999px;box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="" width="32" height="32" style="display:block"><span>Part of 30 Products 30 Days</span></a></div>
 </footer>
-<script>
-  // Day 1 = 28 Nov 2026 00:00 Perth (UTC+8)
-  var start = Date.parse('2026-11-28T00:00:00+08:00');
-  function pad(n){return String(n).padStart(2,'0')}
-  function tick(){
-    var diff = start - Date.now();
-    if (diff <= 0){
-      var day = Math.floor(-diff/864e5)+1;
-      document.getElementById('count').style.display='none';
-      var pr=document.getElementById('progress');pr.classList.add('on');
-      var shown=Math.min(day,30);
-      document.getElementById('pday').textContent=day<=30?shown:'30';
-      document.getElementById('pleft').textContent=Math.max(0,30-day);
-      document.getElementById('note').textContent = day <= 30 ? 'Day '+day+' of 30 is live' : 'Challenge complete';
-      return;
-    }
-    var s = Math.floor(diff/1000);
-    document.getElementById('d').textContent = Math.floor(s/86400);
-    document.getElementById('h').textContent = pad(Math.floor(s%86400/3600));
-    document.getElementById('m').textContent = pad(Math.floor(s%3600/60));
-    document.getElementById('s').textContent = pad(s%60);
-  }
-  tick(); setInterval(tick,1000);
-  // Products launched = total shipped by all participants, refreshed every 5 minutes.
-  function loadTally(){
-    fetch('https://30p30d-participants.malgordonperth.workers.dev/api/public/participants').then(function(r){return r.json()}).then(function(d){
-      var n=0; (d.participants||[]).forEach(function(p){n+=p.shipped||0});
-      document.getElementById('plaunched').textContent=n;
-    }).catch(function(){});
-  }
-  loadTally(); setInterval(loadTally,300000);
-</script>
-<script>
-// Latest launch posts from all community members. Uses /api/public/latest; falls back to the per-participant
-// endpoints until the Worker with that route is deployed.
-(function(){
-  var API='https://30p30d-participants.malgordonperth.workers.dev', N=6;
-  var box=document.getElementById('community-feed'), ul=document.getElementById('feed'), empty=document.getElementById('feed-empty');
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function sum(b){var t=String(b||'').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[#*_`>~-]+/g,' ').replace(/\s+/g,' ').trim();return t.length<=160?t:t.slice(0,160).replace(/\s+\S*$/,'').replace(/[.,;:!?]+$/,'')+'\u2026'}
-  function get(path){return fetch(API+path).then(function(r){if(!r.ok)throw 0;return r.json()})}
-  function viaParticipants(){
-    return get('/api/public/participants').then(function(d){
-      var list=(d.participants||[]).filter(function(p){return p.shipped>0});
-      return Promise.all(list.map(function(p){
-        return get('/api/public/u/'+encodeURIComponent(p.username)).then(function(u){
-          return (u.entries||[]).map(function(e){return {username:p.username,display_name:p.display_name,avatar:p.avatar,day:e.day,product_name:e.product_name,pitch:e.pitch,summary:sum(e.body),type:e.type,price:e.price}});
-        }).catch(function(){return []});
-      })).then(function(a){
-        return [].concat.apply([],a).sort(function(x,y){return y.day-x.day}).slice(0,N);
-      });
-    });
-  }
-  var THUMBS={};
-  function thumbFor(p){
-    if(p.image)return p.image.charAt(0)==='/'?API+p.image:p.image;
-    return (p.username==='malgordon'&&THUMBS[p.day])||'';
-  }
-  function load(){
-    return get('/api/public/latest?limit='+N).then(function(d){return d.posts||[]}).catch(viaParticipants);
-  }
-  var thumbs=fetch('/blog/img/thumbs.json').then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}).then(function(t){THUMBS=t});
-  Promise.all([load(),fetch('/u/',{method:'HEAD'}).then(function(r){return r.ok}).catch(function(){return false}),thumbs]).then(function(r){
-    var posts=r[0]||[],live=r[1];
-    if(!posts.length){empty.hidden=false;return [[],live]}
-    // /api/public/latest carries no image field, so look the product image up on each maker's entries.
-    var need={};posts.forEach(function(p){if(!p.image)need[p.username]=1});
-    return Promise.all(Object.keys(need).map(function(u){
-      return get('/api/public/u/'+encodeURIComponent(u)).then(function(d){
-        (d.entries||[]).forEach(function(e){posts.forEach(function(p){if(p.username===u&&p.day===e.day&&!p.image&&e.image)p.image=e.image})});
-      }).catch(function(){});
-    })).then(function(){return [posts,live]});
-  }).then(function(r){
-    var posts=r[0],live=r[1];
-    if(!posts.length)return;
-    ul.innerHTML=posts.map(function(p,i){
-      var t=(p.day<10?'0':'')+p.day, name=esc(p.product_name||'Untitled');
-      var href=live?'/u/'+encodeURIComponent(p.username)+'/day-'+t+'/':'/calendar/?u='+encodeURIComponent(p.username);
-      var av=p.avatar?'<img class="feed__av" src="'+esc(API+p.avatar)+'" alt="" width="32" height="32" loading="lazy">':'';
-      var head=['pink','yellow','blue'][i%3];
-      var meta=[p.type,p.price].filter(Boolean).map(esc).join(' · ');
-      var th=thumbFor(p);
-      var body=th?'<img class="feed__thumb" src="'+esc(th)+'" alt="Screenshot of '+name+'" width="640" height="400" loading="lazy">':(p.summary||p.pitch?'<p>'+esc(p.summary||p.pitch)+'</p>':'');
-      return '<li><article class="panel feed__card"><div class="panel__head panel__head--'+head+'"><span>Day '+t+'</span><span class="latest__type">'+esc(p.type||'Digital')+'</span></div>'+
-        '<div class="panel__body"><h3>'+name+'</h3>'+body+
-        '<div class="feed__by">'+av+'<span>'+esc(p.display_name||p.username)+'</span></div>'+
-        (p.price?'<span class="feed__meta">'+esc(p.price)+'</span>':'')+'</div>'+
-        '<a class="feed__link" href="'+href+'" aria-label="Read Day '+t+': '+name+' by '+esc(p.display_name||p.username)+'"></a></article></li>';
-    }).join('');
-  });
-})();
-</script>
-<script>
-// Set to a form endpoint that accepts a JSON POST (e.g. Formspree or a Cloudflare Worker).
-// Keep in sync with register.html.
-const FORM_ENDPOINT = "https://30p30d-signup.malgordonperth.workers.dev";
-
-const form = document.getElementById("reg");
-const msg = document.getElementById("msg");
-const go = document.getElementById("go");
-const role = document.getElementById("role");
-const builderFields = document.getElementById("builderFields");
-
-role.addEventListener("change", () => { builderFields.hidden = !role.value.startsWith("builder"); });
-
-function show(text, cls){ msg.textContent = text; msg.className = "status " + cls; if (cls === "err" && window.track) track("form_error", {form_name:"signup", error_message:text}); }
-
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const f = new FormData(form);
-  if (f.get("_gotcha")) return;
-  const name = (f.get("name")||"").trim(), email = (f.get("email")||"").trim();
-  if (!name) return show("Add your name.", "err");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return show("Add a valid email address.", "err");
-  if (!f.get("role")) return show("Choose how you want to take part.", "err");
-  if (!document.getElementById("consent").checked) return show("Tick the email box to join.", "err");
-  if (!FORM_ENDPOINT) return show("Sign-ups open soon. Try again shortly.", "err");
-
-  const data = Object.fromEntries(f.entries());
-  data.types = f.getAll("types");
-  delete data._gotcha;
-  data.submittedAt = new Date().toISOString();
-
-  go.disabled = true; go.textContent = "Sending";
-  try {
-    const res = await fetch(FORM_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)});
-    if (!res.ok) throw new Error(res.status);
-    if (window.track) track("sign_up", {method:"waitlist", role:data.role, product_types:data.types.join(",")});
-    form.reset(); builderFields.hidden = true;
-    show("You're in! Day 1 starts 28 Nov.", "ok");
-  } catch (err) {
-    show("That didn't send. Try again in a moment.", "err");
-  } finally {
-    go.disabled = false; go.textContent = "Join the list";
-  }
-});
-</script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script>
-// Contact form -> Cloudflare Worker (worker/contact).
-const CONTACT_ENDPOINT = "https://30p30d-contact.malgordonperth.workers.dev";
-const cf = document.getElementById("cf"), cfMsg = document.getElementById("cf-msg"), cfGo = document.getElementById("cf-go");
-function cfShow(t, c){ cfMsg.textContent = t; cfMsg.className = "status " + c; if (c === "err" && window.track) track("form_error", {form_name:"contact", error_message:t}); }
-cf.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const f = new FormData(cf);
-  if (f.get("_gotcha")) return;
-  const name = (f.get("name")||"").trim(), email = (f.get("email")||"").trim(), message = (f.get("message")||"").trim();
-  if (!name) return cfShow("Add your name.", "err");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return cfShow("Add a valid email address.", "err");
-  if (message.length < 10) return cfShow("Write a short message.", "err");
-  const token = f.get("cf-turnstile-response");
-  if (!token) return cfShow("Complete the check below first.", "err");
-  cfGo.disabled = true; cfGo.textContent = "Sending";
-  try {
-    const res = await fetch(CONTACT_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,email,message,topic:f.get("topic"),token})});
-    if (!res.ok) throw new Error(res.status);
-    if (window.track) { track("generate_lead", {form_name:"contact", topic:f.get("topic")}); if (f.get("topic") === "sponsors") track("sponsor_enquiry"); }
-    cf.reset(); if (window.turnstile) turnstile.reset();
-    cfShow("Thanks, message sent.", "ok");
-  } catch (err) {
-    cfShow("That didn't send. Try again in a moment.", "err");
-    if (window.turnstile) turnstile.reset();
-  } finally { cfGo.disabled = false; cfGo.textContent = "Send message"; }
-});
-</script>
+<script src="/home-list.js"></script>
 </body>
 </html>

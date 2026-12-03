@@ -1,0 +1,10 @@
+{
+  "_note": "Category tags per launch, keyed username/day. Assign tags when a launch goes live (2 or 3 from the list in data/launch-tag-list.json). Launches with no entry get automatic tags from home-list.js.",
+  "malgordon/1": ["Photos", "Christmas", "Creative tools"],
+  "malgordon/2": ["Games", "Christmas"],
+  "malgordon/3": ["Video", "Photos", "Creative tools"],
+  "malgordon/4": ["Games", "Christmas"],
+  "malgordon/5": ["Video", "Productivity"],
+  "malgordon/6": ["Games", "Christmas", "Puzzles"],
+  "malgordon/7": ["Community", "Web"]
+}

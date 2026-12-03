@@ -1,0 +1,10 @@
+{
+  "_note": "Square illustrated icon per launch, keyed username/day. Add one when a launch goes live (SVG, 160x160, design-system colours, 5px ink outlines). Launches without an entry get an initials tile automatically.",
+  "malgordon/1": "/launch-icons/day-01.svg",
+  "malgordon/2": "/launch-icons/day-02.svg",
+  "malgordon/3": "/launch-icons/day-03.svg",
+  "malgordon/4": "/launch-icons/day-04.svg",
+  "malgordon/5": "/launch-icons/day-05.svg",
+  "malgordon/6": "/launch-icons/day-06.svg",
+  "malgordon/7": "/launch-icons/day-07.svg"
+}
