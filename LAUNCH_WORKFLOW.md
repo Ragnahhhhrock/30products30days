@@ -2,6 +2,8 @@
 
 Run this for every new product launch (one per day, Day 1 = 28 Nov 2026, Perth time). Everything must conform to `design-system/README.md` and `design-system/tokens.json`. Do not put "built with Claude" in promotional material unless explicitly told to.
 
+**Flow (3 Dec 2026):** (1) the launch post is made by a community member, and for Mal's own products it is posted as the community member `malgordon` (not as an organiser blog post); (2) the home page lists it automatically with a summary linking to the launch post (2b); (3) the digest builds ONE combined image and captions from the day's launch posts at 00:00 Perth; (4) it posts to social at 10:00 Perth via Buffer; (5) the digest email goes to subscribers at 00:00 Perth. No advent calendar posts.
+
 Inputs needed: day number, product name, type (Digital / Physical / Service), one-sentence summary, price, product URL.
 
 ## 0. Badge
@@ -14,7 +16,7 @@ Before launch, make sure the product's page carries the challenge badge (snippet
 - The blog list now shows each post in full (no previews), so the thumbnail is used by the home page, the daily social digest and community pages. Every post still needs one.
 - **Rule (2 Dec 2026): EVERY product launch post has a product thumbnail image, including community (participant) posts.** Never publish or submit a launch without one. For community launches made through the MCP (`start_launch` / `submit_launch`), make a designed thumbnail (icon card as above, never a screenshot) and attach it with `upload_launch_image` before submitting.
 - Replace every `{{placeholder}}`, then run `python3 blog/build.py`.
-- The blog post is the official launch notification.
+- The launch post (the `malgordon` community launch, see Flow above) is the official launch notification. Use the slug `day-NN-product-title` (lowercase, hyphens, no punctuation) for the post and its URL.
 
 ## 2. Advent calendar
 Removed (3 Dec 2026). There is no advent calendar page or entry any more.
@@ -33,7 +35,7 @@ Social posting no longer fires when a blog post is pushed. `.github/workflows/so
 - Manual run: Actions, "Daily launch digest", choose step and optional date (post step defaults to dry run). `social-post.yml` is now manual only. The sections below describe the old per-push flow, kept for the manual path and the image/caption details.
 
 ## (Old per-push flow) 3. Instagram post, 4. Facebook post, 5. LinkedIn post, 5a. Instagram and Facebook stories (automatic)
-Order is fixed: blog post, Instagram, Facebook, LinkedIn, then the stories. Pushing the blog post to `main` triggers `.github/workflows/social-post.yml`, which first checks the day's advent entry exists (it stops and posts nothing if not), then:
+Order is fixed: blog post, Instagram, Facebook, LinkedIn, then the stories. Pushing the blog post to `main` triggers `.github/workflows/social-post.yml`, which first checks the day's advent entry exists (retired: the advent calendar no longer exists), then:
 - renders the images from the post's front matter (`social/render.py`, design-system tokens only): square 1080x1080 for Instagram and Facebook, landscape 1200x628 for LinkedIn;
 - posts it immediately to the 30products30days Instagram account, the Facebook page and Malcolm's personal LinkedIn through Buffer (`social/post.py`; Buffer mode shareNow, no queue delay) with the daily caption:
   ```
@@ -61,7 +63,7 @@ Before pushing, preview the image: `python3 social/render.py blog/posts/day-NN-n
 Pushing the blog post to `main` also runs `.github/workflows/sync-participant.yml`, which publishes the same post to `/u/malgordon/` (blog list, post page) through the Worker's `POST /api/sync/entry` (`social/sync_participant.py`). Requires repo secret `PARTICIPANT_SYNC_TOKEN` = Worker secret `SYNC_TOKEN`. The door opens on its date (Perth time); public pages cache for 5 minutes. Test with the workflow's manual run (`dry_run` on).
 
 ## 6. Commit and push
-Commit the blog post and thumbnail, and push to `main` on this repo. This push triggers the social posts.
+Commit the post, thumbnail and icon, and push to `main` on this repo. Pushing does not post to social: the daily digest picks launches up at 00:00 Perth, so push before midnight Perth.
 
 ## Posting via the MCP (for other builders, e.g. Marcus)
 You can post your launch entry from Claude through the 30 Products 30 Days MCP instead of the website.
@@ -81,6 +83,6 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 - [ ] Blog post built, no placeholders
 - [ ] Home page icon and category tags added (step 2b)
 - [ ] Hero screenshot (`image`) and designed icon thumbnail (`thumb`, no screenshots) made and the thumbnail shows in the blog list
-- [ ] Social workflow run succeeded (Instagram, Facebook, LinkedIn, Instagram story, Facebook story)
+- [ ] Launch pushed before midnight Perth so the next digest (image 00:00, social 10:00, email 00:00) includes it
 - [ ] Participant sync run succeeded (`/u/malgordon/` shows the post)
 - [ ] Committed and pushed
