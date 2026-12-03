@@ -56,7 +56,7 @@ gtag('config','G-FM1RLPT7RK');
     if (!list.length) { ul.innerHTML = '<li class="nodata"><strong>Calendars appear here as participants set up their profiles.</strong> Day 1 is 28 November 2026.</li>'; return; }
     L30.publicPages().then(function (live) {
     ul.innerHTML = list.map(function (p) {
-      return '<li><a class="person' + (p.avatar ? " person--av" : "") + '" href="' + (live ? "/u/" + encodeURIComponent(p.username) + "/" : "/calendar/?u=" + encodeURIComponent(p.username)) + '">' + (p.avatar ? '<img class="avatar avatar--sm" src="' + L30.esc(L30.img(p.avatar)) + '" alt="" width="56" height="56">' : "") + "<div><h2>" + L30.esc(p.display_name) + "</h2><p>" + p.shipped + " of 30 shipped</p>" + ((p.badges || []).length ? '<div class="mini-badges">' + L30.streakBadges(p.badges, 133) + "</div>" : "") + "</div></a></li>";
+      return '<li><a class="person' + (p.avatar ? " person--av" : "") + '" href="' + (live ? "/u/" + encodeURIComponent(p.username) + "/" : "/calendar/?u=" + encodeURIComponent(p.username)) + '">' + (p.avatar ? '<img class="avatar avatar--sm" src="' + L30.esc(L30.img(p.avatar)) + '" alt="" width="224" height="224">' : "") + "<div><h2>" + L30.esc(p.display_name) + "</h2><p>" + p.shipped + " of 30 shipped</p>" + ((p.badges || []).length ? '<div class="mini-badges">' + L30.streakBadges(p.badges, 133) + "</div>" : "") + "</div></a></li>";
     }).join("");
     });
   });

@@ -189,7 +189,7 @@ ${shareBar(pageUrl, `Day ${t}: ${e.product_name} by ${name} #30products30days`, 
     }));
   }
 
-  const hero = (label, h1) => `<header class="hero hero--advent"><div class="wrap"><div class="who">${avatar ? `<img class="avatar" src="${esc(avatar)}" alt="${esc(name)}" width="96" height="96">` : ""}<div class="who__text"><p class="label">${label}</p><h1>${h1}</h1><p class="lead">${esc(bio)}</p></div></div>${linksHtml(p, name)}${badgesHtml(earnedBadges(entries.map((e) => e.day)), name)}${progress(shipped)}</div></header>`;
+  const hero = (label, h1) => `<header class="hero hero--advent"><div class="wrap"><div class="who">${avatar ? `<img class="avatar" src="${esc(avatar)}" alt="${esc(name)}" width="384" height="384">` : ""}<div class="who__text"><p class="label">${label}</p><h1>${h1}</h1><p class="lead">${esc(bio)}</p></div></div>${linksHtml(p, name)}${badgesHtml(earnedBadges(entries.map((e) => e.day)), name)}${progress(shipped)}</div></header>`;
   const noindex = shipped === 0;   // thin pages stay out of search until the first post opens
 
   // blog index
