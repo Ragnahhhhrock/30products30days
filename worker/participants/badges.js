@@ -42,7 +42,7 @@ export async function emailBadges(env, me, fresh) {
   try {
     const list = fresh.map((b) => `${b.name}: ${b.desc}`).join("\n");
     const text = `Nice streak! You've been awarded:\n\n${list}\n\nIt now shows on your profile and the community page: ${SITE_URL}/community/\n`;
-    const html = `<p>Nice streak! You've been awarded:</p><ul>${fresh.map((b) => `<li><img src="${badgeImg(b.id)}" alt="" width="40" height="40"> <strong>${b.name}</strong>: ${b.desc}</li>`).join("")}</ul><p>It now shows on your profile and the <a href="${SITE_URL}/community/">community page</a>.</p>`;
+    const html = `<p>Nice streak! You've been awarded:</p><ul>${fresh.map((b) => `<li><img src="${badgeImg(b.id)}" alt="" width="200" height="68"><br>${b.desc}</li>`).join("")}</ul><p>It now shows on your profile and the <a href="${SITE_URL}/community/">community page</a>.</p>`;
     await env.EMAIL.send({ to: me.email, from: "30 Products 30 Days <contact@30products30days.com>", subject: fresh.length > 1 ? "You earned new streak badges" : `You earned a badge: ${fresh[0].name}`, text, html });
   } catch (e) { /* ignore: the in-app notice still shows */ }
 }

@@ -123,7 +123,7 @@ const linksHtml = (p, name) => {
   return l.length ? `<ul class="links" aria-label="Links for ${esc(name)}">${l.map(([k, label]) => `<li><a class="l30-btn l30-btn--secondary" href="${esc(p[k])}" target="_blank" rel="me noopener nofollow ugc" aria-label="${esc(name)}'s ${label} (opens in a new tab)">${label}</a></li>`).join("")}</ul>` : "";
 };
 const badgesHtml = (ids, name) => ids.length
-  ? `<section class="streaks" aria-label="Streak badges earned by ${esc(name)}"><ul class="streaks__list">${ids.map((id) => { const b = badgeById(id); return `<li class="streak"><img src="/brand/badges/${id}.svg" alt="" width="64" height="64"><span><strong>${esc(b.name)}</strong><small>${esc(b.desc)}</small></span></li>`; }).join("")}</ul></section>`
+  ? `<section class="streaks" aria-label="Streak badges earned by ${esc(name)}"><ul class="streaks__list">${ids.map((id) => { const b = badgeById(id); return `<li class="streak"><img src="/brand/badges/${id}.svg" alt="${esc(b.desc)}" width="240" height="81"></li>`; }).join("")}</ul></section>`
   : "";
 const imgAbs = (c, e) => (e.image_key ? `${c.api}/api/img/${e.image_key}` : null);
 

@@ -49,14 +49,14 @@ gtag('config','G-FM1RLPT7RK');
 (function () {
   L30.nav("community");
   var ul = document.getElementById("people");
-  document.getElementById("legend").innerHTML = L30.BADGES.map(function (b) { return '<li class="streak"><img src="/brand/badges/' + b.id + '.svg" alt="" width="64" height="64"><span><strong>' + b.name + "</strong><small>" + b.desc + "</small></span></li>"; }).join("");
+  document.getElementById("legend").innerHTML = L30.BADGES.map(function (b) { return '<li class="streak"><img src="/brand/badges/' + b.id + '.svg" alt="" width="240" height="81"><small>' + b.desc + "</small></li>"; }).join("");
   L30.api("/api/public/participants").then(function (r) {
     if (!r.ok) { ul.innerHTML = '<li class="nodata">Couldn\'t load the community. Refresh to try again.</li>'; return; }
     var list = r.data.participants;
     if (!list.length) { ul.innerHTML = '<li class="nodata"><strong>Calendars appear here as participants set up their profiles.</strong> Day 1 is 28 November 2026.</li>'; return; }
     L30.publicPages().then(function (live) {
     ul.innerHTML = list.map(function (p) {
-      return '<li><a class="person' + (p.avatar ? " person--av" : "") + '" href="' + (live ? "/u/" + encodeURIComponent(p.username) + "/" : "/calendar/?u=" + encodeURIComponent(p.username)) + '">' + (p.avatar ? '<img class="avatar avatar--sm" src="' + L30.esc(L30.img(p.avatar)) + '" alt="" width="56" height="56">' : "") + "<div><h2>" + L30.esc(p.display_name) + "</h2><p>" + p.shipped + " of 30 shipped</p>" + ((p.badges || []).length ? '<div class="mini-badges">' + L30.streakBadges(p.badges, 56) + "</div>" : "") + "</div></a></li>";
+      return '<li><a class="person' + (p.avatar ? " person--av" : "") + '" href="' + (live ? "/u/" + encodeURIComponent(p.username) + "/" : "/calendar/?u=" + encodeURIComponent(p.username)) + '">' + (p.avatar ? '<img class="avatar avatar--sm" src="' + L30.esc(L30.img(p.avatar)) + '" alt="" width="56" height="56">' : "") + "<div><h2>" + L30.esc(p.display_name) + "</h2><p>" + p.shipped + " of 30 shipped</p>" + ((p.badges || []).length ? '<div class="mini-badges">' + L30.streakBadges(p.badges, 200) + "</div>" : "") + "</div></a></li>";
     }).join("");
     });
   });
