@@ -75,6 +75,8 @@ gtag('config','G-FM1RLPT7RK');
   a.pill{text-decoration:none}
   .pills .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body)}
   .pills--topics .l30-btn[aria-current="page"]{background:var(--brand-orbit);color:var(--on-orbit)}
+  .pills--topics .l30-btn[class*="tc-"][aria-current="page"]{box-shadow:4px 4px 0 0 var(--ink)}
+  .pills--topics .l30-btn[class*="tc-"][aria-current="page"]::before{content:"\2713\00a0"}
   .pills--kinds .l30-btn{min-height:44px;padding:8px 20px}
   .pills--kinds .l30-btn[aria-current="page"]{background:var(--status-shipped);color:var(--on-status-shipped)}
   .pills .l30-btn--off{border-style:dashed;box-shadow:none;color:var(--ink-muted);cursor:default}

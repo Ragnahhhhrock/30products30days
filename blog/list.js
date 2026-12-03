@@ -77,12 +77,12 @@
     items.forEach(function (it) { it.tags.forEach(function (g) { names[slug(g)] = g; }); });
     var order = tagOrder.map(slug).filter(function (k) { return names[k]; });
     Object.keys(names).sort().forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
-    function pill(label, count, h, current, extra) {
+    function pill(label, count, h, current, tc) {
       if (!count && !current) return '<li><span class="l30-btn l30-btn--off" aria-disabled="true">' + esc(label) + " (0)</span></li>";
-      return '<li><a class="l30-btn" href="' + h + '"' + (current ? ' aria-current="page"' : "") + ">" + esc(label) + " (" + count + ")</a></li>";
+      return '<li><a class="l30-btn' + (tc ? " tc-" + esc(tc) : "") + '" href="' + h + '"' + (current ? ' aria-current="page"' : "") + ">" + esc(label) + " (" + count + ")</a></li>";
     }
     var tp = pill("All", items.filter(function (i) { return match(i, "", s.type); }).length, href({ tag: "", type: s.type, page: 1 }), !tag);
-    order.forEach(function (k) { tp += pill(names[k], items.filter(function (i) { return match(i, k, s.type); }).length, href({ tag: k, type: s.type, page: 1 }), tag === k); });
+    order.forEach(function (k) { tp += pill(names[k], items.filter(function (i) { return match(i, k, s.type); }).length, href({ tag: k, type: s.type, page: 1 }), tag === k, k); });
     var kp = KINDS.map(function (k) { return pill(k[1], items.filter(function (i) { return match(i, tag, k[0]); }).length, href({ tag: tag, type: k[0], page: 1 }), s.type === k[0]); }).join("");
     menuEl.innerHTML = '<p class="label" id="menu-t">Category</p><ul class="pills pills--topics" aria-labelledby="menu-t">' + tp + '</ul><p class="label" id="menu-k">Post type</p><ul class="pills pills--kinds" aria-labelledby="menu-k">' + kp + "</ul>";
 
