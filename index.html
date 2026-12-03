@@ -166,8 +166,8 @@ gtag('config','G-FM1RLPT7RK');
   .home-hero__text{flex:1 1 420px;min-width:0}
   .home-hero h1{margin:0 0 var(--space-2);font:800 56px/1 var(--font-display);letter-spacing:-2px}
   .home-hero .lead{margin:0;max-width:none}
-  .home-stats{flex:0 1 380px;display:flex;gap:var(--space-4);margin:0;padding:0}
-  .home-stats div{flex:1 1 0;min-width:0}
+  .home-stats{flex:0 1 440px;display:flex;gap:var(--space-4);margin:0;padding:0}
+  .home-stats div{flex:1 1 0;min-width:0;background:#FFFFFF;color:#0F1B3D;border:var(--border-w) solid #0F1B3D;border-radius:var(--radius-md);box-shadow:var(--shadow-hard-sm);padding:12px 14px}
   .home-stats dt{order:2;margin:6px 0 0;font:700 13px/1.3 var(--font-body);letter-spacing:2px;text-transform:uppercase}
   .home-stats dd{order:1;margin:0;font:800 56px/1 var(--font-display);letter-spacing:-2px;font-variant-numeric:tabular-nums}
   .home-stats div{display:flex;flex-direction:column}
@@ -220,8 +220,10 @@ gtag('config','G-FM1RLPT7RK');
     .home-hero h1{font-size:40px;letter-spacing:-1.5px}
     .home-hero .lead{font-size:16px}
     .home-stats{flex-basis:100%}
+    .home-stats{gap:var(--space-2)}
+    .home-stats div{padding:10px 8px}
     .home-stats dd{font-size:40px;letter-spacing:-1.5px}
-    .home-stats dt{font-size:12px;letter-spacing:1.5px}
+    .home-stats dt{font-size:11px;letter-spacing:1px}
     .launch{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px 16px;align-items:start}
     .launch__icon{width:72px;height:72px;border-radius:var(--radius-sm);box-shadow:3px 3px 0 0 #0F1B3D}.launch__icon--tile{font-size:28px}
     .launch__main{grid-column:1 / -1;order:3}
@@ -242,7 +244,7 @@ gtag('config','G-FM1RLPT7RK');
     <dl class="home-stats" id="stats">
       <div><dt>Day of 30</dt><dd id="sday">--</dd></div>
       <div><dt>Products launched</dt><dd id="sprod">--</dd></div>
-      <div><dt>Days remaining</dt><dd id="sleft">--</dd></div>
+      <div><dt>Days left</dt><dd id="sleft">--</dd></div>
     </dl>
   </header>
 
