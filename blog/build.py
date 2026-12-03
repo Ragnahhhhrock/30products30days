@@ -6,7 +6,7 @@ Run from anywhere:  python3 blog/build.py
 
 Front matter (between --- lines):
   day: 7            title: Product name      type: Digital | Physical | Service
-  topic: games | creative-tools | challenge-news | for-makers   (required; or set in blog/post-meta.json)
+  tags: Games, Christmas   (required for non-launch posts, from data/launch-tag-list.json; launches take theirs from data/launch-tags.json; or set in blog/post-meta.json)
   time: 10:00   (optional, Perth time; orders same-day posts)
   category: Launch | Non-launch   (optional; Day 0 posts default to Non-launch, everything else to Launch)
   date: 2026-12-04  summary: One sentence.   price: Free or $9   link: https://...
@@ -24,7 +24,11 @@ SITE = "https://30products30days.com"
 E = html.escape
 
 CATEGORIES = {"Launch": "Launch posts", "Non-launch": "Non-launch posts"}  # front matter value -> sub-menu label
-TOPICS = {"games": "Games", "creative-tools": "Creative tools", "challenge-news": "Challenge news", "for-makers": "For makers"}  # topic slug -> category pill
+DATA = ROOT.parent / "data"
+TAG_LIST = json.loads((DATA / "launch-tag-list.json").read_text(encoding="utf-8"))  # the site-wide category tags (same ones as the home page)
+LAUNCH_TAGS = json.loads((DATA / "launch-tags.json").read_text(encoding="utf-8"))   # "username/day" -> tags, assigned when a launch goes live
+OWNER = "malgordon"
+def tag_slug(t): return t.lower().replace(" ", "-")
 PER_PAGE = 10
 _pm = ROOT / "post-meta.json"
 POST_META = json.loads(_pm.read_text(encoding="utf-8")) if _pm.exists() else {}  # slug -> {topic, time} for posts without them in front matter
@@ -47,8 +51,10 @@ def parse(path):
     meta["category"] = cat
     meta["date"] = dt.date.fromisoformat(meta["date"])
     extra = POST_META.get(path.stem, {})
-    meta["topic"] = meta.get("topic") or extra.get("topic")
-    if meta["topic"] not in TOPICS: sys.exit(f"{path.name}: front matter 'topic' must be one of {', '.join(TOPICS)}")
+    tags = [t.strip() for t in meta["tags"].split(",") if t.strip()] if meta.get("tags") else (extra.get("tags") or (LAUNCH_TAGS.get(f"{OWNER}/{meta['day']}") if cat == "Launch" else None) or [])
+    bad = [t for t in tags if t not in TAG_LIST]
+    if not tags or bad: sys.exit(f"{path.name}: needs 'tags' (front matter, post-meta.json, or data/launch-tags.json for launches) from data/launch-tag-list.json{': unknown ' + ', '.join(bad) if bad else ''}")
+    meta["tags"] = tags
     try: tm = dt.time.fromisoformat(meta.get("time") or extra.get("time") or "10:00")
     except ValueError: sys.exit(f"{path.name}: 'time' must be HH:MM (Perth time)")
     meta["when"] = dt.datetime.combine(meta["date"], tm)  # Perth time; drives the blog order
@@ -127,6 +133,7 @@ CSS = """
   .shot figcaption{margin-top:var(--space-2);color:var(--ink-muted);font-size:15px}
   .actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-5) 0 0}
   .pills{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
+  a.pill{text-decoration:none}
   .pills .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body)}
   .pills--topics .l30-btn[aria-current="page"]{background:var(--brand-orbit);color:var(--on-orbit)}
   .pills--kinds .l30-btn{min-height:44px;padding:8px 20px}
@@ -283,59 +290,40 @@ def build_post(p):
     launch = p["category"] == "Launch"
     hero = f"""<header class="hero"><div class="wrap">
   {badge(n,96) if launch else ""}
-  <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><span class="pill">{E(p['category'])}</span><span class="pill">{E(TOPICS[p['topic']])}</span><time datetime="{p['when'].isoformat()}+08:00">{nice_when(p)}</time></div>
+  <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><span class="pill">{E(p['category'])}</span>{"".join(f'<span class="pill">{E(t)}</span>' for t in p['tags'])}<time datetime="{p['when'].isoformat()}+08:00">{nice_when(p)}</time></div>
   <h1>{E(title)}</h1><p class="lead">{E(p['summary'])}</p></div>
 </div></header>"""
     main = f'{post_shot(p)}<div class="post">{md(p["body"])}</div>\n{post_card(p)}\n{share_block(p)}\n<div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>'
     d = ROOT / p["slug"]; d.mkdir(exist_ok=True)
     (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS), encoding="utf-8")
 
-KINDS = [("all", "All posts", None), ("launch", "Launch posts", "Launch"), ("non-launch", "Non-launch posts", "Non-launch")]  # sub-menu: slug, label, front matter category
-
-def list_url(topic, kind, n=1):
-    """/blog/ , /blog/launch/ , /blog/topic/games/ , /blog/topic/games/launch/ , plus page/N/ for N > 1."""
-    parts = (["topic", topic] if topic else []) + ([kind] if kind != "all" else []) + (["page", str(n)] if n > 1 else [])
-    return "/blog/" + "".join(x + "/" for x in parts)
-
-def subset(posts, topic, kind):
-    cat = next(c for k, _, c in KINDS if k == kind)
-    return [p for p in posts if (not topic or p["topic"] == topic) and (not cat or p["category"] == cat)]
-
-def pill(href, label, count, current):
-    if count == 0 and not current: return f'<li><span class="l30-btn l30-btn--off" aria-disabled="true">{E(label)} ({count})</span></li>'
-    return f'<li><a class="l30-btn" href="{href}"{" aria-current=" + chr(34) + "page" + chr(34) if current else ""}>{E(label)} ({count})</a></li>'
-
-def menu(posts, topic, kind):
-    topics = [(None, "All")] + list(TOPICS.items())
-    t = "".join(pill(list_url(s, kind), l, len(subset(posts, s, kind)), s == topic) for s, l in topics)
-    k = "".join(pill(list_url(topic, ks), l, len(subset(posts, topic, ks)), ks == kind) for ks, l, _ in KINDS)
-    return (f'<nav class="menu" aria-label="Filter posts"><p class="label" id="menu-t">Category</p><ul class="pills pills--topics" aria-labelledby="menu-t">{t}</ul>'
-            f'<p class="label" id="menu-k">Post type</p><ul class="pills pills--kinds" aria-labelledby="menu-k">{k}</ul></nav>')
+def tag_pills(p):
+    return "".join(f'<a class="pill" href="/blog/?tag={tag_slug(t)}">{E(t)}</a>' for t in p["tags"])
 
 def entry(p):
     """A whole post in the list: header, screenshot, full body, product card. No previews."""
     launch = p["category"] == "Launch"; url = f"/blog/{p['slug']}/"
     return (f'<article class="panel entry" id="{E(p["slug"])}"><header class="entry__head">{badge(p["day"], 64) if launch else ""}<div>'
-            f'<div class="meta"><span class="pill">{E(p["category"])}</span><a class="pill" href="{list_url(p["topic"], "all")}">{E(TOPICS[p["topic"]])}</a>'
+            f'<div class="meta"><span class="pill">{E(p["category"])}</span>{tag_pills(p)}'
             f'<time datetime="{p["when"].isoformat()}+08:00">{nice_when(p)}</time></div>'
             f'<h2 class="entry__title"><a href="{url}">{E(full_title(p))}</a></h2></div></header>'
             f'{post_shot(p)}<div class="post">{md(p["body"], 3)}</div>\n{post_card(p)}\n'
             f'<p class="entry__link"><a href="{url}">Permalink and share options</a></p></article>')
 
-def pager(topic, kind, n, total):
+def static_pager(n, total):
+    """No-JS fallback: /blog/ and /blog/page/N/. With JavaScript, /blog/list.js replaces it."""
     if total <= 1: return ""
-    prev = f'<li><a class="l30-btn" href="{list_url(topic, kind, n - 1)}" rel="prev">Newer posts</a></li>' if n > 1 else '<li><span class="l30-btn l30-btn--off" aria-disabled="true">Newer posts</span></li>'
-    nxt = f'<li><a class="l30-btn" href="{list_url(topic, kind, n + 1)}" rel="next">Older posts</a></li>' if n < total else '<li><span class="l30-btn l30-btn--off" aria-disabled="true">Older posts</span></li>'
-    nums = "".join(f'<li><a class="l30-btn" href="{list_url(topic, kind, i)}" aria-label="Page {i}"{" aria-current=" + chr(34) + "page" + chr(34) if i == n else ""}>{i}</a></li>' for i in range(1, total + 1))
+    url = lambda i: "/blog/" if i == 1 else f"/blog/page/{i}/"
+    prev = f'<li><a class="l30-btn" href="{url(n - 1)}" rel="prev">Newer posts</a></li>' if n > 1 else '<li><span class="l30-btn l30-btn--off" aria-disabled="true">Newer posts</span></li>'
+    nxt = f'<li><a class="l30-btn" href="{url(n + 1)}" rel="next">Older posts</a></li>' if n < total else '<li><span class="l30-btn l30-btn--off" aria-disabled="true">Older posts</span></li>'
+    nums = "".join(f'<li><a class="l30-btn" href="{url(i)}" aria-label="Page {i}"{" aria-current=" + chr(34) + "page" + chr(34) if i == n else ""}>{i}</a></li>' for i in range(1, total + 1))
     return f'<nav class="pager" aria-label="Pagination"><ul class="pager__list">{prev}{nums}{nxt}</ul></nav>'
 
-LEGACY_JS = """<script>
-(function(){var c=new URLSearchParams(location.search).get("category");
-if(c==="launch"||c==="non-launch")location.replace("/blog/"+c+"/")})();
-</script>"""
+LIST_SCRIPT = '<script src="/participants/p.js"></script>\n<script src="/blog/list.js" defer></script>'
 
 def build_index(posts):
-    """Static listing pages: every (category pill x post type) combination that has posts, 10 full posts per page."""
+    """/blog/ and /blog/page/N/: every post in full, newest first, 10 per page. The pages hold this blog's posts (no-JS and search
+    engines); /blog/list.js then merges in every community launch, adds the category pills and sub-menu, and paginates the lot."""
     hero = """<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">The blog</p>
 <h1>One launch, <mark>one post</mark></h1><p class="lead">Every product gets its own post the day it ships.</p></div></div></header>"""
     for d in ("topic", "page", "launch", "non-launch"):
@@ -344,27 +332,24 @@ def build_index(posts):
         main = '<div class="panel"><p style="margin:0"><strong>First post lands on 28 November 2026.</strong> Check back on launch day, or follow along on <a href="https://x.com/30days30prods" rel="me noopener">X</a>.</p></div>'
         (ROOT / "index.html").write_text(page("Blog | 30 Products in 30 Days", "One launch and one post every day from 28 November 2026.", "/blog/", hero, main).replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
         return
-    pages = 0
-    for topic in [None] + list(TOPICS):
-        for kind, klabel, _ in KINDS:
-            sel = subset(posts, topic, kind)
-            if not sel and (topic or kind != "all"): continue
-            total = max(1, -(-len(sel) // PER_PAGE))
-            for n in range(1, total + 1):
-                chunk = sel[(n - 1) * PER_PAGE:n * PER_PAGE]
-                status = f'<p class="note" role="status">Showing {len(chunk)} of {len(sel)} post{"s" if len(sel) != 1 else ""}, newest first.{f" Page {n} of {total}." if total > 1 else ""}</p>'
-                body = f'<div class="entries">{"".join(entry(p) for p in chunk)}</div>' if chunk else '<div class="panel"><p style="margin:0">No posts here yet.</p></div>'
-                main = f"{menu(posts, topic, kind)}{status}{body}{pager(topic, kind, n, total)}"
-                label = " | ".join(x for x in [TOPICS.get(topic), klabel if kind != "all" else None, f"Page {n}" if n > 1 else None] if x)
-                title = (label + " | " if label else "") + "Blog | 30 Products in 30 Days"
-                out = ROOT.parent / list_url(topic, kind, n).strip("/") / "index.html"
-                out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_text(page(title, "One launch and one post every day from 28 November 2026.", list_url(topic, kind, n), hero, main, script=LEGACY_JS if (topic, kind, n) == (None, "all", 1) else "").replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
-                pages += 1
-    print(f"built {pages} listing page(s)")
+    tags_used = [t for t in TAG_LIST if any(t in p["tags"] for p in posts)]
+    data = {"owner": OWNER, "tags": TAG_LIST, "posts": [{"slug": p["slug"], "day": p["day"], "category": p["category"], "tags": p["tags"],
+            "ms": int(p["when"].replace(tzinfo=dt.timezone(dt.timedelta(hours=8))).timestamp() * 1000), "html": entry(p)} for p in posts]}
+    (ROOT / "posts.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    total = -(-len(posts) // PER_PAGE)
+    for n in range(1, total + 1):
+        chunk = posts[(n - 1) * PER_PAGE:n * PER_PAGE]
+        main = (f'<div id="blog-list" data-owner="{OWNER}" data-per-page="{PER_PAGE}" data-page="{n}"><nav class="menu" id="blog-menu" aria-label="Filter posts"></nav>'
+                f'<noscript><p class="note">Turn on JavaScript to filter by category and to see launches from the whole community.</p></noscript>'
+                f'<p class="note" id="blog-status" role="status" aria-live="polite">Showing {len(chunk)} of {len(posts)} posts, newest first.{f" Page {n} of {total}." if total > 1 else ""}</p>'
+                f'<div class="entries" id="blog-entries">{"".join(entry(p) for p in chunk)}</div><div id="blog-pager">{static_pager(n, total)}</div></div>')
+        url = "/blog/" if n == 1 else f"/blog/page/{n}/"
+        out = ROOT.parent / url.strip("/") / "index.html"; out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(page("Blog | 30 Products in 30 Days" if n == 1 else f"Page {n} | Blog | 30 Products in 30 Days", "One launch and one post every day from 28 November 2026.", url, hero, main, script=LIST_SCRIPT).replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
+    print(f"built {total} listing page(s)")
 
 def build_feed(posts):
-    items = "".join(f"""<item><title>{E(full_title(p))}</title><link>{SITE}/blog/{p['slug']}/</link><guid>{SITE}/blog/{p['slug']}/</guid><pubDate>{format_datetime(p['when'].replace(tzinfo=dt.timezone(dt.timedelta(hours=8))))}</pubDate><category>{E(TOPICS[p['topic']])}</category><description>{E(p['summary'])}</description></item>""" for p in posts)
+    items = "".join(f"""<item><title>{E(full_title(p))}</title><link>{SITE}/blog/{p['slug']}/</link><guid>{SITE}/blog/{p['slug']}/</guid><pubDate>{format_datetime(p['when'].replace(tzinfo=dt.timezone(dt.timedelta(hours=8))))}</pubDate>{''.join('<category>'+E(t)+'</category>' for t in p['tags'])}<description>{E(p['summary'])}</description></item>""" for p in posts)
     (ROOT / "feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>30 Products in 30 Days</title><link>{SITE}/blog/</link><description>One launch and one post every day from 28 November 2026.</description><language>en-AU</language>{items}</channel></rss>
 """, encoding="utf-8")

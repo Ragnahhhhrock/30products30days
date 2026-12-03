@@ -64,7 +64,7 @@ const summarise = (b, n = 160) => {
   return t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "").replace(/[.,;:!?]+$/, "") + "\u2026";
 };
 const entryOut = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type, body: e.body, image: imgUrl(e.image_key), status: e.status, hidden: !!e.hidden, updated_at: e.updated_at });
-const publicEntry = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type, body: e.body, image: imgUrl(e.image_key) });
+const publicEntry = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type, body: e.body, image: imgUrl(e.image_key), updated_at: e.updated_at });  // updated_at (seconds) orders community launches on the blog by time of post
 const linksOut = (p) => ({ website: p.website || "", x: p.x_url || "", instagram: p.instagram_url || "", linkedin: p.linkedin_url || "" });
 const profileOut = (env, p) => ({ email: p.email, username: p.username, display_name: p.display_name, bio: p.bio, avatar: imgUrl(p.avatar_key), ...linksOut(p), is_admin: isAdmin(env, p) });
 const publicProfile = (p) => ({ username: p.username, display_name: p.display_name, bio: p.bio, avatar: imgUrl(p.avatar_key), ...linksOut(p) });

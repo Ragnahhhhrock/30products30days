@@ -8,7 +8,7 @@ Inputs needed: day number, product name, type (Digital / Physical / Service), on
 Before launch, make sure the product's page carries the challenge badge (snippets under "Challenge badge" in `CLAUDE.md`).
 
 ## 1. Blog post
-- Create `blog/posts/day-NN-product-name.md` with front matter (`day`, `title`, `type`, `topic`, `date`, `summary`, `price`, `link`; `topic` is games, creative-tools, challenge-news or for-makers). Format and voice: see `blog/README.md`.
+- Create `blog/posts/day-NN-product-name.md` with front matter (`day`, `title`, `type`, `date`, `summary`, `price`, `link` and tags assigned in `data/launch-tags.json` (step 2b)). Format and voice: see `blog/README.md`.
 - Hero image: `python3 blog/make_images.py blog/posts/day-NN-name.md` screenshots the product's homepage (`link`) at 1600x1000 (`blog/img/day-NN-name.webp`, top of the post, `image:`). Check it looks right (no cookie banner or error page).
 - **Thumbnail (rule 3 Dec 2026): a designed product profile image, NEVER a screenshot-derived one (they look ugly).** Draw the product's 160x160 icon `launch-icons/day-NN.svg` first (see 2b), then run `python3 blog/make_thumb.py blog/posts/day-NN-name.md`. It builds a 640x400 design-system card (yellow ground, framed icon, day label, product name) to `blog/img/day-NN-name-thumb.webp`, sets `thumb:` and refreshes `thumbs.json`.
 - The blog list now shows each post in full (no previews), so the thumbnail is used by the home page, the daily social digest and community pages. Every post still needs one.

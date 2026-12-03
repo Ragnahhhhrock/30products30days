@@ -3,13 +3,14 @@
 One post per launch day. Static HTML built from Markdown by `build.py` (no dependencies).
 
 ## How the blog list works
-`/blog/` shows every post in full (no previews), newest first by date and time of post, 10 per page (`/blog/page/2/`, ...). Two menus sit above the list, and both are plain links to prebuilt pages:
-- **Category pills** (`topic:` in front matter): Games, Creative tools, Challenge news, For makers. Add or rename them in `TOPICS` in `build.py`. URLs: `/blog/topic/games/`.
-- **Sub-menu** (`category:` Launch or Non-launch): All posts, Launch posts, Non-launch posts. URLs: `/blog/launch/`, `/blog/non-launch/`, and combined with a pill, `/blog/topic/games/launch/`.
-Combinations with no posts are greyed out and not built. The list shows this organiser's posts only; other participants' launches live on `/community/` and their own `/u/` pages.
-Existing posts get their `topic` and post time from `blog/post-meta.json` (so the post files are not touched). New posts put `topic:` (required) and optionally `time:` (HH:MM Perth, default 10:00) in front matter.
-
-Only files in `blog/posts/` are built, so only those go live. Drafts live on the `blog-drafts` branch in `blog/drafts/`.
+`/blog/` shows every post in full (no previews), newest first by date and time of post, 10 per page.
+- **Community launches are included.** `list.js` merges this blog's posts (`posts.json`, written by the build) with every published launch from every participant (the participants API, same source as the home page and `/community/`). Community launches show the full pitch, image and body and link to their `/u/<name>/day-NN/` page. Mal's own launches that already exist as blog posts are not shown twice.
+- **Order:** by time of post. Blog posts use `date` + `time`. Community launches use their launch day plus the time of day they were last saved (10:00 if the API does not give it).
+- **Category pills:** the site-wide tags in `data/launch-tag-list.json` (same ones as the home page), only those with posts, with counts. Community launches use their tags from `data/launch-tags.json` or the automatic keyword tags.
+- **Sub-menu:** All posts, Launch posts, Non-launch posts. Combines with any pill.
+- **URLs:** `/blog/?tag=games&type=launch&page=2`. `/blog/` and `/blog/page/N/` are also built as plain HTML holding this blog's posts, for no-JavaScript visitors and search engines.
+- Needs the Worker to return `updated_at` on public entries (`worker/participants`, `npx wrangler deploy`); until it is deployed, community launches sort at 10:00 on their day.
+Blog posts get their tags from front matter `tags:`, else `blog/post-meta.json` (non-launch posts), else `data/launch-tags.json` (launches). `post-meta.json` also holds the post `time` for the first nine posts.
 
 ## Publish a post
 1. Bring the draft over: `git checkout blog-drafts -- blog/drafts/day-07-name.md && git mv blog/drafts/day-07-name.md blog/posts/` (or copy it into `blog/posts/`).
@@ -25,7 +26,7 @@ Make both images with `python3 blog/make_images.py blog/posts/day-07-name.md` (s
 day: 7
 title: Product name
 type: Digital
-topic: games   (required: games, creative-tools, challenge-news or for-makers. Drives the category pills)
+tags: Games, Christmas   (optional for launches, which use data/launch-tags.json; required for non-launch posts. From data/launch-tag-list.json. Drives the category pills)
 time: 10:00   (optional, Perth time, default 10:00. Orders posts on the same day)
 category: Launch   (optional; Launch or Non-launch. Day 0 posts default to Non-launch, all others to Launch. Drives the blog filter. Adding it to an existing post file re-triggers the social workflow, so leave it off unless needed)
 date: 2026-12-04
