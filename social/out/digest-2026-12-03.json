@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-03",
+  "day": 6,
+  "reviewed_at": "2026-12-04T01:51+08:00",
+  "items": [
+    {
+      "maker": "Malcolm Gordon",
+      "name": "Bubble Bauble",
+      "price": "Free",
+      "url": "https://30products30days.com/blog/day-06-bubble-bauble/",
+      "own": true
+    },
+    {
+      "maker": "The Gentleman Technologist",
+      "name": "The Fan Plan",
+      "price": "Free",
+      "url": "https://30products30days.com/u/marcush/day-06/",
+      "own": false,
+      "image": "/api/img/3/6-KMs-iAubdNbFqNuW.png"
+    },
+    {
+      "maker": "Michael Williams",
+      "name": "WTProcess",
+      "price": "Free",
+      "url": "https://30products30days.com/u/thatmichaelguy/day-06/",
+      "own": false,
+      "image": "/api/img/7/6-U98-RcEi34OyYDi_.png"
+    }
+  ],
+  "captions": {
+    "instagram": "Yesterday's launches: Day 06 of 30 (Thu 3 Dec). 3 new products launched yesterday.\n• Bubble Bauble, by Malcolm Gordon. Free. 30products30days.com/blog/day-06-bubble-bauble/\n• The Fan Plan, by The Gentleman Technologist. Free. 30products30days.com/u/marcush/day-06/\n• WTProcess, by Michael Williams. Free. 30products30days.com/u/thatmichaelguy/day-06/\nEveryone taking part: 30products30days.com/community/\n6 of 30 shipped.\n#30products30days",
+    "facebook": "Yesterday's launches: Day 06 of 30 (Thu 3 Dec). 3 new products launched yesterday.\n• Bubble Bauble, by Malcolm Gordon. Free. https://30products30days.com/blog/day-06-bubble-bauble/\n• The Fan Plan, by The Gentleman Technologist. Free. https://30products30days.com/u/marcush/day-06/\n• WTProcess, by Michael Williams. Free. https://30products30days.com/u/thatmichaelguy/day-06/\nEveryone taking part: https://30products30days.com/community/\n6 of 30 shipped.\n#30products30days",
+    "linkedin": "Yesterday's launches: Day 06 of 30 (Thu 3 Dec). 3 new products launched yesterday.\n• Bubble Bauble, by Malcolm Gordon. Free. https://30products30days.com/blog/day-06-bubble-bauble/\n• The Fan Plan, by The Gentleman Technologist. Free. https://30products30days.com/u/marcush/day-06/\n• WTProcess, by Michael Williams. Free. https://30products30days.com/u/thatmichaelguy/day-06/\nEveryone taking part: https://30products30days.com/community/\n6 of 30 shipped.\n#30products30days"
+  },
+  "alt": "Card for Day 06 of 30 listing 3 products launched yesterday, with a thumbnail of each: Bubble Bauble by Malcolm Gordon, free; The Fan Plan by The Gentleman Technologist, free; WTProcess by Michael Williams, free. Progress bar showing 6 of 30 shipped."
+}
