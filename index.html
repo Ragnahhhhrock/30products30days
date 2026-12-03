@@ -166,7 +166,11 @@ gtag('config','G-FM1RLPT7RK');
   .home-hero__text{flex:1 1 420px;min-width:0}
   .home-hero h1{margin:0 0 var(--space-2);font:800 56px/1 var(--font-display);letter-spacing:-2px}
   .home-hero .lead{margin:0;max-width:none}
-  .home-hero .l30-progress{flex:0 1 360px;width:100%}
+  .home-stats{flex:0 1 380px;display:flex;gap:var(--space-4);margin:0;padding:0}
+  .home-stats div{flex:1 1 0;min-width:0}
+  .home-stats dt{order:2;margin:6px 0 0;font:700 13px/1.3 var(--font-body);letter-spacing:2px;text-transform:uppercase}
+  .home-stats dd{order:1;margin:0;font:800 56px/1 var(--font-display);letter-spacing:-2px;font-variant-numeric:tabular-nums}
+  .home-stats div{display:flex;flex-direction:column}
   .launches{display:flex;flex-direction:column;gap:var(--space-5);padding-bottom:var(--space-6)}
   .launches__day{display:flex;flex-direction:column;gap:var(--space-3)}
   .launches__day h2{margin:0;font:700 13px/1.3 var(--font-body);letter-spacing:2px;text-transform:uppercase;color:var(--ink-muted)}
@@ -215,6 +219,9 @@ gtag('config','G-FM1RLPT7RK');
     .home-hero{padding:var(--space-4);box-shadow:6px 6px 0 0 #0F1B3D}
     .home-hero h1{font-size:40px;letter-spacing:-1.5px}
     .home-hero .lead{font-size:16px}
+    .home-stats{flex-basis:100%}
+    .home-stats dd{font-size:40px;letter-spacing:-1.5px}
+    .home-stats dt{font-size:12px;letter-spacing:1.5px}
     .launch{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px 16px;align-items:start}
     .launch__icon{width:72px;height:72px;border-radius:var(--radius-sm);box-shadow:3px 3px 0 0 #0F1B3D}.launch__icon--tile{font-size:28px}
     .launch__main{grid-column:1 / -1;order:3}
@@ -232,10 +239,11 @@ gtag('config','G-FM1RLPT7RK');
       <h1>Made today, live tonight.</h1>
       <p class="lead">Every launch from everyone in the challenge, newest first. One product a day, for 30 days.</p>
     </div>
-    <div class="l30-progress" id="progress">
-      <div class="l30-progress__label" id="plabel">-- OF 30 SHIPPED</div>
-      <div class="l30-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-labelledby="plabel" id="ptrack"><div class="l30-progress__fill" id="pfill" style="width:0"></div></div>
-    </div>
+    <dl class="home-stats" id="stats">
+      <div><dt>Day of 30</dt><dd id="sday">--</dd></div>
+      <div><dt>Products launched</dt><dd id="sprod">--</dd></div>
+      <div><dt>Days remaining</dt><dd id="sleft">--</dd></div>
+    </dl>
   </header>
 
   <a class="wtf-banner" href="https://www.westtechfest.com.au/satellite-events/30-products-30-days" target="_blank" rel="noopener">

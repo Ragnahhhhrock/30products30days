@@ -111,11 +111,11 @@
         .then(function () { go.disabled = false; go.textContent = 'Subscribe'; });
     });
   }
-  function setProgress(done) {
-    var d = Math.min(done, 30);
-    document.getElementById('plabel').textContent = d + ' OF 30 SHIPPED';
-    document.getElementById('pfill').style.width = (d / 30 * 100) + '%';
-    document.getElementById('ptrack').setAttribute('aria-valuenow', d);
+  function setStats(day, products) {
+    var d = Math.max(1, Math.min(day || 1, 30));
+    document.getElementById('sday').textContent = d;
+    document.getElementById('sprod').textContent = products;
+    document.getElementById('sleft').textContent = 30 - d;
   }
   function fail() { box.innerHTML = '<p class="muted">Couldn’t load the launches. Refresh to try again.</p>'; }
 
@@ -137,7 +137,7 @@
     });
   }).then(function (r) {
     var all = r[0], today = r[1], live = r[2], icons = r[3], assigned = r[4];
-    if (!all.length) { box.innerHTML = '<p class="muted">No launches yet. The first ones land on 28 November.</p>'; setProgress(0); return; }
+    if (!all.length) { box.innerHTML = '<p class="muted">No launches yet. The first ones land on 28 November.</p>'; setStats(today, 0); return; }
     all.sort(function (a, b) { return (b.day - a.day) || ((b.updated_at || 0) - (a.updated_at || 0)); });
     var days = {}, order = [];
     all.forEach(function (e) { if (!days[e.day]) { days[e.day] = []; order.push(e.day); } days[e.day].push(e); });
@@ -150,6 +150,6 @@
         }).join('') + '</ul></div>';
     }).join('');
     bindDigest();
-    setProgress(order.length);
+    setStats(today, total);
   }).catch(fail);
 })();
