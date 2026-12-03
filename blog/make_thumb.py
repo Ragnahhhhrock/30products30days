@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Make the designed profile-image thumbnail for a launch post (never a screenshot).
 
-  python3 blog/make_thumb.py blog/posts/day-NN-name.md
+  python3 blog/make_thumb.py blog/posts/day-NN-name.md [--by "Member name"]
+  python3 blog/make_thumb.py --day N --title "Product" [--by "Member name"] --out file.webp   (no post, e.g. MCP launches)
 
 Needs launch-icons/day-NN.svg (the product's 160x160 icon: design-system colours, 5px Midnight
 outlines, one simple glyph). Draw that first. Composes a 640x400 design-system card: Launch yellow
@@ -13,9 +14,15 @@ import pathlib, re, subprocess, sys, io
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent; REPO = ROOT.parent
-post = pathlib.Path(sys.argv[1]); text = post.read_text(encoding="utf-8")
-day = int(re.search(r"^day:\s*(\d+)", text, re.M).group(1))
-title = re.search(r"^title:\s*(.+)$", text, re.M).group(1).strip()
+import argparse
+ap = argparse.ArgumentParser(); ap.add_argument("post", nargs="?"); ap.add_argument("--day", type=int); ap.add_argument("--title")
+ap.add_argument("--by", default="Malcolm Gordon"); ap.add_argument("--out"); a = ap.parse_args()
+if a.post:
+    post = pathlib.Path(a.post); text = post.read_text(encoding="utf-8")
+    day = int(re.search(r"^day:\s*(\d+)", text, re.M).group(1))
+    title = re.search(r"^title:\s*(.+)$", text, re.M).group(1).strip()
+else:
+    post, text, day, title = None, "", a.day, a.title
 icon_svg = REPO / "launch-icons" / f"day-{day:02d}.svg"
 if not icon_svg.exists(): sys.exit(f"Draw {icon_svg} first (160x160 SVG, design-system colours).")
 INK, YELLOW, W, H = "#0F1B3D", "#FFD21F", 640, 400
@@ -40,10 +47,11 @@ for w in words:
     else: lines.append(cur); cur = w
 lines.append(cur)
 for i, l in enumerate(lines[:4]): d.text((tx * S, (120 + i * 54) * S), l, font=fnt, fill=INK)
-d.text((tx * S, 336 * S), "30 PRODUCTS 30 DAYS", font=font("DMSans-Bold.ttf", 15), fill=INK)
-out = ROOT / "img" / f"{post.stem}-thumb.webp"
+d.text((tx * S, 318 * S), "SUBMITTED BY", font=font("DMSans-Bold.ttf", 13), fill=INK)
+d.text((tx * S, 336 * S), a.by, font=font("BricolageGrotesque-ExtraBold.ttf", 24), fill=INK)
+out = pathlib.Path(a.out) if a.out else ROOT / "img" / f"{post.stem}-thumb.webp"
 im.resize((W, H), Image.LANCZOS).save(out, "WEBP", quality=88)
-if not re.search(r"^thumb:", text, re.M):
+if post and not re.search(r"^thumb:", text, re.M):
     post.write_text(text.replace("\n---\n", f"\nthumb: /blog/img/{out.name}\n---\n", 1), encoding="utf-8")
 print(out.name)
 # day -> thumbnail map, used by the homepage "Latest posts" feed
