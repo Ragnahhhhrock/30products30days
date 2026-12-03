@@ -5,5 +5,19 @@
     "price": "Free",
     "url": "https://30products30days.com/blog/day-06-bubble-bauble/",
     "own": true
+  },
+  {
+    "maker": "The Gentleman Technologist",
+    "name": "The Fan Plan",
+    "price": "Free",
+    "url": "https://30products30days.com/u/marcush/day-06/",
+    "own": false
+  },
+  {
+    "maker": "Michael Williams",
+    "name": "WTProcess",
+    "price": "Free",
+    "url": "https://30products30days.com/u/thatmichaelguy/day-06/",
+    "own": false
   }
 ]
