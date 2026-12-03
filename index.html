@@ -198,6 +198,14 @@ gtag('config','G-FM1RLPT7RK');
   .launch__meta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
   .launch__meta .label{margin:0;color:var(--ink-muted)}
   .launch__meta b{font:800 22px/1 var(--font-display)}
+  .wtf-banner{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4);margin:0 0 var(--space-5);padding:var(--space-3) var(--space-4);background:#0F1B3D;color:#FFFFFF;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md);box-shadow:var(--shadow-hard-md);text-decoration:none;min-height:44px}
+  .wtf-banner__tag{flex:none;padding:4px 12px;background:var(--brand-flamingo);color:#0F1B3D;border:2px solid #0F1B3D;border-radius:999px;font:700 13px/1.2 var(--font-body);letter-spacing:2px;text-transform:uppercase}
+  .wtf-banner__logo{flex:none;display:block;width:260px;max-width:100%;height:auto}
+  .wtf-banner__text{flex:1 1 220px;min-width:0;font:500 16px/1.4 var(--font-body)}
+  .wtf-banner__cta{flex:none;font:700 15px/1.2 var(--font-body);text-decoration:underline;text-underline-offset:3px}
+  .wtf-banner:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 0 var(--outline)}
+  .wtf-banner:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){.wtf-banner:hover{transform:none}}
   @media (max-width:640px){
     .home-hero{padding:var(--space-4);box-shadow:6px 6px 0 0 #0F1B3D}
     .home-hero h1{font-size:40px;letter-spacing:-1.5px}
@@ -224,6 +232,13 @@ gtag('config','G-FM1RLPT7RK');
       <div class="l30-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-labelledby="plabel" id="ptrack"><div class="l30-progress__fill" id="pfill" style="width:0"></div></div>
     </div>
   </header>
+
+  <a class="wtf-banner" href="https://www.westtechfest.com.au/satellite-events/30-products-30-days" target="_blank" rel="noopener">
+    <span class="wtf-banner__tag">Satellite event</span>
+    <img class="wtf-banner__logo" src="/brand/logos/west-tech-fest-wordmark.svg" alt="West Tech Fest" width="260" height="19">
+    <span class="wtf-banner__text">30 Products 30 Days is a West Tech Fest satellite event.</span>
+    <span class="wtf-banner__cta">See the event page &rarr;</span>
+  </a>
 
   <section class="launches" id="launches" aria-label="Launches" aria-live="polite">
     <p class="muted" id="launches-status">Loading launches</p>
