@@ -38,7 +38,7 @@ function badge(n, size) {
     '<path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>';
 }
 
-const NAV = [["/", "Home"], ["/blog/", "Blog"], ["/community/", "Community"], ["/account/", "My account"], ["/about/", "About"], ["/follow/", "Follow"], ["/contact/", "Contact"]];
+const NAV = [["/", "Home"], ["/blog/", "Blog"], ["/community/", "Community"], ["/account/", "My account"], ["/about/", "About"], ["/contact/", "Contact"]];
 const navHtml = (cur) =>
   '<header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list">' +
   NAV.map((i) => `<li><a class="site-nav__link" href="${i[0]}"${i[0] === cur ? ' aria-current="page"' : ""}>${i[1]}</a></li>`).join("") +
