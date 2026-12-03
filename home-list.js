@@ -62,7 +62,7 @@
     var href = live ? '/u/' + encodeURIComponent(e.username) + '/day-' + t + '/' : '/calendar/?u=' + encodeURIComponent(e.username);
     var img = icon(e, icons, href);
     var av = e.avatar ? '<a class="launch__av-link" href="' + href + '" tabindex="-1" aria-hidden="true"><img class="launch__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy"></a>' : '';
-    var tags = tagsFor(e, assigned).map(function (x) { return '<li><span class="cat">' + esc(x) + '</span></li>'; }).join('');
+    var tags = tagsFor(e, assigned).map(function (x) { return '<li><a class="cat tc-' + esc(String(x).toLowerCase().replace(/ /g, '-')) + '" href="/blog/?tag=' + encodeURIComponent(String(x).toLowerCase().replace(/ /g, '-')) + '">' + esc(x) + '</a></li>'; }).join('');
     return '<li><article class="launch">' + img +
       '<div class="launch__main"><h3 class="launch__title"><a href="' + href + '">' + name + '</a></h3>' +
       '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' +

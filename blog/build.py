@@ -211,6 +211,7 @@ gtag('config','G-FM1RLPT7RK');
 <link rel="alternate" type="application/rss+xml" title="30 Products in 30 Days" href="{SITE}/blog/feed.xml">
 <link rel="stylesheet" href="/design-system/components/bundle.css">
 <link rel="stylesheet" href="/site-nav.css">
+<link rel="stylesheet" href="/tag-colors.css">
 <style>{CSS}{extra_css}</style>
 </head>
 <body>
@@ -290,7 +291,7 @@ def build_post(p):
     launch = p["category"] == "Launch"
     hero = f"""<header class="hero"><div class="wrap">
   {badge(n,96) if launch else ""}
-  <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><span class="pill">{E(p['category'])}</span>{"".join(f'<span class="pill">{E(t)}</span>' for t in p['tags'])}<time datetime="{p['when'].isoformat()}+08:00">{nice_when(p)}</time></div>
+  <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><span class="pill">{E(p['category'])}</span>{"".join(f'<a class="pill tc-{tag_slug(t)}" href="/blog/?tag={tag_slug(t)}">{E(t)}</a>' for t in p['tags'])}<time datetime="{p['when'].isoformat()}+08:00">{nice_when(p)}</time></div>
   <h1>{E(title)}</h1><p class="lead">{E(p['summary'])}</p></div>
 </div></header>"""
     main = f'{post_shot(p)}<div class="post">{md(p["body"])}</div>\n{post_card(p)}\n{share_block(p)}\n<div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>'
@@ -298,7 +299,7 @@ def build_post(p):
     (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS), encoding="utf-8")
 
 def tag_pills(p):
-    return "".join(f'<a class="pill" href="/blog/?tag={tag_slug(t)}">{E(t)}</a>' for t in p["tags"])
+    return "".join(f'<a class="pill tc-{tag_slug(t)}" href="/blog/?tag={tag_slug(t)}">{E(t)}</a>' for t in p["tags"])
 
 def entry(p):
     """A whole post in the list: header, screenshot, full body, product card. No previews."""

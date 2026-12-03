@@ -61,7 +61,7 @@
     var shot = e.image ? '<figure class="shot"><img src="' + esc(CT[x.username + "/" + e.day] || L30.img(e.image)) + '" alt="' + esc(e.product_name) + '" width="1600" height="1000" loading="lazy"></figure>' : "";
     return '<article class="panel entry" id="' + esc(x.username + "-day-" + t) + '"><header class="entry__head">' + badge(e.day) + "<div>" +
       '<div class="meta"><span class="pill">Launch</span><span class="pill">By ' + esc(x.display_name) + "</span>" +
-      tags.map(function (g) { return '<a class="pill" href="/blog/?tag=' + esc(slug(g)) + '">' + esc(g) + "</a>"; }).join("") +
+      tags.map(function (g) { return '<a class="pill tc-' + esc(slug(g)) + '" href="/blog/?tag=' + esc(slug(g)) + '">' + esc(g) + "</a>"; }).join("") +
       '<time datetime="' + new Date(ms).toISOString() + '">' + niceWhen(ms) + "</time></div>" +
       '<h2 class="entry__title"><a href="' + esc(url) + '">' + esc(title) + "</a></h2></div></header>" + shot +
       '<div class="post">' + String(L30.md(e.body)).replace(/<(\/?)h2>/g, "<$1h3>") + "</div>" +

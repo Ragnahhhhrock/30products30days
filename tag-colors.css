@@ -1,0 +1,23 @@
+/* Category pill colours: one fill per category, shared by the home page and blog.
+   Fixed fills (same in light and dark) always carry Midnight ink text; every pair is 7:1 or better. */
+.tc-games{background:#9CA4F7!important;color:#0F1B3D!important}
+.tc-puzzles{background:#F2D55F!important;color:#0F1B3D!important}
+.tc-christmas{background:#F58884!important;color:#0F1B3D!important}
+.tc-video{background:#D589F5!important;color:#0F1B3D!important}
+.tc-photos{background:#5FCBF2!important;color:#0F1B3D!important}
+.tc-creative-tools{background:#F584AE!important;color:#0F1B3D!important}
+.tc-productivity{background:#ADF25F!important;color:#0F1B3D!important}
+.tc-education{background:#F2A35F!important;color:#0F1B3D!important}
+.tc-health{background:#5FF2C1!important;color:#0F1B3D!important}
+.tc-finance{background:#F47BDC!important;color:#0F1B3D!important}
+.tc-writing{background:#F2F25F!important;color:#0F1B3D!important}
+.tc-music{background:#71AAF4!important;color:#0F1B3D!important}
+.tc-social{background:#5FF277!important;color:#0F1B3D!important}
+.tc-community{background:#F5899B!important;color:#0F1B3D!important}
+.tc-ai{background:#BA97F7!important;color:#0F1B3D!important}
+.tc-web{background:#5FF2E8!important;color:#0F1B3D!important}
+.tc-physical{background:#F28E63!important;color:#0F1B3D!important}
+.tc-service{background:#90F25F!important;color:#0F1B3D!important}
+a[class*="tc-"]{text-decoration:none}
+a[class*="tc-"]:hover{box-shadow:3px 3px 0 0 #0F1B3D}
+a[class*="tc-"]:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
