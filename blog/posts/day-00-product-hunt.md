@@ -18,6 +18,5 @@ The idea is simple: one finished product shipped every day for 30 days, starting
 
 ## Links
 - See the listing: [30 Products in 30 Days on Product Hunt](https://www.producthunt.com/products/30-products-in-30-days)
-- Start your own run: [register here](https://30products30days.com/register.html)
 
 Day 1 is already out: [Advent calendar creator](https://30products30days.com/blog/day-01-advent-calendar-creator/). See you on Product Hunt!

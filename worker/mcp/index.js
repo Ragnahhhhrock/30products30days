@@ -128,7 +128,7 @@ async function authorize(url, env) {
 <label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" required>
 <div class="cf-turnstile" data-sitekey="${esc(env.TURNSTILE_SITEKEY)}"></div>
 <button type="submit" class="primary">Email me a link</button>
-<p class="help">Not registered yet? <a href="${SITE}/register.html">Join the challenge</a>. We approve participants before they can connect.</p>
+<p class="help">We approve participants before they can connect.</p>
 </form>`, `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>`);
 }
 

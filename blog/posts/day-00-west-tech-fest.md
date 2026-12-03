@@ -21,7 +21,6 @@ Every day gets its own launch post here, with a live demo link so you can try th
 
 ## Follow along or join in
 - See the listing: [West Tech Fest satellite events](https://www.westtechfest.com.au/satellite-events/30-products-30-days)
-- Join the challenge: [register here](https://30products30days.com/register.html)
 
 ## My second West Tech Fest event
 This is the second West Tech Fest event I'm involved in. I'm also mentoring at the [Perth AI Builders Micro-Hackathon](https://www.westtechfest.com.au/satellite-events/perth-ai-builders-micro-hackathon) on Monday 7 December at Spacecubed Riff. It squeezes a full hackathon into one hour. Come and build something with us.

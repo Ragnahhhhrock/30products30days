@@ -5,7 +5,7 @@ type: Announcement
 date: 2026-12-01
 summary: Registration is still open. Sign up, create your profile and start posting your launches.
 price: Free
-link: https://30products30days.com/register.html
+link: https://30products30days.com/blog/
 ---
 **Missed the start on 28 November? You haven't missed the challenge.** Registration is still open for the rest of the 30 days.
 
@@ -15,7 +15,7 @@ Sign up, set up your profile and start posting your launches. Your products appe
 The challenge runs until Sunday 27 December (Perth time). Every day you wait is one less day to launch, so signing up now means fewer than 30 products to ship. Register today and you have 26 days left, with the next launch day tomorrow.
 
 ## How to join
-1. [Register](https://30products30days.com/register.html) and create your profile.
+1. Create your profile.
 2. Make something: digital, physical or a service.
 3. Post your launch. One finished product a day is the goal, but ship at your own pace.
 

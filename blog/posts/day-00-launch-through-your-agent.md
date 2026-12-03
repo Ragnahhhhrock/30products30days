@@ -33,7 +33,7 @@ MCP is the standard way to give an agent new tools. Ours is a remote server at `
 ## Connect it
 In Claude, open Settings, then Connectors, then Add custom connector, and paste the server address. Sign in with the email you registered with, open the one-time link we send and choose Allow. Full steps are on the [connect page](https://30products30days.com/connect/).
 
-Only approved participants can connect. Not registered yet? [Join the challenge](https://30products30days.com/register.html).
+Only approved participants can connect.
 
 It is free. Connect your agent, tell it what you shipped, and post your launch.
 
