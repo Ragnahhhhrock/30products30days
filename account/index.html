@@ -239,10 +239,10 @@ gtag('config','G-FM1RLPT7RK');
   function showBadges(list, fresh) {
     list = list || [];
     $("badgePanel").hidden = !list.length;
-    $("myBadges").innerHTML = list.map(function (id) { var b = L30.BADGES.filter(function (x) { return x.id === id; })[0]; return b ? '<li class="streak"><img src="/brand/badges/' + id + '.svg" alt="" width="240" height="81"><small>' + b.desc + "</small></li>" : ""; }).join("");
+    $("myBadges").innerHTML = list.map(function (id) { var b = L30.BADGES.filter(function (x) { return x.id === id; })[0]; return b ? '<li class="streak"><img src="/brand/badges/' + id + '.svg" alt="" width="160" height="54"><small>' + b.desc + "</small></li>" : ""; }).join("");
     if (fresh && fresh.length) {
       var names = fresh.map(function (id) { var b = L30.BADGES.filter(function (x) { return x.id === id; })[0]; return b ? b.name + " (" + b.desc + ")" : ""; }).join(", ");
-      $("badgeNoticeImgs").innerHTML = L30.streakBadges(fresh, 180);
+      $("badgeNoticeImgs").innerHTML = L30.streakBadges(fresh, 120);
       $("badgeNoticeText").textContent = " You earned " + names + ". It now shows on your profile and the community page.";
       $("badgeNotice").hidden = false;
     }
