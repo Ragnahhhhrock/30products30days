@@ -50,17 +50,18 @@
     var w = String(name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean);
     return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase();
   }
-  function icon(e, icons) {
+  function icon(e, icons, href) {
     var src = icons[e.username + '/' + e.day];
-    if (src) return '<div class="launch__icon"><img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy"></div>';
+    var open = '<a class="launch__icon-link" href="' + href + '" tabindex="-1" aria-hidden="true">';
+    if (src) return open + '<div class="launch__icon"><img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy"></div></a>';
     var bg = TILES[e.day % 3];
-    return '<div class="launch__icon launch__icon--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '" aria-hidden="true">' + esc(initials(e.product_name)) + '</div>';
+    return open + '<div class="launch__icon launch__icon--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '">' + esc(initials(e.product_name)) + '</div></a>';
   }
   function card(e, live, icons, assigned) {
     var t = pad(e.day), name = esc(e.product_name || 'Untitled');
     var href = live ? '/u/' + encodeURIComponent(e.username) + '/day-' + t + '/' : '/calendar/?u=' + encodeURIComponent(e.username);
-    var img = icon(e, icons);
-    var av = e.avatar ? '<img class="launch__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy">' : '';
+    var img = icon(e, icons, href);
+    var av = e.avatar ? '<a class="launch__av-link" href="' + href + '" tabindex="-1" aria-hidden="true"><img class="launch__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy"></a>' : '';
     var tags = tagsFor(e, assigned).map(function (x) { return '<li><span class="cat">' + esc(x) + '</span></li>'; }).join('');
     return '<li><article class="launch">' + img +
       '<div class="launch__main"><h3 class="launch__title"><a href="' + href + '">' + name + '</a></h3>' +
