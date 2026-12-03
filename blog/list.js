@@ -19,7 +19,7 @@
     ["Writing", /\b(writing|newsletter|ebook|blog)\b/i], ["Music", /\b(music|audio|song|podcast)\b/i],
     ["AI", /\b(ai|chatbot|gpt|llm|agent|agents)\b/i], ["Web", /\b(website|web app|browser|wordpress|saas|client|ssh)\b/i]
   ];
-  var items = [], tagOrder = [], loadState = "loading", st = readState();
+  var items = [], CT = {}, tagOrder = [], loadState = "loading", st = readState();
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(t) { return String(t).toLowerCase().replace(/ /g, "-"); }
@@ -58,7 +58,7 @@
   function communityHtml(x, e, tags, ms) {
     var t = pad(e.day), url = "/u/" + encodeURIComponent(x.username) + "/day-" + t + "/", title = "Day " + t + ": " + (e.product_name || "Untitled");
     var link = /^https:\/\//.test(e.product_url || "") ? e.product_url : "";
-    var shot = e.image ? '<figure class="shot"><img src="' + esc(L30.img(e.image)) + '" alt="Screenshot of ' + esc(e.product_name) + '" width="1600" height="1000" loading="lazy"></figure>' : "";
+    var shot = e.image ? '<figure class="shot"><img src="' + esc(CT[x.username + "/" + e.day] || L30.img(e.image)) + '" alt="' + esc(e.product_name) + '" width="1600" height="1000" loading="lazy"></figure>' : "";
     return '<article class="panel entry" id="' + esc(x.username + "-day-" + t) + '"><header class="entry__head">' + badge(e.day) + "<div>" +
       '<div class="meta"><span class="pill">Launch</span><span class="pill">By ' + esc(x.display_name) + "</span>" +
       tags.map(function (g) { return '<a class="pill" href="/blog/?tag=' + esc(slug(g)) + '">' + esc(g) + "</a>"; }).join("") +
@@ -130,8 +130,9 @@
   ownP.then(function () {
     if (!window.L30) { loadState = "failed"; render(); return; }
     var assignedP = getJson("/data/launch-tags.json").catch(function () { return {}; });
-    return Promise.all([L30.api("/api/public/participants"), assignedP]).then(function (r) {
-      var res = r[0], assigned = r[1];
+    var thumbsP = getJson("/data/community-thumbs.json").catch(function () { return {}; });
+    return Promise.all([L30.api("/api/public/participants"), assignedP, thumbsP]).then(function (r) {
+      var res = r[0], assigned = r[1]; CT = r[2] || {};
       if (!res.ok) throw 0;
       var people = res.data.participants.filter(function (p) { return p.shipped > 0; });
       return Promise.all(people.map(function (p) {
