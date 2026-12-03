@@ -51,7 +51,7 @@ gtag('config','G-FM1RLPT7RK');
   if (!/^[a-z0-9-]{3,24}$/.test(u)) { setText("lead", "Pick someone from the community."); main.innerHTML = '<div class="nodata"><a class="l30-btn l30-btn--primary" href="/community/">See the community</a></div>'; return; }
   // Each calendar now has its own indexable address; send visitors there once those pages are live.
   L30.publicPages().then(function (ok) {
-    if (ok) { location.replace("/u/" + u + "/" + (dayQ >= 1 && dayQ <= 30 ? "day-" + (dayQ < 10 ? "0" : "") + dayQ + "/" : "advent/")); return; }
+    if (ok) { location.replace("/u/" + u + "/" + (dayQ >= 1 && dayQ <= 30 ? "day-" + (dayQ < 10 ? "0" : "") + dayQ + "/" : "")); return; }
     render();
   });
   function render() {

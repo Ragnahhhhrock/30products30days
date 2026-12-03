@@ -1,6 +1,5 @@
 // Server-rendered public pages for each participant, so search engines can index them.
 //   /u/<username>/             blog: every post that has opened
-//   /u/<username>/advent/      advent calendar
 //   /u/<username>/day-NN/      one post
 //   /sitemap-participants.xml  every public page above
 // Only published, visible entries whose date has arrived are ever rendered (same rule as the JSON API).
@@ -123,11 +122,6 @@ const linksHtml = (p, name) => {
 };
 const imgAbs = (c, e) => (e.image_key ? `${c.api}/api/img/${e.image_key}` : null);
 
-function tabs(user, cur) {
-  const a = (href, label, key) => `<a class="l30-btn l30-btn--${key === cur ? "primary" : "secondary"}" href="${href}"${key === cur ? ' aria-current="page"' : ""}>${label}</a>`;
-  return `<div class="actions actions--tabs">${a(`/u/${user}/`, "Blog", "blog")}${a(`/u/${user}/advent/`, "Advent calendar", "advent")}</div>`;
-}
-
 function html(body, status, extra) {
   return new Response(body, { status: status || 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": status && status !== 200 ? "no-store" : "public, max-age=300, s-maxage=300", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", ...(extra || {}) } });
 }
@@ -152,7 +146,7 @@ export async function handlePublic(request, env, c) {
   if (path === "/sitemap-participants.xml") return sitemap(env, c);
   if (path === "/u" || path === "/u/") return Response.redirect(c.site + "/community/", 302);
 
-  const m = path.match(/^\/u\/([a-z0-9-]{3,24})(?:\/(advent|day-(\d{2})))?(\/?)$/);
+  const m = path.match(/^\/u\/([a-z0-9-]{3,24})(?:\/(day-(\d{2})))?(\/?)$/);
   if (!m) return notFound(c);
   const [, user, sub, dayStr, slash] = m;
   if (!slash) return Response.redirect(`${c.site}${path}/`, 301);
@@ -179,7 +173,7 @@ ${img ? `<img class="cover" src="${esc(img)}" alt="${esc(e.product_name)}" style
 <div class="post">${md(e.body)}</div>
 <article class="l30-card" style="margin-top:var(--space-5)"><header class="l30-card__head"><span class="l30-card__day">Day ${t}</span><span class="l30-card__type">${esc(e.type)}</span></header><div class="l30-card__body"><h2 class="l30-card__title">${esc(e.product_name)}</h2><p class="l30-card__text">${esc(e.pitch)}</p><div class="l30-card__foot"><b class="l30-card__price">${esc(e.price)}</b><a class="l30-btn l30-btn--primary" href="${esc(e.product_url)}" rel="noopener nofollow ugc">Grab it</a></div></div></article>
 ${shareBar(pageUrl, `Day ${t}: ${e.product_name} by ${name} #30products30days`, "Share this post")}
-<div class="actions"><a class="l30-btn l30-btn--secondary" href="${base}">More from ${esc(name)}</a><a class="l30-btn l30-btn--secondary" href="${base}advent/">Advent calendar</a></div>
+<div class="actions"><a class="l30-btn l30-btn--secondary" href="${base}">More from ${esc(name)}</a></div>
 </main>`;
     return html(shell(c, {
       path: path2, nav: "/community/", ogType: "article", image: img, body,
@@ -193,31 +187,6 @@ ${shareBar(pageUrl, `Day ${t}: ${e.product_name} by ${name} #30products30days`, 
   const hero = (label, h1) => `<header class="hero hero--advent"><div class="wrap"><div class="who">${avatar ? `<img class="avatar" src="${esc(avatar)}" alt="${esc(name)}" width="96" height="96">` : ""}<div class="who__text"><p class="label">${label}</p><h1>${h1}</h1><p class="lead">${esc(bio)}</p></div></div>${linksHtml(p, name)}${progress(shipped)}</div></header>`;
   const noindex = shipped === 0;   // thin pages stay out of search until the first post opens
 
-  if (sub === "advent") {
-    let doors = "";
-    for (let n = 1; n <= 30; n++) {
-      const e = byDay[n], d = dayDate(c, n), colour = n % 2 ? "pink" : "blue", t = pad(n);
-      const inside = e
-        ? `<div class="door__inside" inert aria-hidden="true">${badge(n, 48)}<h2>${esc(e.product_name)}</h2><span class="l30-tag l30-tag--shipped door__type">${esc(e.type)}</span><a class="l30-btn l30-btn--primary" href="${base}day-${t}/">Read the post</a></div>`
-        : '<div class="door__inside" aria-hidden="true"></div>';
-      const half = (side, hid) => `<span class="half half--${side}"${hid ? ' aria-hidden="true"' : ""}><span class="half__in">${badge(n, 56)}<span class="door__date">${d.label}</span><span class="door__hint">Day ${t}</span></span></span>`;
-      doors += `<li class="door door--${colour} door--locked" data-day="${n}" data-date="${d.iso}" data-label="${d.label}" data-post="${e ? 1 : 0}"><span class="today-tag" hidden>Today</span>${inside}<button type="button" class="door__cover" disabled aria-disabled="true" aria-label="Day ${n}, ${d.label}, not open yet">${half("l")}${half("r", true)}</button></li>`;
-    }
-    const pageUrl = c.site + base + "advent/";
-    const body = `${hero("Advent calendar", `${esc(name)}<br><mark>advent calendar</mark>`)}
-<main class="wrap wrap--wide" style="padding-top:var(--space-5);padding-bottom:var(--space-6)">
-${tabs(user, "advent")}
-<ol class="doors" aria-label="Advent calendar">${doors}</ol>
-${shareBar(pageUrl, `${name}'s 30 Products in 30 Days advent calendar #30products30days`, "Share this calendar")}
-</main>`;
-    return html(shell(c, {
-      path: base + "advent/", noindex, body, script: `L30.wireDoors(${JSON.stringify(user)});`,
-      title: `${name}'s advent calendar | 30 Products in 30 Days`, ogTitle: `${name}'s advent calendar`,
-      desc: `${shipped} of 30 products shipped so far. Open a door a day to see what ${name} built for the 30 Products in 30 Days challenge.`,
-      ld: { "@context": "https://schema.org", "@type": "CollectionPage", name: `${name}'s advent calendar`, url: pageUrl, isPartOf: { "@type": "WebSite", name: "30 Products in 30 Days", url: c.site }, author: authorLd },
-    }));
-  }
-
   // blog index
   const pageUrl = c.site + base;
   const list = entries.slice().reverse().map((e) => {
@@ -226,7 +195,6 @@ ${shareBar(pageUrl, `${name}'s 30 Products in 30 Days advent calendar #30product
   }).join("");
   const body = `${hero("Participant blog", `${esc(name)}<br><mark>blog</mark>`)}
 <main class="wrap" style="padding-top:var(--space-5);padding-bottom:var(--space-6)">
-${tabs(user, "blog")}
 ${list ? `<ul class="list">${list}</ul>` : '<div class="nodata"><strong>No posts yet.</strong> Each day\'s post appears here as its door opens.</div>'}
 ${shareBar(pageUrl, `${name}'s 30 Products in 30 Days blog #30products30days`, "Share this blog")}
 </main>`;
@@ -253,7 +221,7 @@ async function sitemap(env, c) {
   const url = (loc, last) => `<url><loc>${c.site}${loc}</loc><lastmod>${iso(last)}</lastmod></url>`;
   let out = "";
   for (const [user, u] of users) {
-    out += url(`/u/${user}/`, u.last) + url(`/u/${user}/advent/`, u.last);
+    out += url(`/u/${user}/`, u.last);
     for (const r of u.days) out += url(`/u/${user}/day-${pad(r.day)}/`, r.updated_at);
   }
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${out}</urlset>`,

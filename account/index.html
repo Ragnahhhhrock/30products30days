@@ -84,7 +84,6 @@ gtag('config','G-FM1RLPT7RK');
         <ul class="days" id="days" aria-label="Pick a day"></ul>
         <div class="row">
           <a class="l30-btn l30-btn--secondary" id="viewBlog" href="#" hidden>View my public blog</a>
-          <a class="l30-btn l30-btn--secondary" id="viewCal" href="#">View my public calendar</a>
           <button type="button" class="l30-btn l30-btn--secondary" id="editProfile">Edit profile</button>
           <a class="l30-btn l30-btn--secondary" href="/admin/" id="adminLink" hidden>Admin</a>
           <button type="button" class="l30-btn l30-btn--secondary" id="signOut">Sign out</button>
@@ -268,13 +267,11 @@ gtag('config','G-FM1RLPT7RK');
       state.me = r.data.profile; state.today = r.data.today_day;
       state.entries = {}; r.data.entries.forEach(function (e) { state.entries[e.day] = e; });
       if (!state.me.username) { $("lead").textContent = "Pick your name and calendar address to get started."; fillProfile(); return show("profilePanel"); }
-      $("lead").textContent = "Publish one product post a day. Each one opens a door on your own advent calendar.";
+      $("lead").textContent = "Publish one product post a day. Each one appears on your public blog.";
       $("dashHead").textContent = state.me.display_name;
       var un = encodeURIComponent(state.me.username);
-      $("viewCal").href = "/calendar/?u=" + un;
       L30.publicPages().then(function (live) {
         if (!live) return;
-        $("viewCal").href = "/u/" + un + "/advent/";
         $("viewBlog").href = "/u/" + un + "/"; $("viewBlog").hidden = false;
       });
       $("adminLink").hidden = !state.me.is_admin;
