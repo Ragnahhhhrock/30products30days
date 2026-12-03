@@ -41,7 +41,17 @@ export async function launchesFor(day, fetcher = apiGet) {
   const tags = await fetch(SITE + "/data/launch-tags.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const lists = await Promise.all(people.map((p) => fetcher("/api/public/u/" + encodeURIComponent(p.username)).then((u) =>
     (u.entries || []).filter((e) => e.day === day).map((e) => ({ ...e, username: p.username, by: p.display_name || p.username, tags: tags[p.username + "/" + e.day] || [] }))).catch(() => [])));
-  return [].concat(...lists).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
+  const all = [].concat(...lists).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
+  // Each launch appears once: the organiser and the community member Mal Gordon are the same person, so keep one entry per
+  // product (newest wins). Key on the launch post URL and on the normalised product name.
+  const seen = new Set(), out = [];
+  for (const e of all) {
+    const keys = [postUrl(e), "name:" + String(e.product_name || "").trim().toLowerCase().replace(/\s+/g, " ")];
+    if (keys.some((k) => seen.has(k))) continue;
+    keys.forEach((k) => seen.add(k));
+    out.push(e);
+  }
+  return out;
 }
 
 async function subscribers(env) {
@@ -94,6 +104,11 @@ export async function runDigest(env, day, { force = false, only = null, fetcher 
   if (!only && !force && await env.DB.prepare("SELECT 1 FROM digest_log WHERE day=?").bind(day).first()) return { skipped: "already sent" };
   const launches = await launchesFor(day, fetcher);
   if (!launches.length) return { skipped: "no launches" };
+  // Claim the day before sending so two overlapping runs can never both email the digest.
+  if (!only && !force) {
+    const claim = await env.DB.prepare("INSERT OR IGNORE INTO digest_log (day, sent_at, sent, failed) VALUES (?,?,0,0)").bind(day, new Date().toISOString()).run();
+    if (!claim.meta || claim.meta.changes === 0) return { skipped: "already sent" };
+  }
   const list = only ? [{ email: only }] : await subscribers(env);
   let sent = 0, failed = 0;
   for (let i = 0; i < list.length; i += 10) {
