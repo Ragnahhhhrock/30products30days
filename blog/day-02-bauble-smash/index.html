@@ -70,20 +70,33 @@ gtag('config','G-FM1RLPT7RK');
   .shot img{display:block;width:100%;height:auto;border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);background:var(--surface-card)}
   .shot figcaption{margin-top:var(--space-2);color:var(--ink-muted);font-size:15px}
   .actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-5) 0 0}
-  .list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-4)}
-  .item{display:flex;gap:var(--space-3);align-items:center;background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);padding:var(--space-3) var(--space-4);text-decoration:none;color:var(--ink)}
-  .item:hover{transform:translate(2px,2px);box-shadow:6px 6px 0 0 var(--outline)}
-  .item:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
-  .item h2{font:800 24px/1.1 var(--font-display);letter-spacing:-.5px;margin:0 0 4px}
-  .item__thumb{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:8/5;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md,12px);box-shadow:var(--shadow-hard-sm,3px 3px 0 0 var(--outline))}
-  .item__cat{margin:0 0 var(--space-2)}
-  .filter{margin:0 0 var(--space-4)}
-  .filter__list{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
-  .filter .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body)}
-  .filter .l30-btn[aria-pressed="true"]{background:var(--brand-orbit);color:var(--on-orbit)}
-  .filter__status{margin:var(--space-2) 0 0;min-height:1.6em;color:var(--ink-muted);font-size:15px}
-  .list>li[hidden]{display:none}
-  .item p{margin:0;color:var(--ink-muted);font-size:16px}
+  .pills{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
+  .pills .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body)}
+  .pills--topics .l30-btn[aria-current="page"]{background:var(--brand-orbit);color:var(--on-orbit)}
+  .pills--kinds .l30-btn{min-height:44px;padding:8px 20px}
+  .pills--kinds .l30-btn[aria-current="page"]{background:var(--status-shipped);color:var(--on-status-shipped)}
+  .pills .l30-btn--off{border-style:dashed;box-shadow:none;color:var(--ink-muted);cursor:default}
+  .pills .l30-btn--off:hover,.pager .l30-btn--off:hover{transform:none;box-shadow:none}
+  .menu{margin:0 0 var(--space-5)}
+  .menu .label{margin-top:var(--space-3)}
+  .menu .label:first-child{margin-top:0}
+  .entries{display:grid;gap:var(--space-5)}
+  .entry__head{display:flex;gap:var(--space-3);align-items:center}
+  .entry__head .l30-badge{flex:none}
+  .entry__title{font:800 clamp(26px,5vw,36px)/1.05 var(--font-display);letter-spacing:-.03em;margin:var(--space-2) 0 0}
+  .entry__title a{color:var(--ink);text-decoration:none}
+  .entry__title a:hover{text-decoration:underline}
+  .entry .meta{color:var(--ink-muted)}
+  .entry .shot{margin:var(--space-4) 0}
+  .entry .shot img{box-shadow:var(--shadow-hard-sm)}
+  .entry .post h3{font:800 24px/1.1 var(--font-display);letter-spacing:-.5px;margin:var(--space-4) 0 var(--space-2)}
+  .entry .l30-card{margin-top:var(--space-4)}
+  .entry__link{margin:var(--space-4) 0 0;font-size:15px}
+  .pager{margin:var(--space-5) 0 0}
+  .pager__list{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+  .pager .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body);padding:12px 20px}
+  .pager .l30-btn[aria-current="page"]{background:var(--status-shipped);color:var(--on-status-shipped)}
+  .pager .l30-btn--off{border-style:dashed;box-shadow:none;color:var(--ink-muted);cursor:default}
   .panel{background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);padding:var(--space-4)}
   .l30-card{margin-top:var(--space-5)}
   .share{margin-top:var(--space-5)}
@@ -94,14 +107,14 @@ gtag('config','G-FM1RLPT7RK');
   footer{margin-top:var(--space-6);padding:var(--space-5) 0;border-top:var(--border-w) solid var(--outline);color:var(--ink-muted);font-size:14px}
   footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
   footer img{width:32px;height:32px}
-  @media (prefers-reduced-motion:reduce){.item{transition:none}.item:hover{transform:none}.share .l30-btn{transition:none}}
+  @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 </style>
 </head>
 <body>
 <header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/">Home</a></li><li><a class="site-nav__link" href="/blog/" aria-current="page">Blog</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li></li><li><a class="site-nav__link" href="/contact/">Contact</a></li></ul></nav></div></header>
 <header class="hero"><div class="wrap">
   <svg class="l30-badge" width="96" height="96" viewBox="0 0 120 120" role="img" aria-label="Day 02"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">02</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
-  <div class="hero__text"><div class="meta"><span class="pill">Digital</span><span class="pill">Launch</span><time datetime="2026-11-29">29 November 2026</time></div>
+  <div class="hero__text"><div class="meta"><span class="pill">Digital</span><span class="pill">Launch</span><span class="pill">Games</span><time datetime="2026-11-29T10:00:00+08:00">29 November 2026, 10:00 am AWST</time></div>
   <h1>Day 02: Bauble Smash</h1><p class="lead">A free, festive tap-smash game for your phone: smash the baubles before they hide.</p></div>
 </div></header>
 <main class="wrap">

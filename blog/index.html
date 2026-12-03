@@ -70,20 +70,33 @@ gtag('config','G-FM1RLPT7RK');
   .shot img{display:block;width:100%;height:auto;border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);background:var(--surface-card)}
   .shot figcaption{margin-top:var(--space-2);color:var(--ink-muted);font-size:15px}
   .actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-5) 0 0}
-  .list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-4)}
-  .item{display:flex;gap:var(--space-3);align-items:center;background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);padding:var(--space-3) var(--space-4);text-decoration:none;color:var(--ink)}
-  .item:hover{transform:translate(2px,2px);box-shadow:6px 6px 0 0 var(--outline)}
-  .item:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
-  .item h2{font:800 24px/1.1 var(--font-display);letter-spacing:-.5px;margin:0 0 4px}
-  .item__thumb{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:8/5;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md,12px);box-shadow:var(--shadow-hard-sm,3px 3px 0 0 var(--outline))}
-  .item__cat{margin:0 0 var(--space-2)}
-  .filter{margin:0 0 var(--space-4)}
-  .filter__list{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
-  .filter .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body)}
-  .filter .l30-btn[aria-pressed="true"]{background:var(--brand-orbit);color:var(--on-orbit)}
-  .filter__status{margin:var(--space-2) 0 0;min-height:1.6em;color:var(--ink-muted);font-size:15px}
-  .list>li[hidden]{display:none}
-  .item p{margin:0;color:var(--ink-muted);font-size:16px}
+  .pills{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
+  .pills .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body)}
+  .pills--topics .l30-btn[aria-current="page"]{background:var(--brand-orbit);color:var(--on-orbit)}
+  .pills--kinds .l30-btn{min-height:44px;padding:8px 20px}
+  .pills--kinds .l30-btn[aria-current="page"]{background:var(--status-shipped);color:var(--on-status-shipped)}
+  .pills .l30-btn--off{border-style:dashed;box-shadow:none;color:var(--ink-muted);cursor:default}
+  .pills .l30-btn--off:hover,.pager .l30-btn--off:hover{transform:none;box-shadow:none}
+  .menu{margin:0 0 var(--space-5)}
+  .menu .label{margin-top:var(--space-3)}
+  .menu .label:first-child{margin-top:0}
+  .entries{display:grid;gap:var(--space-5)}
+  .entry__head{display:flex;gap:var(--space-3);align-items:center}
+  .entry__head .l30-badge{flex:none}
+  .entry__title{font:800 clamp(26px,5vw,36px)/1.05 var(--font-display);letter-spacing:-.03em;margin:var(--space-2) 0 0}
+  .entry__title a{color:var(--ink);text-decoration:none}
+  .entry__title a:hover{text-decoration:underline}
+  .entry .meta{color:var(--ink-muted)}
+  .entry .shot{margin:var(--space-4) 0}
+  .entry .shot img{box-shadow:var(--shadow-hard-sm)}
+  .entry .post h3{font:800 24px/1.1 var(--font-display);letter-spacing:-.5px;margin:var(--space-4) 0 var(--space-2)}
+  .entry .l30-card{margin-top:var(--space-4)}
+  .entry__link{margin:var(--space-4) 0 0;font-size:15px}
+  .pager{margin:var(--space-5) 0 0}
+  .pager__list{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+  .pager .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body);padding:12px 20px}
+  .pager .l30-btn[aria-current="page"]{background:var(--status-shipped);color:var(--on-status-shipped)}
+  .pager .l30-btn--off{border-style:dashed;box-shadow:none;color:var(--ink-muted);cursor:default}
   .panel{background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);padding:var(--space-4)}
   .l30-card{margin-top:var(--space-5)}
   .share{margin-top:var(--space-5)}
@@ -94,54 +107,131 @@ gtag('config','G-FM1RLPT7RK');
   footer{margin-top:var(--space-6);padding:var(--space-5) 0;border-top:var(--border-w) solid var(--outline);color:var(--ink-muted);font-size:14px}
   footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
   footer img{width:32px;height:32px}
-  @media (prefers-reduced-motion:reduce){.item{transition:none}.item:hover{transform:none}.share .l30-btn{transition:none}}
+  @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 </style>
 </head>
 <body>
-<header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/">Home</a></li><li><a class="site-nav__link" href="/blog/" aria-current="page">Blog</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li></li><li><a class="site-nav__link" href="/contact/">Contact</a></li></ul></nav></div></header>
+<header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/">Home</a></li><li><a class="site-nav__link" href="/blog/" aria-current="page">Blog</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li><a class="site-nav__link" href="/follow/">Follow</a></li><li><a class="site-nav__link" href="/contact/">Contact</a></li></ul></nav></div></header>
 <header class="hero"><div class="wrap"><div class="hero__text"><p class="label">The blog</p>
 <h1>One launch, <mark>one post</mark></h1><p class="lead">Every product gets its own post the day it ships.</p></div></div></header>
 <main class="wrap">
-<section class="filter" aria-label="Filter posts by category"><ul class="filter__list"><li><button type="button" class="l30-btn" data-filter="all" aria-pressed="true">All (9)</button></li><li><button type="button" class="l30-btn" data-filter="launch" aria-pressed="false">Launch posts (5)</button></li><li><button type="button" class="l30-btn" data-filter="non-launch" aria-pressed="false">Non-launch posts (4)</button></li></ul><p class="filter__status" role="status" aria-live="polite"></p></section><ol class="list" data-owner="malgordon"><li data-category="launch" data-day="6"><a class="item" href="/blog/day-06-bubble-bauble/"><svg class="l30-badge" width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day 06"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">06</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><p class="label item__cat">Launch</p><h2>Day 06: Bubble Bauble</h2><img class="item__thumb" src="/blog/img/day-06-bubble-bauble-thumb.webp" alt="Bubble Bauble: A festive bubble shooter puzzle game for your phone browser." width="640" height="400" loading="lazy"></div></a></li><li data-category="launch" data-day="4"><a class="item" href="/blog/day-04-jingle-flip/"><svg class="l30-badge" width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day 04"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">04</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><p class="label item__cat">Launch</p><h2>Day 04: Jingle Flip</h2><img class="item__thumb" src="/blog/img/day-04-jingle-flip-thumb.webp" alt="Jingle Flip: A festive pinball game set in Santa&#x27;s workshop, playable in your browser." width="640" height="400" loading="lazy"></div></a></li><li data-category="launch" data-day="3"><a class="item" href="/blog/day-03-my-birthday-video/"><svg class="l30-badge" width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day 03"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">03</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><p class="label item__cat">Launch</p><h2>Day 03: My Birthday Video</h2><img class="item__thumb" src="/blog/img/day-03-my-birthday-video-thumb.webp" alt="My Birthday Video: Turn photos, a name and an age into a confetti birthday video, right in your browser." width="640" height="400" loading="lazy"></div></a></li><li data-category="launch" data-day="2"><a class="item" href="/blog/day-02-bauble-smash/"><svg class="l30-badge" width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day 02"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">02</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><p class="label item__cat">Launch</p><h2>Day 02: Bauble Smash</h2><img class="item__thumb" src="/blog/img/day-02-bauble-smash-thumb.webp" alt="Bauble Smash: A free, festive tap-smash game for your phone: smash the baubles before they hide." width="640" height="400" loading="lazy"></div></a></li><li data-category="launch" data-day="1"><a class="item" href="/blog/day-01-advent-calendar-creator/"><svg class="l30-badge" width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day 01"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">01</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><p class="label item__cat">Launch</p><h2>Day 01: Advent calendar creator</h2><img class="item__thumb" src="/blog/img/day-01-advent-calendar-creator-thumb.webp" alt="Advent calendar creator: Turn your photos into a 24-door digital advent calendar with snow and stickers." width="640" height="400" loading="lazy"></div></a></li><li data-category="non-launch" data-day="0"><a class="item" href="/blog/day-00-still-time-to-join/"><div><p class="label item__cat">Non-launch</p><h2>You can still join the challenge</h2><p>Registration is still open. Sign up, create your profile and start posting your launches.</p></div></a></li><li data-category="non-launch" data-day="0"><a class="item" href="/blog/day-00-launch-through-your-agent/"><div><p class="label item__cat">Non-launch</p><h2>Post your launches through your agent</h2><p>The 30 Products 30 Days MCP server lets your AI agent draft, preview and submit your daily launch.</p></div></a></li><li data-category="non-launch" data-day="0"><a class="item" href="/blog/day-00-product-hunt/"><div><p class="label item__cat">Non-launch</p><h2>We&#x27;re live on Product Hunt</h2><p>30 Products in 30 Days is now listed on Product Hunt. Come and follow the run.</p></div></a></li><li data-category="non-launch" data-day="0"><a class="item" href="/blog/day-00-west-tech-fest/"><div><p class="label item__cat">Non-launch</p><h2>We&#x27;re an official West Tech Fest satellite event</h2><p>30 Products 30 Days is now listed as an official West Tech Fest 2026 satellite event.</p></div></a></li></ol>
+<nav class="menu" aria-label="Filter posts"><p class="label" id="menu-t">Category</p><ul class="pills pills--topics" aria-labelledby="menu-t"><li><a class="l30-btn" href="/blog/" aria-current="page">All (9)</a></li><li><a class="l30-btn" href="/blog/topic/games/">Games (3)</a></li><li><a class="l30-btn" href="/blog/topic/creative-tools/">Creative tools (2)</a></li><li><a class="l30-btn" href="/blog/topic/challenge-news/">Challenge news (3)</a></li><li><a class="l30-btn" href="/blog/topic/for-makers/">For makers (1)</a></li></ul><p class="label" id="menu-k">Post type</p><ul class="pills pills--kinds" aria-labelledby="menu-k"><li><a class="l30-btn" href="/blog/" aria-current="page">All posts (9)</a></li><li><a class="l30-btn" href="/blog/launch/">Launch posts (5)</a></li><li><a class="l30-btn" href="/blog/non-launch/">Non-launch posts (4)</a></li></ul></nav><p class="note" role="status">Showing 9 of 9 posts, newest first.</p><div class="entries"><article class="panel entry" id="day-06-bubble-bauble"><header class="entry__head"><svg class="l30-badge" width="64" height="64" viewBox="0 0 120 120" role="img" aria-label="Day 06"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">06</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><div class="meta"><span class="pill">Launch</span><a class="pill" href="/blog/topic/games/">Games</a><time datetime="2026-12-03T10:00:00+08:00">3 December 2026, 10:00 am AWST</time></div><h2 class="entry__title"><a href="/blog/day-06-bubble-bauble/">Day 06: Bubble Bauble</a></h2></div></header><figure class="shot"><img src="/blog/img/day-06-bubble-bauble.webp" alt="Screenshot of Bubble Bauble" width="1600" height="1000" loading="lazy"><figcaption>Bubble Bauble, live at bubblebauble.com/</figcaption></figure><div class="post"><p>Day 6 is <strong>Bubble Bauble</strong>: a Christmas bubble shooter where you match baubles before they reach the mantel. It is for anyone who wants a quick, festive puzzle on their phone.</p>
+<h3>How it plays</h3>
+<ul><li>Drag to aim, release to fire.</li><li>Match three or more baubles to pop them for points.</li><li>Drop floating baubles for a bonus.</li><li>Tap the sack to swap baubles.</li><li>Keep them from crossing the mantel.</li><li>Two elf helpers, a cheerful soundtrack and a global high score table.</li></ul>
+<h3>Price</h3>
+<p>It is free to play in your browser. No download needed. If you enjoy it, there is an optional "Buy me a Cup of Hot Cocoa" link.</p>
+<p>Aim. Match. Pop the baubles.</p>
+<p><a href="https://bubblebauble.com/">Play Bubble Bauble</a></p>
+<p><a href="https://30products30days.com/?ref=badge">Part of 30 Products 30 Days</a></p></div>
+<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day 06</span><span class="l30-card__type">Digital</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">Bubble Bauble</h3><p class="l30-card__text">A festive bubble shooter puzzle game for your phone browser.</p>
+<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://bubblebauble.com/" rel="noopener">Grab it</a></div></div></article>
+<p class="entry__link"><a href="/blog/day-06-bubble-bauble/">Permalink and share options</a></p></article><article class="panel entry" id="day-00-launch-through-your-agent"><header class="entry__head"><div><div class="meta"><span class="pill">Non-launch</span><a class="pill" href="/blog/topic/for-makers/">For makers</a><time datetime="2026-12-01T20:58:00+08:00">1 December 2026, 8:58 pm AWST</time></div><h2 class="entry__title"><a href="/blog/day-00-launch-through-your-agent/">Post your launches through your agent</a></h2></div></header><div class="post"><p><strong>You can now post your daily launch without leaving your agent.</strong> The 30 Products 30 Days MCP server lets an AI agent set up your profile and submit your product and post, while you stay in charge.</p>
+<h3>What it is</h3>
+<p>MCP is the standard way to give an agent new tools. Ours is a remote server at `https://mcp.30products30days.com/mcp`. Add it to Claude or any MCP client and your agent can work on your own account: nothing else.</p>
+<h3>How a launch works</h3>
+<p>1. Your agent reads the style guide, so the post matches the house voice. 2. It starts a draft for your day and gets a checklist of what is missing. 3. It fills in the name, tagline, price, link, post and product image. 4. It shows you a preview. Nothing goes public until you say yes. 5. You approve, it submits, and the launch appears on your page when its day opens (Perth time).</p>
+<h3>Why it helps</h3>
+<ul><li><strong>Less admin.</strong> Tell your agent what you made today. It handles the fields, limits and format.</li><li><strong>Same rules as the web form.</strong> One launch a day, https links only, a short checklist before you submit.</li><li><strong>You approve everything.</strong> Drafts are private, and you can withdraw a launch or edit it until 4 January 2027.</li><li><strong>Build ahead.</strong> Draft launches for later days now. Each one stays hidden until its date.</li></ul>
+<h3>Try asking</h3>
+<ul><li>"Complete my 30 Products 30 Days profile."</li><li>"Draft my Day 6 post for [product]. Read the style guide first and show me the preview."</li><li>"Submit my Day 6 post and add this product image."</li></ul>
+<h3>Connect it</h3>
+<p>In Claude, open Settings, then Connectors, then Add custom connector, and paste the server address. Sign in with the email you registered with, open the one-time link we send and choose Allow. Full steps are on the <a href="https://30products30days.com/connect/">connect page</a>.</p>
+<p>Only approved participants can connect. Not registered yet? <a href="https://30products30days.com/register.html">Join the challenge</a>.</p>
+<p>It is free. Connect your agent, tell it what you shipped, and post your launch.</p>
+<p><a href="https://30products30days.com/connect/">Connect your agent</a></p>
+<p><a href="https://30products30days.com/?ref=badge">Part of 30 Products 30 Days</a></p></div>
+<article class="l30-card"><header class="l30-card__head"><span class="l30-card__type">Announcement</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">Post your launches through your agent</h3><p class="l30-card__text">The 30 Products 30 Days MCP server lets your AI agent draft, preview and submit your daily launch.</p>
+<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://30products30days.com/connect/" rel="noopener">Grab it</a></div></div></article>
+<p class="entry__link"><a href="/blog/day-00-launch-through-your-agent/">Permalink and share options</a></p></article><article class="panel entry" id="day-00-still-time-to-join"><header class="entry__head"><div><div class="meta"><span class="pill">Non-launch</span><a class="pill" href="/blog/topic/challenge-news/">Challenge news</a><time datetime="2026-12-01T20:17:00+08:00">1 December 2026, 8:17 pm AWST</time></div><h2 class="entry__title"><a href="/blog/day-00-still-time-to-join/">You can still join the challenge</a></h2></div></header><div class="post"><p><strong>Missed the start on 28 November? You haven't missed the challenge.</strong> Registration is still open for the rest of the 30 days.</p>
+<p>Sign up, set up your profile and start posting your launches. Your products appear alongside everyone else's on the community page, and each launch gets its own post.</p>
+<h3>Sooner is easier</h3>
+<p>The challenge runs until Sunday 27 December (Perth time). Every day you wait is one less day to launch, so signing up now means fewer than 30 products to ship. Register today and you have 26 days left, with the next launch day tomorrow.</p>
+<h3>How to join</h3>
+<p>1. <a href="https://30products30days.com/register.html">Register</a> and create your profile. 2. Make something: digital, physical or a service. 3. Post your launch. One finished product a day is the goal, but ship at your own pace.</p>
+<h3>What counts as a product</h3>
+<ul><li><strong>Digital:</strong> apps, tools, templates, games, sites</li><li><strong>Physical:</strong> things you can hold, made and sent out</li><li><strong>Service:</strong> something useful done for someone, packaged up</li></ul>
+<h3>Follow along</h3>
+<ul><li>See what everyone has shipped on the <a href="https://30products30days.com/community/">community page</a></li></ul>
+<p>Come and build your own 30 days. We'd love to see what you make.</p>
+<p><a href="https://30products30days.com/?ref=badge">Part of 30 Products 30 Days</a></p></div>
+<article class="l30-card"><header class="l30-card__head"><span class="l30-card__type">Announcement</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">You can still join the challenge</h3><p class="l30-card__text">Registration is still open. Sign up, create your profile and start posting your launches.</p>
+<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://30products30days.com/register.html" rel="noopener">Grab it</a></div></div></article>
+<p class="entry__link"><a href="/blog/day-00-still-time-to-join/">Permalink and share options</a></p></article><article class="panel entry" id="day-04-jingle-flip"><header class="entry__head"><svg class="l30-badge" width="64" height="64" viewBox="0 0 120 120" role="img" aria-label="Day 04"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">04</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><div class="meta"><span class="pill">Launch</span><a class="pill" href="/blog/topic/games/">Games</a><time datetime="2026-12-01T10:00:00+08:00">1 December 2026, 10:00 am AWST</time></div><h2 class="entry__title"><a href="/blog/day-04-jingle-flip/">Day 04: Jingle Flip</a></h2></div></header><figure class="shot"><img src="/blog/img/day-04-jingle-flip.webp" alt="Screenshot of Jingle Flip" width="1600" height="1000" loading="lazy"><figcaption>Jingle Flip, live at jingleflip.com/</figcaption></figure><div class="post"><p>Day 4 is <strong>Jingle Flip</strong>: a Christmas pinball game set in Santa's workshop. It is for anyone who wants a quick, festive game on their phone or computer.</p>
+<h3>How it plays</h3>
+<ul><li>Three balls per game, with a score multiplier to chase.</li><li>Complete the mission, "Wrap the Presents", by wrapping ten presents.</li><li>Hold to pull the plunger and release to launch.</li><li>Tap left and right for the flippers.</li></ul>
+<h3>Price</h3>
+<p>It is free to play in your browser. No download needed.</p>
+<p>Launch the ball. Wrap the presents. Beat your best score.</p>
+<p><a href="https://jingleflip.com/">Play Jingle Flip</a></p>
+<p><a href="https://30products30days.com/?ref=badge">Part of 30 Products 30 Days</a></p></div>
+<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day 04</span><span class="l30-card__type">Digital</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">Jingle Flip</h3><p class="l30-card__text">A festive pinball game set in Santa&#x27;s workshop, playable in your browser.</p>
+<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://jingleflip.com/" rel="noopener">Grab it</a></div></div></article>
+<p class="entry__link"><a href="/blog/day-04-jingle-flip/">Permalink and share options</a></p></article><article class="panel entry" id="day-03-my-birthday-video"><header class="entry__head"><svg class="l30-badge" width="64" height="64" viewBox="0 0 120 120" role="img" aria-label="Day 03"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">03</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><div class="meta"><span class="pill">Launch</span><a class="pill" href="/blog/topic/creative-tools/">Creative tools</a><time datetime="2026-11-30T10:00:00+08:00">30 November 2026, 10:00 am AWST</time></div><h2 class="entry__title"><a href="/blog/day-03-my-birthday-video/">Day 03: My Birthday Video</a></h2></div></header><figure class="shot"><img src="/blog/img/day-03-my-birthday-video.webp" alt="Screenshot of My Birthday Video" width="1600" height="1000" loading="lazy"><figcaption>My Birthday Video, live at mybirthdayvideo.com/</figcaption></figure><div class="post"><p>Day 3 is <strong>My Birthday Video</strong>: a free browser tool that turns your photos, a name and an age into a short animated birthday video with confetti. It is for anyone who wants a shareable video for a friend, partner or family member.</p>
+<h3>What you can do</h3>
+<ul><li>Add 3 to 40 photos, reorder them and add captions.</li><li>Set a name, an age and a closing message.</li><li>Use the built-in Happy Birthday tune or your own track.</li><li>Save it vertical, square or landscape for Stories, group chats or the TV.</li></ul>
+<h3>Privacy and price</h3>
+<p>Your photos are never uploaded to a server. It is free: free videos carry a small badge, and a paid Plus plan is coming later.</p>
+<p>Pick your photos. Add the confetti. Send the joy.</p>
+<p><a href="https://mybirthdayvideo.com/">Make a birthday video</a></p>
+<p><a href="https://30products30days.com/?ref=badge">Part of 30 Products 30 Days</a></p></div>
+<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day 03</span><span class="l30-card__type">Digital</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">My Birthday Video</h3><p class="l30-card__text">Turn photos, a name and an age into a confetti birthday video, right in your browser.</p>
+<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://mybirthdayvideo.com/" rel="noopener">Grab it</a></div></div></article>
+<p class="entry__link"><a href="/blog/day-03-my-birthday-video/">Permalink and share options</a></p></article><article class="panel entry" id="day-00-product-hunt"><header class="entry__head"><div><div class="meta"><span class="pill">Non-launch</span><a class="pill" href="/blog/topic/challenge-news/">Challenge news</a><time datetime="2026-11-29T15:26:00+08:00">29 November 2026, 3:26 pm AWST</time></div><h2 class="entry__title"><a href="/blog/day-00-product-hunt/">We&#x27;re live on Product Hunt</a></h2></div></header><div class="post"><p><strong>30 Products in 30 Days is now on Product Hunt.</strong> If you like watching makers ship in public, this is the place to follow along.</p>
+<p>The idea is simple: one finished product shipped every day for 30 days, starting 28 November 2026. Products can be digital, physical or a service, and every launch gets its own post here.</p>
+<h3>How you can help</h3>
+<ul><li><strong>Follow</strong> the listing on Product Hunt so each new launch lands in your feed</li><li><strong>Upvote and comment</strong> if the challenge is your kind of thing. Feedback on any product is welcome</li><li><strong>Join in</strong> and run your own 30 days alongside us</li></ul>
+<h3>Links</h3>
+<ul><li>See the listing: <a href="https://www.producthunt.com/products/30-products-in-30-days">30 Products in 30 Days on Product Hunt</a></li><li>Start your own run: <a href="https://30products30days.com/register.html">register here</a></li></ul>
+<p>Day 1 is already out: <a href="https://30products30days.com/blog/day-01-advent-calendar-creator/">Advent calendar creator</a>. See you on Product Hunt!</p></div>
+<article class="l30-card"><header class="l30-card__head"><span class="l30-card__type">Announcement</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">We&#x27;re live on Product Hunt</h3><p class="l30-card__text">30 Products in 30 Days is now listed on Product Hunt. Come and follow the run.</p>
+<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://www.producthunt.com/products/30-products-in-30-days" rel="noopener">Grab it</a></div></div></article>
+<p class="entry__link"><a href="/blog/day-00-product-hunt/">Permalink and share options</a></p></article><article class="panel entry" id="day-02-bauble-smash"><header class="entry__head"><svg class="l30-badge" width="64" height="64" viewBox="0 0 120 120" role="img" aria-label="Day 02"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">02</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><div class="meta"><span class="pill">Launch</span><a class="pill" href="/blog/topic/games/">Games</a><time datetime="2026-11-29T10:00:00+08:00">29 November 2026, 10:00 am AWST</time></div><h2 class="entry__title"><a href="/blog/day-02-bauble-smash/">Day 02: Bauble Smash</a></h2></div></header><figure class="shot"><img src="/blog/img/day-02-bauble-smash.webp" alt="Screenshot of Bauble Smash" width="1600" height="1000" loading="lazy"><figcaption>Bauble Smash, live at baublesmash.com</figcaption></figure><div class="post"><p>Day 2 is <strong>Bauble Smash</strong>: a free Christmas tap-smash game that runs in your phone's browser. It is for anyone who wants a quick, festive game to play in a spare minute.</p>
+<h3>How it plays</h3>
+<ul><li>Tap the baubles on the tree to smash them before they disappear.</li><li>Red baubles score 1, golden baubles score 5 and rare green Grinch baubles score 10.</li><li>Snowmen give you a life back. Leave the coal and the dark, dull baubles alone.</li><li>Climb through the levels and beat your personal best.</li></ul>
+<h3>What else is in there</h3>
+<ul><li>Pause and pick up again whenever you need a breather.</li><li>World and "My device" leaderboards, with your name on the board if you make the top scores.</li><li>A global counter of every bauble smashed around the world.</li></ul>
+<h3>What it costs</h3>
+<p>Free. No download, no sign-up. If it makes you smile, there is a "Buy me a cup of Hot Cocoa" button.</p>
+<p>Tap. Smash. Sparkle.</p>
+<p><a href="https://baublesmash.com">Play Bauble Smash</a></p></div>
+<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day 02</span><span class="l30-card__type">Digital</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">Bauble Smash</h3><p class="l30-card__text">A free, festive tap-smash game for your phone: smash the baubles before they hide.</p>
+<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://baublesmash.com" rel="noopener">Grab it</a></div></div></article>
+<p class="entry__link"><a href="/blog/day-02-bauble-smash/">Permalink and share options</a></p></article><article class="panel entry" id="day-01-advent-calendar-creator"><header class="entry__head"><svg class="l30-badge" width="64" height="64" viewBox="0 0 120 120" role="img" aria-label="Day 01"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">01</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg><div><div class="meta"><span class="pill">Launch</span><a class="pill" href="/blog/topic/creative-tools/">Creative tools</a><time datetime="2026-11-28T10:00:00+08:00">28 November 2026, 10:00 am AWST</time></div><h2 class="entry__title"><a href="/blog/day-01-advent-calendar-creator/">Day 01: Advent calendar creator</a></h2></div></header><figure class="shot"><img src="/blog/img/day-01-advent-calendar-creator.webp" alt="Screenshot of Advent calendar creator" width="1600" height="1000" loading="lazy"><figcaption>Advent calendar creator, live at adventcalendarcreator.com</figcaption></figure><div class="post"><p>Day 1 is <strong>Advent calendar creator</strong>: a free way to turn your own photos into a digital advent calendar for Christmas 2026. It is for anyone who wants to give someone a calendar that is personal, not a box of chocolate.</p>
+<h3>What it does</h3>
+<ul><li>Pick up to 24 photos from your camera roll, or take new ones.</li><li>Auto-decorate adds a Christmas filter, a frame and stickers to suit each photo, and you can tweak anything.</li><li>Door 1 opens on 1 December and door 24 on Christmas Eve. Doors stay locked until their day.</li><li>Three looks to pick from: Midnight, Hearth and Pop Print.</li></ul>
+<h3>What it costs</h3>
+<p>Free. No sign-up. Your photos stay on your device and nothing is uploaded.</p>
+<p>One thing to know: calendars live on the device that made them for now, so use the same phone or browser each day. Sharing by link is on the list.</p>
+<p><a href="https://adventcalendarcreator.com">Make your calendar</a></p></div>
+<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day 01</span><span class="l30-card__type">Digital</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">Advent calendar creator</h3><p class="l30-card__text">Turn your photos into a 24-door digital advent calendar with snow and stickers.</p>
+<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://adventcalendarcreator.com" rel="noopener">Grab it</a></div></div></article>
+<p class="entry__link"><a href="/blog/day-01-advent-calendar-creator/">Permalink and share options</a></p></article><article class="panel entry" id="day-00-west-tech-fest"><header class="entry__head"><div><div class="meta"><span class="pill">Non-launch</span><a class="pill" href="/blog/topic/challenge-news/">Challenge news</a><time datetime="2026-11-26T20:01:00+08:00">26 November 2026, 8:01 pm AWST</time></div><h2 class="entry__title"><a href="/blog/day-00-west-tech-fest/">We&#x27;re an official West Tech Fest satellite event</a></h2></div></header><div class="post"><p>Big news two days before kickoff: <strong>30 Products 30 Days is now an official satellite event of West Tech Fest 2026.</strong></p>
+<p>West Tech Fest celebrates Western Australia's startup ecosystem: innovation, investment and entrepreneurship. Satellite events are the community-run events that sit alongside the main festival, and we're now listed among them.</p>
+<h3>What's happening</h3>
+<ul><li><strong>Starts:</strong> Saturday 28 November 2026, running through festival week</li><li><strong>Where:</strong> online, free to follow</li><li><strong>The challenge:</strong> one product made and launched every day for 30 days</li><li><strong>The products:</strong> digital, physical or services, most designed and built with Claude</li></ul>
+<p>Every day gets its own launch post here, with a live demo link so you can try the product yourself.</p>
+<h3>Follow along or join in</h3>
+<ul><li>See the listing: <a href="https://www.westtechfest.com.au/satellite-events/30-products-30-days">West Tech Fest satellite events</a></li><li>Join the challenge: <a href="https://30products30days.com/register.html">register here</a></li></ul>
+<h3>My second West Tech Fest event</h3>
+<p>This is the second West Tech Fest event I'm involved in. I'm also mentoring at the <a href="https://www.westtechfest.com.au/satellite-events/perth-ai-builders-micro-hackathon">Perth AI Builders Micro-Hackathon</a> on Monday 7 December at Spacecubed Riff. It squeezes a full hackathon into one hour. Come and build something with us.</p>
+<p>Thanks to the West Tech Fest team for including us. Day 1 lands on Saturday!</p></div>
+<article class="l30-card"><header class="l30-card__head"><span class="l30-card__type">Announcement</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">We&#x27;re an official West Tech Fest satellite event</h3><p class="l30-card__text">30 Products 30 Days is now listed as an official West Tech Fest 2026 satellite event.</p>
+<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://www.westtechfest.com.au/satellite-events/30-products-30-days" rel="noopener">Grab it</a></div></div></article>
+<p class="entry__link"><a href="/blog/day-00-west-tech-fest/">Permalink and share options</a></p></article></div>
 </main>
 <footer><div class="wrap"><img src="/brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><a href="/">Home</a><a href="/blog/">Blog</a><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span></div></footer>
-<script src="/participants/p.js"></script>
 <script>
-(function(){
-  var box=document.querySelector(".filter"),list=document.querySelector(".list");if(!box||!list)return;
-  var btns=box.querySelectorAll("[data-filter]"),st=box.querySelector(".filter__status");
-  var names={all:"all posts",launch:"launch posts","non-launch":"non-launch posts"},labels={all:"All",launch:"Launch posts","non-launch":"Non-launch posts"};
-  var cur="all",quiet=false,owner=list.dataset.owner;
-  function items(){return list.querySelectorAll(":scope>li")}
-  function apply(f,push){
-    if(!names[f])f="all";cur=f;var n=0,c={all:0,launch:0,"non-launch":0};
-    items().forEach(function(li){c.all++;c[li.dataset.category]++;var show=f==="all"||li.dataset.category===f;li.hidden=!show;if(show)n++});
-    btns.forEach(function(b){var k=b.dataset.filter;b.setAttribute("aria-pressed",k===f?"true":"false");b.textContent=labels[k]+" ("+c[k]+")"});
-    st.textContent=quiet?"":"Showing "+n+" "+names[f]+".";
-    if(push){try{history.replaceState(null,"",f==="all"?location.pathname:"?category="+f)}catch(e){}}
-  }
-  btns.forEach(function(b){b.addEventListener("click",function(){quiet=false;apply(b.dataset.filter,true)})});
-  var q=new URLSearchParams(location.search).get("category");if(q){quiet=true;apply(q,false)}
-  function badge(n){var t=(n<10?"0":"")+n;return '<svg class="l30-badge" width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day '+t+'"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">'+t+'</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>'}
-  if(!window.L30)return;
-  var have={};items().forEach(function(li){if(li.dataset.category==="launch")have[li.dataset.day]=1});
-  Promise.all([fetch("/data/community-thumbs.json").then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}),L30.api("/api/public/participants")]).then(function(z){
-    var CT=z[0],r=z[1];if(!r.ok)return;
-    var people=r.data.participants.filter(function(p){return p.shipped>0});
-    return Promise.all(people.map(function(p){return L30.api("/api/public/u/"+encodeURIComponent(p.username)).then(function(x){return x.ok?{p:p,entries:x.data.entries}:null})})).then(function(res){
-      res.forEach(function(x){if(!x)return;x.entries.forEach(function(e){
-        if(x.p.username===owner&&have[e.day])return;
-        var t=(e.day<10?"0":"")+e.day,li=document.createElement("li");
-        li.dataset.category="launch";li.dataset.day=e.day;li.dataset.who=x.p.display_name;
-        li.innerHTML='<a class="item" href="/u/'+encodeURIComponent(x.p.username)+'/day-'+t+'/">'+badge(e.day)+'<div><p class="label item__cat">Launch by '+L30.esc(x.p.display_name)+'</p><h2>Day '+t+': '+L30.esc(e.product_name)+'</h2>'+(e.image?'<img class="item__thumb" src="'+L30.esc(CT[x.p.username+'/'+e.day]||L30.img(e.image))+'" alt="'+L30.esc(e.product_name)+': '+L30.esc(e.pitch||"")+'" width="640" height="400" loading="lazy" style="object-fit:cover">':'<p>'+L30.esc(e.pitch||"")+'</p>')+'</div></a>';
-        list.appendChild(li)})});
-      var arr=Array.prototype.slice.call(items());
-      arr.sort(function(a,b){return (b.dataset.day-a.dataset.day)||((a.dataset.who?1:0)-(b.dataset.who?1:0))||(a.dataset.who||"").localeCompare(b.dataset.who||"")});
-      arr.forEach(function(li){list.appendChild(li)});
-      apply(cur,false);
-    });
-  }).catch(function(){});
-})();
+(function(){var c=new URLSearchParams(location.search).get("category");
+if(c==="launch"||c==="non-launch")location.replace("/blog/"+c+"/")})();
 </script>
 </body>
 </html>

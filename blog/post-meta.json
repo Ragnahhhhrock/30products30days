@@ -1,0 +1,11 @@
+{
+  "day-00-west-tech-fest":            {"topic": "challenge-news", "time": "20:01"},
+  "day-00-product-hunt":              {"topic": "challenge-news", "time": "15:26"},
+  "day-00-still-time-to-join":        {"topic": "challenge-news", "time": "20:17"},
+  "day-00-launch-through-your-agent": {"topic": "for-makers",     "time": "20:58"},
+  "day-01-advent-calendar-creator":   {"topic": "creative-tools", "time": "10:00"},
+  "day-02-bauble-smash":              {"topic": "games",          "time": "10:00"},
+  "day-03-my-birthday-video":         {"topic": "creative-tools", "time": "10:00"},
+  "day-04-jingle-flip":               {"topic": "games",          "time": "10:00"},
+  "day-06-bubble-bauble":             {"topic": "games",          "time": "10:00"}
+}

@@ -2,6 +2,13 @@
 
 One post per launch day. Static HTML built from Markdown by `build.py` (no dependencies).
 
+## How the blog list works
+`/blog/` shows every post in full (no previews), newest first by date and time of post, 10 per page (`/blog/page/2/`, ...). Two menus sit above the list, and both are plain links to prebuilt pages:
+- **Category pills** (`topic:` in front matter): Games, Creative tools, Challenge news, For makers. Add or rename them in `TOPICS` in `build.py`. URLs: `/blog/topic/games/`.
+- **Sub-menu** (`category:` Launch or Non-launch): All posts, Launch posts, Non-launch posts. URLs: `/blog/launch/`, `/blog/non-launch/`, and combined with a pill, `/blog/topic/games/launch/`.
+Combinations with no posts are greyed out and not built. The list shows this organiser's posts only; other participants' launches live on `/community/` and their own `/u/` pages.
+Existing posts get their `topic` and post time from `blog/post-meta.json` (so the post files are not touched). New posts put `topic:` (required) and optionally `time:` (HH:MM Perth, default 10:00) in front matter.
+
 Only files in `blog/posts/` are built, so only those go live. Drafts live on the `blog-drafts` branch in `blog/drafts/`.
 
 ## Publish a post
@@ -18,13 +25,15 @@ Make both images with `python3 blog/make_images.py blog/posts/day-07-name.md` (s
 day: 7
 title: Product name
 type: Digital
+topic: games   (required: games, creative-tools, challenge-news or for-makers. Drives the category pills)
+time: 10:00   (optional, Perth time, default 10:00. Orders posts on the same day)
 category: Launch   (optional; Launch or Non-launch. Day 0 posts default to Non-launch, all others to Launch. Drives the blog filter. Adding it to an existing post file re-triggers the social workflow, so leave it off unless needed)
 date: 2026-12-04
 summary: One sentence.
 price: Free
 link: https://example.com
 image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000 WebP)
-thumb: /blog/img/day-07-name-thumb.webp   (list thumbnail, 640x400 WebP; shown in the blog list instead of the summary text)
+thumb: /blog/img/day-07-name-thumb.webp   (thumbnail, 640x400 WebP; used by the home page and social digest, not the blog list)
 ---
 Body in Markdown: paragraphs, ## headings, - lists, **bold**, [links](https://...).
 ```

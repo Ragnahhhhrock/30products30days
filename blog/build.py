@@ -6,14 +6,16 @@ Run from anywhere:  python3 blog/build.py
 
 Front matter (between --- lines):
   day: 7            title: Product name      type: Digital | Physical | Service
+  topic: games | creative-tools | challenge-news | for-makers   (required; or set in blog/post-meta.json)
+  time: 10:00   (optional, Perth time; orders same-day posts)
   category: Launch | Non-launch   (optional; Day 0 posts default to Non-launch, everything else to Launch)
   date: 2026-12-04  summary: One sentence.   price: Free or $9   link: https://...
   image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000)
-  thumb: /blog/img/day-07-name-thumb.webp   (list thumbnail, 640x400; replaces the summary text in the blog list)
+  thumb: /blog/img/day-07-name-thumb.webp   (thumbnail, 640x400; not shown in the blog list)
   (both made by blog/make_images.py)
 A post with an empty link, empty price or any {{placeholder}} is refused.
 """
-import datetime as dt, html, pathlib, re, shutil, sys
+import datetime as dt, html, json, pathlib, re, shutil, sys
 from urllib.parse import quote
 from email.utils import format_datetime
 
@@ -21,7 +23,11 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SITE = "https://30products30days.com"
 E = html.escape
 
-CATEGORIES = {"Launch": "Launch posts", "Non-launch": "Non-launch posts"}  # front matter value -> filter label
+CATEGORIES = {"Launch": "Launch posts", "Non-launch": "Non-launch posts"}  # front matter value -> sub-menu label
+TOPICS = {"games": "Games", "creative-tools": "Creative tools", "challenge-news": "Challenge news", "for-makers": "For makers"}  # topic slug -> category pill
+PER_PAGE = 10
+_pm = ROOT / "post-meta.json"
+POST_META = json.loads(_pm.read_text(encoding="utf-8")) if _pm.exists() else {}  # slug -> {topic, time} for posts without them in front matter
 
 def parse(path):
     t = path.read_text(encoding="utf-8")
@@ -40,6 +46,12 @@ def parse(path):
     if cat not in CATEGORIES: sys.exit(f"{path.name}: category must be one of {', '.join(CATEGORIES)}")
     meta["category"] = cat
     meta["date"] = dt.date.fromisoformat(meta["date"])
+    extra = POST_META.get(path.stem, {})
+    meta["topic"] = meta.get("topic") or extra.get("topic")
+    if meta["topic"] not in TOPICS: sys.exit(f"{path.name}: front matter 'topic' must be one of {', '.join(TOPICS)}")
+    try: tm = dt.time.fromisoformat(meta.get("time") or extra.get("time") or "10:00")
+    except ValueError: sys.exit(f"{path.name}: 'time' must be HH:MM (Perth time)")
+    meta["when"] = dt.datetime.combine(meta["date"], tm)  # Perth time; drives the blog order
     meta["body"] = m.group(2).strip()
     return meta
 
@@ -49,7 +61,7 @@ def inline(s):
     s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+|/[^)\s]*)\)", lambda m: f'<a href="{E(m.group(2))}">{m.group(1)}</a>', s)
     return s
 
-def md(body):
+def md(body, h=2):
     out, para, items = [], [], []
     def flush():
         nonlocal para, items
@@ -57,7 +69,7 @@ def md(body):
         if items: out.append("<ul>" + "".join(f"<li>{inline(i)}</li>" for i in items) + "</ul>"); items = []
     for line in body.splitlines():
         if not line.strip(): flush()
-        elif line.startswith("## "): flush(); out.append(f"<h2>{inline(line[3:])}</h2>")
+        elif line.startswith("## "): flush(); out.append(f"<h{h}>{inline(line[3:])}</h{h}>")
         elif line.startswith("- "): 
             if para: flush()
             items.append(line[2:])
@@ -114,20 +126,33 @@ CSS = """
   .shot img{display:block;width:100%;height:auto;border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);background:var(--surface-card)}
   .shot figcaption{margin-top:var(--space-2);color:var(--ink-muted);font-size:15px}
   .actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-5) 0 0}
-  .list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-4)}
-  .item{display:flex;gap:var(--space-3);align-items:center;background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);padding:var(--space-3) var(--space-4);text-decoration:none;color:var(--ink)}
-  .item:hover{transform:translate(2px,2px);box-shadow:6px 6px 0 0 var(--outline)}
-  .item:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
-  .item h2{font:800 24px/1.1 var(--font-display);letter-spacing:-.5px;margin:0 0 4px}
-  .item__thumb{display:block;width:100%;max-width:320px;height:auto;aspect-ratio:8/5;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md,12px);box-shadow:var(--shadow-hard-sm,3px 3px 0 0 var(--outline))}
-  .item__cat{margin:0 0 var(--space-2)}
-  .filter{margin:0 0 var(--space-4)}
-  .filter__list{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
-  .filter .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body)}
-  .filter .l30-btn[aria-pressed="true"]{background:var(--brand-orbit);color:var(--on-orbit)}
-  .filter__status{margin:var(--space-2) 0 0;min-height:1.6em;color:var(--ink-muted);font-size:15px}
-  .list>li[hidden]{display:none}
-  .item p{margin:0;color:var(--ink-muted);font-size:16px}
+  .pills{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
+  .pills .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body)}
+  .pills--topics .l30-btn[aria-current="page"]{background:var(--brand-orbit);color:var(--on-orbit)}
+  .pills--kinds .l30-btn{min-height:44px;padding:8px 20px}
+  .pills--kinds .l30-btn[aria-current="page"]{background:var(--status-shipped);color:var(--on-status-shipped)}
+  .pills .l30-btn--off{border-style:dashed;box-shadow:none;color:var(--ink-muted);cursor:default}
+  .pills .l30-btn--off:hover,.pager .l30-btn--off:hover{transform:none;box-shadow:none}
+  .menu{margin:0 0 var(--space-5)}
+  .menu .label{margin-top:var(--space-3)}
+  .menu .label:first-child{margin-top:0}
+  .entries{display:grid;gap:var(--space-5)}
+  .entry__head{display:flex;gap:var(--space-3);align-items:center}
+  .entry__head .l30-badge{flex:none}
+  .entry__title{font:800 clamp(26px,5vw,36px)/1.05 var(--font-display);letter-spacing:-.03em;margin:var(--space-2) 0 0}
+  .entry__title a{color:var(--ink);text-decoration:none}
+  .entry__title a:hover{text-decoration:underline}
+  .entry .meta{color:var(--ink-muted)}
+  .entry .shot{margin:var(--space-4) 0}
+  .entry .shot img{box-shadow:var(--shadow-hard-sm)}
+  .entry .post h3{font:800 24px/1.1 var(--font-display);letter-spacing:-.5px;margin:var(--space-4) 0 var(--space-2)}
+  .entry .l30-card{margin-top:var(--space-4)}
+  .entry__link{margin:var(--space-4) 0 0;font-size:15px}
+  .pager{margin:var(--space-5) 0 0}
+  .pager__list{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+  .pager .l30-btn{background:var(--surface-card);color:var(--ink);font-family:var(--font-body);padding:12px 20px}
+  .pager .l30-btn[aria-current="page"]{background:var(--status-shipped);color:var(--on-status-shipped)}
+  .pager .l30-btn--off{border-style:dashed;box-shadow:none;color:var(--ink-muted);cursor:default}
   .panel{background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);padding:var(--space-4)}
   .l30-card{margin-top:var(--space-5)}
   .share{margin-top:var(--space-5)}
@@ -138,7 +163,7 @@ CSS = """
   footer{margin-top:var(--space-6);padding:var(--space-5) 0;border-top:var(--border-w) solid var(--outline);color:var(--ink-muted);font-size:14px}
   footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
   footer img{width:32px;height:32px}
-  @media (prefers-reduced-motion:reduce){.item{transition:none}.item:hover{transform:none}.share .l30-btn{transition:none}}
+  @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 """
 
 NAV_ITEMS = [('home', '/', 'Home'), ('blog', '/blog/', 'Blog'), ('community', '/community/', 'Community'), ('account', '/account/', 'My account'), ('contact', '/contact/', 'Contact')]
@@ -230,31 +255,9 @@ def share_block(p):
             f'<p class="label" id="share-h">Share this post</p><ul class="share__list">{li}</ul>'
             '<p class="share__status" role="status" aria-live="polite"></p></section>')
 
-def build_post(p):
-    n = p["day"]; nice = p["date"].strftime("%-d %B %Y")
-    title = full_title(p)
-    launch = p["category"] == "Launch"
-    hero = f"""<header class="hero"><div class="wrap">
-  {badge(n,96) if launch else ""}
-  <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><span class="pill">{E(p['category'])}</span><time datetime="{p['date']}">{nice}</time></div>
-  <h1>{E(title)}</h1><p class="lead">{E(p['summary'])}</p></div>
-</div></header>"""
-    card = f"""<article class="l30-card"><header class="l30-card__head">{f'<span class="l30-card__day">Day {n:02d}</span>' if launch else ""}<span class="l30-card__type">{E(p['type'])}</span></header>
-<div class="l30-card__body"><h3 class="l30-card__title">{E(p['title'])}</h3><p class="l30-card__text">{E(p['summary'])}</p>
-<div class="l30-card__foot"><b class="l30-card__price">{E(p['price'])}</b><a class="l30-btn l30-btn--primary" href="{E(p['link'])}" rel="noopener">Grab it</a></div></div></article>"""
-    shot = ""
-    if p.get("image"):
-        shot = (f'<figure class="shot"><img src="{E(p["image"])}" alt="Screenshot of {E(p["title"])}" width="1600" height="1000" loading="lazy">'
-                f'<figcaption>{E(p["title"])}, live at {E(p["link"].removeprefix("https://"))}</figcaption></figure>')
-    main = f'{shot}<div class="post">{md(p["body"])}</div>\n{card}\n{share_block(p)}\n<div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>'
-    d = ROOT / p["slug"]; d.mkdir(exist_ok=True)
-    (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS), encoding="utf-8")
-
-def list_visual(p):
-    """Blog list: the product thumbnail (640x400) in place of the summary text; text only if a post has no thumb."""
-    if p.get("thumb"):
-        return f'<img class="item__thumb" src="{E(p["thumb"])}" alt="{E(p["title"])}: {E(p["summary"])}" width="640" height="400" loading="lazy">'
-    return f"<p>{E(p['summary'])}</p>"
+def nice_when(p):
+    w = p["when"]; h = w.hour % 12 or 12
+    return f"{w.day} {w.strftime('%B %Y')}, {h}:{w.minute:02d} {'am' if w.hour < 12 else 'pm'} AWST"
 
 def full_title(p):
     """Launch posts carry the day ("Day 04: Name"); non-launch posts are just the title."""
@@ -263,62 +266,105 @@ def full_title(p):
 def cat_slug(c):
     return c.lower()
 
-FILTER_JS = """<script src="/participants/p.js"></script>
-<script>
-(function(){
-  var box=document.querySelector(".filter"),list=document.querySelector(".list");if(!box||!list)return;
-  var btns=box.querySelectorAll("[data-filter]"),st=box.querySelector(".filter__status");
-  var names={all:"all posts",launch:"launch posts","non-launch":"non-launch posts"},labels={all:"All",launch:"Launch posts","non-launch":"Non-launch posts"};
-  var cur="all",quiet=false,owner=list.dataset.owner;
-  function items(){return list.querySelectorAll(":scope>li")}
-  function apply(f,push){
-    if(!names[f])f="all";cur=f;var n=0,c={all:0,launch:0,"non-launch":0};
-    items().forEach(function(li){c.all++;c[li.dataset.category]++;var show=f==="all"||li.dataset.category===f;li.hidden=!show;if(show)n++});
-    btns.forEach(function(b){var k=b.dataset.filter;b.setAttribute("aria-pressed",k===f?"true":"false");b.textContent=labels[k]+" ("+c[k]+")"});
-    st.textContent=quiet?"":"Showing "+n+" "+names[f]+".";
-    if(push){try{history.replaceState(null,"",f==="all"?location.pathname:"?category="+f)}catch(e){}}
-  }
-  btns.forEach(function(b){b.addEventListener("click",function(){quiet=false;apply(b.dataset.filter,true)})});
-  var q=new URLSearchParams(location.search).get("category");if(q){quiet=true;apply(q,false)}
-  function badge(n){var t=(n<10?"0":"")+n;return '<svg class="l30-badge" width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day '+t+'"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">'+t+'</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>'}
-  if(!window.L30)return;
-  var have={};items().forEach(function(li){if(li.dataset.category==="launch")have[li.dataset.day]=1});
-  Promise.all([fetch("/data/community-thumbs.json").then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}),L30.api("/api/public/participants")]).then(function(z){
-    var CT=z[0],r=z[1];if(!r.ok)return;
-    var people=r.data.participants.filter(function(p){return p.shipped>0});
-    return Promise.all(people.map(function(p){return L30.api("/api/public/u/"+encodeURIComponent(p.username)).then(function(x){return x.ok?{p:p,entries:x.data.entries}:null})})).then(function(res){
-      res.forEach(function(x){if(!x)return;x.entries.forEach(function(e){
-        if(x.p.username===owner&&have[e.day])return;
-        var t=(e.day<10?"0":"")+e.day,li=document.createElement("li");
-        li.dataset.category="launch";li.dataset.day=e.day;li.dataset.who=x.p.display_name;
-        li.innerHTML='<a class="item" href="/u/'+encodeURIComponent(x.p.username)+'/day-'+t+'/">'+badge(e.day)+'<div><p class="label item__cat">Launch by '+L30.esc(x.p.display_name)+'</p><h2>Day '+t+': '+L30.esc(e.product_name)+'</h2>'+(e.image?'<img class="item__thumb" src="'+L30.esc(CT[x.p.username+'/'+e.day]||L30.img(e.image))+'" alt="'+L30.esc(e.product_name)+': '+L30.esc(e.pitch||"")+'" width="640" height="400" loading="lazy" style="object-fit:cover">':'<p>'+L30.esc(e.pitch||"")+'</p>')+'</div></a>';
-        list.appendChild(li)})});
-      var arr=Array.prototype.slice.call(items());
-      arr.sort(function(a,b){return (b.dataset.day-a.dataset.day)||((a.dataset.who?1:0)-(b.dataset.who?1:0))||(a.dataset.who||"").localeCompare(b.dataset.who||"")});
-      arr.forEach(function(li){list.appendChild(li)});
-      apply(cur,false);
-    });
-  }).catch(function(){});
-})();
+def post_shot(p):
+    if not p.get("image"): return ""
+    return (f'<figure class="shot"><img src="{E(p["image"])}" alt="Screenshot of {E(p["title"])}" width="1600" height="1000" loading="lazy">'
+            f'<figcaption>{E(p["title"])}, live at {E(p["link"].removeprefix("https://"))}</figcaption></figure>')
+
+def post_card(p):
+    launch = p["category"] == "Launch"
+    return f"""<article class="l30-card"><header class="l30-card__head">{f'<span class="l30-card__day">Day {p["day"]:02d}</span>' if launch else ""}<span class="l30-card__type">{E(p['type'])}</span></header>
+<div class="l30-card__body"><h3 class="l30-card__title">{E(p['title'])}</h3><p class="l30-card__text">{E(p['summary'])}</p>
+<div class="l30-card__foot"><b class="l30-card__price">{E(p['price'])}</b><a class="l30-btn l30-btn--primary" href="{E(p['link'])}" rel="noopener">Grab it</a></div></div></article>"""
+
+def build_post(p):
+    n = p["day"]
+    title = full_title(p)
+    launch = p["category"] == "Launch"
+    hero = f"""<header class="hero"><div class="wrap">
+  {badge(n,96) if launch else ""}
+  <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><span class="pill">{E(p['category'])}</span><span class="pill">{E(TOPICS[p['topic']])}</span><time datetime="{p['when'].isoformat()}+08:00">{nice_when(p)}</time></div>
+  <h1>{E(title)}</h1><p class="lead">{E(p['summary'])}</p></div>
+</div></header>"""
+    main = f'{post_shot(p)}<div class="post">{md(p["body"])}</div>\n{post_card(p)}\n{share_block(p)}\n<div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>'
+    d = ROOT / p["slug"]; d.mkdir(exist_ok=True)
+    (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS), encoding="utf-8")
+
+KINDS = [("all", "All posts", None), ("launch", "Launch posts", "Launch"), ("non-launch", "Non-launch posts", "Non-launch")]  # sub-menu: slug, label, front matter category
+
+def list_url(topic, kind, n=1):
+    """/blog/ , /blog/launch/ , /blog/topic/games/ , /blog/topic/games/launch/ , plus page/N/ for N > 1."""
+    parts = (["topic", topic] if topic else []) + ([kind] if kind != "all" else []) + (["page", str(n)] if n > 1 else [])
+    return "/blog/" + "".join(x + "/" for x in parts)
+
+def subset(posts, topic, kind):
+    cat = next(c for k, _, c in KINDS if k == kind)
+    return [p for p in posts if (not topic or p["topic"] == topic) and (not cat or p["category"] == cat)]
+
+def pill(href, label, count, current):
+    if count == 0 and not current: return f'<li><span class="l30-btn l30-btn--off" aria-disabled="true">{E(label)} ({count})</span></li>'
+    return f'<li><a class="l30-btn" href="{href}"{" aria-current=" + chr(34) + "page" + chr(34) if current else ""}>{E(label)} ({count})</a></li>'
+
+def menu(posts, topic, kind):
+    topics = [(None, "All")] + list(TOPICS.items())
+    t = "".join(pill(list_url(s, kind), l, len(subset(posts, s, kind)), s == topic) for s, l in topics)
+    k = "".join(pill(list_url(topic, ks), l, len(subset(posts, topic, ks)), ks == kind) for ks, l, _ in KINDS)
+    return (f'<nav class="menu" aria-label="Filter posts"><p class="label" id="menu-t">Category</p><ul class="pills pills--topics" aria-labelledby="menu-t">{t}</ul>'
+            f'<p class="label" id="menu-k">Post type</p><ul class="pills pills--kinds" aria-labelledby="menu-k">{k}</ul></nav>')
+
+def entry(p):
+    """A whole post in the list: header, screenshot, full body, product card. No previews."""
+    launch = p["category"] == "Launch"; url = f"/blog/{p['slug']}/"
+    return (f'<article class="panel entry" id="{E(p["slug"])}"><header class="entry__head">{badge(p["day"], 64) if launch else ""}<div>'
+            f'<div class="meta"><span class="pill">{E(p["category"])}</span><a class="pill" href="{list_url(p["topic"], "all")}">{E(TOPICS[p["topic"]])}</a>'
+            f'<time datetime="{p["when"].isoformat()}+08:00">{nice_when(p)}</time></div>'
+            f'<h2 class="entry__title"><a href="{url}">{E(full_title(p))}</a></h2></div></header>'
+            f'{post_shot(p)}<div class="post">{md(p["body"], 3)}</div>\n{post_card(p)}\n'
+            f'<p class="entry__link"><a href="{url}">Permalink and share options</a></p></article>')
+
+def pager(topic, kind, n, total):
+    if total <= 1: return ""
+    prev = f'<li><a class="l30-btn" href="{list_url(topic, kind, n - 1)}" rel="prev">Newer posts</a></li>' if n > 1 else '<li><span class="l30-btn l30-btn--off" aria-disabled="true">Newer posts</span></li>'
+    nxt = f'<li><a class="l30-btn" href="{list_url(topic, kind, n + 1)}" rel="next">Older posts</a></li>' if n < total else '<li><span class="l30-btn l30-btn--off" aria-disabled="true">Older posts</span></li>'
+    nums = "".join(f'<li><a class="l30-btn" href="{list_url(topic, kind, i)}" aria-label="Page {i}"{" aria-current=" + chr(34) + "page" + chr(34) if i == n else ""}>{i}</a></li>' for i in range(1, total + 1))
+    return f'<nav class="pager" aria-label="Pagination"><ul class="pager__list">{prev}{nums}{nxt}</ul></nav>'
+
+LEGACY_JS = """<script>
+(function(){var c=new URLSearchParams(location.search).get("category");
+if(c==="launch"||c==="non-launch")location.replace("/blog/"+c+"/")})();
 </script>"""
 
 def build_index(posts):
+    """Static listing pages: every (category pill x post type) combination that has posts, 10 full posts per page."""
     hero = """<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">The blog</p>
 <h1>One launch, <mark>one post</mark></h1><p class="lead">Every product gets its own post the day it ships.</p></div></div></header>"""
-    if posts:
-        items = "".join(f"""<li data-category="{cat_slug(p['category'])}" data-day="{p['day']}"><a class="item" href="/blog/{p['slug']}/">{badge(p['day'],56) if p['category'] == 'Launch' else ''}<div><p class="label item__cat">{E(p['category'])}</p><h2>{E(full_title(p))}</h2>{list_visual(p)}</div></a></li>""" for p in posts)
-        counts = {c: sum(1 for p in posts if p["category"] == c) for c in CATEGORIES}
-        btns = f'<li><button type="button" class="l30-btn" data-filter="all" aria-pressed="true">All ({len(posts)})</button></li>'
-        btns += "".join(f'<li><button type="button" class="l30-btn" data-filter="{cat_slug(c)}" aria-pressed="false">{E(lbl)} ({counts[c]})</button></li>' for c, lbl in CATEGORIES.items())
-        filt = (f'<section class="filter" aria-label="Filter posts by category"><ul class="filter__list">{btns}</ul>'
-                f'<p class="filter__status" role="status" aria-live="polite"></p></section>')
-        main = f'{filt}<ol class="list" data-owner="malgordon">{items}</ol>'
-    else:
+    for d in ("topic", "page", "launch", "non-launch"):
+        if (ROOT / d).exists(): shutil.rmtree(ROOT / d)
+    if not posts:
         main = '<div class="panel"><p style="margin:0"><strong>First post lands on 28 November 2026.</strong> Check back on launch day, or follow along on <a href="https://x.com/30days30prods" rel="me noopener">X</a>.</p></div>'
-    (ROOT / "index.html").write_text(page("Blog | 30 Products in 30 Days", "One launch and one post every day from 28 November 2026.", "/blog/", hero, main, script=FILTER_JS if posts else "").replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
+        (ROOT / "index.html").write_text(page("Blog | 30 Products in 30 Days", "One launch and one post every day from 28 November 2026.", "/blog/", hero, main).replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
+        return
+    pages = 0
+    for topic in [None] + list(TOPICS):
+        for kind, klabel, _ in KINDS:
+            sel = subset(posts, topic, kind)
+            if not sel and (topic or kind != "all"): continue
+            total = max(1, -(-len(sel) // PER_PAGE))
+            for n in range(1, total + 1):
+                chunk = sel[(n - 1) * PER_PAGE:n * PER_PAGE]
+                status = f'<p class="note" role="status">Showing {len(chunk)} of {len(sel)} post{"s" if len(sel) != 1 else ""}, newest first.{f" Page {n} of {total}." if total > 1 else ""}</p>'
+                body = f'<div class="entries">{"".join(entry(p) for p in chunk)}</div>' if chunk else '<div class="panel"><p style="margin:0">No posts here yet.</p></div>'
+                main = f"{menu(posts, topic, kind)}{status}{body}{pager(topic, kind, n, total)}"
+                label = " | ".join(x for x in [TOPICS.get(topic), klabel if kind != "all" else None, f"Page {n}" if n > 1 else None] if x)
+                title = (label + " | " if label else "") + "Blog | 30 Products in 30 Days"
+                out = ROOT.parent / list_url(topic, kind, n).strip("/") / "index.html"
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(page(title, "One launch and one post every day from 28 November 2026.", list_url(topic, kind, n), hero, main, script=LEGACY_JS if (topic, kind, n) == (None, "all", 1) else "").replace('og:type" content="article"', 'og:type" content="website"'), encoding="utf-8")
+                pages += 1
+    print(f"built {pages} listing page(s)")
 
 def build_feed(posts):
-    items = "".join(f"""<item><title>{E(full_title(p))}</title><link>{SITE}/blog/{p['slug']}/</link><guid>{SITE}/blog/{p['slug']}/</guid><pubDate>{format_datetime(dt.datetime.combine(p['date'], dt.time(8,0), dt.timezone(dt.timedelta(hours=8))))}</pubDate><description>{E(p['summary'])}</description></item>""" for p in posts)
+    items = "".join(f"""<item><title>{E(full_title(p))}</title><link>{SITE}/blog/{p['slug']}/</link><guid>{SITE}/blog/{p['slug']}/</guid><pubDate>{format_datetime(p['when'].replace(tzinfo=dt.timezone(dt.timedelta(hours=8))))}</pubDate><category>{E(TOPICS[p['topic']])}</category><description>{E(p['summary'])}</description></item>""" for p in posts)
     (ROOT / "feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>30 Products in 30 Days</title><link>{SITE}/blog/</link><description>One launch and one post every day from 28 November 2026.</description><language>en-AU</language>{items}</channel></rss>
 """, encoding="utf-8")
@@ -348,7 +394,7 @@ def update_home_count(posts):
     h.write_text(s, encoding="utf-8")
 
 def main():
-    posts = sorted((parse(f) for f in (ROOT / "posts").glob("*.md")), key=lambda p: (p["day"], p["date"]), reverse=True)
+    posts = sorted((parse(f) for f in (ROOT / "posts").glob("*.md")), key=lambda p: (p["when"], p["day"]), reverse=True)  # newest first, by date and time of post
     live = {p["slug"] for p in posts}
     for d in ROOT.iterdir():  # drop pages for posts that were unpublished
         if d.is_dir() and d.name.startswith("day-") and d.name not in live: shutil.rmtree(d)
