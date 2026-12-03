@@ -125,15 +125,15 @@ gtag('config','G-FM1RLPT7RK');
   function badge(n){var t=(n<10?"0":"")+n;return '<svg class="l30-badge" width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day '+t+'"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">'+t+'</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>'}
   if(!window.L30)return;
   var have={};items().forEach(function(li){if(li.dataset.category==="launch")have[li.dataset.day]=1});
-  L30.api("/api/public/participants").then(function(r){
-    if(!r.ok)return;
+  Promise.all([fetch("/data/community-thumbs.json").then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}),L30.api("/api/public/participants")]).then(function(z){
+    var CT=z[0],r=z[1];if(!r.ok)return;
     var people=r.data.participants.filter(function(p){return p.shipped>0});
     return Promise.all(people.map(function(p){return L30.api("/api/public/u/"+encodeURIComponent(p.username)).then(function(x){return x.ok?{p:p,entries:x.data.entries}:null})})).then(function(res){
       res.forEach(function(x){if(!x)return;x.entries.forEach(function(e){
         if(x.p.username===owner&&have[e.day])return;
         var t=(e.day<10?"0":"")+e.day,li=document.createElement("li");
         li.dataset.category="launch";li.dataset.day=e.day;li.dataset.who=x.p.display_name;
-        li.innerHTML='<a class="item" href="/u/'+encodeURIComponent(x.p.username)+'/day-'+t+'/">'+badge(e.day)+'<div><p class="label item__cat">Launch by '+L30.esc(x.p.display_name)+'</p><h2>Day '+t+': '+L30.esc(e.product_name)+'</h2>'+(e.image?'<img class="item__thumb" src="'+L30.esc(L30.img(e.image))+'" alt="'+L30.esc(e.product_name)+': '+L30.esc(e.pitch||"")+'" width="640" height="400" loading="lazy" style="object-fit:cover">':'<p>'+L30.esc(e.pitch||"")+'</p>')+'</div></a>';
+        li.innerHTML='<a class="item" href="/u/'+encodeURIComponent(x.p.username)+'/day-'+t+'/">'+badge(e.day)+'<div><p class="label item__cat">Launch by '+L30.esc(x.p.display_name)+'</p><h2>Day '+t+': '+L30.esc(e.product_name)+'</h2>'+(e.image?'<img class="item__thumb" src="'+L30.esc(CT[x.p.username+'/'+e.day]||L30.img(e.image))+'" alt="'+L30.esc(e.product_name)+': '+L30.esc(e.pitch||"")+'" width="640" height="400" loading="lazy" style="object-fit:cover">':'<p>'+L30.esc(e.pitch||"")+'</p>')+'</div></a>';
         list.appendChild(li)})});
       var arr=Array.prototype.slice.call(items());
       arr.sort(function(a,b){return (b.dataset.day-a.dataset.day)||((a.dataset.who?1:0)-(b.dataset.who?1:0))||(a.dataset.who||"").localeCompare(b.dataset.who||"")});

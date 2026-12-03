@@ -28,6 +28,15 @@ POSTS = HERE.parent / "blog" / "posts"
 COMMUNITY = f"{SITE}/community/"
 
 
+def community_thumb(u, day, e):
+    """Designed icon card for a community launch (data/community-thumbs.json); falls back to the member's own image."""
+    import json
+    m = HERE.parent / "data" / "community-thumbs.json"
+    f = json.loads(m.read_text()).get(f"{u}/{day}") if m.exists() else None
+    if f and (HERE.parent / f.lstrip("/")).exists():
+        return data_uri(path=HERE.parent / f.lstrip("/"))
+    return data_uri(url=e["image"]) if e.get("image") else None
+
 def launch_date(argv):
     if "--date" in argv:
         return dt.date.fromisoformat(argv[argv.index("--date") + 1])
@@ -66,7 +75,7 @@ def review(day):
             if e["day"] == day:
                 items.append({"maker": d["profile"]["display_name"], "name": e["product_name"], "price": e.get("price") or "Free",
                               "url": f"{SITE}/u/{u}/day-{day:02d}/", "own": False,
-                              "image": e.get("image"), "thumb_uri": data_uri(url=e["image"]) if e.get("image") else None})
+                              "image": e.get("image"), "thumb_uri": community_thumb(u, day, e)})
     others = sorted((i for i in items if not i["own"]), key=lambda i: i["name"].lower())
     items = [i for i in items if i["own"]] + others
     meta = dict(meta or {"title": "", "type": "", "summary": "", "price": "", "thumb": None, "slug": f"day-{day:02d}"})
