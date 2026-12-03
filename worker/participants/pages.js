@@ -39,7 +39,7 @@ function badge(n, size) {
     '<path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>';
 }
 
-const NAV = [["/", "Home"], ["/blog/", "Blog"], ["/advent/", "Advent calendar"], ["/community/", "Community"], ["/products-launched/", "Products launched"], ["/account/", "My account"], ["/about/", "About"], ["/follow/", "Follow"], ["/register.html", "Join"], ["/contact/", "Contact"]];
+const NAV = [["/", "Home"], ["/blog/", "Blog"], ["/community/", "Community"], ["/account/", "My account"], ["/about/", "About"], ["/follow/", "Follow"], ["/register.html", "Join"], ["/contact/", "Contact"]];
 const navHtml = (cur) =>
   '<header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list">' +
   NAV.map((i) => `<li><a class="site-nav__link" href="${i[0]}"${i[0] === cur ? ' aria-current="page"' : ""}>${i[1]}</a></li>`).join("") +
@@ -88,7 +88,7 @@ ${o.ld ? `<script type="application/ld+json">${ld(o.ld)}</script>` : ""}
 <body>
 ${navHtml(o.nav || "/community/")}
 ${o.body}
-<footer><div class="wrap"><img src="/brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><a href="/">Home</a><a href="/community/">Community</a><a href="/blog/">Blog</a><a href="/advent/">Advent calendar</a><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span></div></footer>
+<footer><div class="wrap"><img src="/brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><a href="/">Home</a><a href="/community/">Community</a><a href="/blog/">Blog</a><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span></div></footer>
 <script src="/participants/p.js"></script>
 ${o.script ? `<script>${o.script}</script>` : ""}
 </body>

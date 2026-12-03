@@ -26,7 +26,6 @@ The challenge runs until Sunday 27 December (Perth time). Every day you wait is 
 
 ## Follow along
 - See what everyone has shipped on the [community page](https://30products30days.com/community/)
-- Watch the [advent calendar](https://30products30days.com/advent/) open day by day
 
 Come and build your own 30 days. We'd love to see what you make.
 

@@ -15,13 +15,8 @@ Before launch, make sure the product's page carries the challenge badge (snippet
 - Replace every `{{placeholder}}`, then run `python3 blog/build.py`.
 - The blog post is the official launch notification.
 
-## 2. Advent calendar entry
-Follow "Advent calendar entries" in `CLAUDE.md`:
-- Doors are generated: run `python3 advent/build_advent.py` (also runs at midnight Perth). It puts the launch in that day's door with its image linked to the product URL (not the blog post) and sets `data-post="1"`.
-- Re-run `python3 blog/build.py` and check the door opens on its date.
-
-### Community launches in the advent calendar (automatic, midnight)
-The advent calendar has one door per day, and each door holds every launch made that day: the organiser's and every community member's, each with its image linked to the product's own URL, the maker's name and a "Read the post" link. `.github/workflows/advent-daily.yml` runs `python3 advent/build_advent.py` at 00:05 Perth (16:05 UTC) every day, pulls the participants API, saves launch images to `advent/thumbs/launches/`, rewrites the doors and the hero counter in `advent/index.html`, and commits only when something changed. Do not hand-edit the doors; edit the script. It can also be run by hand (Actions, "Advent calendar daily compile").
+## 2. Advent calendar
+Removed (3 Dec 2026). There is no advent calendar page or entry any more.
 
 ## 2b. Home page listing: icon and category tags
 The home page lists every launch (organiser and community) newest first: icon, title, description, category tags.
@@ -35,10 +30,9 @@ Social posting no longer fires when a blog post is pushed. `.github/workflows/so
 - **00:00:** review every launch on the site from the previous day (blog post plus every participant's launch), build ONE combined image using each product's thumbnail (square for Instagram and Facebook, landscape for LinkedIn, 9:16 for the stories) and the captions (`python3 social/digest.py --render`; output `social/out/digest-YYYY-MM-DD.*`).
 - **10:00:** post that digest to Instagram, Facebook, LinkedIn and the two stories through Buffer (`python3 social/digest.py --post`). Captions and the image badge say the products launched yesterday. State key `digest-YYYY-MM-DD` in `social/posted.json`.
 - Manual run: Actions, "Daily launch digest", choose step and optional date (post step defaults to dry run). `social-post.yml` is now manual only. The sections below describe the old per-push flow, kept for the manual path and the image/caption details.
-- The advent calendar entry is still required for each launch, but nothing now blocks or triggers on it.
 
 ## (Old per-push flow) 3. Instagram post, 4. Facebook post, 5. LinkedIn post, 5a. Instagram and Facebook stories (automatic)
-Order is fixed: blog post, advent entry, Instagram, Facebook, LinkedIn, then the stories. Push the blog post and the advent entry together (or the advent entry first). Pushing the blog post to `main` triggers `.github/workflows/social-post.yml`, which first checks the day's advent entry exists (it stops and posts nothing if not), then:
+Order is fixed: blog post, Instagram, Facebook, LinkedIn, then the stories. Pushing the blog post to `main` triggers `.github/workflows/social-post.yml`, which first checks the day's advent entry exists (it stops and posts nothing if not), then:
 - renders the images from the post's front matter (`social/render.py`, design-system tokens only): square 1080x1080 for Instagram and Facebook, landscape 1200x628 for LinkedIn;
 - posts it immediately to the 30products30days Instagram account, the Facebook page and Malcolm's personal LinkedIn through Buffer (`social/post.py`; Buffer mode shareNow, no queue delay) with the daily caption:
   ```
@@ -63,10 +57,10 @@ Order is fixed: blog post, advent entry, Instagram, Facebook, LinkedIn, then the
 Before pushing, preview the image: `python3 social/render.py blog/posts/day-NN-name.md out.png`. Check the run in the repo's Actions tab after the push. Requires secret `BUFFER_API_KEY` (the channel ids are built into the workflow). Test without posting via the workflow's manual run with `dry_run` on.
 
 ## 5b. Participant page (automatic)
-Pushing the blog post to `main` also runs `.github/workflows/sync-participant.yml`, which publishes the same post to `/u/malgordon/` (blog list, post page and advent door) through the Worker's `POST /api/sync/entry` (`social/sync_participant.py`). Requires repo secret `PARTICIPANT_SYNC_TOKEN` = Worker secret `SYNC_TOKEN`. The door opens on its date (Perth time); public pages cache for 5 minutes. Test with the workflow's manual run (`dry_run` on).
+Pushing the blog post to `main` also runs `.github/workflows/sync-participant.yml`, which publishes the same post to `/u/malgordon/` (blog list, post page) through the Worker's `POST /api/sync/entry` (`social/sync_participant.py`). Requires repo secret `PARTICIPANT_SYNC_TOKEN` = Worker secret `SYNC_TOKEN`. The door opens on its date (Perth time); public pages cache for 5 minutes. Test with the workflow's manual run (`dry_run` on).
 
 ## 6. Commit and push
-Commit the blog post, advent entry and thumbnail, and push to `main` on this repo. This push triggers the social posts.
+Commit the blog post and thumbnail, and push to `main` on this repo. This push triggers the social posts.
 
 ## Posting via the MCP (for other builders, e.g. Marcus)
 You can post your launch entry from Claude through the 30 Products 30 Days MCP instead of the website.
@@ -86,7 +80,6 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 - [ ] Blog post built, no placeholders
 - [ ] Home page icon and category tags added (step 2b)
 - [ ] Product screenshot + thumbnail made (`image`, `thumb`) and the thumbnail shows in the blog list
-- [ ] Advent thumbnail + link + `data-post="1"`
 - [ ] Social workflow run succeeded (Instagram, Facebook, LinkedIn, Instagram story, Facebook story)
 - [ ] Participant sync run succeeded (`/u/malgordon/` shows the post)
 - [ ] Committed and pushed
