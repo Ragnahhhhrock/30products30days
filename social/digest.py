@@ -21,7 +21,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import render, post
 from launchpost import parse, SITE, blog_url
-from community import _get, OWNER, OWNER_NAME, OUT
+from community import _get, API, OWNER, OWNER_NAME, OUT
 
 PERTH = ZoneInfo("Australia/Perth")
 DAY1 = dt.date(2026, 11, 28)
@@ -36,7 +36,10 @@ def community_thumb(u, day, e):
     f = json.loads(m.read_text()).get(f"{u}/{day}") if m.exists() else None
     if f and (HERE.parent / f.lstrip("/")).exists():
         return data_uri(path=HERE.parent / f.lstrip("/"))
-    return data_uri(url=e["image"]) if e.get("image") else None
+    img = e.get("image")
+    if img and img.startswith("/"):   # the API returns image paths relative to its own host
+        img = API + img
+    return data_uri(url=img) if img else None
 
 def launch_date(argv):
     if "--date" in argv:
@@ -60,27 +63,27 @@ def data_uri(url=None, path=None):
 
 
 def review(day):
-    """Every product launched on challenge day `day`: the organiser's blog post first, then the other participants'."""
-    items, meta = [], None
-    for f in sorted(POSTS.glob(f"day-{day:02d}-*.md")):
-        meta = parse(f)
-        thumb = HERE.parent / meta["thumb"].lstrip("/") if meta.get("thumb") else None
-        items.append({"maker": OWNER_NAME, "name": meta["title"], "price": meta["price"], "url": blog_url(meta),
-                      "own": True, "thumb_uri": data_uri(path=thumb) if thumb and thumb.exists() else None})
+    """Every product launched on challenge day `day`, for every participant including Malcolm Gordon (malgordon).
+
+    All launches come from the participants API. The organiser's blog post is not a separate source: the organiser and
+    Malcolm Gordon are the same person, so one entry per launch (matched on launch post URL and on product name)."""
+    items, seen = [], set()
     people = [p["username"] for p in _get("/api/public/participants")["participants"] if p.get("shipped")]
     for u in people:
-        if u == OWNER:
-            continue
         d = _get(f"/api/public/u/{u}")
         for e in d["entries"]:
-            if e["day"] == day:
-                items.append({"maker": d["profile"]["display_name"], "name": e["product_name"], "price": e.get("price") or "Free",
-                              "url": f"{SITE}/u/{u}/day-{day:02d}/", "own": False,
-                              "image": e.get("image"), "thumb_uri": community_thumb(u, day, e)})
-    others = sorted((i for i in items if not i["own"]), key=lambda i: i["name"].lower())
-    items = [i for i in items if i["own"]] + others
-    meta = dict(meta or {"title": "", "type": "", "summary": "", "price": "", "thumb": None, "slug": f"day-{day:02d}"})
-    meta["day"] = day
+            if e["day"] != day:
+                continue
+            url = f"{SITE}/u/{u}/day-{day:02d}/"
+            keys = [url, "name:" + " ".join(str(e.get("product_name") or "").lower().split())]
+            if any(k in seen for k in keys):
+                continue
+            seen.update(keys)
+            items.append({"maker": d["profile"].get("display_name") or u, "name": e["product_name"], "price": e.get("price") or "Free",
+                          "url": url, "own": False, "image": e.get("image"), "thumb_uri": community_thumb(u, day, e), "user": u})
+    # Malcolm's launch first, then everyone else A to Z.
+    items.sort(key=lambda i: (i["user"] != OWNER, i["name"].lower()))
+    meta = {"title": "", "type": "", "summary": "", "price": "", "thumb": None, "slug": f"day-{day:02d}", "day": day}
     return meta, items
 
 
