@@ -1,6 +1,11 @@
-// Daily launch digest. At midnight Perth (cron 0 16 * * * UTC) it emails everyone who subscribed on the home page
-// (signups.role = 'digest') the launches from the day that just ended. Also serves the unsubscribe page.
-// Bindings: DB (D1 30p30d-signups), EMAIL (Email Service). Secrets: UNSUB_SECRET, DIGEST_ADMIN_TOKEN.
+// Daily launch digest (rules set 4 Dec 2026).
+//   01:00 Perth (cron 0 17 * * * UTC): compile every launch from the previous Perth day (all community members, each launch once)
+//                                     and store the list in D1 (digest_compiled).
+//   08:00 Perth (cron 0 0 * * * UTC):  email that list to everyone who opted in (signups.consent = 1, minus digest_unsub),
+//                                     plus the optional MONITOR_EMAIL copy. Nothing is sent when there were no launches.
+// Also serves the unsubscribe page. No Gmail drafts: the Worker sends through Cloudflare Email Service.
+// Bindings: DB (D1 30p30d-signups), EMAIL (Email Service). Secrets: UNSUB_SECRET, DIGEST_ADMIN_TOKEN, optional MONITOR_EMAIL.
+export const CRON_COMPILE = "0 17 * * *", CRON_SEND = "0 0 * * *";
 
 const SITE = "https://30products30days.com";
 const API = "https://30p30d-participants.malgordonperth.workers.dev";
@@ -31,6 +36,7 @@ async function ensure(env) {
   await env.DB.batch([
     env.DB.prepare("CREATE TABLE IF NOT EXISTS digest_unsub (email TEXT PRIMARY KEY, at TEXT NOT NULL)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS digest_log (day INTEGER PRIMARY KEY, sent_at TEXT NOT NULL, sent INTEGER NOT NULL, failed INTEGER NOT NULL)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS digest_compiled (day INTEGER PRIMARY KEY, compiled_at TEXT NOT NULL, launches TEXT NOT NULL)"),
   ]);
 }
 const apiGet = (path) => fetch(API + path, { headers: { Origin: SITE } }).then((r) => { if (!r.ok) throw new Error(path + " " + r.status); return r.json(); });
@@ -54,10 +60,34 @@ export async function launchesFor(day, fetcher = apiGet) {
   return out;
 }
 
+// Everyone who opted in (signups.consent = 1: followers, builders and digest subscribers), minus anyone who unsubscribed,
+// plus the organiser's monitor copy. One address, one email.
 async function subscribers(env) {
   await ensure(env);
-  const r = await env.DB.prepare("SELECT s.email, s.name FROM signups s WHERE s.role = 'digest' AND s.email NOT IN (SELECT email FROM digest_unsub)").all();
-  return (r.results || []).filter((x) => EMAIL_RE.test(x.email));
+  const r = await env.DB.prepare("SELECT s.email, s.name FROM signups s WHERE s.consent = 1 AND lower(s.email) NOT IN (SELECT lower(email) FROM digest_unsub)").all();
+  const seen = new Set(), out = [];
+  const add = (e) => { const k = String(e || "").trim().toLowerCase(); if (EMAIL_RE.test(k) && !seen.has(k)) { seen.add(k); out.push({ email: k }); } };
+  (r.results || []).forEach((x) => add(x.email));
+  add(env.MONITOR_EMAIL);
+  return out;
+}
+
+// 01:00 Perth: compile and store the previous day's launches.
+export async function compileDay(env, day, fetcher) {
+  await ensure(env);
+  if (day < 1 || day > 30) return { skipped: "outside the challenge" };
+  const launches = await launchesFor(day, fetcher);
+  await env.DB.prepare("INSERT OR REPLACE INTO digest_compiled (day, compiled_at, launches) VALUES (?,?,?)").bind(day, new Date().toISOString(), JSON.stringify(launches)).run();
+  return { day, compiled: launches.length };
+}
+// 08:00 Perth: use the stored list; compile live only if the 01:00 run did not happen.
+async function compiledFor(env, day, fetcher) {
+  await ensure(env);
+  const row = await env.DB.prepare("SELECT launches FROM digest_compiled WHERE day=?").bind(day).first();
+  if (row) { try { return JSON.parse(row.launches); } catch (e) {} }
+  await compileDay(env, day, fetcher);
+  const again = await env.DB.prepare("SELECT launches FROM digest_compiled WHERE day=?").bind(day).first();
+  return again ? JSON.parse(again.launches) : [];
 }
 
 // ---------- email ----------
@@ -102,7 +132,7 @@ export async function runDigest(env, day, { force = false, only = null, fetcher 
   await ensure(env);
   if (day < 1 || day > 30) return { skipped: "outside the challenge" };
   if (!only && !force && await env.DB.prepare("SELECT 1 FROM digest_log WHERE day=?").bind(day).first()) return { skipped: "already sent" };
-  const launches = await launchesFor(day, fetcher);
+  const launches = await compiledFor(env, day, fetcher);
   if (!launches.length) return { skipped: "no launches" };
   // Claim the day before sending so two overlapping runs can never both email the digest.
   if (!only && !force) {
@@ -135,7 +165,7 @@ async function unsubscribe(request, env, url) {
     await env.DB.prepare("INSERT OR REPLACE INTO digest_unsub (email, at) VALUES (?,?)").bind(email, new Date().toISOString()).run();
     return page("Unsubscribed", `<h1>You’re unsubscribed</h1><p>No more daily digest emails to ${esc(email)}.</p><a class="b" href="${SITE}/">Back to the site</a>`);
   }
-  return page("Unsubscribe", `<h1>Stop the daily digest?</h1><p>This stops the midnight launch digest going to ${esc(email)}.</p><form method="post" action="/digest/unsubscribe"><input type="hidden" name="e" value="${esc(email)}"><input type="hidden" name="t" value="${esc(token)}"><button type="submit">Unsubscribe</button></form>`);
+  return page("Unsubscribe", `<h1>Stop the daily digest?</h1><p>This stops the daily launch digest going to ${esc(email)}.</p><form method="post" action="/digest/unsubscribe"><input type="hidden" name="e" value="${esc(email)}"><input type="hidden" name="t" value="${esc(token)}"><button type="submit">Unsubscribe</button></form>`);
 }
 
 export default {
@@ -147,7 +177,7 @@ export default {
       if (!ok) return new Response("Forbidden", { status: 403 });
       const day = parseInt(url.searchParams.get("day"), 10) || yesterdayDay();
       if (url.pathname === "/digest/admin/preview") {
-        const launches = await launchesFor(day);
+        const launches = await compiledFor(env, day);
         return new Response(renderEmail(day, launches, SITE + "/digest/unsubscribe?e=preview&t=preview").html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
       }
       if (url.pathname === "/digest/admin/test" && request.method === "POST") {   // sends one copy to ?to=
@@ -155,11 +185,14 @@ export default {
         if (!EMAIL_RE.test(to)) return new Response("Add ?to=address", { status: 400 });
         return Response.json(await runDigest(env, day, { only: to }));
       }
+      if (url.pathname === "/digest/admin/compile" && request.method === "POST") return Response.json(await compileDay(env, day));
       if (url.pathname === "/digest/admin/run" && request.method === "POST") return Response.json(await runDigest(env, day, { force: url.searchParams.get("force") === "1" }));
     }
     return new Response("Not found", { status: 404 });
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runDigest(env, yesterdayDay(new Date(event.scheduledTime))).then((r) => console.log("digest", JSON.stringify(r))));
+    const day = yesterdayDay(new Date(event.scheduledTime));   // both runs fall on the Perth morning after the launch day
+    const job = event.cron === CRON_COMPILE ? compileDay(env, day) : runDigest(env, day);
+    ctx.waitUntil(job.then((r) => console.log(event.cron === CRON_COMPILE ? "compile" : "digest", JSON.stringify(r))));
   },
 };

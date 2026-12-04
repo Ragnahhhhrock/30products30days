@@ -1,0 +1,31 @@
+name: Deploy digest Worker
+
+# Deploys worker/digest to Cloudflare on every push to main that touches it (and on demand).
+# Needs repo secrets CLOUDFLARE_API_TOKEN (Workers edit, D1 edit, Email) and CLOUDFLARE_ACCOUNT_ID.
+# Worker secrets (UNSUB_SECRET, DIGEST_ADMIN_TOKEN, optional MONITOR_EMAIL) live on the Worker and persist across deploys.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/digest/**'
+      - '.github/workflows/deploy-digest-worker.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-digest-worker
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker/digest
+          command: deploy

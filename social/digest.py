@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Daily launch digest: review yesterday's launches at midnight, post them at 10am (Perth time).
+"""Daily launch digest: review yesterday's launches at 01:30 Perth, queue them in Buffer to publish at 10am Perth.
 
-  python3 social/digest.py --render [--date YYYY-MM-DD]            00:00 Perth: review the previous day's launches, build the images and captions
-  python3 social/digest.py --post   [--date YYYY-MM-DD] [--dry-run] 10:00 Perth: post to Instagram, Facebook, LinkedIn and the two stories
+  python3 social/digest.py --render [--date YYYY-MM-DD]            review the previous day's launches, build the images and captions
+  python3 social/digest.py --post   [--date YYYY-MM-DD] [--dry-run] send to Buffer for Instagram, Facebook, LinkedIn and the two stories;
+                                                                   with POST_AT_PERTH=10:00 Buffer publishes at that Perth time, otherwise immediately
 
 --date is the launch day being reviewed (default: yesterday, Perth time). Rules (set 2 Dec 2026):
   1. review every launch on the site for that day (blog post plus every participant's launch)
@@ -146,7 +147,23 @@ def do_render(date):
     print(f"Day {day} ({date}): {len(items)} launch(es) reviewed; images and captions ready.")
 
 
+def due_at():
+    """POST_AT_PERTH (e.g. 10:00): the next occurrence of that Perth time, as ISO UTC for Buffer's dueAt. None = post now."""
+    hhmm = os.environ.get("POST_AT_PERTH", "").strip()
+    if not hhmm:
+        return None
+    h, m = (int(x) for x in hhmm.split(":"))
+    now = dt.datetime.now(PERTH)
+    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    if t <= now + dt.timedelta(minutes=2):
+        t += dt.timedelta(days=1)
+    return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
 def do_post(date, dry):
+    post.DUE_AT = due_at()
+    if post.DUE_AT:
+        print(f"Scheduling for Buffer publish at {post.DUE_AT} (POST_AT_PERTH={os.environ.get('POST_AT_PERTH')})")
     stem = f"digest-{date}"
     mf = OUT / f"{stem}.json"
     if not mf.exists():

@@ -1,22 +1,20 @@
 name: Daily launch digest
 
-# Rules (set 2 Dec 2026):
-#  - 00:00 Perth (16:00 UTC): review every launch on the site from the previous day, compile one combined
-#    image (product thumbnails) and the captions, and commit them.
-#  - 10:00 Perth (02:00 UTC): post that digest to Instagram, Facebook and LinkedIn (plus the two stories),
-#    saying the products launched yesterday.
-# Perth has no daylight saving, so the UTC times are fixed. GitHub can start scheduled runs a few minutes late.
+# Rules (updated 4 Dec 2026):
+#  - 01:30 Perth (17:30 UTC): review every launch on the site from the previous day (all community members, each launch once),
+#    build the combined image, story and captions, commit them, then queue the posts in Buffer
+#    (Instagram, Facebook, LinkedIn plus the two stories) to publish at 10:00 Perth the same morning.
+# Perth has no daylight saving, so the UTC time is fixed. GitHub can start scheduled runs a few minutes late.
 # Needs: secret BUFFER_API_KEY; channel ids default to the same ones as social-post.yml.
 on:
   schedule:
-    - cron: '0 16 * * *'   # 00:00 Perth: review
-    - cron: '0 2 * * *'    # 10:00 Perth: post
+    - cron: '30 17 * * *'   # 01:30 Perth: review, then schedule for 10:00 Perth
   workflow_dispatch:
     inputs:
       step:
-        description: 'review or post'
+        description: 'review, post or both'
         type: choice
-        options: [review, post]
+        options: [review, post, both]
         default: review
       date:
         description: 'Launch day to review, YYYY-MM-DD (default: yesterday, Perth time)'
@@ -37,9 +35,10 @@ jobs:
   digest:
     runs-on: ubuntu-latest
     env:
-      STEP: ${{ github.event_name == 'workflow_dispatch' && inputs.step || (github.event.schedule == '0 16 * * *' && 'review' || 'post') }}
+      STEP: ${{ github.event_name == 'workflow_dispatch' && inputs.step || 'both' }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
       LAUNCH_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.date || '' }}
+      POST_AT_PERTH: ${{ github.event_name == 'schedule' && '10:00' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,7 +50,7 @@ jobs:
           playwright install --with-deps chromium
 
       - name: Review launches and build the digest
-        if: env.STEP == 'review'
+        if: env.STEP == 'review' || env.STEP == 'both'
         run: |
           python3 social/digest.py --render ${LAUNCH_DATE:+--date "$LAUNCH_DATE"}
           git config user.name "github-actions[bot]"
@@ -63,8 +62,8 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Post the digest
-        if: env.STEP == 'post'
+      - name: Queue the digest in Buffer
+        if: env.STEP == 'post' || env.STEP == 'both'
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_ORGANIZATION_ID: ${{ vars.BUFFER_ORGANIZATION_ID }}

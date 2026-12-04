@@ -2,9 +2,10 @@ name = "30p30d-digest"
 main = "index.js"
 compatibility_date = "2026-11-01"
 
-# Midnight Perth (UTC+8) is 16:00 UTC. Sends yesterday's launches to everyone who subscribed on the home page.
+# Perth is UTC+8 with no daylight saving. 01:00 Perth = 17:00 UTC: compile the previous day's launches.
+# 08:00 Perth = 00:00 UTC: email them to everyone who opted in. Deploying replaces the old 23:00 Perth cron.
 [triggers]
-crons = ["0 16 * * *"]
+crons = ["0 17 * * *", "0 0 * * *"]
 
 # Unsubscribe pages are served from the main domain (needs the domain proxied through Cloudflare).
 routes = [
@@ -16,12 +17,12 @@ workers_dev = true
 # Cloudflare Email Service sending binding, same as the participants Worker (domain already onboarded for sending).
 send_email = [{ name = "EMAIL" }]
 
-# Subscribers are the rows of the signups table with role 'digest' (written by the home page card via the 30p30d-signup Worker).
+# Subscribers are the signups rows with consent = 1 (followers, builders and digest subscribers), minus digest_unsub.
 [[d1_databases]]
 binding = "DB"
 database_name = "30p30d-signups"
 database_id = "2a9d95ee-f838-4480-b912-b4d88092f023"
 
-# Secrets: UNSUB_SECRET (signs unsubscribe links, any long random string) and DIGEST_ADMIN_TOKEN (guards the preview and test routes).
+# Secrets (kept across deploys): UNSUB_SECRET (signs unsubscribe links), DIGEST_ADMIN_TOKEN (guards the admin routes), optional MONITOR_EMAIL (organiser's copy).
 #   npx wrangler secret put UNSUB_SECRET
 #   npx wrangler secret put DIGEST_ADMIN_TOKEN

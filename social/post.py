@@ -71,6 +71,8 @@ def pick(chans, service, want):
     hit = [c for c in pool if c["name"].strip().lower() == want.strip().lower()]
     return hit[0] if len(hit) == 1 else None
 
+DUE_AT = None   # ISO 8601 UTC time; None = post immediately
+
 def mutation(ch, service, text, image_url, alt, level, story=False):
     meta = ""
     if story:  # never falls back to a feed post: the story type stays in every attempt
@@ -81,6 +83,8 @@ def mutation(ch, service, text, image_url, alt, level, story=False):
                 "facebook": "metadata: { facebook: { type: post } }"}.get(service, "")
     img_meta = f"metadata: {{ altText: {q(alt)} }}" if (level == 0 if story else level <= 1) else ""
     mode = "shareNow"  # always post instantly, no queue delay (BUFFER_MODE is deliberately ignored)
+    if DUE_AT:  # the daily digest sets this so Buffer publishes it at a set time (10:00 Perth) instead of now
+        mode = f"customScheduled\n    dueAt: {q(DUE_AT)}"
     return f"""mutation {{
   createPost(input: {{
     text: {q(text)}
