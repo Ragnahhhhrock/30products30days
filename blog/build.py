@@ -174,7 +174,7 @@ CSS = """
   @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 """
 
-NAV_ITEMS = [('home', '/', 'Home'), ('blog', '/blog/', 'Blog'), ('community', '/community/', 'Community'), ('account', '/account/', 'My account'), ('contact', '/contact/', 'Contact')]
+NAV_ITEMS = [('home', '/', 'Home'), ('blog', '/blog/', 'Blog'), ('community', '/community/', 'Community'), ('skills', '/skills/', 'Skills'), ('account', '/account/', 'My account'), ('contact', '/contact/', 'Contact')]
 
 def nav(cur):
     li = "".join(f'<li><a class="site-nav__link" href="{h}"{" aria-current=" + chr(34) + "page" + chr(34) if k == cur else ""}>{t}</a></li>' for k, h, t in NAV_ITEMS)
@@ -360,7 +360,7 @@ def build_feed(posts):
 
 def build_sitemap(posts):
     """Static pages plus every published blog post. Participant pages are listed in /sitemap-participants.xml (served by the Worker)."""
-    pages = [("/", None), ("/blog/", None), ("/community/", None)]
+    pages = [("/", None), ("/blog/", None), ("/community/", None), ("/skills/", None)]
     pages += [(f"/blog/{p['slug']}/", p["date"]) for p in posts]
     urls = "".join(f"<url><loc>{SITE}{loc}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>" for loc, d in pages)
     (ROOT.parent / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
