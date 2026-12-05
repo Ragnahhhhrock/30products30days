@@ -22,6 +22,7 @@ A shared build standard for challenge participants. Follow it for every product 
 ## 3. Images and icons
 - Open Graph image, 1200x630, matching the design system
 - Favicon (`.ico` and SVG if possible), Apple touch icon (180x180), and home-screen icons (192 and 512) referenced in `site.webmanifest`
+- Launch icon tile for the 30 Products 30 Days home page list (required to submit a launch): square, exactly 512x512 px, PNG or WebP, 500 KB or less. No JPG, GIF, SVG or screenshots. Design-system colours, one simple glyph on a solid background, art kept inside the centre 80 percent. It shows at 104 px, so make sure it reads small. Ask the owner for it, or design it from the guide, before launch day.
 
 ## 4. Discoverability
 - `sitemap.xml` and `robots.txt`
@@ -43,6 +44,7 @@ Steps that need a dashboard login (Search Console, GA, DNS) can't always be done
 ## 7. Community
 - Add the "Part of 30 Products 30 Days" badge linking to https://30products30days.com/badge/
 - Launch with one post on the challenge site, using the style guide at https://30products30days.com/connect/
+- Upload the icon tile (section 3) with the `upload_launch_icon` tool or the Icon tile field on https://30products30days.com/account/. The launch can't be submitted without it.
 
 ## 8. Pre-launch QA
 Run Lighthouse (aim for 90+ on each category), check mobile layout, preview the share card, and check for broken links. Report pass/fail for each item above.
