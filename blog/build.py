@@ -17,6 +17,7 @@ A post with an empty link, empty price or any {{placeholder}} is refused.
 """
 import datetime as dt, html, json, pathlib, re, shutil, sys
 from urllib.parse import quote
+from PIL import Image
 from email.utils import format_datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -276,7 +277,9 @@ def cat_slug(c):
 
 def post_shot(p):
     if not p.get("image"): return ""
-    return (f'<figure class="shot"><img src="{E(p["image"])}" alt="Screenshot of {E(p["title"])}" width="1600" height="1000" loading="lazy">'
+    try: w, h = Image.open(ROOT.parent / p["image"].lstrip("/")).size
+    except Exception: w, h = 1600, 1000
+    return (f'<figure class="shot"><img src="{E(p["image"])}" alt="{E(p["title"])}" width="{w}" height="{h}" loading="lazy">'
             f'<figcaption>{E(p["title"])}, live at {E(p["link"].removeprefix("https://"))}</figcaption></figure>')
 
 def post_card(p):
