@@ -1,5 +1,5 @@
 // Home page launch list: every published launch from every participant, newest first, grouped by day.
-// Each launch shows its uploaded icon tile (512x512 PNG/WebP), else a square icon from /data/launch-icons.json, else an initials tile.
+// Each launch shows a square icon from /data/launch-icons.json, or an initials tile if it has none.
 // Tags come from /data/launch-tags.json (assigned at launch); launches without an entry get automatic tags.
 (function () {
   var API = 'https://30p30d-participants.malgordonperth.workers.dev';
@@ -51,8 +51,7 @@
     return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase();
   }
   function icon(e, icons, href) {
-    // Uploaded icon tile (512x512 PNG/WebP) first, then a drawn SVG from launch-icons.json, then the initials tile.
-    var src = e.icon ? API + e.icon : icons[e.username + '/' + e.day];
+    var src = icons[e.username + '/' + e.day];
     var open = '<a class="launch__icon-link" href="' + href + '" tabindex="-1" aria-hidden="true">';
     if (src) return open + '<div class="launch__icon"><img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy"></div></a>';
     var bg = TILES[e.day % 3];

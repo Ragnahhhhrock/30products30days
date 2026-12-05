@@ -35,7 +35,6 @@ CREATE TABLE IF NOT EXISTS entries (
   type TEXT NOT NULL DEFAULT 'Digital',      -- Digital | Physical | Service
   body TEXT NOT NULL DEFAULT '',
   image_key TEXT,
-  icon_key TEXT,                             -- R2 key of the 512x512 icon tile shown on the home page
   status TEXT NOT NULL DEFAULT 'draft',      -- draft | published
   hidden INTEGER NOT NULL DEFAULT 0,         -- set by an admin only
   updated_at INTEGER NOT NULL,

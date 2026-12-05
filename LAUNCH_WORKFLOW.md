@@ -15,7 +15,7 @@ Before launch, make sure the product's page carries the challenge badge (snippet
 - Hero image: `python3 blog/make_images.py blog/posts/day-NN-name.md` screenshots the product's homepage (`link`) at 1600x1000 (`blog/img/day-NN-name.webp`, top of the post, `image:`). Check it looks right (no cookie banner or error page).
 - **Thumbnail (rule 3 Dec 2026): a designed product profile image, NEVER a screenshot-derived one (they look ugly).** Draw the product's 160x160 icon `launch-icons/day-NN.svg` first (see 2b), then run `python3 blog/make_thumb.py blog/posts/day-NN-name.md`. It builds a 640x400 design-system card (yellow ground, framed icon, day label, product name) to `blog/img/day-NN-name-thumb.webp`, sets `thumb:` and refreshes `thumbs.json`.
 - The blog list now shows each post in full (no previews), so the thumbnail is used by the home page, the daily social digest and community pages. Every post still needs one.
-- **Rule (2 Dec 2026): EVERY product launch post has a product thumbnail image, including community (participant) posts.** Never publish or submit a launch without one. For community launches made through the MCP (`start_launch` / `submit_launch`), make a designed thumbnail (icon card as above, never a screenshot) and attach it with `upload_launch_image` before submitting. Also request the icon tile upload (spec under 2b) and attach it with `upload_launch_icon`; submission is blocked without it.
+- **Rule (2 Dec 2026): EVERY product launch post has a product thumbnail image, including community (participant) posts.** Never publish or submit a launch without one. For community launches made through the MCP (`start_launch` / `submit_launch`), make a designed thumbnail (icon card as above, never a screenshot) and attach it with `upload_launch_image` before submitting.
 - Replace every `{{placeholder}}`, then run `python3 blog/build.py`.
 - The launch post (the `malgordon` community launch, see Flow above) is the official launch notification. Use the slug `day-NN-product-title` (lowercase, hyphens, no punctuation) for the post and its URL.
 
@@ -23,7 +23,6 @@ Before launch, make sure the product's page carries the challenge badge (snippet
 Removed (3 Dec 2026). There is no advent calendar page or entry any more.
 
 ## 2b. Home page listing: icon and category tags
-- **Rule (5 Dec 2026): every launch needs an uploaded icon tile.** Spec: square, exactly **512 x 512 px**, **PNG or WebP**, **500 KB or less** (no JPG, GIF or SVG). Design-system colours, one simple glyph, solid background, art inside the centre 80 percent, no screenshots. Community launches upload it with the MCP `upload_launch_icon` tool or the Icon tile field on `/account/`; both reject anything off-spec and the launch cannot be submitted without it. The home page shows it first (shown at 104 px), then falls back to the drawn SVG below, then initials. Ask for the file when starting a launch.
 The home page lists every launch (organiser and community) newest first: icon, title, description, category tags.
 - Icon: add a square 160x160 SVG to `launch-icons/day-NN.svg` (design-system colours, 5px Midnight outlines, one simple glyph, no screenshots) and map it in `data/launch-icons.json` as `"username/day"`. Launches with no entry get an initials tile automatically.
 - Tags: assign 2 or 3 from `data/launch-tag-list.json` in `data/launch-tags.json` as `"username/day"`. Community launches with no entry get automatic tags from `home-list.js`; correct them by adding an entry.
@@ -76,7 +75,7 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
   - Antigravity CLI: add to `~/.gemini/config/mcp_config.json`: `{"mcpServers":{"30products":{"serverUrl":"https://mcp.30products30days.com/mcp"}}}`, then `/mcp` to authenticate.
   - Grok CLI: `grok mcp add --transport http 30products https://mcp.30products30days.com/mcp` (or `/mcps` in a session).
   - Hermes Agent: `hermes mcp add 30products --url https://mcp.30products30days.com/mcp --auth oauth`, then `/reload-mcp`.
-- Tell Claude explicitly: "Use the 30 Products 30 Days MCP to post my entry." If Claude says it cannot find it, ask it to search its tools for `30_Products_30_Days_MCP` (the tools are `get_style_guide`, `save_entry`, `publish_entry`, `upload_entry_image`, `upload_launch_icon`, `list_entries`). The tools may be deferred, so Claude has to search for them before use.
+- Tell Claude explicitly: "Use the 30 Products 30 Days MCP to post my entry." If Claude says it cannot find it, ask it to search its tools for `30_Products_30_Days_MCP` (the tools are `get_style_guide`, `save_entry`, `publish_entry`, `upload_entry_image`, `list_entries`). The tools may be deferred, so Claude has to search for them before use.
 - Claude should call `get_style_guide` first, save with `save_entry`, show you the draft, and only call `publish_entry` once you approve.
 - If Claude still cannot find it, the connector is not enabled for your account or chat. Post on the website instead and re-check the connector afterwards.
 
