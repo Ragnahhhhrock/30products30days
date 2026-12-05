@@ -11,27 +11,24 @@ Before launch, make sure the product's page carries the challenge badge (snippet
 
 ## 1. Blog post
 - Create `blog/posts/day-NN-product-name.md` with front matter (`day`, `title`, `type`, `date`, `summary`, `price`, `link` and tags assigned in `data/launch-tags.json` (step 2b)). Format and voice: see `blog/README.md`.
-- **Rule (5 Dec 2026): Open Graph image first.** Check the product's homepage for `og:image` (`curl -sL <link> | grep -i og:image`). If it has one, download it and use it as the post hero image, resized to 1600px wide with the aspect ratio kept (`blog/img/day-NN-name.webp`; `build.py` reads the real size). Only if there is no OG image, fall back to the screenshot below.
+- **Rule (5 Dec 2026, updated): the launch image is the product's Open Graph image.** Check the product's homepage for `og:image` (`curl -sL <link> | grep -i og:image`). If it has one, use it as the launch post image: for the blog post, download it and resize to 1600px wide with the aspect ratio kept (`blog/img/day-NN-name.webp`; `build.py` reads the real size); for community launches made through the MCP, attach it with `upload_launch_image` (`image_url` = the og:image URL) before submitting. Only if there is no OG image, fall back to the screenshot below.
 - Hero image: `python3 blog/make_images.py blog/posts/day-NN-name.md` screenshots the product's homepage (`link`) at 1600x1000 (`blog/img/day-NN-name.webp`, top of the post, `image:`). Check it looks right (no cookie banner or error page).
-- **Thumbnail (rule 3 Dec 2026): a designed product profile image, NEVER a screenshot-derived one (they look ugly).** Draw the product's 160x160 icon `launch-icons/day-NN.svg` first (see 2b), then run `python3 blog/make_thumb.py blog/posts/day-NN-name.md`. It builds a 640x400 design-system card (yellow ground, framed icon, day label, product name) to `blog/img/day-NN-name-thumb.webp`, sets `thumb:` and refreshes `thumbs.json`.
-- The blog list now shows each post in full (no previews), so the thumbnail is used by the home page, the daily social digest and community pages. Every post still needs one.
-- **Rule (2 Dec 2026): EVERY product launch post has a product thumbnail image, including community (participant) posts.** Never publish or submit a launch without one. For community launches made through the MCP (`start_launch` / `submit_launch`), make a designed thumbnail (icon card as above, never a screenshot) and attach it with `upload_launch_image` before submitting.
+- **No thumbnail and no icon tile (rule 5 Dec 2026).** Both requirements are removed. Do not draw `launch-icons/day-NN.svg`, run `make_thumb.py` or upload an icon tile. The launch post image (the OG image above) is the only image a launch needs.
 - Replace every `{{placeholder}}`, then run `python3 blog/build.py`.
 - The launch post (the `malgordon` community launch, see Flow above) is the official launch notification. Use the slug `day-NN-product-title` (lowercase, hyphens, no punctuation) for the post and its URL.
 
 ## 2. Advent calendar
 Removed (3 Dec 2026). There is no advent calendar page or entry any more.
 
-## 2b. Home page listing: icon and category tags
-The home page lists every launch (organiser and community) newest first: icon, title, description, category tags.
-- Icon: add a square 160x160 SVG to `launch-icons/day-NN.svg` (design-system colours, 5px Midnight outlines, one simple glyph, no screenshots) and map it in `data/launch-icons.json` as `"username/day"`. Launches with no entry get an initials tile automatically.
+## 2b. Home page listing: category tags
+The home page lists every launch (organiser and community) newest first: title, description, category tags, using the launch post image.
 - Tags: assign 2 or 3 from `data/launch-tag-list.json` in `data/launch-tags.json` as `"username/day"`. Community launches with no entry get automatic tags from `home-list.js`; correct them by adding an entry.
 
 Digest signup card: `home-list.js` inserts a signup card between the 2nd and 3rd launch on the home page. It posts name and email to the existing signup worker (role `digest`), so subscribers are the `signups` rows with role `digest`. `worker/digest` emails them yesterday's launches at midnight Perth and serves the unsubscribe page (deploy steps in `worker/digest/README.md`).
 
 ## 3-5a. Social posts: daily digest (replaces per-push posting from 2 Dec 2026)
 Social posting no longer fires when a blog post is pushed. `.github/workflows/social-digest.yml` runs on a schedule (Perth time):
-- **00:00:** review every launch on the site from the previous day (blog post plus every participant's launch), build ONE combined image using each product's thumbnail (square for Instagram and Facebook, landscape for LinkedIn, 9:16 for the stories) and the captions (`python3 social/digest.py --render`; output `social/out/digest-YYYY-MM-DD.*`).
+- **00:00:** review every launch on the site from the previous day (blog post plus every participant's launch), build ONE combined image using each launch's post image (square for Instagram and Facebook, landscape for LinkedIn, 9:16 for the stories) and the captions (`python3 social/digest.py --render`; output `social/out/digest-YYYY-MM-DD.*`).
 - **10:00:** post that digest to Instagram, Facebook, LinkedIn and the two stories through Buffer (`python3 social/digest.py --post`). Captions and the image badge say the products launched yesterday. State key `digest-YYYY-MM-DD` in `social/posted.json`.
 - Manual run: Actions, "Daily launch digest", choose step and optional date (post step defaults to dry run). `social-post.yml` is now manual only. The sections below describe the old per-push flow, kept for the manual path and the image/caption details.
 
@@ -64,7 +61,7 @@ Before pushing, preview the image: `python3 social/render.py blog/posts/day-NN-n
 Pushing the blog post to `main` also runs `.github/workflows/sync-participant.yml`, which publishes the same post to `/u/malgordon/` (blog list, post page) through the Worker's `POST /api/sync/entry` (`social/sync_participant.py`). Requires repo secret `PARTICIPANT_SYNC_TOKEN` = Worker secret `SYNC_TOKEN`. The door opens on its date (Perth time); public pages cache for 5 minutes. Test with the workflow's manual run (`dry_run` on).
 
 ## 6. Commit and push
-Commit the post, thumbnail and icon, and push to `main` on this repo. Pushing does not post to social: the daily digest picks launches up at 00:00 Perth, so push before midnight Perth.
+Commit the post and its image, and push to `main` on this repo. Pushing does not post to social: the daily digest picks launches up at 00:00 Perth, so push before midnight Perth.
 
 ## Posting via the MCP (for other builders, e.g. Marcus)
 You can post your launch entry from Claude through the 30 Products 30 Days MCP instead of the website.
@@ -82,8 +79,8 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 ## Checklist
 - [ ] Challenge badge on the product page
 - [ ] Blog post built, no placeholders
-- [ ] Home page icon and category tags added (step 2b)
-- [ ] Hero screenshot (`image`) and designed icon thumbnail (`thumb`, no screenshots) made and the thumbnail shows in the blog list
+- [ ] Home page category tags added (step 2b)
+- [ ] Launch post image set from the product's OG image (screenshot only if it has none)
 - [ ] Launch pushed before midnight Perth so the next digest (image 00:00, social 10:00, email 00:00) includes it
 - [ ] Participant sync run succeeded (`/u/malgordon/` shows the post)
 - [ ] Committed and pushed
