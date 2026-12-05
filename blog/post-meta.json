@@ -7,5 +7,6 @@
   "day-02-bauble-smash":              {"time": "10:00"},
   "day-03-my-birthday-video":         {"time": "10:00"},
   "day-04-jingle-flip":               {"time": "10:00"},
-  "day-06-bubble-bauble":             {"time": "10:00"}
+  "day-06-bubble-bauble":             {"time": "10:00"},
+  "day-08-santa-putt":                {"tags": ["Games", "Christmas"], "time": "10:00"}
 }
