@@ -64,8 +64,8 @@ const summarise = (b, n = 160) => {
   const t = String(b || "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_`>~-]+/g, " ").replace(/\s+/g, " ").trim();
   return t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "").replace(/[.,;:!?]+$/, "") + "\u2026";
 };
-const entryOut = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type, body: e.body, image: imgUrl(e.image_key), status: e.status, hidden: !!e.hidden, updated_at: e.updated_at });
-const publicEntry = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type, body: e.body, image: imgUrl(e.image_key), updated_at: e.updated_at });  // updated_at (seconds) orders community launches on the blog by time of post
+const entryOut = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type, body: e.body, image: imgUrl(e.image_key), icon: imgUrl(e.icon_key), status: e.status, hidden: !!e.hidden, updated_at: e.updated_at });
+const publicEntry = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type, body: e.body, image: imgUrl(e.image_key), icon: imgUrl(e.icon_key), updated_at: e.updated_at });  // updated_at (seconds) orders community launches on the blog by time of post
 const linksOut = (p) => ({ website: p.website || "", x: p.x_url || "", instagram: p.instagram_url || "", linkedin: p.linkedin_url || "" });
 const profileOut = (env, p) => ({ email: p.email, username: p.username, display_name: p.display_name, bio: p.bio, avatar: imgUrl(p.avatar_key), ...linksOut(p), is_admin: isAdmin(env, p) });
 const publicProfile = (p) => ({ username: p.username, display_name: p.display_name, bio: p.bio, avatar: imgUrl(p.avatar_key), ...linksOut(p) });
@@ -115,6 +115,24 @@ function sniffImage(bytes) {
   if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return ["jpg", "image/jpeg"];
   if (bytes.length > 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return ["webp", "image/webp"];
   return null;
+}
+
+// Icon tile: the square image shown on the home page launch list. Exactly 512x512 px, PNG or WebP, 500 KB or less.
+const ICON_PX = 512, ICON_MAX = 500 * 1024;
+function iconCheck(b) {
+  const kind = sniffImage(b);
+  if (!kind || kind[0] === "jpg") return { error: "Icon tile must be a PNG or WebP image." };
+  if (b.length > ICON_MAX) return { error: "Icon tile must be 500 KB or smaller." };
+  let w = 0, h = 0;
+  if (kind[0] === "png") { w = ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19]) >>> 0; h = ((b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]) >>> 0; }
+  else {
+    const t = String.fromCharCode(b[12], b[13], b[14], b[15]);
+    if (t === "VP8 " && b.length > 30) { w = (b[26] | (b[27] << 8)) & 0x3fff; h = (b[28] | (b[29] << 8)) & 0x3fff; }
+    else if (t === "VP8L" && b.length > 25) { w = 1 + (((b[22] & 0x3f) << 8) | b[21]); h = 1 + (((b[24] & 0xf) << 10) | (b[23] << 2) | ((b[22] & 0xc0) >> 6)); }
+    else if (t === "VP8X" && b.length > 30) { w = 1 + (b[24] | (b[25] << 8) | (b[26] << 16)); h = 1 + (b[27] | (b[28] << 8) | (b[29] << 16)); }
+  }
+  if (w !== ICON_PX || h !== ICON_PX) return { error: `Icon tile must be exactly ${ICON_PX} x ${ICON_PX} px (yours is ${w} x ${h}).` };
+  return { ext: kind[0], type: kind[1] };
 }
 
 async function sendLoginEmail(env, to, token) {
@@ -168,12 +186,12 @@ export default {
         const td = todayDay();
         const lim = Math.min(Math.max(parseInt(url.searchParams.get("limit"), 10) || 6, 1), 12);
         const rows = await env.DB.prepare(
-          `SELECT p.username, p.display_name, p.avatar_key, e.day, e.product_name, e.pitch, e.type, e.price, e.body, e.updated_at
+          `SELECT p.username, p.display_name, p.avatar_key, e.day, e.product_name, e.pitch, e.type, e.price, e.body, e.icon_key, e.updated_at
            FROM entries e JOIN participants p ON p.id=e.participant_id
            WHERE e.status='published' AND e.hidden=0 AND e.day<=? AND p.status='approved' AND p.username IS NOT NULL
            ORDER BY e.day DESC, e.updated_at DESC LIMIT ?`
         ).bind(td, lim).all();
-        return json({ today_day: td, posts: rows.results.map(({ avatar_key, body, ...r }) => ({ ...r, summary: summarise(body), avatar: imgUrl(avatar_key) })) }, 200, o);
+        return json({ today_day: td, posts: rows.results.map(({ avatar_key, body, icon_key, ...r }) => ({ ...r, summary: summarise(body), icon: imgUrl(icon_key), avatar: imgUrl(avatar_key) })) }, 200, o);
       }
       let m = path.match(/^\/api\/public\/u\/([a-z0-9-]{3,24})$/);
       if (request.method === "GET" && m) {
@@ -290,6 +308,10 @@ export default {
         if (!d) return json({ error: "invalid" }, 400, o);
         const v = validateEntry(d, !!d.publish, spamExempt(env).includes(me.email));
         if (v.error) return json({ error: v.error }, 400, o);
+        if (d.publish) {
+          const have = await env.DB.prepare("SELECT icon_key FROM entries WHERE participant_id=? AND day=?").bind(me.id, day).first();
+          if (!have || !have.icon_key) return json({ error: "Add the icon tile (512 x 512 px PNG or WebP) before you publish. Save a draft first, then upload it." }, 400, o);
+        }
         if (d.publish && await limited(env, "pub:" + me.id, 40, 3600)) return json({ error: "slow_down" }, 429, o);
         const e = v.e, status = d.publish ? "published" : "draft";
         await env.DB.prepare(
@@ -318,6 +340,22 @@ export default {
         if (row.image_key) await env.IMAGES.delete(row.image_key);
         await env.DB.prepare("UPDATE entries SET image_key=?, updated_at=? WHERE id=?").bind(key, nowSec(), row.id).run();
         return json({ ok: true, image: imgUrl(key) }, 200, o);
+      }
+
+      m = path.match(/^\/api\/entry\/(\d{1,2})\/icon$/);
+      if (request.method === "POST" && m) {
+        const day = Number(m[1]);
+        const row = await env.DB.prepare("SELECT * FROM entries WHERE participant_id=? AND day=?").bind(me.id, day).first();
+        if (!row) return json({ error: "Save the entry first, then add the icon tile" }, 400, o);
+        const buf = await request.arrayBuffer();
+        if (buf.byteLength > ICON_MAX) return json({ error: "Icon tile must be 500 KB or smaller" }, 413, o);
+        const bytes = new Uint8Array(buf), chk = iconCheck(bytes);
+        if (chk.error) return json({ error: chk.error }, 400, o);
+        const key = `${me.id}/icon-${day}-${rand().slice(0, 16)}.${chk.ext}`;
+        await env.IMAGES.put(key, buf, { httpMetadata: { contentType: chk.type } });
+        if (row.icon_key) await env.IMAGES.delete(row.icon_key);
+        await env.DB.prepare("UPDATE entries SET icon_key=?, updated_at=? WHERE id=?").bind(key, nowSec(), row.id).run();
+        return json({ ok: true, icon: imgUrl(key) }, 200, o);
       }
 
       // ---------- admin ----------
@@ -370,7 +408,7 @@ export default {
 };
 
 async function serveImage(env, key) {
-  if (!/^\d+\/(\d{1,2}|avatar)-[A-Za-z0-9_-]{16}\.(png|jpg|webp)$/.test(key)) return new Response("Not found", { status: 404 });
+  if (!/^\d+\/(\d{1,2}|avatar|icon-\d{1,2})-[A-Za-z0-9_-]{16}\.(png|jpg|webp)$/.test(key)) return new Response("Not found", { status: 404 });
   const obj = await env.IMAGES.get(key);
   if (!obj) return new Response("Not found", { status: 404 });
   return new Response(obj.body, { headers: {

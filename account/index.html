@@ -114,6 +114,10 @@ gtag('config','G-FM1RLPT7RK');
           </div>
         </fieldset>
         <div class="field"><label for="body">Your post <span class="hint">## heading, - list item, **bold**, [text](https://link)</span></label><textarea id="body" class="tall" maxlength="8000"></textarea></div>
+        <div class="field"><label for="iconFile">Icon tile <span class="hint">required to publish. Square, exactly 512 x 512 px, PNG or WebP, 500 KB or less. Shown on the home page launch list. Save a draft first, then add it.</span></label>
+          <input type="file" id="iconFile" accept="image/png,image/webp">
+          <img id="iconPrev" class="thumb" alt="" width="104" height="104" hidden>
+        </div>
         <div class="field"><label for="imgFile">Product image <span class="hint">PNG, JPG or WebP, 2 MB or less. Save first, then add the image.</span></label>
           <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp">
           <img id="thumb" class="thumb" alt="" hidden>
@@ -223,6 +227,8 @@ gtag('config','G-FM1RLPT7RK');
     document.querySelectorAll('input[name="ptype"]').forEach(function (r) { r.checked = r.value === (e.type || "Digital"); });
     var t = $("thumb"); if (e.image) { t.src = L30.img(e.image); t.alt = "Current product image"; t.hidden = false; } else { t.hidden = true; t.removeAttribute("src"); }
     $("imgFile").value = "";
+    var ip = $("iconPrev"); if (e.icon) { ip.src = L30.img(e.icon); ip.alt = "Current icon tile"; ip.hidden = false; } else { ip.hidden = true; ip.removeAttribute("src"); }
+    $("iconFile").value = "";
     var note = n > state.today ? "Day " + n + " opens on " + d.label + ". You can publish ahead: it stays hidden until that date." : (e.status === "published" ? "This day is live. Edits show straight away." : "Publish to open this door on your calendar.");
     if (e.hidden) note = "An organiser has hidden this post. Contact us if you think that's a mistake.";
     $("entryNote").textContent = note;
@@ -249,6 +255,7 @@ gtag('config','G-FM1RLPT7RK');
   }
   $("badgeNoticeOk").addEventListener("click", function () { $("badgeNotice").hidden = true; L30.api("/api/me/badges/seen", { method: "POST" }); });
   function save(publish) {
+    if (publish && !(state.entries[state.day] && state.entries[state.day].icon)) { L30.status($("entryMsg"), "Add the icon tile (512 x 512 px PNG or WebP) before you publish. Save a draft first, then upload it.", "err"); return Promise.resolve(false); }
     var wasLive = !!(state.entries[state.day] && state.entries[state.day].status === "published");
     ["saveDraft", "unpublish", "publish"].forEach(function (id) { $(id).disabled = true; });
     return L30.api("/api/entry/" + state.day, { method: "PUT", json: entryPayload(publish) }).then(function (r) {
@@ -270,6 +277,25 @@ gtag('config','G-FM1RLPT7RK');
   $("saveDraft").addEventListener("click", function () { save(false); });
   $("unpublish").addEventListener("click", function () { save(false); });
   $("entryForm").addEventListener("submit", function (e) { e.preventDefault(); save(true); });
+  $("iconFile").addEventListener("change", function () {
+    var f = this.files[0], input = this; if (!f) return;
+    var msg = $("entryMsg");
+    if (!state.entries[state.day]) { input.value = ""; return L30.status(msg, "Save a draft first, then add the icon tile.", "err"); }
+    if (f.type !== "image/png" && f.type !== "image/webp") { input.value = ""; return L30.status(msg, "Icon tile must be a PNG or WebP image.", "err"); }
+    if (f.size > 500 * 1024) { input.value = ""; return L30.status(msg, "Icon tile must be 500 KB or smaller.", "err"); }
+    var url = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      URL.revokeObjectURL(url);
+      if (im.naturalWidth !== 512 || im.naturalHeight !== 512) { input.value = ""; return L30.status(msg, "Icon tile must be exactly 512 x 512 px (yours is " + im.naturalWidth + " x " + im.naturalHeight + ").", "err"); }
+      L30.status(msg, "Uploading icon tile", "ok");
+      L30.api("/api/entry/" + state.day + "/icon", { method: "POST", body: f, headers: { "Content-Type": f.type } }).then(function (r) {
+        if (!r.ok) return L30.status(msg, r.data.error || "Icon tile didn't upload.", "err");
+        state.entries[state.day].icon = r.data.icon; fillEntry(); L30.status(msg, "Icon tile added.", "ok");
+      });
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); input.value = ""; L30.status(msg, "That file couldn't be read as an image.", "err"); };
+    im.src = url;
+  });
   $("imgFile").addEventListener("change", function () {
     var f = this.files[0]; if (!f) return;
     if (!state.entries[state.day]) return L30.status($("entryMsg"), "Save a draft first, then add the image.", "err");

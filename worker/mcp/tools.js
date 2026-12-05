@@ -53,6 +53,7 @@ FIELDS AND LIMITS
 - type: Digital, Physical or Service.
 - body: plain markdown, 20 to 8000 characters, at most 8 links, links must be https. It is escaped on render, so do not use raw HTML.
 - image: PNG, JPG or WebP up to 2 MB (a product shot works best, no stock photos).
+- icon tile (required to submit): exactly 512 x 512 px square, PNG or WebP, 500 KB or less (upload_launch_icon). It is the icon on the home page launch list, shown at 104 px. Keep it a designed icon (one simple glyph, solid background, art kept inside the centre 80 percent), not a screenshot. No JPG, no GIF, no SVG.
 - Posts that read like SEO, backlink, casino, forex or lead-generation spam are rejected.
 
 PROFILE
@@ -90,11 +91,29 @@ function sniffImage(b) {
   return null;
 }
 
+// Icon tile: the square image shown on the home page launch list. Exactly 512x512 px, PNG or WebP, 500 KB or less.
+const ICON_PX = 512, ICON_MAX = 500 * 1024;
+function iconCheck(b) {
+  const kind = sniffImage(b);
+  if (!kind || kind[0] === "jpg") return { error: "Icon tile must be a PNG or WebP image." };
+  if (b.length > ICON_MAX) return { error: "Icon tile must be 500 KB or smaller." };
+  let w = 0, h = 0;
+  if (kind[0] === "png") { w = ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19]) >>> 0; h = ((b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]) >>> 0; }
+  else {
+    const t = String.fromCharCode(b[12], b[13], b[14], b[15]);
+    if (t === "VP8 " && b.length > 30) { w = (b[26] | (b[27] << 8)) & 0x3fff; h = (b[28] | (b[29] << 8)) & 0x3fff; }
+    else if (t === "VP8L" && b.length > 25) { w = 1 + (((b[22] & 0x3f) << 8) | b[21]); h = 1 + (((b[24] & 0xf) << 10) | (b[23] << 2) | ((b[22] & 0xc0) >> 6)); }
+    else if (t === "VP8X" && b.length > 30) { w = 1 + (b[24] | (b[25] << 8) | (b[26] << 16)); h = 1 + (b[27] | (b[28] << 8) | (b[29] << 16)); }
+  }
+  if (w !== ICON_PX || h !== ICON_PX) return { error: `Icon tile must be exactly ${ICON_PX} x ${ICON_PX} px (yours is ${w} x ${h}).` };
+  return { ext: kind[0], type: kind[1] };
+}
+
 const imgUrl = (k) => (k ? `${API_ORIGIN}/api/img/${k}` : null);
 const pageUrl = (me, day) => (me.username ? `${SITE}/u/${me.username}/day-${String(day).padStart(2, "0")}/` : null);
 const entryOut = (me, e) => ({
   day: e.day, opens_on: dayDate(e.day), product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type,
-  body: e.body, image: imgUrl(e.image_key), status: e.status === "published" ? "submitted" : "draft", hidden_by_organiser: !!e.hidden, public_url: e.status === "published" ? pageUrl(me, e.day) : null,
+  body: e.body, image: imgUrl(e.image_key), icon: imgUrl(e.icon_key), status: e.status === "published" ? "submitted" : "draft", hidden_by_organiser: !!e.hidden, public_url: e.status === "published" ? pageUrl(me, e.day) : null,
 });
 const profileOut = (me) => ({ username: me.username, display_name: me.display_name, bio: me.bio, avatar: imgUrl(me.avatar_key), website: me.website || "", x: me.x_url || "", instagram: me.instagram_url || "", linkedin: me.linkedin_url || "", public_url: me.username ? `${SITE}/u/${me.username}/` : null });
 
@@ -145,7 +164,7 @@ const TOOLS = [
     annotations: { title: "Upload profile picture", readOnlyHint: false, destructiveHint: false, idempotentHint: false },
   },
   {
-    name: "start_launch", description: "Start a launch for a product: creates a private draft for a day and returns a checklist of what is still needed. Day defaults to the next day without a launch. Pass any fields you already have. Follow it with update_launch, get_launch, then submit_launch.",
+    name: "start_launch", description: "Start a launch for a product: creates a private draft for a day and returns a checklist of what is still needed. Day defaults to the next day without a launch. Pass any fields you already have. Follow it with update_launch, upload_launch_icon, get_launch, then submit_launch.",
     inputSchema: { type: "object", properties: { day: { ...dayProp, description: "Day 1 to 30. Defaults to the next day without a launch." }, ...entryProps } },
     annotations: { title: "Start launch", readOnlyHint: false, destructiveHint: false, idempotentHint: false },
   },
@@ -160,6 +179,11 @@ const TOOLS = [
     name: "upload_launch_image", description: "Attach a product image to a launch. Give either image_url (an https link to a PNG, JPG or WebP) or image_base64. Up to 2 MB. Replaces any earlier image. Save the launch with start_launch first.",
     inputSchema: { type: "object", properties: { day: dayProp, image_url: { type: "string", description: "https link to the image." }, image_base64: { type: "string", description: "Base64 image data, with or without a data: prefix." } }, required: ["day"] },
     annotations: { title: "Upload launch image", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  {
+    name: "upload_launch_icon", description: "Attach the icon tile to a launch. Required before submit_launch. This is the square icon shown on the home page launch list. Spec: exactly 512 x 512 px, PNG or WebP, 500 KB or less (no JPG, GIF or SVG). Give either image_url (https link) or image_base64. Replaces any earlier icon. Save the launch with start_launch first. If the registrant has no icon yet, ask them to upload one that meets the spec.",
+    inputSchema: { type: "object", properties: { day: dayProp, image_url: { type: "string", description: "https link to a 512 x 512 PNG or WebP." }, image_base64: { type: "string", description: "Base64 image data, with or without a data: prefix." } }, required: ["day"] },
+    annotations: { title: "Upload launch icon tile", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   },
   {
     name: "submit_launch", description: "Submit a launch so it goes public on the registrant's page when its day opens (immediately if the day has arrived, Perth time). Without confirm=true it only returns the preview and any problems. Show the registrant the preview and get their OK, then call again with confirm=true.",
@@ -177,9 +201,9 @@ const promptText = (a) => `Launch a product on 30 Products 30 Days${a.day ? ` fo
 
 Work through this with the registrant:
 1. Call get_style_guide and get_profile. If the profile has no username or display name, ask for them and call update_profile.
-2. Ask for anything you still need: product name, link (https), price, type, and a product image if they have one. Do not invent details.
+2. Ask for anything you still need: product name, link (https), price, type, a product image if they have one, and the icon tile (512 x 512 px PNG or WebP, 500 KB or less, required: ask them to upload it). Do not invent details.
 3. Call start_launch with what you have, then draft the tagline and post in the house voice and save them with update_launch.
-4. Add the image with upload_launch_image if you have one.
+4. Ask the registrant to upload the icon tile (exactly 512 x 512 px, PNG or WebP, 500 KB or less) and attach it with upload_launch_icon. Add the product image with upload_launch_image if you have one.
 5. Call get_launch and show the registrant the preview. Ask whether to submit it or change anything.
 6. Only after they approve, call submit_launch with confirm=true. Share the public link and the day it opens.`;
 
@@ -199,6 +223,7 @@ function checklist(me, e) {
   if (!e.price) missing.push("price (or Free)");
   if ((e.body || "").length < 20) missing.push("body (the post, at least 20 characters)");
   else if (e.body.length < 150) recommended.push("body: a few short paragraphs reads better than one line");
+  if (!e.icon_key) missing.push("icon tile: 512 x 512 px PNG or WebP, 500 KB or less (upload_launch_icon)");
   if (!e.image_key) recommended.push("image: a product shot (upload_launch_image)");
   const ready = missing.length === 0;
   const submitted = e.status === "published";
@@ -209,7 +234,7 @@ function checklist(me, e) {
 function preview(me, e) {
   const n = String(e.day).padStart(2, "0"), url = pageUrl(me, e.day);
   return {
-    title: `Day ${n}: ${e.product_name}`, tagline: e.pitch, price: e.price, type: e.type, product_url: e.product_url, image: imgUrl(e.image_key),
+    title: `Day ${n}: ${e.product_name}`, tagline: e.pitch, price: e.price, type: e.type, product_url: e.product_url, image: imgUrl(e.image_key), icon_tile: imgUrl(e.icon_key),
     post_markdown: e.body, opens_on: dayDate(e.day), public_url: url,
     suggested_share_text: `Day ${n}: ${e.product_name}. ${e.pitch} ${e.price}.${url ? " " + url : ""}`.trim(),
   };
@@ -241,18 +266,19 @@ function mergeFields(a, cur) {
   };
 }
 
-async function fetchImage(url) {
+async function fetchImage(url, max = 2 * 1024 * 1024) {
+  const tooBig = max === ICON_MAX ? "Icon tile must be 500 KB or smaller." : "Image must be 2 MB or smaller.";
   if (!/^https:\/\/[^\s]+$/.test(url)) throw new Error("image_url must be an https link.");
   const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(8000), headers: { "User-Agent": "30p30d-mcp/1.0" } });
   if (!r.ok) throw new Error(`Could not fetch the image (HTTP ${r.status}).`);
   const len = Number(r.headers.get("content-length") || 0);
-  if (len > 2 * 1024 * 1024) throw new Error("Image must be 2 MB or smaller.");
+  if (len > max) throw new Error(tooBig);
   const reader = r.body.getReader(), chunks = []; let total = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.length;
-    if (total > 2 * 1024 * 1024) { await reader.cancel(); throw new Error("Image must be 2 MB or smaller."); }
+    if (total > max) { await reader.cancel(); throw new Error(tooBig); }
     chunks.push(value);
   }
   const out = new Uint8Array(total); let o = 0;
@@ -359,12 +385,34 @@ async function callTool(name, a, env, me, spamOk) {
       await env.DB.prepare("UPDATE entries SET image_key=?, updated_at=? WHERE id=?").bind(key, nowSec(), row.id).run();
       return ok(launchOut(me, await getEntryRow(env, me, day), { result: "Image saved." }));
     }
+    case "upload_launch_icon": {
+      const day = parseDay(a); if (!day) return fail("day must be 1 to 30.");
+      const row = await getEntryRow(env, me, day);
+      if (!row) return fail("Call start_launch first, then add the icon tile.");
+      let bytes;
+      if (a.image_url) {
+        if (await limited(env, "imgfetch:" + me.id, 30, 3600)) return fail("Slow down: too many image fetches this hour.");
+        try { bytes = await fetchImage(String(a.image_url), ICON_MAX); } catch (e) { return fail(e.message || "Could not fetch the image."); }
+      } else {
+        const b64 = String(a.image_base64 || "").replace(/^data:[^,]*,/, "").replace(/\s+/g, "");
+        if (!b64) return fail("Give image_url or image_base64.");
+        if (b64.length > 700_000) return fail("Icon tile must be 500 KB or smaller.");
+        try { const bin = atob(b64.replace(/-/g, "+").replace(/_/g, "/")); bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0)); } catch { return fail("image_base64 is not valid base64."); }
+      }
+      const chk = iconCheck(bytes);
+      if (chk.error) return fail(chk.error + " Spec: exactly 512 x 512 px, PNG or WebP, 500 KB or less.");
+      const key = `${me.id}/icon-${day}-${rand().slice(0, 16)}.${chk.ext}`;
+      await env.IMAGES.put(key, bytes, { httpMetadata: { contentType: chk.type } });
+      if (row.icon_key) await env.IMAGES.delete(row.icon_key);
+      await env.DB.prepare("UPDATE entries SET icon_key=?, updated_at=? WHERE id=?").bind(key, nowSec(), row.id).run();
+      return ok(launchOut(me, await getEntryRow(env, me, day), { result: "Icon tile saved. It will show on the home page launch list." }));
+    }
     case "submit_launch": {
       const day = parseDay(a); if (!day) return fail("day must be 1 to 30.");
       const cur = await getEntryRow(env, me, day);
       if (!cur) return fail(`No launch for Day ${day} yet. Call start_launch.`);
       const merged = { product_name: cur.product_name, pitch: cur.pitch, product_url: cur.product_url, price: cur.price, body: cur.body, type: cur.type };
-      const problem = validateEntry(merged, true, spamOk) || (me.username ? null : "Set a username first with update_profile.");
+      const problem = validateEntry(merged, true, spamOk) || (cur.icon_key ? null : "Add the icon tile first (upload_launch_icon: 512 x 512 px PNG or WebP, 500 KB or less)") || (me.username ? null : "Set a username first with update_profile.");
       if (problem) return ok(launchOut(me, cur, { result: `Not ready to submit: ${problem}` }));
       if (cur.status === "published") return ok(launchOut(me, cur, { result: "Already submitted." }));
       if (a.confirm !== true) return ok(launchOut(me, cur, { result: "Ready. Show the registrant this preview, and if they approve call submit_launch again with confirm=true." }));
