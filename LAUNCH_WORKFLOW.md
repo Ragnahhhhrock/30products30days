@@ -7,11 +7,11 @@ Run this for every new product launch (one per day, Day 1 = 28 Nov 2026, Perth t
 Inputs needed: day number, product name, type (Digital / Physical / Service), one-sentence summary, price, product URL.
 
 ## 0. Badge
-Before launch, make sure the product's page carries the challenge badge (snippets under "Challenge badge" in `CLAUDE.md`).
+The challenge badge goes on the product's homepage or home screen only (snippets under "Challenge badge" in `CLAUDE.md`). Do not also insert it, or any "30 Products 30 Days" mention, elsewhere in the product's repo (README, docs, extra pages), and do not push to a product repo just for the badge (rule 5 Dec 2026).
 
 ## 1. Blog post
 - Create `blog/posts/day-NN-product-name.md` with front matter (`day`, `title`, `type`, `date`, `summary`, `price`, `link` and tags assigned in `data/launch-tags.json` (step 2b)). Format and voice: see `blog/README.md`.
-- **Rule (5 Dec 2026, updated): the launch image is the product's Open Graph image.** Check the product's homepage for `og:image` (`curl -sL <link> | grep -i og:image`). If it has one, use it as the launch post image: for the blog post, download it and resize to 1600px wide with the aspect ratio kept (`blog/img/day-NN-name.webp`; `build.py` reads the real size); for community launches made through the MCP, attach it with `upload_launch_image` (`image_url` = the og:image URL) before submitting. Only if there is no OG image, fall back to the screenshot below.
+- **Rule (5 Dec 2026, updated): insert the product's Open Graph image in the launch post.** It is the launch image, shown at the top of the post (`image:` in the front matter) and as the post image on the home page. Check the product's homepage for `og:image` (`curl -sL <link> | grep -i og:image`). If it has one, use it as the launch post image: for the blog post, download it and resize to 1600px wide with the aspect ratio kept (`blog/img/day-NN-name.webp`; `build.py` reads the real size); for community launches made through the MCP, attach it with `upload_launch_image` (`image_url` = the og:image URL) before submitting. Only if there is no OG image, fall back to the screenshot below.
 - Hero image: `python3 blog/make_images.py blog/posts/day-NN-name.md` screenshots the product's homepage (`link`) at 1600x1000 (`blog/img/day-NN-name.webp`, top of the post, `image:`). Check it looks right (no cookie banner or error page).
 - **No thumbnail and no icon tile (rule 5 Dec 2026).** Both requirements are removed. Do not draw `launch-icons/day-NN.svg`, run `make_thumb.py` or upload an icon tile. The launch post image (the OG image above) is the only image a launch needs.
 - Replace every `{{placeholder}}`, then run `python3 blog/build.py`.
@@ -77,10 +77,10 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 - If Claude still cannot find it, the connector is not enabled for your account or chat. Post on the website instead and re-check the connector afterwards.
 
 ## Checklist
-- [ ] Challenge badge on the product page
+- [ ] Challenge badge on the product's homepage or home screen only (nothing added elsewhere in its repo)
 - [ ] Blog post built, no placeholders
 - [ ] Home page category tags added (step 2b)
-- [ ] Launch post image set from the product's OG image (screenshot only if it has none)
+- [ ] Product's OG image inserted in the launch post (screenshot only if it has none)
 - [ ] Launch pushed before midnight Perth so the next digest (image 00:00, social 10:00, email 00:00) includes it
 - [ ] Participant sync run succeeded (`/u/malgordon/` shows the post)
 - [ ] Committed and pushed
