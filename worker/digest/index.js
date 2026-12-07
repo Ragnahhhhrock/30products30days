@@ -141,11 +141,15 @@ export async function runDigest(env, day, { force = false, only = null, fetcher 
   }
   const list = only ? [{ email: only }] : await subscribers(env);
   let sent = 0, failed = 0;
+  const errors = [];
   for (let i = 0; i < list.length; i += 10) {
-    await Promise.all(list.slice(i, i + 10).map((s) => sendOne(env, s.email, day, launches).then(() => { sent++; }, () => { failed++; })));
+    await Promise.all(list.slice(i, i + 10).map((s) => sendOne(env, s.email, day, launches).then(() => { sent++; }, (e) => { failed++; if (errors.length < 3) errors.push(String((e && e.message) || e)); console.error("digest send failed", s.email, String((e && e.message) || e)); })));
   }
-  if (!only) await env.DB.prepare("INSERT OR REPLACE INTO digest_log (day, sent_at, sent, failed) VALUES (?,?,?,?)").bind(day, new Date().toISOString(), sent, failed).run();
-  return { day, launches: launches.length, subscribers: list.length, sent, failed };
+  if (!only) {
+    if (sent === 0 && failed > 0) await env.DB.prepare("DELETE FROM digest_log WHERE day=?").bind(day).run();
+    else await env.DB.prepare("INSERT OR REPLACE INTO digest_log (day, sent_at, sent, failed) VALUES (?,?,?,?)").bind(day, new Date().toISOString(), sent, failed).run();
+  }
+  return { day, launches: launches.length, subscribers: list.length, sent, failed, errors };
 }
 
 // ---------- unsubscribe pages ----------
