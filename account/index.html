@@ -118,7 +118,6 @@ gtag('config','G-FM1RLPT7RK');
           </div>
         </fieldset>
         <div class="field"><label for="body">Your post <span class="hint">## heading, - list item, **bold**, [text](https://link)</span></label><textarea id="body" class="tall" maxlength="8000"></textarea></div>
-        <div class="field"><img id="thumb" class="thumb" alt="" hidden></div>
         <div class="row">
           <button type="button" class="l30-btn l30-btn--secondary" id="saveDraft">Save draft</button>
           <button type="button" class="l30-btn l30-btn--secondary" id="unpublish" hidden>Unpublish (back to draft)</button>
@@ -222,7 +221,6 @@ gtag('config','G-FM1RLPT7RK');
     $("pn").value = e.product_name || ""; $("pitch").value = e.pitch || ""; $("purl").value = e.product_url || "";
     $("price").value = e.price || ""; $("body").value = e.body || "";
     document.querySelectorAll('input[name="ptype"]').forEach(function (r) { r.checked = r.value === (e.type || "Digital"); });
-    var t = $("thumb"); if (e.image) { t.src = L30.img(e.image); t.alt = "Current product image"; t.hidden = false; } else { t.hidden = true; t.removeAttribute("src"); }
     var note = n > state.today ? "Day " + n + " opens on " + d.label + ". You can publish ahead: it stays hidden until that date." : (e.status === "published" ? "This day is live. Edits show straight away." : "Publish to open this door on your calendar.");
     if (e.hidden) note = "An organiser has hidden this post. Contact us if you think that's a mistake.";
     $("entryNote").textContent = note;
