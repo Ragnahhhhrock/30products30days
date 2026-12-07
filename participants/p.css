@@ -185,7 +185,8 @@
   .who{display:flex;gap:var(--space-4);align-items:center;flex-wrap:wrap}
   .who__text{flex:1 1 320px;min-width:0}
   .links{list-style:none;margin:var(--space-4) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-2)}
-  .links .l30-btn{width:auto;min-height:44px;padding:8px 16px;font-size:15px}
+  .links .l30-btn{width:auto;min-height:44px;padding:8px 16px;font-size:15px;background:#FFFFFF;color:#0F1B3D}
+  .links .l30-btn:hover{background:var(--brand-flamingo)}
   .person--av{display:flex;flex-direction:column;gap:var(--space-3);align-items:flex-start}
   .avatar-edit{display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap}
   .avatar-edit .avatar{width:96px;height:96px}
