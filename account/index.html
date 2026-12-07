@@ -118,10 +118,7 @@ gtag('config','G-FM1RLPT7RK');
           </div>
         </fieldset>
         <div class="field"><label for="body">Your post <span class="hint">## heading, - list item, **bold**, [text](https://link)</span></label><textarea id="body" class="tall" maxlength="8000"></textarea></div>
-        <div class="field"><label for="imgFile">Product image <span class="hint">PNG, JPG or WebP, 2 MB or less. Save first, then add the image.</span></label>
-          <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp">
-          <img id="thumb" class="thumb" alt="" hidden>
-        </div>
+        <div class="field"><img id="thumb" class="thumb" alt="" hidden></div>
         <div class="row">
           <button type="button" class="l30-btn l30-btn--secondary" id="saveDraft">Save draft</button>
           <button type="button" class="l30-btn l30-btn--secondary" id="unpublish" hidden>Unpublish (back to draft)</button>
@@ -226,7 +223,6 @@ gtag('config','G-FM1RLPT7RK');
     $("price").value = e.price || ""; $("body").value = e.body || "";
     document.querySelectorAll('input[name="ptype"]').forEach(function (r) { r.checked = r.value === (e.type || "Digital"); });
     var t = $("thumb"); if (e.image) { t.src = L30.img(e.image); t.alt = "Current product image"; t.hidden = false; } else { t.hidden = true; t.removeAttribute("src"); }
-    $("imgFile").value = "";
     var note = n > state.today ? "Day " + n + " opens on " + d.label + ". You can publish ahead: it stays hidden until that date." : (e.status === "published" ? "This day is live. Edits show straight away." : "Publish to open this door on your calendar.");
     if (e.hidden) note = "An organiser has hidden this post. Contact us if you think that's a mistake.";
     $("entryNote").textContent = note;
@@ -274,17 +270,6 @@ gtag('config','G-FM1RLPT7RK');
   $("saveDraft").addEventListener("click", function () { save(false); });
   $("unpublish").addEventListener("click", function () { save(false); });
   $("entryForm").addEventListener("submit", function (e) { e.preventDefault(); save(true); });
-  $("imgFile").addEventListener("change", function () {
-    var f = this.files[0]; if (!f) return;
-    if (!state.entries[state.day]) return L30.status($("entryMsg"), "Save a draft first, then add the image.", "err");
-    if (f.size > 2 * 1024 * 1024) return L30.status($("entryMsg"), "Image must be 2 MB or smaller.", "err");
-    L30.status($("entryMsg"), "Uploading image", "ok");
-    L30.api("/api/entry/" + state.day + "/image", { method: "POST", body: f, headers: { "Content-Type": f.type } }).then(function (r) {
-      if (!r.ok) return L30.status($("entryMsg"), r.data.error || "Image didn't upload.", "err");
-      state.entries[state.day].image = r.data.image; fillEntry(); L30.status($("entryMsg"), "Image added.", "ok");
-    });
-  });
-
   function load() {
     L30.api("/api/me").then(function (r) {
       if (r.status === 401) { L30.setSession(null); return show("loginPanel"); }
