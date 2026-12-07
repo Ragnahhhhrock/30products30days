@@ -2,11 +2,6 @@ name = "30p30d-digest"
 main = "index.js"
 compatibility_date = "2026-11-01"
 
-# Perth is UTC+8 with no daylight saving. 01:00 Perth = 17:00 UTC: compile the previous day's launches.
-# 08:00 Perth = 00:00 UTC: email them to everyone who opted in. Deploying replaces the old 23:00 Perth cron.
-[triggers]
-crons = ["0 17 * * *", "0 0 * * *"]
-
 # Unsubscribe pages are served from the main domain (needs the domain proxied through Cloudflare).
 routes = [
   { pattern = "30products30days.com/digest/*", zone_name = "30products30days.com" },
@@ -16,6 +11,11 @@ workers_dev = true
 
 # Cloudflare Email Service sending binding, same as the participants Worker (domain already onboarded for sending).
 send_email = [{ name = "EMAIL" }]
+
+# Perth is UTC+8 with no daylight saving. 01:00 Perth = 17:00 UTC: compile the previous day's launches.
+# 08:00 Perth = 00:00 UTC: email them to everyone who opted in. Deploying replaces the old 23:00 Perth cron.
+[triggers]
+crons = ["0 17 * * *", "0 0 * * *"]
 
 # Subscribers are the signups rows with consent = 1 (followers, builders and digest subscribers), minus digest_unsub.
 [[d1_databases]]
