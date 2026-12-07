@@ -49,7 +49,7 @@
         '<text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">' + t + '</text>' +
         '<path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>';
     },
-    BADGES: [{ id: "streak-3", name: "3 in a row", desc: "3 posts in 3 consecutive days" }, { id: "streak-10", name: "10 in a row", desc: "10 posts in 10 consecutive days" }, { id: "streak-20", name: "20 in a row", desc: "20 posts in 20 consecutive days" }, { id: "streak-30", name: "30 in a row", desc: "30 posts in 30 consecutive days" }],
+    BADGES: [{ id: "first-launch", name: "First launch", desc: "Posted their first launch" }, { id: "streak-3", name: "3 in a row", desc: "3 posts in 3 consecutive days" }, { id: "streak-10", name: "10 in a row", desc: "10 posts in 10 consecutive days" }, { id: "streak-20", name: "20 in a row", desc: "20 posts in 20 consecutive days" }, { id: "streak-30", name: "30 in a row", desc: "30 posts in 30 consecutive days" }],
     // Streak badge pills for a list of badge ids; size = width in px (height follows). Each one has a text label for screen readers.
     streakBadges: function (ids, size) {
       return (ids || []).map(function (id) {

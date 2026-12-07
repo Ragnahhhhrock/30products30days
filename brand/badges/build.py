@@ -1,4 +1,4 @@
-"""Builds the four streak badges (brand/badges/streak-N.svg) with text outlined from the design-system fonts.
+"""Builds the four streak badges (brand/badges/streak-N.svg) and the First launch badge (first-launch.svg) with text outlined from the design-system fonts.
 Run: python3 brand/badges/build.py   (needs fontTools)"""
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -21,19 +21,22 @@ def text_path(font, text, size, cx, base, tracking=0):
     return pen.getCommands()
 
 # pill badges: big number, divider, two-line label. fills: white, yellow, flamingo (ink text), orbit (white text)
-TIERS = [(3, "#FFFFFF", INK), (10, "#FFD21F", INK), (20, "#FF6F91", INK), (30, "#4B5BFF", "#FFFFFF")]
+# (file id, big text, line 1, line 2, fill, text colour, aria-label)
+TIERS = [("first-launch", "1", "FIRST", "LAUNCH", "#FFD21F", INK, "First launch: posted their first launch")] + [
+    ("streak-%d" % n, str(n), "DAYS", "IN A ROW", f, c, "%d posts in %d consecutive days" % (n, n))
+    for n, f, c in [(3, "#FFFFFF", INK), (10, "#FFD21F", INK), (20, "#FF6F91", INK), (30, "#4B5BFF", "#FFFFFF")]]
 big = TTFont(os.path.join(FONTS, "BricolageGrotesque-ExtraBold.ttf"))
 small = TTFont(os.path.join(FONTS, "DMSans-Bold.ttf"))
 STAR = '<path d="M292 4 L297 18 L311 23 L297 28 L292 42 L287 28 L273 23 L287 18 Z" fill="#FF6F91" stroke="%s" stroke-width="3.5" stroke-linejoin="round"/>' % INK
-for n, fill, fg in TIERS:
-    num = text_path(big, str(n), 64, 70, 76, -3)
-    l1 = text_path(small, "DAYS", 25, 214, 52, 2)
-    l2 = text_path(small, "IN A ROW", 25, 214, 80, 2)
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 108" width="320" height="108" role="img" aria-label="%d posts in %d consecutive days">'
+for bid, bigtxt, t1, t2, fill, fg, aria in TIERS:
+    num = text_path(big, bigtxt, 64, 70, 76, -3)
+    l1 = text_path(small, t1, 25, 214, 52, 2)
+    l2 = text_path(small, t2, 25, 214, 80, 2)
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 108" width="320" height="108" role="img" aria-label="%s">'
            '<rect x="11" y="21" width="298" height="80" rx="40" fill="%s"/>'
            '<rect x="5" y="15" width="298" height="80" rx="40" fill="%s" stroke="%s" stroke-width="5"/>'
            '<path d="M126 33 V77" stroke="%s" stroke-width="3.5" stroke-linecap="round" opacity=".35"/>'
            '<path d="%s" fill="%s"/><path d="%s" fill="%s"/><path d="%s" fill="%s"/>%s</svg>'
-           ) % (n, n, INK, fill, INK, fg, num, fg, l1, fg, l2, fg, STAR)
-    open(os.path.join(HERE, "streak-%d.svg" % n), "w").write(svg)
-    print("streak-%d.svg" % n, len(svg))
+           ) % (aria, INK, fill, INK, fg, num, fg, l1, fg, l2, fg, STAR)
+    open(os.path.join(HERE, bid + ".svg"), "w").write(svg)
+    print(bid + ".svg", len(svg))

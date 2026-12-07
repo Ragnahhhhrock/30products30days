@@ -45,7 +45,7 @@ CREATE INDEX IF NOT EXISTS rate_k ON rate (k, ts);
 CREATE INDEX IF NOT EXISTS entries_day ON entries (day, status, hidden);
 CREATE TABLE IF NOT EXISTS badges (
   participant_id INTEGER NOT NULL,
-  badge TEXT NOT NULL,                      -- streak-3 | streak-10 | streak-20 | streak-30
+  badge TEXT NOT NULL,                      -- first-launch | streak-3 | streak-10 | streak-20 | streak-30
   awarded_at INTEGER NOT NULL,
   seen INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (participant_id, badge)
