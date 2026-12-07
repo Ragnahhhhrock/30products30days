@@ -4,7 +4,8 @@
 const REPO = "Ragnahhhhrock/30products30days";
 
 export async function requestIconTile(env, username, day, entry) {
-  if (!env.GITHUB_DISPATCH_TOKEN || !username) return false;
+  if (!env.GITHUB_DISPATCH_TOKEN) { console.error("icon-tile: GITHUB_DISPATCH_TOKEN is not set on this Worker"); return false; }
+  if (!username) return false;
   try {
     const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/icon-tile.yml/dispatches`, {
       method: "POST",
@@ -24,6 +25,7 @@ export async function requestIconTile(env, username, day, entry) {
         },
       }),
     });
+    if (r.status !== 204) console.error(`icon-tile: GitHub refused the trigger (${r.status}): ${(await r.text()).slice(0, 200)}`);
     return r.status === 204;
-  } catch { return false; }
+  } catch (e) { console.error("icon-tile: trigger failed: " + e); return false; }
 }
