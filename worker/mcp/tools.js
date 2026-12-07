@@ -1,6 +1,7 @@
 // MCP tools for registrants' agents. Streamable HTTP, stateless JSON-RPC. Every call is scoped to the signed-in participant.
 
 import { awardBadges, awardMessage, emailBadges } from "../participants/badges.js";
+import { requestIconTile } from "../participants/launch-hook.js";
 
 export const SITE = "https://30products30days.com";
 const API_ORIGIN = "https://30p30d-participants.malgordonperth.workers.dev";   // serves /api/img
@@ -371,6 +372,7 @@ async function callTool(name, a, env, me, spamOk) {
       const err = await writeEntry(env, me, day, merged, "published", spamOk);
       if (err) return err;
       const row = await getEntryRow(env, me, day);
+      await requestIconTile(env, me.username, day, merged);   // icon tile is made as part of the launch
       const fresh = await awardBadges(env, me.id, todayDay());
       if (fresh.length) await emailBadges(env, me, fresh);
       const base = day <= todayDay() ? "Submitted and live now." : `Submitted. It goes public when Day ${day} opens on ${dayDate(day)} (Perth time).`;

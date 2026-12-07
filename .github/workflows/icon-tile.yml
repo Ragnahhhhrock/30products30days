@@ -1,0 +1,68 @@
+name: Icon tile for new launch
+
+# Every launch gets a custom icon tile (and category tags) the moment it goes live.
+# Triggered by the participants and MCP Workers when a launch is published (workflow_dispatch with the launch details),
+# and hourly as a safety net that sweeps for any live launch still missing a tile.
+# Needs repo secret ANTHROPIC_API_KEY. The Workers need secret GITHUB_DISPATCH_TOKEN (see worker/participants/README.md).
+on:
+  workflow_dispatch:
+    inputs:
+      username: { description: 'Participant username', required: false }
+      day:      { description: 'Challenge day, 1 to 30', required: false }
+      name:     { description: 'Product name', required: false }
+      pitch:    { description: 'One-line summary', required: false }
+      type:     { description: 'Digital, Physical or Service', required: false }
+  schedule:
+    - cron: '17 * * * *'
+
+concurrency:
+  group: icon-tile
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  tile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+          pip install --quiet anthropic pillow
+
+      # Inputs reach the script through the environment, never through the shell command line.
+      - name: Make the tile
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          IN_USER: ${{ inputs.username }}
+          IN_DAY: ${{ inputs.day }}
+          IN_NAME: ${{ inputs.name }}
+          IN_PITCH: ${{ inputs.pitch }}
+          IN_TYPE: ${{ inputs.type }}
+        run: |
+          if [ -n "$IN_USER" ]; then
+            python3 scripts/make_icon_tile.py --user "$IN_USER" --day "$IN_DAY" --name "$IN_NAME" --pitch "$IN_PITCH" --type "${IN_TYPE:-Digital}"
+          else
+            python3 scripts/make_icon_tile.py --sweep
+          fi
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add launch-icons data/launch-icons.json data/launch-tags.json
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "Icon tile and tags for new launch [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

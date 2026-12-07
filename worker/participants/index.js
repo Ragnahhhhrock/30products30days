@@ -1,6 +1,7 @@
 // Participants API: magic-link login for approved registrants, daily product entries, public advent calendars.
 // Bindings: DB (D1), IMAGES (R2), EMAIL (Email Service). Secrets: TURNSTILE_SECRET, ADMIN_EMAILS.
 
+import { requestIconTile } from "./launch-hook.js";
 const ORIGINS = ["https://30products30days.com", "https://www.30products30days.com"];
 const SITE = "https://30products30days.com";
 const FROM = "30 Products 30 Days <contact@30products30days.com>";
@@ -299,6 +300,7 @@ export default {
              price=excluded.price, type=excluded.type, body=excluded.body, status=excluded.status, updated_at=excluded.updated_at`
         ).bind(me.id, day, e.product_name, e.pitch, e.product_url, e.price, e.type, e.body, status, nowSec()).run();
         const row = await env.DB.prepare("SELECT * FROM entries WHERE participant_id=? AND day=?").bind(me.id, day).first();
+        if (status === "published") await requestIconTile(env, me.username, day, e);   // icon tile is made as part of the launch
         const fresh = status === "published" ? await awardBadges(env, me.id, todayDay()) : [];
         if (fresh.length) await emailBadges(env, me, fresh);
         return json({ ok: true, entry: entryOut(row), reveals_today: day <= todayDay(), badges_awarded: fresh, badge_message: awardMessage(fresh) }, 200, o);
