@@ -7,7 +7,7 @@
 
 --date is the launch day being reviewed (default: yesterday, Perth time). Rules (set 2 Dec 2026):
   1. review every launch on the site for that day (blog post plus every participant's launch)
-  2. compile them into one post, with one combined image that uses each product's thumbnail
+  2. compile them into one post, with one combined image that uses each product's icon tile (never a thumbnail)
   3. post at 10am the following day, saying clearly that the products launched yesterday
 
 State: social/out/digest-YYYY-MM-DD.json (what was reviewed), social/posted.json under "digest-YYYY-MM-DD" (what was posted).
@@ -23,23 +23,28 @@ import render, post
 from launchpost import parse, SITE, blog_url
 from community import _get, API, OWNER, OWNER_NAME, OUT
 
+import html
+E = html.escape
 PERTH = ZoneInfo("Australia/Perth")
 DAY1 = dt.date(2026, 11, 28)
 POSTS = HERE.parent / "blog" / "posts"
 COMMUNITY = f"{SITE}/community/"
 
 
-def community_thumb(u, day, e):
-    """Designed icon card for a community launch (data/community-thumbs.json); falls back to the member's own image."""
-    import json
-    m = HERE.parent / "data" / "community-thumbs.json"
+def icon_tile(u, day, name):
+    """The product's icon tile (data/launch-icons.json, key username/day) as an inline data URI.
+
+    Rule 7 Dec 2026: social images show the icon tile, never a thumbnail or screenshot. A launch with no tile gets an
+    initials tile (same as the home page) and a warning, so the gap is visible; draw launch-icons/<name>.svg to fix it."""
+    m = HERE.parent / "data" / "launch-icons.json"
     f = json.loads(m.read_text()).get(f"{u}/{day}") if m.exists() else None
     if f and (HERE.parent / f.lstrip("/")).exists():
         return data_uri(path=HERE.parent / f.lstrip("/"))
-    img = e.get("image")
-    if img and img.startswith("/"):   # the API returns image paths relative to its own host
-        img = API + img
-    return data_uri(url=img) if img else None
+    print(f"WARNING: no icon tile for {u}/{day} ({name}); using an initials tile. Add launch-icons/ SVG and data/launch-icons.json entry.", file=sys.stderr)
+    ini = "".join(w[0] for w in str(name).split()[:2]).upper() or "?"
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" fill="#FFD21F"/><text x="80" y="102" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" '
+           f'font-weight="800" font-size="64" fill="#0F1B3D">{E(ini)}</text></svg>')
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
 def launch_date(argv):
     if "--date" in argv:
@@ -48,10 +53,10 @@ def launch_date(argv):
 
 
 def data_uri(url=None, path=None):
-    """Thumbnail as an inline data URI, or None if it cannot be fetched (the row then shows text only)."""
+    """Image as an inline data URI, or None if it cannot be fetched (the row then shows text only)."""
     try:
         if path:
-            data, mime = path.read_bytes(), "image/webp" if path.suffix == ".webp" else "image/png"
+            data, mime = path.read_bytes(), {".webp": "image/webp", ".svg": "image/svg+xml"}.get(path.suffix, "image/png")
         else:
             req = urllib.request.Request(url, headers={"Origin": SITE, "User-Agent": "30products30days-social/1.0"})
             with urllib.request.urlopen(req, timeout=30) as r:
@@ -80,7 +85,7 @@ def review(day):
                 continue
             seen.update(keys)
             items.append({"maker": d["profile"].get("display_name") or u, "name": e["product_name"], "price": e.get("price") or "Free",
-                          "url": url, "own": False, "image": e.get("image"), "thumb_uri": community_thumb(u, day, e), "user": u})
+                          "url": url, "own": False, "image": e.get("image"), "thumb_uri": icon_tile(u, day, e["product_name"]), "user": u})
     # Malcolm's launch first, then everyone else A to Z.
     items.sort(key=lambda i: (i["user"] != OWNER, i["name"].lower()))
     meta = {"title": "", "type": "", "summary": "", "price": "", "thumb": None, "slug": f"day-{day:02d}", "day": day}
@@ -103,7 +108,7 @@ def caption(day, date, items, platform):
 
 def alt(day, items):
     names = "; ".join(f"{i['name']} by {i['maker']}, {i['price'].lower()}" for i in items)
-    return (f"Card for Day {day:02d} of 30 listing {plural(len(items), 'product', 'products')} launched yesterday, with a thumbnail of each: {names}. "
+    return (f"Card for Day {day:02d} of 30 listing {plural(len(items), 'product', 'products')} launched yesterday, with its icon tile: {names}. "
             f"Progress bar showing {day} of 30 shipped.")
 
 

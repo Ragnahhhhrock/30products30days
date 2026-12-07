@@ -24,19 +24,22 @@ E = html.escape
 
 
 def row(i, m):
-    """One row of a multi-product card. The organiser's own launch (own: true) gets its product screenshot."""
-    t = f'<img class="rt" alt="" src="{i["thumb_uri"]}">' if i.get("thumb_uri") else (shot(m, "rt") if i.get("own") else "")
+    """One row of a multi-product card: each product shows its icon tile (thumb_uri holds the tile; never a screenshot or thumbnail)."""
+    t = f'<img class="rt" alt="" src="{i["thumb_uri"]}">' if i.get("thumb_uri") else ""
     txt = f'<div class="name">{E(i["name"])}</div><div class="sub">by {E(i["maker"])} \u00b7 {E(i["price"])}</div>'
     return f'<div class="row has-t"><div class="rtxt">{txt}</div>{t}</div>' if t else f'<div class="row">{txt}</div>'
 
 def shot(m, cls="shot"):
-    """Product screenshot (blog thumbnail, 640x400) as an inline data URI image, or "" if the post has none."""
-    import base64
-    t = m.get("thumb")
-    f = ROOT / t.lstrip("/") if t else None
+    """The product's icon tile (launch-icons/day-NN.svg via data/launch-icons.json) as an inline image, or "" if none.
+    Rule 7 Dec 2026: no screenshots or thumbnails in social images; the name stays for the callers below."""
+    import base64, json
+    key = f"malgordon/{m['day']}"
+    mp = ROOT / "data" / "launch-icons.json"
+    f = json.loads(mp.read_text()).get(key) if mp.exists() else None
+    f = ROOT / f.lstrip("/") if f else None
     if not f or not f.exists():
         return ""
-    return f'<img class="{cls}" alt="" src="data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode()}">'
+    return f'<img class="{cls}" alt="" src="data:image/svg+xml;base64,{base64.b64encode(f.read_bytes()).decode()}" style="object-fit:contain;object-position:center">'
 
 
 def page(m):
@@ -183,7 +186,7 @@ p{{font:400 22px/1.5 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line
 .fill{{height:100%;width:{pct}%;background:#FFD21F;border-right:3px solid #0F1B3D}}
 .shot{{flex:1 1 0;height:0;width:100%;border:3px solid #0F1B3D;border-radius:12px;object-fit:cover;object-position:top;display:block;min-height:0}}
 .row.has-t{{flex-direction:row;align-items:center;gap:14px}}.row.has-t .rtxt{{flex:1;min-width:0}}
-.rt{{height:78%;max-height:110px;aspect-ratio:8/5;border:2px solid #0F1B3D;border-radius:8px;object-fit:cover;object-position:top;display:block}}
+.rt{{height:78%;max-height:110px;aspect-ratio:1/1;border:3px solid #0F1B3D;border-radius:18px;box-shadow:4px 4px 0 0 #0F1B3D;object-fit:cover;display:block;background:#FFD21F}}
 .url{{position:absolute;left:30px;width:480px;top:740px;text-align:center;font:800 26px/1.2 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.5px}}
 </style><body><div class="card">
 <div class="head"><svg width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day {day}"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">{day}</text><path d="{STAR}" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
@@ -224,7 +227,7 @@ body{{width:{c['vw']}px;height:{c['vh']}px;background:#F2F5FA;font-family:"DM Sa
 .row{{flex:1;max-height:130px;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:0 24px;border-bottom:2px solid #0F1B3D}}
 .row:last-child{{border-bottom:0}}
 .row.has-t{{flex-direction:row;align-items:center;gap:14px}}.row.has-t .rtxt{{flex:1;min-width:0}}
-.rt{{height:78%;max-height:92px;aspect-ratio:8/5;border:2px solid #0F1B3D;border-radius:8px;object-fit:cover;object-position:top;display:block}}
+.rt{{height:78%;max-height:92px;aspect-ratio:1/1;border:3px solid #0F1B3D;border-radius:18px;box-shadow:4px 4px 0 0 #0F1B3D;object-fit:cover;display:block;background:#FFD21F}}
 .name{{font:800 {c['name']}px/1.1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .sub{{font:400 {c['sub']}px/1.4 "DM Sans",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .foot{{display:flex;align-items:center;gap:16px;padding:10px 24px;border-top:3px solid #0F1B3D;background:#FFFFFF}}

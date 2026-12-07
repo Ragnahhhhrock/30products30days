@@ -18,7 +18,7 @@ Blog posts get their tags from front matter `tags:`, else `blog/post-meta.json` 
 3. `python3 blog/build.py`
 4. Commit `blog/` and `index.html` to `main` and push. (The build also updates the "products launched" count on the homepage; day number and days remaining update automatically.)
 
-Make both images with `python3 blog/make_images.py blog/posts/day-07-name.md` (screenshots the product homepage, writes the thumbnail, fills `image` and `thumb`).
+Post image: use the product's Open Graph image; only if it has none, run `python3 blog/make_images.py blog/posts/day-07-name.md` (OG-sized homepage screenshot, fills `image`). No thumbnails (rule 7 Dec 2026); see LAUNCH_WORKFLOW.md.
 
 ## Post format
 ```

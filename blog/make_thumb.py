@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Make the designed profile-image thumbnail for a launch post (never a screenshot).
+"""RETIRED (7 Dec 2026): no thumbnails anywhere. Do not run. Kept for history only.
+
+Make the designed profile-image thumbnail for a launch post (never a screenshot).
 
   python3 blog/make_thumb.py blog/posts/day-NN-name.md [--by "Member name"] [--icon file.svg]
   python3 blog/make_thumb.py --day N --title "Product" [--by "Member name"] --out file.webp   (no post, e.g. MCP launches)
@@ -10,6 +12,7 @@ ground, icon in a 3px-outlined frame with hard shadow, day label and product nam
 Grotesque 800. Saves blog/img/<stem>-thumb.webp and sets `thumb:` in the post front matter.
 Needs rsvg-convert and Pillow.
 """
+import sys; sys.exit("make_thumb.py is retired: no thumbnails anywhere (rule 7 Dec 2026). Use the icon tile and the OG image.")
 import pathlib, re, subprocess, sys, io
 from PIL import Image, ImageDraw, ImageFont
 

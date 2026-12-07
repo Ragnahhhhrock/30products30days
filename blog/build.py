@@ -11,7 +11,7 @@ Front matter (between --- lines):
   category: Launch | Non-launch   (optional; Day 0 posts default to Non-launch, everything else to Launch)
   date: 2026-12-04  summary: One sentence.   price: Free or $9   link: https://...
   image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000)
-  thumb: /blog/img/day-07-name-thumb.webp   (thumbnail, 640x400; not shown in the blog list)
+  (no thumb: thumbnails are retired, 7 Dec 2026)
   (both made by blog/make_images.py)
 A post with an empty link, empty price or any {{placeholder}} is refused.
 """

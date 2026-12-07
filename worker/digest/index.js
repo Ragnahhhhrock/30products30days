@@ -41,12 +41,18 @@ async function ensure(env) {
 }
 const apiGet = (path) => fetch(API + path, { headers: { Origin: SITE } }).then((r) => { if (!r.ok) throw new Error(path + " " + r.status); return r.json(); });
 
+// Icon tile for the email (rule 7 Dec 2026). Email clients do not render SVG, so each tile has a PNG twin at
+// /launch-icons/png/<name>.png (made with rsvg-convert, see LAUNCH_WORKFLOW.md). No thumbnails or screenshots in the email.
+const iconPng = (p) => (p && /^\/launch-icons\/[\w-]+\.svg$/.test(p) ? SITE + p.replace("/launch-icons/", "/launch-icons/png/").replace(/\.svg$/, ".png") : "");
+const initials = (n) => String(n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+
 export async function launchesFor(day, fetcher = apiGet) {
   const d = await fetcher("/api/public/participants");
   const people = (d.participants || []).filter((p) => p.shipped > 0);
   const tags = await fetch(SITE + "/data/launch-tags.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const icons = await fetch(SITE + "/data/launch-icons.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const lists = await Promise.all(people.map((p) => fetcher("/api/public/u/" + encodeURIComponent(p.username)).then((u) =>
-    (u.entries || []).filter((e) => e.day === day).map((e) => ({ ...e, username: p.username, by: p.display_name || p.username, tags: tags[p.username + "/" + e.day] || [] }))).catch(() => [])));
+    (u.entries || []).filter((e) => e.day === day).map((e) => ({ ...e, username: p.username, by: p.display_name || p.username, tags: tags[p.username + "/" + e.day] || [], icon: iconPng(icons[p.username + "/" + e.day]) }))).catch(() => [])));
   const all = [].concat(...lists).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
   // Each launch appears once: the organiser and the community member Mal Gordon are the same person, so keep one entry per
   // product (newest wins). Key on the launch post URL and on the normalised product name.
@@ -98,7 +104,10 @@ export function renderEmail(day, launches, unsub) {
   const when = dayDate(day);
   const rows = launches.map((e) => {
     const meta = [e.by ? "by " + e.by : "", e.price || "", (e.tags || []).join(" · ")].filter(Boolean).join("  ·  ");
-    return `<tr><td style="padding:0 0 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:3px solid #0F1B3D;border-radius:20px"><tr><td style="padding:16px 20px">` +
+    return `<tr><td style="padding:0 0 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:3px solid #0F1B3D;border-radius:20px"><tr><td width="104" valign="top" style="padding:16px 0 16px 20px">` +
+      (e.icon ? `<a href="${esc(postUrl(e))}"><img src="${esc(e.icon)}" alt="" width="104" height="104" style="display:block;width:104px;height:104px;border:3px solid #0F1B3D;border-radius:20px"></a>`
+              : `<div style="width:98px;height:98px;line-height:98px;text-align:center;background:#FFD21F;border:3px solid #0F1B3D;border-radius:20px;font:800 36px/98px 'Arial Black',Arial,sans-serif;color:#0F1B3D">${esc(initials(e.product_name))}</div>`) +
+      `</td><td valign="top" style="padding:16px 20px">` +
       `<a href="${esc(postUrl(e))}" style="font:800 20px/1.2 'Arial Black',Arial,sans-serif;color:#0F1B3D;text-decoration:underline">${esc(e.product_name || "Untitled")}</a>` +
       `<p style="margin:8px 0 0;font:400 16px/1.5 Arial,sans-serif;color:#33415F">${esc(e.pitch || "")}</p>` +
       `<p style="margin:8px 0 0;font:700 13px/1.4 Arial,sans-serif;color:#0F1B3D">${esc(meta)}</p>` +
