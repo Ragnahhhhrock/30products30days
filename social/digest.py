@@ -2,6 +2,8 @@
 """Daily launch digest: review yesterday's launches at 01:30 Perth, queue them in Buffer to publish at 10am Perth.
 
   python3 social/digest.py --render [--date YYYY-MM-DD]            review the previous day's launches, build the images and captions
+  python3 social/digest.py --status [--date YYYY-MM-DD]            print/set done=true|false: nothing left to post for that launch day
+  python3 social/digest.py --repost [--date YYYY-MM-DD]            delete the queued Buffer posts for that day, then post again (now unless POST_AT_PERTH)
   python3 social/digest.py --post   [--date YYYY-MM-DD] [--dry-run] send to Buffer for Instagram, Facebook, LinkedIn and the two stories;
                                                                    with POST_AT_PERTH=10:00 Buffer publishes at that Perth time, otherwise immediately
 
@@ -155,21 +157,75 @@ def do_render(date):
     print(f"Day {day} ({date}): {len(items)} launch(es) reviewed; images and captions ready.")
 
 
-def due_at():
-    """POST_AT_PERTH (e.g. 10:00): the next occurrence of that Perth time, as ISO UTC for Buffer's dueAt. None = post now."""
+def due_at(date):
+    """POST_AT_PERTH (e.g. 10:00): the Perth time on the morning AFTER launch day `date`, as ISO UTC for Buffer's dueAt.
+
+    Fixed from the launch date, never rolled forward by a late run (fix 8 Dec 2026: a run GitHub started 12 hours late used to
+    push the posts to the next day). If that time has already passed, returns None and the posts go out immediately.
+    No POST_AT_PERTH = post now."""
     hhmm = os.environ.get("POST_AT_PERTH", "").strip()
     if not hhmm:
         return None
     h, m = (int(x) for x in hhmm.split(":"))
-    now = dt.datetime.now(PERTH)
-    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
-    if t <= now + dt.timedelta(minutes=2):
-        t += dt.timedelta(days=1)
+    t = dt.datetime.combine(date + dt.timedelta(days=1), dt.time(h, m), tzinfo=PERTH)
+    if t <= dt.datetime.now(PERTH) + dt.timedelta(minutes=2):
+        print(f"WARNING: {t:%a %d %b %H:%M} Perth has already passed (run started late); posting now instead of rolling to tomorrow.")
+        return None
     return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
+KEYS = [p for p, _ in post.PLATFORMS] + [k for k, _, _ in post.STORIES]
+
+
+def is_done(date):
+    """True when nothing is left to do for this launch day: all posts recorded, or no challenge day / no launches."""
+    day = (date - DAY1).days + 1
+    if not 1 <= day <= 30:
+        return True
+    state = json.loads(post.STATE.read_text()) if post.STATE.exists() else {}
+    if all(k in state.get(f"digest-{date}", {}) for k in KEYS):
+        return True
+    try:
+        return not review(day)[1]
+    except Exception as e:
+        print(f"could not check launches ({e}); treating as not done", file=sys.stderr)
+        return False
+
+
+def do_status(date):
+    done = is_done(date)
+    print(f"digest-{date} done={str(done).lower()}")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"done={str(done).lower()}\n")
+
+
+def do_repost(date, dry=False):
+    """Delete the posts already queued in Buffer for this launch day, clear them from posted.json, then post again
+    (immediately, unless POST_AT_PERTH is set). Aborts without reposting if any delete fails, so nothing is duplicated."""
+    key = os.environ.get("BUFFER_API_KEY", "")
+    stem = f"digest-{date}"
+    state = json.loads(post.STATE.read_text()) if post.STATE.exists() else {}
+    if dry:
+        print(f"dry run: would delete {state.get(stem, {})} from Buffer, clear them, and post {stem} again"); return
+    if not key:
+        sys.exit("BUFFER_API_KEY is not set")
+    for k, pid in list(state.get(stem, {}).items()):
+        d = post.gql('mutation { deletePost(input: { id: %s }) { __typename ... on MutationError { message } } }' % post.q(pid), key)
+        res = (d.get("data") or {}).get("deletePost") or {}
+        msg = res.get("message") or json.dumps(d.get("errors") or "")
+        if res.get("message") or d.get("errors"):
+            if "not found" not in msg.lower():
+                sys.exit(f"Could not delete {k} ({pid}): {msg}. Nothing reposted; delete it in Buffer and rerun.")
+        print(f"deleted {k} ({pid}) {res.get('__typename', '')}")
+        state[stem].pop(k)
+    state.pop(stem, None)
+    post.STATE.write_text(json.dumps(state, indent=2) + "\n")
+    do_post(date, False)
+
+
 def do_post(date, dry):
-    post.DUE_AT = due_at()
+    post.DUE_AT = due_at(date)
     if post.DUE_AT:
         print(f"Scheduling for Buffer publish at {post.DUE_AT} (POST_AT_PERTH={os.environ.get('POST_AT_PERTH')})")
     stem = f"digest-{date}"
@@ -227,6 +283,10 @@ if __name__ == "__main__":
     date = launch_date(argv)
     if "--render" in argv:
         do_render(date)
+    elif "--status" in argv:
+        do_status(date)
+    elif "--repost" in argv:
+        do_repost(date, "--dry-run" in argv)
     elif "--post" in argv:
         do_post(date, "--dry-run" in argv)
     else:

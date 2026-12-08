@@ -1,20 +1,27 @@
 name: Daily launch digest
 
-# Rules (updated 4 Dec 2026):
-#  - 01:30 Perth (17:30 UTC): review every launch on the site from the previous day (all community members, each launch once),
-#    build the combined image, story and captions, commit them, then queue the posts in Buffer
-#    (Instagram, Facebook, LinkedIn plus the two stories) to publish at 10:00 Perth the same morning.
-# Perth has no daylight saving, so the UTC time is fixed. GitHub can start scheduled runs a few minutes late.
+# Rules (updated 8 Dec 2026):
+#  - Review every launch from the previous day (all community members, each launch once), build the combined image, story
+#    and captions, commit them, then queue the posts in Buffer (Instagram, Facebook, LinkedIn plus the two stories) to
+#    publish at 10:00 Perth the same morning.
+#  - GitHub starts scheduled runs late, sometimes by hours (8 Dec: 12 hours, which pushed the posts to the next day).
+#    So the schedule fires many times between 01:30 and 09:30 Perth. The first run that starts does the work; every later
+#    run sees "done" in the guard step and stops in seconds. Posts are scheduled for 10:00 Perth the morning after the
+#    launch day, fixed from the launch date, never rolled forward. Two fallback runs after 10:00 post immediately if
+#    something is still missing. A failed run emails the repo owner (GitHub default), so a failure is never silent.
+# Perth has no daylight saving, so the UTC times are fixed.
 # Needs: secret BUFFER_API_KEY; channel ids default to the same ones as social-post.yml.
 on:
   schedule:
-    - cron: '30 17 * * *'   # 01:30 Perth: review, then schedule for 10:00 Perth
+    - cron: '30 17-23 * * *'   # 01:30-07:30 Perth: review, then schedule for 10:00 Perth (redundant on purpose)
+    - cron: '45 0,1 * * *'     # 08:45 and 09:45 Perth: last runs before 10:00
+    - cron: '30 3,5 * * *'     # 11:30 and 13:30 Perth: fallback, posts immediately if still not posted
   workflow_dispatch:
     inputs:
       step:
-        description: 'review, post or both'
+        description: 'review, post, both or repost (repost = delete the queued Buffer posts for the date, then post again now)'
         type: choice
-        options: [review, post, both]
+        options: [review, post, both, repost]
         default: review
       date:
         description: 'Launch day to review, YYYY-MM-DD (default: yesterday, Perth time)'
@@ -34,6 +41,7 @@ permissions:
 jobs:
   digest:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       STEP: ${{ github.event_name == 'workflow_dispatch' && inputs.step || 'both' }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
@@ -44,13 +52,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Guard (scheduled runs stop here if the day is already posted)
+        id: guard
+        run: |
+          git pull --rebase origin main
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python3 social/digest.py --status ${LAUNCH_DATE:+--date "$LAUNCH_DATE"}
+          else
+            echo "done=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install renderer
+        if: steps.guard.outputs.done != 'true' && env.STEP != 'repost'
         run: |
           pip install playwright
           playwright install --with-deps chromium
 
       - name: Review launches and build the digest
-        if: env.STEP == 'review' || env.STEP == 'both'
+        if: steps.guard.outputs.done != 'true' && (env.STEP == 'review' || env.STEP == 'both')
         run: |
           python3 social/digest.py --render ${LAUNCH_DATE:+--date "$LAUNCH_DATE"}
           git config user.name "github-actions[bot]"
@@ -63,7 +83,7 @@ jobs:
           fi
 
       - name: Queue the digest in Buffer
-        if: env.STEP == 'post' || env.STEP == 'both'
+        if: steps.guard.outputs.done != 'true' && (env.STEP == 'post' || env.STEP == 'both' || env.STEP == 'repost')
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_ORGANIZATION_ID: ${{ vars.BUFFER_ORGANIZATION_ID }}
@@ -75,7 +95,8 @@ jobs:
           git pull --rebase origin main
           export IMAGE_BASE="https://raw.githubusercontent.com/$REPO/$(git rev-parse HEAD)/social/out"
           flags=""; [ "$DRY_RUN" = "true" ] && flags="--dry-run"
-          python3 social/digest.py --post ${LAUNCH_DATE:+--date "$LAUNCH_DATE"} $flags
+          mode="--post"; [ "$STEP" = "repost" ] && mode="--repost"
+          python3 social/digest.py $mode ${LAUNCH_DATE:+--date "$LAUNCH_DATE"} $flags
           if [ "$DRY_RUN" != "true" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
