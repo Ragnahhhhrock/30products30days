@@ -184,6 +184,9 @@ CSS = """
   .entry.reveal{opacity:0;transform:translateY(40px);transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.8,.2,1)}
   .entry.reveal.is-in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.entry.reveal{opacity:1;transform:none;transition:none}}
+  .post > .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease-out,transform .6s cubic-bezier(.2,.8,.2,1)}
+  .post > .rv.rv-in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.post > .rv{opacity:1;transform:none;transition:none}}
   @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 """
 
@@ -312,7 +315,7 @@ def build_post(p):
 </div></header>"""
     main = f'{post_shot(p)}<div class="post">{md(p["body"])}</div>\n{post_card(p)}\n{share_block(p)}\n<div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>'
     d = ROOT / p["slug"]; d.mkdir(exist_ok=True)
-    (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS), encoding="utf-8")
+    (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS + '\n<script src="/blog/post-reveal.js" defer></script>'), encoding="utf-8")
 
 def tag_pills(p):
     return "".join(f'<a class="pill tc-{tag_slug(t)}" href="/blog/?tag={tag_slug(t)}">{E(t)}</a>' for t in p["tags"])
@@ -336,7 +339,7 @@ def static_pager(n, total):
     nums = "".join(f'<li><a class="l30-btn" href="{url(i)}" aria-label="Page {i}"{" aria-current=" + chr(34) + "page" + chr(34) if i == n else ""}>{i}</a></li>' for i in range(1, total + 1))
     return f'<nav class="pager" aria-label="Pagination"><ul class="pager__list">{prev}{nums}{nxt}</ul></nav>'
 
-LIST_SCRIPT = '<script src="/participants/p.js"></script>\n<script src="/blog/list.js" defer></script>'
+LIST_SCRIPT = '<script src="/blog/post-reveal.js" defer></script>\n<script src="/participants/p.js"></script>\n<script src="/blog/list.js" defer></script>'
 
 def build_index(posts):
     """/blog/ and /blog/page/N/: every post in full, newest first, 10 per page. The pages hold this blog's posts (no-JS and search

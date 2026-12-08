@@ -126,6 +126,7 @@
     var chunk = sel.slice((page - 1) * PER, page * PER);
     entriesEl.innerHTML = chunk.length ? chunk.map(function (i) { return i.html; }).join("") : '<div class="panel"><p style="margin:0">No posts here yet.</p></div>';
     revealOnScroll();
+    if (window.l30PostReveal) window.l30PostReveal(entriesEl);
     var msg = "Showing " + chunk.length + " of " + sel.length + " post" + (sel.length === 1 ? "" : "s") + ", newest first." + (total > 1 ? " Page " + page + " of " + total + "." : "");
     if (loadState === "loading") msg += " Loading community launches…";
     if (loadState === "failed") msg += " Community launches could not be loaded, so only this blog’s posts are shown.";
