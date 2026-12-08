@@ -171,6 +171,15 @@ CSS = """
   footer{margin-top:var(--space-6);padding:var(--space-5) 0;border-top:var(--border-w) solid var(--outline);color:var(--ink-muted);font-size:14px}
   footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
   footer img{width:32px;height:32px}
+  .intro{animation:intro-rise .6s cubic-bezier(.2,.8,.2,1) both}
+  .intro mark{animation:intro-pop .7s cubic-bezier(.34,1.56,.64,1) .3s both}
+  .intro + .lead{animation:intro-rise .6s cubic-bezier(.2,.8,.2,1) .5s both}
+  @keyframes intro-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @keyframes intro-pop{from{opacity:0;transform:scale(.6) rotate(-10deg)}to{opacity:1;transform:rotate(-2deg)}}
+  .entry.reveal .l30-badge{opacity:0;transform:scale(.4) rotate(-30deg);transition:opacity .35s ease-out .1s,transform .6s cubic-bezier(.34,1.56,.64,1) .1s}
+  .entry.reveal .entry__title{opacity:0;transform:translateX(-28px);transition:opacity .45s ease-out .25s,transform .55s cubic-bezier(.2,.8,.2,1) .25s}
+  .entry.reveal.is-in .l30-badge,.entry.reveal.is-in .entry__title{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.intro,.intro mark,.intro + .lead{animation:none}.entry.reveal .l30-badge,.entry.reveal .entry__title{opacity:1;transform:none;transition:none}}
   .entry.reveal{opacity:0;transform:translateY(40px);transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.8,.2,1)}
   .entry.reveal.is-in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.entry.reveal{opacity:1;transform:none;transition:none}}
@@ -332,7 +341,7 @@ def build_index(posts):
     """/blog/ and /blog/page/N/: every post in full, newest first, 10 per page. The pages hold this blog's posts (no-JS and search
     engines); /blog/list.js then merges in every community launch, adds the category pills and sub-menu, and paginates the lot."""
     hero = """<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">The blog</p>
-<h1>One launch, <mark>one post</mark></h1><p class="lead">Every product gets its own post the day it ships.</p></div></div></header>"""
+<h1 class="intro">One launch, <mark>one post</mark></h1><p class="lead">Every product gets its own post the day it ships.</p></div></div></header>"""
     for d in ("topic", "page", "launch", "non-launch"):
         if (ROOT / d).exists(): shutil.rmtree(ROOT / d)
     if not posts:
