@@ -171,6 +171,19 @@ gtag('config','G-FM1RLPT7RK');
   .home-stats dt{order:2;margin:6px 0 0;font:700 13px/1.3 var(--font-body);letter-spacing:2px;text-transform:uppercase}
   .home-stats dd{order:1;margin:0;font:800 56px/1 var(--font-display);letter-spacing:-2px;font-variant-numeric:tabular-nums}
   .home-stats div{display:flex;flex-direction:column}
+
+  /* Home hero load animation (skipped for reduced motion) */
+  @media (prefers-reduced-motion:no-preference){
+    .hw{display:inline-block;opacity:0;transform:translateY(24px) rotate(-2deg);animation:hw-in .55s cubic-bezier(.2,.9,.3,1.2) forwards;animation-delay:calc(var(--i)*110ms + 80ms)}
+    .home-hero .lead{opacity:0;animation:hw-fade .6s ease-out .55s forwards}
+    .home-stats div{opacity:0;transform:translateY(20px) scale(.92);animation:tile-in .5s cubic-bezier(.2,.9,.3,1.2) forwards}
+    .home-stats div:nth-child(1){animation-delay:.35s}.home-stats div:nth-child(2){animation-delay:.5s}.home-stats div:nth-child(3){animation-delay:.65s}
+    .home-stats dd.bump{animation:dd-bump .35s ease-out}
+    @keyframes hw-in{to{opacity:1;transform:none}}
+    @keyframes hw-fade{to{opacity:1}}
+    @keyframes tile-in{to{opacity:1;transform:none}}
+    @keyframes dd-bump{50%{transform:scale(1.18)}}
+  }
   .launches{display:flex;flex-direction:column;gap:var(--space-5);padding-bottom:var(--space-6)}
   .launches__day{display:flex;flex-direction:column;gap:var(--space-3)}
   .launches__day h2{margin:0;font:700 13px/1.3 var(--font-body);letter-spacing:2px;text-transform:uppercase;color:var(--ink-muted)}
@@ -268,6 +281,6 @@ gtag('config','G-FM1RLPT7RK');
 <footer>
   <div class="wrap"><img src="brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span><a href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px 6px 8px;background:#FFD21F;color:#0F1B3D;border:3px solid #0F1B3D;border-radius:999px;box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="" width="32" height="32" style="display:block"><span>Part of 30 Products 30 Days</span></a></div>
 </footer>
-<script src="/home-list.js?v=20261203b"></script>
+<script src="/home-list.js?v=20261208a"></script>
 </body>
 </html>

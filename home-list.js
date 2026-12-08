@@ -111,11 +111,34 @@
         .then(function () { go.disabled = false; go.textContent = 'Subscribe'; });
     });
   }
+  var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Split the hero headline into words so each one can animate in on load.
+  (function () {
+    var h = document.querySelector('.home-hero h1');
+    if (!h || REDUCE) return;
+    h.setAttribute('aria-label', h.textContent);
+    h.innerHTML = h.textContent.split(' ').map(function (w, i) {
+      return '<span class="hw" aria-hidden="true" style="--i:' + i + '">' + esc(w) + '</span>';
+    }).join(' ');
+  })();
+  function countUp(el, to, delay) {
+    if (REDUCE || to <= 0) { el.textContent = to; return; }
+    var dur = 900 + Math.min(to, 30) * 15, start = null;
+    el.textContent = 0;
+    function step(t) {
+      if (start === null) start = t + delay;
+      var p = Math.max(0, Math.min((t - start) / dur, 1)), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(to * e);
+      if (p < 1) return requestAnimationFrame(step);
+      el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    }
+    requestAnimationFrame(step);
+  }
   function setStats(day, products) {
     var d = Math.max(1, Math.min(day || 1, 30));
-    document.getElementById('sday').textContent = d;
-    document.getElementById('sprod').textContent = products;
-    document.getElementById('sleft').textContent = 30 - d;
+    countUp(document.getElementById('sday'), d, 500);
+    countUp(document.getElementById('sprod'), products, 650);
+    countUp(document.getElementById('sleft'), 30 - d, 800);
   }
   function fail() { box.innerHTML = '<p class="muted">Couldn’t load the launches. Refresh to try again.</p>'; }
 
