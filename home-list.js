@@ -172,6 +172,7 @@
           return card(e, live, icons, assigned) + ((n === 2 || (total < 2 && n === total)) ? digestCard() : '');
         }).join('') + '</ul></div>';
     }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.launch'), function (el, i) { el.style.setProperty('--n', Math.min(i, 10)); });
     bindDigest();
     setStats(today, total);
   }).catch(fail);
