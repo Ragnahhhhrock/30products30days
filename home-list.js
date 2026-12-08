@@ -172,7 +172,23 @@
           return card(e, live, icons, assigned) + ((n === 2 || (total < 2 && n === total)) ? digestCard() : '');
         }).join('') + '</ul></div>';
     }).join('');
-    Array.prototype.forEach.call(box.querySelectorAll('.launch'), function (el, i) { el.style.setProperty('--n', Math.min(i, 10)); });
+    // Play the icon/title entrance when a card scrolls into view, and again each time it re-enters.
+    var cards = box.querySelectorAll('.launch');
+    if (!REDUCE && 'IntersectionObserver' in window) {
+      Array.prototype.forEach.call(cards, function (el, i) { el.style.setProperty('--n', Math.min(i, 10)); });
+      var io = new IntersectionObserver(function (items) {
+        items.forEach(function (it) {
+          var el = it.target;
+          if (it.isIntersecting) { el.classList.add('in'); }
+          else if (it.boundingClientRect.height && (it.boundingClientRect.bottom < 0 || it.boundingClientRect.top > innerHeight)) {
+            el.classList.remove('in'); el.style.setProperty('--n', 0);   // reset; replays without stagger
+          }
+        });
+      }, { threshold: 0.2 });
+      Array.prototype.forEach.call(cards, function (el) { io.observe(el); });
+    } else {
+      Array.prototype.forEach.call(cards, function (el) { el.classList.add('in'); });
+    }
     bindDigest();
     setStats(today, total);
   }).catch(fail);
