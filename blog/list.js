@@ -72,6 +72,23 @@
   }
 
   // Scroll reveal: each entry below the fold rises and fades in as it enters the viewport. Skipped for reduced motion.
+  // Typewriter title: one character at a time, whole title in about a second. The link keeps the full text for screen readers.
+  function typeTitle(entry, startMs) {
+    var a = entry.querySelector(".entry__title a");
+    if (!a) return;
+    var text = a.textContent, step = Math.min(40, 1100 / Math.max(text.length, 1));
+    a.setAttribute("aria-label", text);
+    a.textContent = "";
+    Array.prototype.forEach.call(text, function (c, i) {
+      var sp = document.createElement("span");
+      sp.className = "ch"; sp.setAttribute("aria-hidden", "true");
+      sp.style.transitionDelay = Math.round(startMs + i * step) + "ms";
+      sp.textContent = c;
+      a.appendChild(sp);
+    });
+    entry.classList.add("typed");
+  }
+
   var revealIO = null;
   function revealOnScroll() {
     if (revealIO) { revealIO.disconnect(); revealIO = null; }
@@ -81,7 +98,9 @@
       list.forEach(function (c) { if (c.isIntersecting) { c.target.classList.add("is-in"); revealIO.unobserve(c.target); } });
     }, { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
     els.forEach(function (el) {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.88) return; // already on screen: leave visible
+      var onScreen = el.getBoundingClientRect().top < window.innerHeight * 0.88;
+      typeTitle(el, onScreen ? 150 : 350);
+      if (onScreen) { setTimeout(function () { el.classList.add("is-in"); }, 60); return; } // already on screen: type the title only
       el.classList.add("reveal");
       revealIO.observe(el);
     });

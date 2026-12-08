@@ -177,9 +177,10 @@ CSS = """
   @keyframes intro-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
   @keyframes intro-pop{from{opacity:0;transform:scale(.6) rotate(-10deg)}to{opacity:1;transform:rotate(-2deg)}}
   .entry.reveal .l30-badge{opacity:0;transform:scale(.4) rotate(-30deg);transition:opacity .35s ease-out .1s,transform .6s cubic-bezier(.34,1.56,.64,1) .1s}
-  .entry.reveal .entry__title{opacity:0;transform:translateX(-28px);transition:opacity .45s ease-out .25s,transform .55s cubic-bezier(.2,.8,.2,1) .25s}
-  .entry.reveal.is-in .l30-badge,.entry.reveal.is-in .entry__title{opacity:1;transform:none}
-  @media (prefers-reduced-motion:reduce){.intro,.intro mark,.intro + .lead{animation:none}.entry.reveal .l30-badge,.entry.reveal .entry__title{opacity:1;transform:none;transition:none}}
+  .entry.reveal.is-in .l30-badge{opacity:1;transform:none}
+  .entry.typed .ch{opacity:0}
+  .entry.typed.is-in .ch{opacity:1;transition:opacity .01s linear}
+  @media (prefers-reduced-motion:reduce){.intro,.intro mark,.intro + .lead{animation:none}.entry.reveal .l30-badge{opacity:1;transform:none;transition:none}}
   .entry.reveal{opacity:0;transform:translateY(40px);transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.8,.2,1)}
   .entry.reveal.is-in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.entry.reveal{opacity:1;transform:none;transition:none}}
