@@ -71,6 +71,22 @@
       '<p class="entry__link"><a href="' + esc(url) + '">Permalink and share options</a></p></article>';
   }
 
+  // Scroll reveal: each entry below the fold rises and fades in as it enters the viewport. Skipped for reduced motion.
+  var revealIO = null;
+  function revealOnScroll() {
+    if (revealIO) { revealIO.disconnect(); revealIO = null; }
+    if (!("IntersectionObserver" in window) || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var els = Array.prototype.slice.call(entriesEl.querySelectorAll(".entry"));
+    revealIO = new IntersectionObserver(function (list) {
+      list.forEach(function (c) { if (c.isIntersecting) { c.target.classList.add("is-in"); revealIO.unobserve(c.target); } });
+    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
+    els.forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.88) return; // already on screen: leave visible
+      el.classList.add("reveal");
+      revealIO.observe(el);
+    });
+  }
+
   function render() {
     var s = st, tag = s.tag;
     var tagCounts = {}, names = {};
@@ -90,6 +106,7 @@
     var total = Math.max(1, Math.ceil(sel.length / PER)), page = Math.min(s.page, total);
     var chunk = sel.slice((page - 1) * PER, page * PER);
     entriesEl.innerHTML = chunk.length ? chunk.map(function (i) { return i.html; }).join("") : '<div class="panel"><p style="margin:0">No posts here yet.</p></div>';
+    revealOnScroll();
     var msg = "Showing " + chunk.length + " of " + sel.length + " post" + (sel.length === 1 ? "" : "s") + ", newest first." + (total > 1 ? " Page " + page + " of " + total + "." : "");
     if (loadState === "loading") msg += " Loading community launches…";
     if (loadState === "failed") msg += " Community launches could not be loaded, so only this blog’s posts are shown.";

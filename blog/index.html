@@ -109,6 +109,9 @@ gtag('config','G-FM1RLPT7RK');
   footer{margin-top:var(--space-6);padding:var(--space-5) 0;border-top:var(--border-w) solid var(--outline);color:var(--ink-muted);font-size:14px}
   footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
   footer img{width:32px;height:32px}
+  .entry.reveal{opacity:0;transform:translateY(40px);transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.8,.2,1)}
+  .entry.reveal.is-in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.entry.reveal{opacity:1;transform:none;transition:none}}
   @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
