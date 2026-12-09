@@ -98,6 +98,11 @@ def plural(n, one, many):
     return f"{n} {one if n == 1 else many}"
 
 
+LINKEDIN_FOOTER = "30 Products 30 Days is a West Tech Fest satellite event."
+# Company page URLs: Buffer turns a pasted LinkedIn company URL into a tag of that page.
+LINKEDIN_TAGS = ["https://www.linkedin.com/company/west-tech-fest/", "https://www.linkedin.com/company/30-products-30-days/"]
+
+
 def caption(day, date, items, platform):
     """Says plainly that these launched yesterday. Instagram links are not clickable, so https:// is dropped."""
     strip = (lambda u: u.replace("https://", "")) if platform == "instagram" else (lambda u: u)
@@ -105,6 +110,8 @@ def caption(day, date, items, platform):
     lines = [f"Yesterday's launches: Day {day:02d} of 30 ({when}). {plural(len(items), 'new product', 'new products')} launched yesterday."]
     lines += [f"• {i['name']}, by {i['maker']}. {i['price']}. {strip(i['url'])}" for i in items]
     lines += [f"Everyone taking part: {strip(COMMUNITY)}", f"{day} of 30 shipped.", "#30products30days"]
+    if platform == "linkedin":  # rule set 5 Dec 2026, updated 8 and 10 Dec 2026: footer line last, both company pages tagged
+        lines += ["", LINKEDIN_FOOTER, " ".join(LINKEDIN_TAGS)]
     return "\n".join(lines)
 
 
