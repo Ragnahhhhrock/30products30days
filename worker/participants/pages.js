@@ -176,7 +176,7 @@ export async function handlePublic(request, env, c) {
 <p class="help">By <a href="${base}">${esc(name)}</a></p>
 ${img ? `<img class="cover" src="${esc(img)}" alt="${esc(e.product_name)}" style="margin:var(--space-3) 0 var(--space-4)">` : ""}
 <div class="post">${md(e.body)}</div>
-<article class="l30-card" style="margin-top:var(--space-5)"><header class="l30-card__head"><span class="l30-card__day">Day ${t}</span><span class="l30-card__type">${esc(e.type)}</span></header><div class="l30-card__body"><h2 class="l30-card__title">${esc(e.product_name)}</h2><p class="l30-card__text">${esc(e.pitch)}</p><div class="l30-card__foot"><b class="l30-card__price">${esc(e.price)}</b><a class="l30-btn l30-btn--primary" href="${esc(e.product_url)}" rel="noopener nofollow ugc">Grab it</a></div></div></article>
+<article class="l30-card" style="margin-top:var(--space-5)"><header class="l30-card__head"><span class="l30-card__day">Day ${t}</span><span class="l30-card__type">${esc(e.type)}</span></header><div class="l30-card__body"><h2 class="l30-card__title">${esc(e.product_name)}</h2><p class="l30-card__text">${esc(e.pitch)}</p><div class="l30-card__foot"><a class="l30-btn l30-btn--primary" href="${esc(e.product_url)}" rel="noopener nofollow ugc">Grab it</a></div></div></article>
 ${shareBar(pageUrl, `Day ${t}: ${e.product_name} by ${name} #30products30days`, "Share this post")}
 <div class="actions"><a class="l30-btn l30-btn--secondary" href="${base}">More from ${esc(name)}</a></div>
 </main>`;

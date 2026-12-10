@@ -96,7 +96,7 @@ function socialUrl(raw, kind) {
 function validateEntry(d, publish, skipSpam) {
   const e = {
     product_name: oneLine(d.product_name, 80), pitch: oneLine(d.pitch, 140), product_url: oneLine(d.product_url, 300),
-    price: oneLine(d.price, 30), type: TYPES.includes(d.type) ? d.type : "Digital", body: clean(d.body, 8000),
+    price: "", type: TYPES.includes(d.type) ? d.type : "Digital", body: clean(d.body, 8000),
   };
   if (e.product_url && !/^https:\/\/[^\s]+$/.test(e.product_url)) return { error: "Product link must start with https://" };
   if ((e.body.match(/https?:\/\//g) || []).length > 8) return { error: "Too many links in the post" };
@@ -105,7 +105,6 @@ function validateEntry(d, publish, skipSpam) {
     if (!e.product_name) return { error: "Add the product name" };
     if (!e.pitch) return { error: "Add a one-line pitch" };
     if (!e.product_url) return { error: "Add the product link" };
-    if (!e.price) return { error: "Add the price (or Free)" };
     if (e.body.length < 20) return { error: "Write a few lines in the post" };
   }
   return { e };

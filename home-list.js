@@ -79,13 +79,13 @@
     return '<li><article class="launch launch--digest">' +
       '<div class="launch__icon"><img src="/launch-icons/digest.svg" alt="" width="104" height="104" loading="lazy"></div>' +
       '<div class="launch__main"><h3 class="launch__title">Get the daily launch digest</h3>' +
-      '<p class="launch__pitch digest__status" id="digest-status" role="status" aria-live="polite">Every launch from the last day, in your inbox each midnight. Free, unsubscribe any time.</p>' +
+      '<p class="launch__pitch digest__status" id="digest-status" role="status" aria-live="polite">Every launch from the last day, in your inbox each midnight. Unsubscribe any time.</p>' +
       '<form class="digest__form" id="digest-form" novalidate>' +
       '<label class="sr-only" for="digest-name">Your name</label><input class="digest__in" id="digest-name" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="100" required>' +
       '<label class="sr-only" for="digest-email">Email address</label><input class="digest__in" id="digest-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="200" required>' +
       '<div class="hp" aria-hidden="true"><label>Leave blank <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>' +
       '<button class="l30-btn l30-btn--primary" type="submit" id="digest-go">Subscribe</button></form></div>' +
-      '<div class="launch__meta"><span class="label">Midnight Perth</span><b>Free</b></div>' +
+      '<div class="launch__meta"><span class="label">Midnight Perth</span></div>' +
       '</article></li>';
   }
   function bindDigest() {

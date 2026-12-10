@@ -108,7 +108,6 @@ gtag('config','G-FM1RLPT7RK');
         <div class="field"><label for="pitch">One-line pitch <span class="hint">what it is and who it is for, 140 characters</span></label><input type="text" id="pitch" maxlength="140"></div>
         <div class="cols">
           <div class="field"><label for="purl">Product link <span class="hint">https only</span></label><input type="url" id="purl" placeholder="https://" maxlength="300"></div>
-          <div class="field"><label for="price">Price <span class="hint">Free or $9</span></label><input type="text" id="price" maxlength="30"></div>
         </div>
         <fieldset class="field"><legend>Type</legend>
           <div class="opts">
@@ -219,7 +218,7 @@ gtag('config','G-FM1RLPT7RK');
     var n = state.day, e = state.entries[n] || {}, d = L30.dayDate(n);
     $("entryHead").textContent = "Day " + pad(n) + ", " + d.label;
     $("pn").value = e.product_name || ""; $("pitch").value = e.pitch || ""; $("purl").value = e.product_url || "";
-    $("price").value = e.price || ""; $("body").value = e.body || "";
+    $("body").value = e.body || "";
     document.querySelectorAll('input[name="ptype"]').forEach(function (r) { r.checked = r.value === (e.type || "Digital"); });
     var note = n > state.today ? "Day " + n + " opens on " + d.label + ". You can publish ahead: it stays hidden until that date." : (e.status === "published" ? "This day is live. Edits show straight away." : "Publish to open this door on your calendar.");
     if (e.hidden) note = "An organiser has hidden this post. Contact us if you think that's a mistake.";
@@ -232,7 +231,7 @@ gtag('config','G-FM1RLPT7RK');
   }
   function entryPayload(publish) {
     var t = document.querySelector('input[name="ptype"]:checked');
-    return { product_name: $("pn").value, pitch: $("pitch").value, product_url: $("purl").value, price: $("price").value, type: t ? t.value : "Digital", body: $("body").value, publish: publish };
+    return { product_name: $("pn").value, pitch: $("pitch").value, product_url: $("purl").value, type: t ? t.value : "Digital", body: $("body").value, publish: publish };
   }
   function showBadges(list, fresh) {
     list = list || [];
