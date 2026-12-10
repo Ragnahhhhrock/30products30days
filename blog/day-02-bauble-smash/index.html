@@ -13,9 +13,9 @@ gtag('config','G-FM1RLPT7RK');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 02: Bauble Smash | 30 Products in 30 Days</title>
-<meta name="description" content="A free, festive tap-smash game for your phone: smash the baubles before they hide.">
+<meta name="description" content="A festive tap-smash game for your phone: smash the baubles before they hide.">
 <meta property="og:title" content="Day 02: Bauble Smash | 30 Products in 30 Days">
-<meta property="og:description" content="A free, festive tap-smash game for your phone: smash the baubles before they hide.">
+<meta property="og:description" content="A festive tap-smash game for your phone: smash the baubles before they hide.">
 <meta property="og:url" content="https://30products30days.com/blog/day-02-bauble-smash/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="30 Products in 30 Days">
@@ -109,36 +109,43 @@ gtag('config','G-FM1RLPT7RK');
   footer{margin-top:var(--space-6);padding:var(--space-5) 0;border-top:var(--border-w) solid var(--outline);color:var(--ink-muted);font-size:14px}
   footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
   footer img{width:32px;height:32px}
-  @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
+  .intro{animation:intro-rise .6s cubic-bezier(.2,.8,.2,1) both}
+  .intro mark{animation:intro-pop .7s cubic-bezier(.34,1.56,.64,1) .3s both}
+  .intro + .lead{animation:intro-rise .6s cubic-bezier(.2,.8,.2,1) .5s both}
+  @keyframes intro-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @keyframes intro-pop{from{opacity:0;transform:scale(.6) rotate(-10deg)}to{opacity:1;transform:rotate(-2deg)}}
+  .entry.reveal .l30-badge{opacity:0;transform:scale(.4) rotate(-30deg);transition:opacity .35s ease-out .1s,transform .6s cubic-bezier(.34,1.56,.64,1) .1s}
+  .entry.reveal.is-in .l30-badge{opacity:1;transform:none}
+  .entry.typed .ch{opacity:0}
+  .entry.typed.is-in .ch{opacity:1;transition:opacity .01s linear}
+  @media (prefers-reduced-motion:reduce){.intro,.intro mark,.intro + .lead{animation:none}.entry.reveal .l30-badge{opacity:1;transform:none;transition:none}}
+  .entry.reveal{opacity:0;transform:translateY(40px);transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.8,.2,1)}
+  .entry.reveal.is-in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.entry.reveal{opacity:1;transform:none;transition:none}}
   .post > .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease-out,transform .6s cubic-bezier(.2,.8,.2,1)}
   .post > .rv.rv-in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.post > .rv{opacity:1;transform:none;transition:none}}
+  @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 </style>
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/">Home</a></li><li><a class="site-nav__link" href="/blog/" aria-current="page">Blog</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/skills/">Skills</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li><a class="site-nav__link" href="/contact/">Contact</a></li></ul></nav></div></header>
 <header class="hero"><div class="wrap">
   <svg class="l30-badge" width="96" height="96" viewBox="0 0 120 120" role="img" aria-label="Day 02"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">02</text><path d="M100 6 L104 18 L116 22 L104 26 L100 38 L96 26 L84 22 L96 18 Z" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
   <div class="hero__text"><div class="meta"><span class="pill">Digital</span><span class="pill">Launch</span><a class="pill tc-games" href="/blog/?tag=games">Games</a><a class="pill tc-christmas" href="/blog/?tag=christmas">Christmas</a><time datetime="2026-11-29T10:00:00+08:00">29 November 2026, 10:00 am AWST</time></div>
-  <h1>Day 02: Bauble Smash</h1><p class="lead">A free, festive tap-smash game for your phone: smash the baubles before they hide.</p></div>
+  <h1>Day 02: Bauble Smash</h1><p class="lead">A festive tap-smash game for your phone: smash the baubles before they hide.</p></div>
 </div></header>
 <main class="wrap">
-<figure class="shot"><img src="/blog/img/day-02-bauble-smash.webp" alt="Bauble Smash" width="1600" height="840" loading="lazy"><figcaption>Bauble Smash, live at baublesmash.com</figcaption></figure><div class="post"><p>Day 2 is <strong>Bauble Smash</strong>: a free Christmas tap-smash game that runs in your phone's browser. It is for anyone who wants a quick, festive game to play in a spare minute.</p>
+<figure class="shot"><img src="/blog/img/day-02-bauble-smash.webp" alt="Bauble Smash" width="1600" height="840" loading="lazy"><figcaption>Bauble Smash, live at baublesmash.com</figcaption></figure><div class="post"><p>Day 2 is <strong>Bauble Smash</strong>: a Christmas tap-smash game that runs in your phone's browser. It is for anyone who wants a quick, festive game to play in a spare minute.</p>
 <h2>How it plays</h2>
 <ul><li>Tap the baubles on the tree to smash them before they disappear.</li><li>Red baubles score 1, golden baubles score 5 and rare green Grinch baubles score 10.</li><li>Snowmen give you a life back. Leave the coal and the dark, dull baubles alone.</li><li>Climb through the levels and beat your personal best.</li></ul>
 <h2>What else is in there</h2>
 <ul><li>Pause and pick up again whenever you need a breather.</li><li>World and "My device" leaderboards, with your name on the board if you make the top scores.</li><li>A global counter of every bauble smashed around the world.</li></ul>
-<h2>What it costs</h2>
-<p>Free. No download, no sign-up. If it makes you smile, there is a "Buy me a cup of Hot Cocoa" button.</p>
 <p>Tap. Smash. Sparkle.</p>
 <p><a href="https://baublesmash.com">Play Bauble Smash</a></p></div>
 <article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day 02</span><span class="l30-card__type">Digital</span></header>
-<div class="l30-card__body"><h3 class="l30-card__title">Bauble Smash</h3><p class="l30-card__text">A free, festive tap-smash game for your phone: smash the baubles before they hide.</p>
-<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://baublesmash.com" rel="noopener">Grab it</a></div></div></article>
+<div class="l30-card__body"><h3 class="l30-card__title">Bauble Smash</h3><p class="l30-card__text">A festive tap-smash game for your phone: smash the baubles before they hide.</p>
+<div class="l30-card__foot"><a class="l30-btn l30-btn--primary" href="https://baublesmash.com" rel="noopener">Grab it</a></div></div></article>
 <section class="share" aria-labelledby="share-h" data-url="https://30products30days.com/blog/day-02-bauble-smash/" data-title="Day 02: Bauble Smash | 30 Products in 30 Days"><p class="label" id="share-h">Share this post</p><ul class="share__list"><li><a class="l30-btn" href="https://x.com/intent/post?text=Day%2002%3A%20Bauble%20Smash%20%7C%2030%20Products%20in%2030%20Days&amp;url=https%3A%2F%2F30products30days.com%2Fblog%2Fday-02-bauble-smash%2F" aria-label="Share on X (opens in a new tab)" target="_blank" rel="noopener noreferrer">X</a></li><li><a class="l30-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2F30products30days.com%2Fblog%2Fday-02-bauble-smash%2F" aria-label="Share on Facebook (opens in a new tab)" target="_blank" rel="noopener noreferrer">Facebook</a></li><li><a class="l30-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2F30products30days.com%2Fblog%2Fday-02-bauble-smash%2F" aria-label="Share on LinkedIn (opens in a new tab)" target="_blank" rel="noopener noreferrer">LinkedIn</a></li><li><a class="l30-btn" href="https://wa.me/?text=Day%2002%3A%20Bauble%20Smash%20%7C%2030%20Products%20in%2030%20Days%20https%3A%2F%2F30products30days.com%2Fblog%2Fday-02-bauble-smash%2F" aria-label="Share on WhatsApp (opens in a new tab)" target="_blank" rel="noopener noreferrer">WhatsApp</a></li><li><a class="l30-btn" href="mailto:?subject=Day%2002%3A%20Bauble%20Smash%20%7C%2030%20Products%20in%2030%20Days&amp;body=https%3A%2F%2F30products30days.com%2Fblog%2Fday-02-bauble-smash%2F" aria-label="Share by email">Email</a></li><li><button type="button" class="l30-btn" data-share-copy>Copy link</button></li><li><button type="button" class="l30-btn" data-share-native hidden>Share&hellip;</button></li></ul><p class="share__status" role="status" aria-live="polite"></p></section>
 <div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>
 </main>

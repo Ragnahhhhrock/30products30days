@@ -109,15 +109,24 @@ gtag('config','G-FM1RLPT7RK');
   footer{margin-top:var(--space-6);padding:var(--space-5) 0;border-top:var(--border-w) solid var(--outline);color:var(--ink-muted);font-size:14px}
   footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
   footer img{width:32px;height:32px}
-  @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
+  .intro{animation:intro-rise .6s cubic-bezier(.2,.8,.2,1) both}
+  .intro mark{animation:intro-pop .7s cubic-bezier(.34,1.56,.64,1) .3s both}
+  .intro + .lead{animation:intro-rise .6s cubic-bezier(.2,.8,.2,1) .5s both}
+  @keyframes intro-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @keyframes intro-pop{from{opacity:0;transform:scale(.6) rotate(-10deg)}to{opacity:1;transform:rotate(-2deg)}}
+  .entry.reveal .l30-badge{opacity:0;transform:scale(.4) rotate(-30deg);transition:opacity .35s ease-out .1s,transform .6s cubic-bezier(.34,1.56,.64,1) .1s}
+  .entry.reveal.is-in .l30-badge{opacity:1;transform:none}
+  .entry.typed .ch{opacity:0}
+  .entry.typed.is-in .ch{opacity:1;transition:opacity .01s linear}
+  @media (prefers-reduced-motion:reduce){.intro,.intro mark,.intro + .lead{animation:none}.entry.reveal .l30-badge{opacity:1;transform:none;transition:none}}
+  .entry.reveal{opacity:0;transform:translateY(40px);transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.8,.2,1)}
+  .entry.reveal.is-in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.entry.reveal{opacity:1;transform:none;transition:none}}
   .post > .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease-out,transform .6s cubic-bezier(.2,.8,.2,1)}
   .post > .rv.rv-in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.post > .rv{opacity:1;transform:none;transition:none}}
+  @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 </style>
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/">Home</a></li><li><a class="site-nav__link" href="/blog/" aria-current="page">Blog</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/skills/">Skills</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li><a class="site-nav__link" href="/contact/">Contact</a></li></ul></nav></div></header>
@@ -130,7 +139,7 @@ gtag('config','G-FM1RLPT7RK');
 <div class="post"><p>Big news two days before kickoff: <strong>30 Products 30 Days is now an official satellite event of West Tech Fest 2026.</strong></p>
 <p>West Tech Fest celebrates Western Australia's startup ecosystem: innovation, investment and entrepreneurship. Satellite events are the community-run events that sit alongside the main festival, and we're now listed among them.</p>
 <h2>What's happening</h2>
-<ul><li><strong>Starts:</strong> Saturday 28 November 2026, running through festival week</li><li><strong>Where:</strong> online, free to follow</li><li><strong>The challenge:</strong> one product made and launched every day for 30 days</li><li><strong>The products:</strong> digital, physical or services, most designed and built with Claude</li></ul>
+<ul><li><strong>Starts:</strong> Saturday 28 November 2026, running through festival week</li><li><strong>Where:</strong> online</li><li><strong>The challenge:</strong> one product made and launched every day for 30 days</li><li><strong>The products:</strong> digital, physical or services, most designed and built with Claude</li></ul>
 <p>Every day gets its own launch post here, with a live demo link so you can try the product yourself.</p>
 <h2>Follow along or join in</h2>
 <ul><li>See the listing: <a href="https://www.westtechfest.com.au/satellite-events/30-products-30-days">West Tech Fest satellite events</a></li></ul>
@@ -139,7 +148,7 @@ gtag('config','G-FM1RLPT7RK');
 <p>Thanks to the West Tech Fest team for including us. Day 1 lands on Saturday!</p></div>
 <article class="l30-card"><header class="l30-card__head"><span class="l30-card__type">Announcement</span></header>
 <div class="l30-card__body"><h3 class="l30-card__title">We&#x27;re an official West Tech Fest satellite event</h3><p class="l30-card__text">30 Products 30 Days is now listed as an official West Tech Fest 2026 satellite event.</p>
-<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://www.westtechfest.com.au/satellite-events/30-products-30-days" rel="noopener">Grab it</a></div></div></article>
+<div class="l30-card__foot"><a class="l30-btn l30-btn--primary" href="https://www.westtechfest.com.au/satellite-events/30-products-30-days" rel="noopener">Grab it</a></div></div></article>
 <section class="share" aria-labelledby="share-h" data-url="https://30products30days.com/blog/day-00-west-tech-fest/" data-title="We&#x27;re an official West Tech Fest satellite event | 30 Products in 30 Days"><p class="label" id="share-h">Share this post</p><ul class="share__list"><li><a class="l30-btn" href="https://x.com/intent/post?text=We%27re%20an%20official%20West%20Tech%20Fest%20satellite%20event%20%7C%2030%20Products%20in%2030%20Days&amp;url=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-west-tech-fest%2F" aria-label="Share on X (opens in a new tab)" target="_blank" rel="noopener noreferrer">X</a></li><li><a class="l30-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-west-tech-fest%2F" aria-label="Share on Facebook (opens in a new tab)" target="_blank" rel="noopener noreferrer">Facebook</a></li><li><a class="l30-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-west-tech-fest%2F" aria-label="Share on LinkedIn (opens in a new tab)" target="_blank" rel="noopener noreferrer">LinkedIn</a></li><li><a class="l30-btn" href="https://wa.me/?text=We%27re%20an%20official%20West%20Tech%20Fest%20satellite%20event%20%7C%2030%20Products%20in%2030%20Days%20https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-west-tech-fest%2F" aria-label="Share on WhatsApp (opens in a new tab)" target="_blank" rel="noopener noreferrer">WhatsApp</a></li><li><a class="l30-btn" href="mailto:?subject=We%27re%20an%20official%20West%20Tech%20Fest%20satellite%20event%20%7C%2030%20Products%20in%2030%20Days&amp;body=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-west-tech-fest%2F" aria-label="Share by email">Email</a></li><li><button type="button" class="l30-btn" data-share-copy>Copy link</button></li><li><button type="button" class="l30-btn" data-share-native hidden>Share&hellip;</button></li></ul><p class="share__status" role="status" aria-live="polite"></p></section>
 <div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>
 </main>

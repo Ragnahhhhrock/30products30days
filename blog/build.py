@@ -9,11 +9,11 @@ Front matter (between --- lines):
   tags: Games, Christmas   (required for non-launch posts, from data/launch-tag-list.json; launches take theirs from data/launch-tags.json; or set in blog/post-meta.json)
   time: 10:00   (optional, Perth time; orders same-day posts)
   category: Launch | Non-launch   (optional; Day 0 posts default to Non-launch, everything else to Launch)
-  date: 2026-12-04  summary: One sentence.   price: Free or $9   link: https://...
+  date: 2026-12-04  summary: One sentence.   link: https://...
   image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000)
   (no thumb: thumbnails are retired, 7 Dec 2026)
   (both made by blog/make_images.py)
-A post with an empty link, empty price or any {{placeholder}} is refused.
+A post with an empty link or any {{placeholder}} is refused.
 """
 import datetime as dt, html, json, pathlib, re, shutil, sys
 from urllib.parse import quote
@@ -42,7 +42,7 @@ def parse(path):
     for line in m.group(1).splitlines():
         if ":" in line:
             k, v = line.split(":", 1); meta[k.strip()] = v.strip()
-    for k in ("day", "title", "type", "date", "summary", "price", "link"):
+    for k in ("day", "title", "type", "date", "summary", "link"):
         if not meta.get(k): sys.exit(f"{path.name}: front matter '{k}' is empty")
     if "{{" in t: sys.exit(f"{path.name}: unfilled {{{{placeholder}}}} left in post")
     if not meta["link"].startswith("https://"): sys.exit(f"{path.name}: link must start with https://")
@@ -302,7 +302,7 @@ def post_card(p):
     launch = p["category"] == "Launch"
     return f"""<article class="l30-card"><header class="l30-card__head">{f'<span class="l30-card__day">Day {p["day"]:02d}</span>' if launch else ""}<span class="l30-card__type">{E(p['type'])}</span></header>
 <div class="l30-card__body"><h3 class="l30-card__title">{E(p['title'])}</h3><p class="l30-card__text">{E(p['summary'])}</p>
-<div class="l30-card__foot"><b class="l30-card__price">{E(p['price'])}</b><a class="l30-btn l30-btn--primary" href="{E(p['link'])}" rel="noopener">Grab it</a></div></div></article>"""
+<div class="l30-card__foot"><a class="l30-btn l30-btn--primary" href="{E(p['link'])}" rel="noopener">Grab it</a></div></div></article>"""
 
 def build_post(p):
     n = p["day"]

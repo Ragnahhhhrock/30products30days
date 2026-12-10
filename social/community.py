@@ -1,7 +1,7 @@
 """Every launch on one challenge day, from the public participants API (the same data /community/ uses).
 
   from community import launches
-  items = launches(meta)    # [{"maker","name","price","url","own"}, ...], Malcolm's own launch first
+  items = launches(meta)    # [{"maker","name","url","own"}, ...], Malcolm's own launch first
 
 Each item links to its launch post: Malcolm's to the blog post, everyone else's to /u/<username>/day-NN/.
 The result is cached in social/out/day-NN-launches.json so the image and the captions for one day always
@@ -25,7 +25,7 @@ def _get(path):
 
 def _fetch(meta):
     day = meta["day"]
-    own = {"maker": OWNER_NAME, "name": meta["title"], "price": meta["price"], "url": meta.get("link") or "", "own": True}
+    own = {"maker": OWNER_NAME, "name": meta["title"], "url": meta.get("link") or "", "own": True}
     items = [own]
     try:
         people = [p["username"] for p in _get("/api/public/participants")["participants"] if p.get("shipped")]
@@ -40,7 +40,7 @@ def _fetch(meta):
     for maker, user, e in sorted(found, key=lambda x: x[2].get("product_name", "").lower()):
         if user == OWNER:
             continue   # already listed, with its blog post link
-        items.append({"maker": maker, "name": e["product_name"], "price": e.get("price") or "Free",
+        items.append({"maker": maker, "name": e["product_name"],
                       "url": e.get("product_url") or "", "own": False})
     return items
 

@@ -4,7 +4,6 @@ title: We're live on Product Hunt
 type: Announcement
 date: 2026-11-29
 summary: 30 Products in 30 Days is now listed on Product Hunt. Come and follow the run.
-price: Free
 link: https://www.producthunt.com/products/30-products-in-30-days
 ---
 **30 Products in 30 Days is now on Product Hunt.** If you like watching makers ship in public, this is the place to follow along.

@@ -12,10 +12,10 @@ gtag('config','G-FM1RLPT7RK');
 <script src="/analytics.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A free skill for launch-ready product sites | 30 Products in 30 Days</title>
-<meta name="description" content="A free skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.">
-<meta property="og:title" content="A free skill for launch-ready product sites | 30 Products in 30 Days">
-<meta property="og:description" content="A free skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.">
+<title>A skill for launch-ready product sites | 30 Products in 30 Days</title>
+<meta name="description" content="A skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.">
+<meta property="og:title" content="A skill for launch-ready product sites | 30 Products in 30 Days">
+<meta property="og:description" content="A skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.">
 <meta property="og:url" content="https://30products30days.com/blog/day-00-launch-ready-site-skill/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="30 Products in 30 Days">
@@ -109,25 +109,34 @@ gtag('config','G-FM1RLPT7RK');
   footer{margin-top:var(--space-6);padding:var(--space-5) 0;border-top:var(--border-w) solid var(--outline);color:var(--ink-muted);font-size:14px}
   footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3)}
   footer img{width:32px;height:32px}
-  @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
+  .intro{animation:intro-rise .6s cubic-bezier(.2,.8,.2,1) both}
+  .intro mark{animation:intro-pop .7s cubic-bezier(.34,1.56,.64,1) .3s both}
+  .intro + .lead{animation:intro-rise .6s cubic-bezier(.2,.8,.2,1) .5s both}
+  @keyframes intro-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @keyframes intro-pop{from{opacity:0;transform:scale(.6) rotate(-10deg)}to{opacity:1;transform:rotate(-2deg)}}
+  .entry.reveal .l30-badge{opacity:0;transform:scale(.4) rotate(-30deg);transition:opacity .35s ease-out .1s,transform .6s cubic-bezier(.34,1.56,.64,1) .1s}
+  .entry.reveal.is-in .l30-badge{opacity:1;transform:none}
+  .entry.typed .ch{opacity:0}
+  .entry.typed.is-in .ch{opacity:1;transition:opacity .01s linear}
+  @media (prefers-reduced-motion:reduce){.intro,.intro mark,.intro + .lead{animation:none}.entry.reveal .l30-badge{opacity:1;transform:none;transition:none}}
+  .entry.reveal{opacity:0;transform:translateY(40px);transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.8,.2,1)}
+  .entry.reveal.is-in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.entry.reveal{opacity:1;transform:none;transition:none}}
   .post > .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease-out,transform .6s cubic-bezier(.2,.8,.2,1)}
   .post > .rv.rv-in{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.post > .rv{opacity:1;transform:none;transition:none}}
+  @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 </style>
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/">Home</a></li><li><a class="site-nav__link" href="/blog/" aria-current="page">Blog</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/skills/">Skills</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li><a class="site-nav__link" href="/contact/">Contact</a></li></ul></nav></div></header>
 <header class="hero"><div class="wrap">
   
   <div class="hero__text"><div class="meta"><span class="pill">Announcement</span><span class="pill">Non-launch</span><a class="pill tc-ai" href="/blog/?tag=ai">AI</a><a class="pill tc-community" href="/blog/?tag=community">Community</a><time datetime="2026-12-05T15:40:00+08:00">5 December 2026, 3:40 pm AWST</time></div>
-  <h1>A free skill for launch-ready product sites</h1><p class="lead">A free skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.</p></div>
+  <h1>A skill for launch-ready product sites</h1><p class="lead">A skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.</p></div>
 </div></header>
 <main class="wrap">
-<div class="post"><p><strong>There is a new Skills page, and the first skill is free.</strong> It is a checklist your AI agent follows so each product site you ship is consistent, easy to share and easy to find.</p>
+<div class="post"><p><strong>There is a new Skills page, and the first skill is live.</strong> It is a checklist your AI agent follows so each product site you ship is consistent, easy to share and easy to find.</p>
 <h2>What it is</h2>
 <p>A skill is a short text file of instructions. Give it to your agent and it does the same careful job every time, even on day 19 when you are tired. This one is called launch-ready site.</p>
 <h2>What it covers</h2>
@@ -136,13 +145,13 @@ gtag('config','G-FM1RLPT7RK');
 <p>Anyone in the challenge who builds with an AI agent. You still decide what to make. The skill handles the repeat jobs, and lists any steps that need your login so nothing is quietly skipped.</p>
 <h2>How to use it</h2>
 <p>1. Open the <a href="https://30products30days.com/skills/">Skills page</a>. 2. Download the skill, or copy its text. 3. Add it to your agent, then ask it to build your site using the launch-ready site skill.</p>
-<p>It is free to use and change. Pair it with the <a href="https://30products30days.com/connect/">30 Products 30 Days server</a> and your agent can build the site and post your launch.</p>
+<p>Pair it with the <a href="https://30products30days.com/connect/">30 Products 30 Days server</a> and your agent can build the site and post your launch.</p>
 <p><a href="https://30products30days.com/skills/">Get the skill</a></p>
 <p><a href="https://30products30days.com/?ref=badge">Part of 30 Products 30 Days</a></p></div>
 <article class="l30-card"><header class="l30-card__head"><span class="l30-card__type">Announcement</span></header>
-<div class="l30-card__body"><h3 class="l30-card__title">A free skill for launch-ready product sites</h3><p class="l30-card__text">A free skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.</p>
-<div class="l30-card__foot"><b class="l30-card__price">Free</b><a class="l30-btn l30-btn--primary" href="https://30products30days.com/skills/" rel="noopener">Grab it</a></div></div></article>
-<section class="share" aria-labelledby="share-h" data-url="https://30products30days.com/blog/day-00-launch-ready-site-skill/" data-title="A free skill for launch-ready product sites | 30 Products in 30 Days"><p class="label" id="share-h">Share this post</p><ul class="share__list"><li><a class="l30-btn" href="https://x.com/intent/post?text=A%20free%20skill%20for%20launch-ready%20product%20sites%20%7C%2030%20Products%20in%2030%20Days&amp;url=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share on X (opens in a new tab)" target="_blank" rel="noopener noreferrer">X</a></li><li><a class="l30-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share on Facebook (opens in a new tab)" target="_blank" rel="noopener noreferrer">Facebook</a></li><li><a class="l30-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share on LinkedIn (opens in a new tab)" target="_blank" rel="noopener noreferrer">LinkedIn</a></li><li><a class="l30-btn" href="https://wa.me/?text=A%20free%20skill%20for%20launch-ready%20product%20sites%20%7C%2030%20Products%20in%2030%20Days%20https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share on WhatsApp (opens in a new tab)" target="_blank" rel="noopener noreferrer">WhatsApp</a></li><li><a class="l30-btn" href="mailto:?subject=A%20free%20skill%20for%20launch-ready%20product%20sites%20%7C%2030%20Products%20in%2030%20Days&amp;body=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share by email">Email</a></li><li><button type="button" class="l30-btn" data-share-copy>Copy link</button></li><li><button type="button" class="l30-btn" data-share-native hidden>Share&hellip;</button></li></ul><p class="share__status" role="status" aria-live="polite"></p></section>
+<div class="l30-card__body"><h3 class="l30-card__title">A skill for launch-ready product sites</h3><p class="l30-card__text">A skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.</p>
+<div class="l30-card__foot"><a class="l30-btn l30-btn--primary" href="https://30products30days.com/skills/" rel="noopener">Grab it</a></div></div></article>
+<section class="share" aria-labelledby="share-h" data-url="https://30products30days.com/blog/day-00-launch-ready-site-skill/" data-title="A skill for launch-ready product sites | 30 Products in 30 Days"><p class="label" id="share-h">Share this post</p><ul class="share__list"><li><a class="l30-btn" href="https://x.com/intent/post?text=A%20skill%20for%20launch-ready%20product%20sites%20%7C%2030%20Products%20in%2030%20Days&amp;url=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share on X (opens in a new tab)" target="_blank" rel="noopener noreferrer">X</a></li><li><a class="l30-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share on Facebook (opens in a new tab)" target="_blank" rel="noopener noreferrer">Facebook</a></li><li><a class="l30-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share on LinkedIn (opens in a new tab)" target="_blank" rel="noopener noreferrer">LinkedIn</a></li><li><a class="l30-btn" href="https://wa.me/?text=A%20skill%20for%20launch-ready%20product%20sites%20%7C%2030%20Products%20in%2030%20Days%20https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share on WhatsApp (opens in a new tab)" target="_blank" rel="noopener noreferrer">WhatsApp</a></li><li><a class="l30-btn" href="mailto:?subject=A%20skill%20for%20launch-ready%20product%20sites%20%7C%2030%20Products%20in%2030%20Days&amp;body=https%3A%2F%2F30products30days.com%2Fblog%2Fday-00-launch-ready-site-skill%2F" aria-label="Share by email">Email</a></li><li><button type="button" class="l30-btn" data-share-copy>Copy link</button></li><li><button type="button" class="l30-btn" data-share-native hidden>Share&hellip;</button></li></ul><p class="share__status" role="status" aria-live="polite"></p></section>
 <div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>
 </main>
 <footer><div class="wrap"><img src="/brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><a href="/">Home</a><a href="/blog/">Blog</a><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span></div></footer>

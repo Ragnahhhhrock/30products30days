@@ -26,7 +26,7 @@ E = html.escape
 def row(i, m):
     """One row of a multi-product card: each product shows its icon tile (thumb_uri holds the tile; never a screenshot or thumbnail)."""
     t = f'<img class="rt" alt="" src="{i["thumb_uri"]}">' if i.get("thumb_uri") else ""
-    txt = f'<div class="name">{E(i["name"])}</div><div class="sub">by {E(i["maker"])} \u00b7 {E(i["price"])}</div>'
+    txt = f'<div class="name">{E(i["name"])}</div><div class="sub">by {E(i["maker"])}</div>'
     return f'<div class="row has-t"><div class="rtxt">{txt}</div>{t}</div>' if t else f'<div class="row">{txt}</div>'
 
 def shot(m, cls="shot"):
@@ -70,7 +70,7 @@ p{{font:400 20px/1.55 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-lin
 </style><body><div class="card">
 <div class="head"><svg width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Day {day}"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">{day}</text><path d="{STAR}" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
 <span class="day">{E(day_label(m))}</span><span class="type">{E(m['type'])}</span></div>
-<div class="body"><h1>{E(title)}</h1>{shot(m) or "<p>" + E(m['summary']) + "</p>"}<div class="price" style="{'margin-top:0' if shot(m) else ''}">{E(m['price'])}</div></div>
+<div class="body"><h1>{E(title)}</h1>{shot(m) or "<p>" + E(m['summary']) + "</p>"}</div>
 <div class="foot"><div class="label">{n} of 30 shipped</div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="{n}"><div class="fill"></div></div></div>
 </div></body></html>"""
 
@@ -104,7 +104,7 @@ p{{font:400 16px/1.5 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line
 <div class="head"><svg width="40" height="40" viewBox="0 0 120 120" role="img" aria-label="Day {day}"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">{day}</text><path d="{STAR}" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
 <span class="day">{E(day_label(m))}</span><span class="type">{E(m['type'])}</span></div>
 <div class="body{' has-shot' if shot(m) else ''}"><div class="txt"><h1>{E(title)}</h1><p>{E(m['summary'])}</p></div>{shot(m)}</div>
-<div class="foot"><div class="label">{n} of 30 shipped</div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="{n}"><div class="fill"></div></div><div class="price">{E(m['price'])}</div></div>
+<div class="foot"><div class="label">{n} of 30 shipped</div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="{n}"><div class="fill"></div></div></div>
 </div></body></html>"""
 
 def page_x(m):
@@ -136,7 +136,7 @@ p{{font:400 21px/1.5 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line
 </style><body><div class="card">
 <div class="head"><svg width="52" height="52" viewBox="0 0 120 120" role="img" aria-label="Day {day}"><circle cx="54" cy="58" r="46" fill="#0F1B3D"/><circle cx="48" cy="52" r="46" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/><text x="48" y="68" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="50" letter-spacing="-3" fill="#0F1B3D">{day}</text><path d="{STAR}" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
 <span class="day">{E(day_label(m))}</span><span class="type">{E(m['type'])}</span></div>
-<div class="body{' has-shot' if shot(m) else ''}"><div class="txt"><h1>{E(m['title'])}</h1><p>{E(m['summary'])}</p><div class="price">{E(m['price'])}</div></div>{shot(m)}</div>
+<div class="body{' has-shot' if shot(m) else ''}"><div class="txt"><h1>{E(m['title'])}</h1><p>{E(m['summary'])}</p></div>{shot(m)}</div>
 <div class="foot"><div class="label">{n} of 30 shipped</div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="{n}"><div class="fill"></div></div></div>
 </div></body></html>"""
 
@@ -160,7 +160,7 @@ def page_story(m, items):
         sh = shot(m)
         body = (f'<div class="body"><h1 style="font-size:{tsize}px">{E(title)}</h1>'
                 + (f'{sh}' if sh else f'<p>{E(m["summary"])}</p>')
-                + f'<div class="price" style="{"margin-top:0" if sh else ""}">{E(m["price"])}</div></div>')
+                + '</div>')
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><style>
 @font-face{{font-family:"Bricolage Grotesque";font-weight:800;src:url({FONTS}/BricolageGrotesque-ExtraBold.ttf)}}
 @font-face{{font-family:"DM Sans";font-weight:400;src:url({FONTS}/DMSans-Regular.ttf)}}

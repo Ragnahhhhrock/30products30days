@@ -86,11 +86,11 @@ def review(day):
             if any(k in seen for k in keys):
                 continue
             seen.update(keys)
-            items.append({"maker": d["profile"].get("display_name") or u, "name": e["product_name"], "price": e.get("price") or "Free",
+            items.append({"maker": d["profile"].get("display_name") or u, "name": e["product_name"],
                           "url": e.get("product_url") or "", "own": False, "image": e.get("image"), "thumb_uri": icon_tile(u, day, e["product_name"]), "user": u})
     # Malcolm's launch first, then everyone else A to Z.
     items.sort(key=lambda i: (i["user"] != OWNER, i["name"].lower()))
-    meta = {"title": "", "type": "", "summary": "", "price": "", "thumb": None, "slug": f"day-{day:02d}", "day": day}
+    meta = {"title": "", "type": "", "summary": "", "thumb": None, "slug": f"day-{day:02d}", "day": day}
     return meta, items
 
 
@@ -108,7 +108,7 @@ def caption(day, date, items, platform):
     strip = (lambda u: u.replace("https://", "")) if platform == "instagram" else (lambda u: u)
     when = f"{date:%a} {date.day} {date:%b}"
     lines = [f"Yesterday's launches: Day {day:02d} of 30 ({when}). {plural(len(items), 'new product', 'new products')} launched yesterday."]
-    lines += [f"• {i['name']}, by {i['maker']}. {i['price']}. {strip(i['url'])}" for i in items]
+    lines += [f"• {i['name']}, by {i['maker']}. {strip(i['url'])}" for i in items]
     lines += [f"Everyone taking part: {strip(COMMUNITY)}", f"{day} of 30 shipped.", "#30products30days"]
     if platform == "linkedin":  # rule set 5 Dec 2026, updated 8 and 10 Dec 2026: footer line last, both company pages tagged
         lines += ["", LINKEDIN_FOOTER, " ".join(LINKEDIN_TAGS)]
@@ -116,7 +116,7 @@ def caption(day, date, items, platform):
 
 
 def alt(day, items):
-    names = "; ".join(f"{i['name']} by {i['maker']}, {i['price'].lower()}" for i in items)
+    names = "; ".join(f"{i['name']} by {i['maker']}" for i in items)
     return (f"Card for Day {day:02d} of 30 listing {plural(len(items), 'product', 'products')} launched yesterday, with its icon tile: {names}. "
             f"Progress bar showing {day} of 30 shipped.")
 

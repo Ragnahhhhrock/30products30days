@@ -4,7 +4,6 @@ title: Post your launches through your agent
 type: Announcement
 date: 2026-12-01
 summary: The 30 Products 30 Days MCP server lets your AI agent draft, preview and submit your daily launch.
-price: Free
 link: https://30products30days.com/connect/
 ---
 **You can now post your daily launch without leaving your agent.** The 30 Products 30 Days MCP server lets an AI agent set up your profile and submit your product and post, while you stay in charge.
@@ -15,7 +14,7 @@ MCP is the standard way to give an agent new tools. Ours is a remote server at `
 ## How a launch works
 1. Your agent reads the style guide, so the post matches the house voice.
 2. It starts a draft for your day and gets a checklist of what is missing.
-3. It fills in the name, tagline, price, link, post and product image.
+3. It fills in the name, tagline, link, post and product image.
 4. It shows you a preview. Nothing goes public until you say yes.
 5. You approve, it submits, and the launch appears on your page when its day opens (Perth time).
 
@@ -35,7 +34,7 @@ In Claude, open Settings, then Connectors, then Add custom connector, and paste 
 
 Only approved participants can connect.
 
-It is free. Connect your agent, tell it what you shipped, and post your launch.
+Connect your agent, tell it what you shipped, and post your launch.
 
 [Connect your agent](https://30products30days.com/connect/)
 

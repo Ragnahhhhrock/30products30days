@@ -6,6 +6,9 @@ Read `design-system/README.md` and `design-system/tokens.json` before building a
 
 For every new product launch, follow `LAUNCH_WORKFLOW.md` (blog post, Instagram post, Facebook post).
 
+## No prices (rule 10 Dec 2026)
+Do not mention price (including "free") in product launches, blog posts, social media posts, social images or the digest email.
+
 ## Challenge badge (every product)
 Every product built for the challenge must carry the "Part of 30 Products 30 Days" badge (source: https://30products30days.com/badge/). Put it on the product's homepage or home screen only (footer or main page area); do not add it, or any 30 Products 30 Days mention, elsewhere in the product's repo, linking to https://30products30days.com/?ref=badge. Paste the snippet as is: no script, no tracking, nothing to host. Do not recolour or redraw it. Use the light snippet on light pages, the dark one on dark pages. If the product has no HTML (physical, service), use a plain link to the same URL on its page or link-in-bio.
 

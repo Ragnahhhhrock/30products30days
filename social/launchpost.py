@@ -11,7 +11,7 @@ def parse(path):
         if ":" in line:
             k, v = line.split(":", 1)
             meta[k.strip()] = v.strip()
-    for k in ("day", "title", "type", "summary", "price", "link"):
+    for k in ("day", "title", "type", "summary", "link"):
         if not meta.get(k):
             sys.exit(f"{path}: front matter '{k}' is empty")
     meta["day"] = int(meta["day"])
@@ -39,14 +39,14 @@ def caption(meta, platform):
     strip = (lambda u: u.replace("https://", "")) if platform == "instagram" else (lambda u: u)
     if len(items) > 1:
         lines = [f"{day_label(meta)}: {len(items)} products launched today."]
-        lines += [f"• {i['name']}, by {i['maker']}. {i['price']}. {strip(i['url'])}" for i in items]
+        lines += [f"• {i['name']}, by {i['maker']}. {strip(i['url'])}" for i in items]
         lines += [f"Everyone taking part: {strip(COMMUNITY)}", f"{n} of 30 shipped.", "#30products30days"]
         return "\n".join(lines)
     link = strip(meta.get("link") or "")   # rule 10 Dec 2026: product link, never the launch blog post
     head = f"{day_label(meta)}: {meta['title']}."
     return (f"{head}\n"
             f"{meta['summary']}\n"
-            f"{meta['price']}. Try it: {link}\n"
+            f"Try it: {link}\n"
             f"{n} of 30 shipped.\n"
             f"#30products30days")
 
@@ -54,8 +54,8 @@ def alt_text(meta):
     n = meta["day"]
     items = meta.get("items") or []
     if len(items) > 1:
-        names = "; ".join(f"{i['name']} by {i['maker']}, {i['price'].lower()}" for i in items)
+        names = "; ".join(f"{i['name']} by {i['maker']}" for i in items)
         return (f"Card for {day_label(meta)} listing {len(items)} products launched today: {names}. "
                 f"Progress bar showing {n} of 30 shipped.")
     return (f"Product card for {day_label(meta)}, {meta['title']}, {meta['type'].lower()}, "
-            f"{meta['price']}. Progress bar showing {n} of 30 shipped.")
+            f"Progress bar showing {n} of 30 shipped.")

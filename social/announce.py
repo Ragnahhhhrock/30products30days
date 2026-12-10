@@ -49,7 +49,7 @@ def page(m, kind):
             f'body{{width:{w}px;height:{h}px}}.card{{{card}}}{css}</style><body><div class="card">'
             f'<div class="head"><span class="name">30 Products 30 Days</span><span class="type" style="margin-left:auto">{E(m["type"])}</span></div>'
             f'<div class="body"><h1>{E(m["title"])}</h1><p>{E(m["summary"])}</p></div>'
-            f'<div class="foot"><span class="price">{E(m["price"])}</span><span class="url">30products30days.com</span></div>'
+            f'<div class="foot"><span class="price"></span><span class="url">30products30days.com</span></div>'
             f'</div></body></html>')
 
 def main():

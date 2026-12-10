@@ -4,7 +4,6 @@ title: 30 Products 30 Days
 type: Digital
 date: 2026-12-04
 summary: The challenge site itself: one product launched every day for 30 days, with a blog, advent calendar and community launches.
-price: Free
 link: https://30products30days.com/
 image: /blog/img/day-07-30-products-30-days.webp
 thumb: /blog/img/day-07-30-products-30-days-thumb.webp
@@ -19,9 +18,6 @@ Day 7 is **30 Products 30 Days**, the site you are on right now. It is for anyon
 
 ## Join in
 Pick a product, build it, and launch it. Digital, physical or a service all count. Add the "Part of 30 Products 30 Days" badge to your product so people can find the rest of the challenge.
-
-## Price
-Free to read, free to join.
 
 Made today, live tonight.
 

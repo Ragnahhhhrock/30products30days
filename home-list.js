@@ -70,7 +70,7 @@
       '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' +
       '<ul class="launch__tags" aria-label="Categories">' + tags + '</ul>' +
       '<p class="launch__by">' + av + '<span>by ' + esc(e.display_name || e.username) + '</span></p></div>' +
-      '<div class="launch__meta"><span class="label">Day ' + t + '</span>' + (e.price ? '<b>' + esc(e.price) + '</b>' : '') + '</div>' +
+      '<div class="launch__meta"><span class="label">Day ' + t + '</span>' + '</div>' +
       '</article></li>';
   }
   // Daily digest signup card: sits between the 2nd and 3rd launch and is built like a launch card.

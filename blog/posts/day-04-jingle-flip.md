@@ -4,7 +4,6 @@ title: Jingle Flip
 type: Digital
 date: 2026-12-01
 summary: A festive pinball game set in Santa's workshop, playable in your browser.
-price: Free
 link: https://jingleflip.com/
 image: /blog/img/day-04-jingle-flip.webp
 thumb: /blog/img/day-04-jingle-flip-thumb.webp
@@ -16,9 +15,6 @@ Day 4 is **Jingle Flip**: a Christmas pinball game set in Santa's workshop. It i
 - Complete the mission, "Wrap the Presents", by wrapping ten presents.
 - Hold to pull the plunger and release to launch.
 - Tap left and right for the flippers.
-
-## Price
-It is free to play in your browser. No download needed.
 
 Launch the ball. Wrap the presents. Beat your best score.
 

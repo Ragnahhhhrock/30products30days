@@ -4,13 +4,13 @@ Run this for every new product launch (one per day, Day 1 = 28 Nov 2026, Perth t
 
 **Flow (3 Dec 2026):** (1) the launch post is made by a community member, and for Mal's own products it is posted as the community member `malgordon` (not as an organiser blog post); (2) the home page lists it automatically with a summary (icon tile) whose icon tile and title link to the product itself, never to the launch blog post (2b); (3) the digest builds ONE combined image and captions from the day's launch posts at 00:00 Perth; (4) it posts to social at 10:00 Perth via Buffer; (5) the digest email goes to subscribers at 00:00 Perth. No advent calendar posts.
 
-Inputs needed: day number, product name, type (Digital / Physical / Service), one-sentence summary, price, product URL.
+Inputs needed: day number, product name, type (Digital / Physical / Service), one-sentence summary, product URL. **No price anywhere (rule 10 Dec 2026): not in launch posts, blog posts, social captions or images, the digest email or the home page.**
 
 ## 0. Badge
 The challenge badge goes on the product's homepage or home screen only (snippets under "Challenge badge" in `CLAUDE.md`). Do not also insert it, or any "30 Products 30 Days" mention, elsewhere in the product's repo (README, docs, extra pages), and do not push to a product repo just for the badge (rule 5 Dec 2026).
 
 ## 1. Blog post
-- Create `blog/posts/day-NN-product-name.md` with front matter (`day`, `title`, `type`, `date`, `summary`, `price`, `link` and tags assigned in `data/launch-tags.json` (step 2b)). Format and voice: see `blog/README.md`.
+- Create `blog/posts/day-NN-product-name.md` with front matter (`day`, `title`, `type`, `date`, `summary`, `link` and tags assigned in `data/launch-tags.json` (step 2b)). Format and voice: see `blog/README.md`.
 - **Image rules (7 Dec 2026; replace every earlier thumbnail, icon tile and OG rule):**
   1. **Full launch blog post: the product's Open Graph image.** Check the product's homepage for `og:image` (`curl -sL <link> | grep -i og:image`). If it has one, insert it at the top of the post (`image:` in the front matter): download it and resize to 1600px wide with the aspect ratio kept (`blog/img/day-NN-name.webp`; `build.py` reads the real size). For community launches made through the MCP, attach it with `upload_launch_image` (`image_url` = the og:image URL) before submitting.
   2. **No OG image: screenshot fallback, in the launch blog post only.** `python3 blog/make_images.py blog/posts/day-NN-name.md` screenshots the product's homepage (`link`) and crops it to Open Graph proportions (1200x630, saved 1600x840). Check it looks right (no cookie banner or error page). Use it in the blog post only, nowhere else.
@@ -43,14 +43,14 @@ Order is fixed: blog post, Instagram, Facebook, LinkedIn, then the stories. Push
   ```
   Day NN of 30: Product name.   (NN is the day of the challenge, zero-padded: Day 01 of 30 ... Day 30 of 30)
   One sentence on what it is and who it is for.
-  Price. Read the launch post: <blog post URL>   (https://30products30days.com/blog/<post-file-name>/)
+  Read the launch post: <blog post URL>   (https://30products30days.com/blog/<post-file-name>/)
   N of 30 shipped.
   #30products30days
   ```
 - **Every product launched that day, not only Malcolm's.** `social/community.py` reads the public participants API (the data behind `/community/`) and lists each participant's launch for that day. When more than one product launched, the image becomes a list card (up to 5 rows square, 3 LinkedIn, 4 X, then "+N more") and the caption becomes:
   ```
   Day NN of 30: N products launched today.
-  • Product name, by Maker. Price. <product link>   (the product's own link, never the launch blog post)
+  • Product name, by Maker. <product link>   (the product's own link, never the launch blog post)
   Everyone taking part: https://30products30days.com/community/
   N of 30 shipped.
   #30products30days

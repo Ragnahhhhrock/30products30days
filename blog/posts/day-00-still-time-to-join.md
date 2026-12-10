@@ -4,7 +4,6 @@ title: You can still join the challenge
 type: Announcement
 date: 2026-12-01
 summary: Registration is still open. Sign up, create your profile and start posting your launches.
-price: Free
 link: https://30products30days.com/blog/
 ---
 **Missed the start on 28 November? You haven't missed the challenge.** Registration is still open for the rest of the 30 days.

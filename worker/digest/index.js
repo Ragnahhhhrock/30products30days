@@ -105,7 +105,7 @@ export function subjectFor(day, n) { return `Day ${pad(day)}: ${n} launch${n ===
 export function renderEmail(day, launches, unsub) {
   const when = dayDate(day);
   const rows = launches.map((e) => {
-    const meta = [e.by ? "by " + e.by : "", e.price || "", (e.tags || []).join(" · ")].filter(Boolean).join("  ·  ");
+    const meta = [e.by ? "by " + e.by : "", (e.tags || []).join(" · ")].filter(Boolean).join("  ·  ");
     return `<tr><td style="padding:0 0 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:3px solid #0F1B3D;border-radius:20px"><tr><td width="104" valign="top" style="padding:16px 0 16px 20px">` +
       (e.icon ? `${productUrl(e) ? `<a href="${esc(productUrl(e))}">` : "<span>"}<img src="${esc(e.icon)}" alt="" width="104" height="104" style="display:block;width:104px;height:104px;border:3px solid #0F1B3D;border-radius:20px">${productUrl(e) ? "</a>" : "</span>"}`
               : `<div style="width:98px;height:98px;line-height:98px;text-align:center;background:#FFD21F;border:3px solid #0F1B3D;border-radius:20px;font:800 36px/98px 'Arial Black',Arial,sans-serif;color:#0F1B3D">${esc(initials(e.product_name))}</div>`) +
@@ -126,7 +126,7 @@ export function renderEmail(day, launches, unsub) {
     `<tr><td style="padding:24px 4px 0;font:400 13px/1.5 Arial,sans-serif;color:#33415F">You get this because you subscribed on 30products30days.com. <a href="${esc(unsub)}" style="color:#3A49E6">Unsubscribe</a>.</td></tr>` +
     `</table></td></tr></table></body></html>`;
   const text = [`Day ${pad(day)} · ${when}`, "Yesterday's launches", ""]
-    .concat(launches.map((e) => `${e.product_name || "Untitled"} (${e.by || e.username}${e.price ? ", " + e.price : ""})\n${e.pitch || ""}\n${productUrl(e)}\n`))
+    .concat(launches.map((e) => `${e.product_name || "Untitled"} (${e.by || e.username})\n${e.pitch || ""}\n${productUrl(e)}\n`))
     .concat([`See every launch: ${SITE}/`, "", `Unsubscribe: ${unsub}`]).join("\n");
   return { html, text };
 }

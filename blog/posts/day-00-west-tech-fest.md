@@ -4,7 +4,6 @@ title: We're an official West Tech Fest satellite event
 type: Announcement
 date: 2026-11-26
 summary: 30 Products 30 Days is now listed as an official West Tech Fest 2026 satellite event.
-price: Free
 link: https://www.westtechfest.com.au/satellite-events/30-products-30-days
 ---
 Big news two days before kickoff: **30 Products 30 Days is now an official satellite event of West Tech Fest 2026.**
@@ -13,7 +12,7 @@ West Tech Fest celebrates Western Australia's startup ecosystem: innovation, inv
 
 ## What's happening
 - **Starts:** Saturday 28 November 2026, running through festival week
-- **Where:** online, free to follow
+- **Where:** online
 - **The challenge:** one product made and launched every day for 30 days
 - **The products:** digital, physical or services, most designed and built with Claude
 

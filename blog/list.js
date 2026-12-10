@@ -67,7 +67,7 @@
       '<div class="post">' + String(L30.md(e.body)).replace(/<(\/?)h2>/g, "<$1h3>") + "</div>" +
       '<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day ' + t + '</span><span class="l30-card__type">' + esc(e.type || "Digital") + "</span></header>" +
       '<div class="l30-card__body"><h3 class="l30-card__title">' + esc(e.product_name) + '</h3><p class="l30-card__text">' + esc(e.pitch) + "</p>" +
-      '<div class="l30-card__foot"><b class="l30-card__price">' + esc(e.price) + "</b>" + (link ? '<a class="l30-btn l30-btn--primary" href="' + esc(link) + '" rel="noopener nofollow ugc">Grab it</a>' : "") + "</div></div></article>" +
+      '<div class="l30-card__foot">' + (link ? '<a class="l30-btn l30-btn--primary" href="' + esc(link) + '" rel="noopener nofollow ugc">Grab it</a>' : "") + "</div></div></article>" +
       '<p class="entry__link"><a href="' + esc(url) + '">Permalink and share options</a></p></article>';
   }
 

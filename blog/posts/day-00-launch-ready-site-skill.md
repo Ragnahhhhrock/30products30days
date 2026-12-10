@@ -1,13 +1,12 @@
 ---
 day: 0
-title: A free skill for launch-ready product sites
+title: A skill for launch-ready product sites
 type: Announcement
 date: 2026-12-05
-summary: A free skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.
-price: Free
+summary: A skill your AI agent can follow to build every product site with a design system, metadata, icons and analytics.
 link: https://30products30days.com/skills/
 ---
-**There is a new Skills page, and the first skill is free.** It is a checklist your AI agent follows so each product site you ship is consistent, easy to share and easy to find.
+**There is a new Skills page, and the first skill is live.** It is a checklist your AI agent follows so each product site you ship is consistent, easy to share and easy to find.
 
 ## What it is
 A skill is a short text file of instructions. Give it to your agent and it does the same careful job every time, even on day 19 when you are tired. This one is called launch-ready site.
@@ -29,7 +28,7 @@ Anyone in the challenge who builds with an AI agent. You still decide what to ma
 2. Download the skill, or copy its text.
 3. Add it to your agent, then ask it to build your site using the launch-ready site skill.
 
-It is free to use and change. Pair it with the [30 Products 30 Days server](https://30products30days.com/connect/) and your agent can build the site and post your launch.
+Pair it with the [30 Products 30 Days server](https://30products30days.com/connect/) and your agent can build the site and post your launch.
 
 [Get the skill](https://30products30days.com/skills/)
 

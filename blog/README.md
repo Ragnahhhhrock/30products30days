@@ -14,7 +14,7 @@ Blog posts get their tags from front matter `tags:`, else `blog/post-meta.json` 
 
 ## Publish a post
 1. Bring the draft over: `git checkout blog-drafts -- blog/drafts/day-07-name.md && git mv blog/drafts/day-07-name.md blog/posts/` (or copy it into `blog/posts/`).
-2. Fill the front matter `price` and `link`, and replace every `{{placeholder}}`. The build refuses a post that still has one.
+2. Fill the front matter `link` (no price: rule 10 Dec 2026), and replace every `{{placeholder}}`. The build refuses a post that still has one.
 3. `python3 blog/build.py`
 4. Commit `blog/` and `index.html` to `main` and push. (The build also updates the "products launched" count on the homepage; day number and days remaining update automatically.)
 
@@ -31,7 +31,6 @@ time: 10:00   (optional, Perth time, default 10:00. Orders posts on the same day
 category: Launch   (optional; Launch or Non-launch. Day 0 posts default to Non-launch, all others to Launch. Drives the blog filter. Adding it to an existing post file re-triggers the social workflow, so leave it off unless needed)
 date: 2026-12-04
 summary: One sentence.
-price: Free
 link: https://example.com
 image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000 WebP)
 thumb: /blog/img/day-07-name-thumb.webp   (thumbnail, 640x400 WebP; used by the home page and social digest, not the blog list)

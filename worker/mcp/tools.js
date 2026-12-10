@@ -50,7 +50,7 @@ FIELDS AND LIMITS
 - product_name: up to 80 characters. Required to publish.
 - pitch: one line, up to 140 characters. Required to publish.
 - product_url: must start with https://. Required to publish.
-- price: up to 30 characters, for example "Free" or "$9". Required to publish.
+- Do not mention price anywhere (rule 10 Dec 2026): not in the pitch, the post or the share text.
 - type: Digital, Physical or Service.
 - body: plain markdown, 20 to 8000 characters, at most 8 links, links must be https. It is escaped on render, so do not use raw HTML.
 - image: PNG, JPG or WebP up to 2 MB (a product shot works best, no stock photos).
@@ -65,7 +65,7 @@ PROFILE
 GOOD POST SHAPE
 1. One-sentence opener: what it is and who it is for.
 2. Two or three short paragraphs or bullets: what you get, how it works, why you made it today.
-3. Price and where to get it.
+3. Where to get it (no price).
 
 BEFORE YOU PUBLISH
 Show the registrant the preview from get_launch and get their OK before submit_launch. Drafts are private; a submitted launch goes public when its day arrives.`;
@@ -78,7 +78,6 @@ function validateEntry(e, publish, skipSpam) {
     if (!e.product_name) return "Add the product name";
     if (!e.pitch) return "Add a one-line pitch";
     if (!e.product_url) return "Add the product link";
-    if (!e.price) return "Add the price (or Free)";
     if (e.body.length < 20) return "Write a few lines in the post";
   }
   return null;
@@ -94,7 +93,7 @@ function sniffImage(b) {
 const imgUrl = (k) => (k ? `${API_ORIGIN}/api/img/${k}` : null);
 const pageUrl = (me, day) => (me.username ? `${SITE}/u/${me.username}/day-${String(day).padStart(2, "0")}/` : null);
 const entryOut = (me, e) => ({
-  day: e.day, opens_on: dayDate(e.day), product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type,
+  day: e.day, opens_on: dayDate(e.day), product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, type: e.type,
   body: e.body, image: imgUrl(e.image_key), status: e.status === "published" ? "submitted" : "draft", hidden_by_organiser: !!e.hidden, public_url: e.status === "published" ? pageUrl(me, e.day) : null,
 });
 const profileOut = (me) => ({ username: me.username, display_name: me.display_name, bio: me.bio, avatar: imgUrl(me.avatar_key), website: me.website || "", x: me.x_url || "", instagram: me.instagram_url || "", linkedin: me.linkedin_url || "", public_url: me.username ? `${SITE}/u/${me.username}/` : null });
@@ -126,7 +125,6 @@ const entryProps = {
   product_name: { type: "string", maxLength: 80, description: "Product name." },
   pitch: { type: "string", maxLength: 140, description: "One-line tagline." },
   product_url: { type: "string", description: "Where people get it. Must start with https://" },
-  price: { type: "string", maxLength: 30, description: "For example Free or $9." },
   type: { type: "string", enum: TYPES },
   body: { type: "string", maxLength: 8000, description: "The launch post, plain markdown. Call get_style_guide first." },
 };
@@ -178,7 +176,7 @@ const promptText = (a) => `Launch a product on 30 Products 30 Days${a.day ? ` fo
 
 Work through this with the registrant:
 1. Call get_style_guide and get_profile. If the profile has no username or display name, ask for them and call update_profile.
-2. Ask for anything you still need: product name, link (https), price, type, and a product image if they have one. Do not invent details.
+2. Ask for anything you still need: product name, link (https), type, and a product image if they have one. Do not invent details.
 3. Call start_launch with what you have, then draft the tagline and post in the house voice and save them with update_launch.
 4. Add the image with upload_launch_image if you have one.
 5. Call get_launch and show the registrant the preview. Ask whether to submit it or change anything.
@@ -197,7 +195,6 @@ function checklist(me, e) {
   if (!e.product_name) missing.push("product_name");
   if (!e.pitch) missing.push("pitch (one-line tagline)");
   if (!e.product_url) missing.push("product_url (https link)");
-  if (!e.price) missing.push("price (or Free)");
   if ((e.body || "").length < 20) missing.push("body (the post, at least 20 characters)");
   else if (e.body.length < 150) recommended.push("body: a few short paragraphs reads better than one line");
   if (!e.image_key) recommended.push("image: a product shot (upload_launch_image)");
@@ -210,9 +207,9 @@ function checklist(me, e) {
 function preview(me, e) {
   const n = String(e.day).padStart(2, "0"), url = pageUrl(me, e.day);
   return {
-    title: `Day ${n}: ${e.product_name}`, tagline: e.pitch, price: e.price, type: e.type, product_url: e.product_url, image: imgUrl(e.image_key),
+    title: `Day ${n}: ${e.product_name}`, tagline: e.pitch, type: e.type, product_url: e.product_url, image: imgUrl(e.image_key),
     post_markdown: e.body, opens_on: dayDate(e.day), public_url: url,
-    suggested_share_text: `Day ${n}: ${e.product_name}. ${e.pitch} ${e.price}.${url ? " " + url : ""}`.trim(),
+    suggested_share_text: `Day ${n}: ${e.product_name}. ${e.pitch}${url ? " " + url : ""}`.trim(),
   };
 }
 
@@ -237,7 +234,7 @@ function mergeFields(a, cur) {
   const pick = (k, max, line) => (a[k] !== undefined ? (line ? oneLine(a[k], max) : clean(a[k], max)) : (cur[k] || ""));
   return {
     product_name: pick("product_name", 80, true), pitch: pick("pitch", 140, true), product_url: pick("product_url", 300, true),
-    price: pick("price", 30, true), body: pick("body", 8000, false),
+    price: "", body: pick("body", 8000, false),
     type: TYPES.includes(a.type) ? a.type : (TYPES.includes(cur.type) ? cur.type : "Digital"),
   };
 }

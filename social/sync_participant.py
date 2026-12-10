@@ -18,7 +18,7 @@ def payload(path):
     t = pathlib.Path(path).read_text(encoding="utf-8")
     body = re.sub(r"\A---\n.*?\n---\n", "", t, count=1, flags=re.S).strip()
     return {"username": USER, "day": meta["day"], "product_name": meta["title"], "pitch": meta["summary"],
-            "product_url": meta["link"], "price": meta["price"], "type": meta["type"], "body": body}
+            "product_url": meta["link"], "type": meta["type"], "body": body}
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
