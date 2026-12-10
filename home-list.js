@@ -52,19 +52,21 @@
   }
   function icon(e, icons, href) {
     var src = icons[e.username + '/' + e.day];
-    var open = '<a class="launch__icon-link" href="' + href + '" tabindex="-1" aria-hidden="true">';
-    if (src) return open + '<div class="launch__icon"><img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy"></div></a>';
+    var open = href ? '<a class="launch__icon-link" href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' : '<span class="launch__icon-link">';
+    var close = href ? '</a>' : '</span>';
+    if (src) return open + '<div class="launch__icon"><img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy"></div>' + close;
     var bg = TILES[e.day % 3];
-    return open + '<div class="launch__icon launch__icon--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '">' + esc(initials(e.product_name)) + '</div></a>';
+    return open + '<div class="launch__icon launch__icon--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '">' + esc(initials(e.product_name)) + '</div>' + close;
   }
   function card(e, live, icons, assigned) {
     var t = pad(e.day), name = esc(e.product_name || 'Untitled');
-    var href = live ? '/u/' + encodeURIComponent(e.username) + '/day-' + t + '/' : '/calendar/?u=' + encodeURIComponent(e.username);
+    // Rule (10 Dec 2026): icon tile and title link to the product itself, never to the launch blog post.
+    var href = /^https?:\/\//i.test(e.product_url || '') ? e.product_url : '';
     var img = icon(e, icons, href);
-    var av = e.avatar ? '<a class="launch__av-link" href="' + href + '" tabindex="-1" aria-hidden="true"><img class="launch__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy"></a>' : '';
+    var av = e.avatar ? '<a class="launch__av-link" href="/u/' + encodeURIComponent(e.username) + '/" tabindex="-1" aria-hidden="true"><img class="launch__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy"></a>' : '';
     var tags = tagsFor(e, assigned).map(function (x) { return '<li><a class="cat tc-' + esc(String(x).toLowerCase().replace(/ /g, '-')) + '" href="/blog/?tag=' + encodeURIComponent(String(x).toLowerCase().replace(/ /g, '-')) + '">' + esc(x) + '</a></li>'; }).join('');
     return '<li><article class="launch">' + img +
-      '<div class="launch__main"><h3 class="launch__title"><a href="' + href + '">' + name + '</a></h3>' +
+      '<div class="launch__main"><h3 class="launch__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h3>' +
       '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' +
       '<ul class="launch__tags" aria-label="Categories">' + tags + '</ul>' +
       '<p class="launch__by">' + av + '<span>by ' + esc(e.display_name || e.username) + '</span></p></div>' +

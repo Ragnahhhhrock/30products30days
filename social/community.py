@@ -25,7 +25,7 @@ def _get(path):
 
 def _fetch(meta):
     day = meta["day"]
-    own = {"maker": OWNER_NAME, "name": meta["title"], "price": meta["price"], "url": blog_url(meta), "own": True}
+    own = {"maker": OWNER_NAME, "name": meta["title"], "price": meta["price"], "url": meta.get("link") or "", "own": True}
     items = [own]
     try:
         people = [p["username"] for p in _get("/api/public/participants")["participants"] if p.get("shipped")]
@@ -41,7 +41,7 @@ def _fetch(meta):
         if user == OWNER:
             continue   # already listed, with its blog post link
         items.append({"maker": maker, "name": e["product_name"], "price": e.get("price") or "Free",
-                      "url": f"{SITE}/u/{user}/day-{day:02d}/", "own": False})
+                      "url": e.get("product_url") or "", "own": False})
     return items
 
 def launches(meta):

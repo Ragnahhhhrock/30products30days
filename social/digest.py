@@ -87,7 +87,7 @@ def review(day):
                 continue
             seen.update(keys)
             items.append({"maker": d["profile"].get("display_name") or u, "name": e["product_name"], "price": e.get("price") or "Free",
-                          "url": url, "own": False, "image": e.get("image"), "thumb_uri": icon_tile(u, day, e["product_name"]), "user": u})
+                          "url": e.get("product_url") or "", "own": False, "image": e.get("image"), "thumb_uri": icon_tile(u, day, e["product_name"]), "user": u})
     # Malcolm's launch first, then everyone else A to Z.
     items.sort(key=lambda i: (i["user"] != OWNER, i["name"].lower()))
     meta = {"title": "", "type": "", "summary": "", "price": "", "thumb": None, "slug": f"day-{day:02d}", "day": day}

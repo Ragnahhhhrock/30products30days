@@ -2,7 +2,7 @@
 
 Run this for every new product launch (one per day, Day 1 = 28 Nov 2026, Perth time). Everything must conform to `design-system/README.md` and `design-system/tokens.json`. Do not put "built with Claude" in promotional material unless explicitly told to.
 
-**Flow (3 Dec 2026):** (1) the launch post is made by a community member, and for Mal's own products it is posted as the community member `malgordon` (not as an organiser blog post); (2) the home page lists it automatically with a summary (icon tile) linking to the launch post (2b); (3) the digest builds ONE combined image and captions from the day's launch posts at 00:00 Perth; (4) it posts to social at 10:00 Perth via Buffer; (5) the digest email goes to subscribers at 00:00 Perth. No advent calendar posts.
+**Flow (3 Dec 2026):** (1) the launch post is made by a community member, and for Mal's own products it is posted as the community member `malgordon` (not as an organiser blog post); (2) the home page lists it automatically with a summary (icon tile) whose icon tile and title link to the product itself, never to the launch blog post (2b); (3) the digest builds ONE combined image and captions from the day's launch posts at 00:00 Perth; (4) it posts to social at 10:00 Perth via Buffer; (5) the digest email goes to subscribers at 00:00 Perth. No advent calendar posts.
 
 Inputs needed: day number, product name, type (Digital / Physical / Service), one-sentence summary, price, product URL.
 
@@ -50,7 +50,7 @@ Order is fixed: blog post, Instagram, Facebook, LinkedIn, then the stories. Push
 - **Every product launched that day, not only Malcolm's.** `social/community.py` reads the public participants API (the data behind `/community/`) and lists each participant's launch for that day. When more than one product launched, the image becomes a list card (up to 5 rows square, 3 LinkedIn, 4 X, then "+N more") and the caption becomes:
   ```
   Day NN of 30: N products launched today.
-  • Product name, by Maker. Price. <launch post link>   (Malcolm's: blog post; others: https://30products30days.com/u/<username>/day-NN/)
+  • Product name, by Maker. Price. <product link>   (the product's own link, never the launch blog post)
   Everyone taking part: https://30products30days.com/community/
   N of 30 shipped.
   #30products30days
@@ -90,3 +90,5 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 - [ ] Launch pushed before midnight Perth so the next digest (image 00:00, social 10:00, email 00:00) includes it
 - [ ] Participant sync run succeeded (`/u/malgordon/` shows the post)
 - [ ] Committed and pushed
+
+**Rule (10 Dec 2026): never link to the product launch blog post from summaries.** On the home page the icon tile and the title link to the product's own URL (`product_url`; opens in a new tab). The daily digest email and social captions link to the product URL too. The launch blog post still exists as the official launch notification, but nothing in the home list, digest email or social posts points to it.

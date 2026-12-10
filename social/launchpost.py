@@ -42,12 +42,11 @@ def caption(meta, platform):
         lines += [f"• {i['name']}, by {i['maker']}. {i['price']}. {strip(i['url'])}" for i in items]
         lines += [f"Everyone taking part: {strip(COMMUNITY)}", f"{n} of 30 shipped.", "#30products30days"]
         return "\n".join(lines)
-    url = blog_url(meta)
-    link = strip(url)
+    link = strip(meta.get("link") or "")   # rule 10 Dec 2026: product link, never the launch blog post
     head = f"{day_label(meta)}: {meta['title']}."
     return (f"{head}\n"
             f"{meta['summary']}\n"
-            f"{meta['price']}. Read the launch post: {link}\n"
+            f"{meta['price']}. Try it: {link}\n"
             f"{n} of 30 shipped.\n"
             f"#30products30days")
 
