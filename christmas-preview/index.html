@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Day previews</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Preview of Christmas Day ideas for 30 Products 30 Days. Not part of the live site.">
+<meta name="theme-color" content="#FFD21F">
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:800;font-display:swap;src:url(../design-system/fonts/BricolageGrotesque-ExtraBold.ttf)}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(../design-system/fonts/DMSans-Regular.ttf)}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(../design-system/fonts/DMSans-Medium.ttf)}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(../design-system/fonts/DMSans-Bold.ttf)}
+</style>
+<style>
+:root{
+ /* layout idea: one live mock page up top, then a spec sheet for each idea; all tokens from design-system/tokens.json */
+ --surface-page:#F2F5FA;--surface-card:#FFFFFF;--ink:#0F1B3D;--ink-muted:#33415F;--outline:#0F1B3D;
+ --brand-launch:#FFD21F;--brand-flamingo:#FF6F91;--brand-orbit:#4B5BFF;--on-orbit:#FFFFFF;--link:#3A49E6;--focus-ring:#3A49E6;
+ --shadow-sm:4px 4px 0 0 #0F1B3D;--shadow-md:8px 8px 0 0 #0F1B3D;--shadow-lg:10px 10px 0 0 #0F1B3D;
+ --flake-fill:#FFFFFF;--flake-stroke:#0F1B3D;--cap-stroke:%230F1B3D;
+ --font-display:"Bricolage Grotesque","Arial Black",Arial,sans-serif;--font-body:"DM Sans",Arial,sans-serif;
+ color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --surface-page:#0B1330;--surface-card:#16234F;--ink:#F2F5FA;--ink-muted:#B9C3DD;--outline:#F2F5FA;--link:#A5AFFF;--focus-ring:#FFD21F;
+ --shadow-sm:4px 4px 0 0 #050A1F;--shadow-md:8px 8px 0 0 #050A1F;--shadow-lg:10px 10px 0 0 #050A1F;--flake-fill:#F2F5FA;--flake-stroke:#F2F5FA;--cap-stroke:%23F2F5FA;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --surface-page:#0B1330;--surface-card:#16234F;--ink:#F2F5FA;--ink-muted:#B9C3DD;--outline:#F2F5FA;--link:#A5AFFF;--focus-ring:#FFD21F;
+ --shadow-sm:4px 4px 0 0 #050A1F;--shadow-md:8px 8px 0 0 #050A1F;--shadow-lg:10px 10px 0 0 #050A1F;--flake-fill:#F2F5FA;--flake-stroke:#F2F5FA;--cap-stroke:%23F2F5FA;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--surface-page)}
+body{margin:0;background:var(--surface-page);color:var(--ink);font:400 16px/1.55 var(--font-body)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ol{stroke:var(--ink)}
+:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:64px}
+h1,h2,h3{font-family:var(--font-display);font-weight:800;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,7vw,56px);line-height:1;letter-spacing:-2px}
+h2{font-size:32px;line-height:1.1;letter-spacing:-1px}
+h3{font-size:22px;line-height:1.15;letter-spacing:-.5px}
+p{margin:0}
+.label{font:700 13px/1.3 var(--font-body);letter-spacing:2px;text-transform:uppercase;color:var(--ink-muted)}
+.intro{display:flex;flex-direction:column;gap:16px}
+.intro p{font-size:20px;max-width:62ch;color:var(--ink-muted)}
+.sec{display:flex;flex-direction:column;gap:24px}
+.sec>p{color:var(--ink-muted);max-width:68ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:3px solid var(--outline);border-radius:999px;background:var(--surface-card);color:var(--ink);font:700 15px/1 var(--font-body);box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 0 var(--outline)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 0 var(--outline)}
+.btn[aria-pressed="true"]{background:var(--brand-launch);color:#0F1B3D}
+.btn.primary{background:var(--brand-orbit);color:var(--on-orbit)}
+.controls{display:flex;flex-wrap:wrap;gap:16px}
+.stage{position:relative;overflow:hidden;border:3px solid var(--outline);border-radius:28px;box-shadow:var(--shadow-lg);background:var(--surface-page);padding:64px 24px 104px;display:flex;flex-direction:column;gap:24px;min-height:640px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.lights{position:absolute;left:0;top:0;width:100%;height:56px;z-index:4;pointer-events:none}
+.lights circle{transform-box:fill-box;transform-origin:center;animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
+.sleigh{position:absolute;top:44px;left:-470px;width:450px;height:112px;z-index:6;pointer-events:none;display:none}
+.sleigh.fly{display:block;animation:fly 9s linear 1 forwards}
+@keyframes fly{0%{left:-470px;transform:translateY(0)}25%{transform:translateY(-14px)}50%{transform:translateY(4px)}75%{transform:translateY(-12px)}100%{left:100%;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.sleigh.fly{left:calc(50% - 225px);top:8px}}
+.mocknav{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.mocknav img{display:block}
+.mocknav span:not(:first-child){padding:6px 0}
+.banner{position:relative;display:flex;align-items:center;gap:24px;padding:24px;border:3px solid var(--outline);border-radius:28px;background:var(--brand-launch);color:#0F1B3D;box-shadow:var(--shadow-md)}
+.banner .txt{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.banner h2{font-size:clamp(28px,5vw,44px);letter-spacing:-1.5px}
+.banner p{font-size:20px}
+.banner svg{flex:none;width:96px;height:100px}
+.banner.orbit{background:var(--brand-orbit);color:#fff}
+.banner.orbit .label{color:#fff}
+.banner .label{color:#0F1B3D}
+@media (max-width:640px){.banner svg.r{display:none}}
+.card{position:relative;display:flex;gap:24px;align-items:center;padding:24px;border:3px solid var(--outline);border-radius:28px;background:var(--surface-card);box-shadow:var(--shadow-md)}
+.card .tile{flex:none;width:96px;height:96px;border:3px solid var(--outline);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.card .tile svg{display:block;width:100%;height:100%}
+.card .body{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.card .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border:3px solid var(--outline);border-radius:999px;background:var(--surface-card);font:700 13px/1 var(--font-body)}
+.tag.shipped{background:var(--ink);color:var(--surface-page)}
+.card .bdg{flex:none}
+.card .bdg img{display:block;width:150px;height:auto}
+.deco{position:absolute;pointer-events:none}
+.deco svg{display:block;width:100%;height:100%}
+.stage .d-wreath{width:72px;height:75px;left:-14px;top:-20px;z-index:2;transform:rotate(-12deg)}
+.stage .d-snowman{width:84px;height:87px;right:40px;bottom:6px;z-index:2}
+.cap::before{content:"";position:absolute;left:18px;right:18px;top:-3px;height:16px;z-index:1;background-image:var(--cap-img);background-repeat:repeat-x;background-size:40px 16px;pointer-events:none}
+.stage.no-lights .lights,.stage.no-decor .deco,.stage.no-banner .banner{display:none}
+.stage.no-caps .cap::before{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px}
+.item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 16px 16px;border:3px solid var(--outline);border-radius:20px;background:var(--surface-card);box-shadow:var(--shadow-sm);text-align:center}
+.item svg{width:104px;height:108px}
+.item .n{font:700 15px/1.2 var(--font-body)}
+.item .u{font-size:13px;color:var(--ink-muted)}
+.panel{display:flex;flex-direction:column;gap:16px;padding:24px;border:3px solid var(--outline);border-radius:20px;background:var(--surface-card);box-shadow:var(--shadow-sm)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px}
+.sizes img{display:block;height:auto}
+.postfrag{display:flex;flex-direction:column;gap:16px;padding:24px;border:3px solid var(--outline);border-radius:28px;background:var(--surface-card);box-shadow:var(--shadow-md);position:relative}
+.postfrag .pic{border:3px solid var(--outline);border-radius:20px;background:var(--brand-orbit);color:#fff;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;overflow:hidden;position:relative;min-height:150px}
+.postfrag .pic .big{font:800 clamp(48px,10vw,88px)/1 var(--font-display);letter-spacing:-4px}
+.postfrag .pic svg{width:96px;height:100px;flex:none}
+.row{display:flex;align-items:center;gap:16px;padding:16px;border-bottom:3px solid var(--outline)}
+.row:last-child{border-bottom:0}
+.row .tile{flex:none;width:56px;height:56px;border:3px solid var(--outline);border-radius:12px;overflow:hidden}
+.row .tile svg{display:block;width:100%;height:100%}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-family:var(--font-display);font-size:18px;letter-spacing:-.3px}
+.row .t span{color:var(--ink-muted);font-size:14px}
+.row img{width:108px;height:auto;flex:none}
+.list{border:3px solid var(--outline);border-radius:20px;background:var(--surface-card);box-shadow:var(--shadow-sm);overflow:hidden}
+.note{font-size:14px;color:var(--ink-muted)}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;color:var(--ink-muted)}
+.themes{display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:640px){.card{flex-wrap:wrap}.card .bdg img{width:130px}.stage .d-snowman{display:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="wreath" viewBox="0 0 120 124">
+ <circle cx="60" cy="60" r="39" fill="none" stroke="#0F1B3D" stroke-width="18" class="ol"/>
+ <circle cx="60" cy="60" r="39" fill="none" stroke="#4B5BFF" stroke-width="11"/>
+ <ellipse rx="7" ry="12" transform="rotate(0 60 60) translate(60 21) rotate(-28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><ellipse rx="7" ry="12" transform="rotate(36 60 60) translate(60 21) rotate(28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><ellipse rx="7" ry="12" transform="rotate(72 60 60) translate(60 21) rotate(-28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><ellipse rx="7" ry="12" transform="rotate(108 60 60) translate(60 21) rotate(28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><ellipse rx="7" ry="12" transform="rotate(144 60 60) translate(60 21) rotate(-28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><ellipse rx="7" ry="12" transform="rotate(180 60 60) translate(60 21) rotate(28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><ellipse rx="7" ry="12" transform="rotate(216 60 60) translate(60 21) rotate(-28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><ellipse rx="7" ry="12" transform="rotate(252 60 60) translate(60 21) rotate(28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><ellipse rx="7" ry="12" transform="rotate(288 60 60) translate(60 21) rotate(-28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><ellipse rx="7" ry="12" transform="rotate(324 60 60) translate(60 21) rotate(28)" fill="#4B5BFF" stroke="#0F1B3D" stroke-width="3"/><circle r="4.5" transform="rotate(18 60 60) translate(60 21)" fill="#FF6F91" stroke="#0F1B3D" stroke-width="2.5"/><circle r="4.5" transform="rotate(90 60 60) translate(60 21)" fill="#FF6F91" stroke="#0F1B3D" stroke-width="2.5"/><circle r="4.5" transform="rotate(162 60 60) translate(60 21)" fill="#FF6F91" stroke="#0F1B3D" stroke-width="2.5"/><circle r="4.5" transform="rotate(234 60 60) translate(60 21)" fill="#FF6F91" stroke="#0F1B3D" stroke-width="2.5"/><circle r="4.5" transform="rotate(306 60 60) translate(60 21)" fill="#FF6F91" stroke="#0F1B3D" stroke-width="2.5"/>
+ <g stroke="#0F1B3D" stroke-width="3" stroke-linejoin="round">
+  <path d="M60 99 L46 120 L54 118 L60 122 Z" fill="#FF6F91"/><path d="M60 99 L74 120 L66 118 L60 122 Z" fill="#FF6F91"/>
+  <ellipse cx="48" cy="97" rx="13" ry="7" transform="rotate(-24 48 97)" fill="#FF6F91"/>
+  <ellipse cx="72" cy="97" rx="13" ry="7" transform="rotate(24 72 97)" fill="#FF6F91"/>
+  <circle cx="60" cy="99" r="6" fill="#FFD21F"/>
+ </g>
+</symbol>
+<symbol id="snowman" viewBox="0 0 120 124">
+ <g stroke="#0F1B3D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M44 62 L20 46 M16 50 L20 46 L18 40 M76 62 L100 46 M104 50 L100 46 L102 40" fill="none"/>
+  <circle cx="60" cy="96" r="26" fill="#FFFFFF"/>
+  <circle cx="60" cy="60" r="19" fill="#FFFFFF"/>
+  <circle cx="60" cy="33" r="15" fill="#FFFFFF"/>
+  <path d="M40 46 H80 V56 H40 Z" fill="#FF6F91" stroke-width="3"/>
+  <path d="M72 56 L76 76 L84 74 L80 56 Z" fill="#FF6F91" stroke-width="3"/>
+  <path d="M42 22 H78" fill="none" stroke-width="5"/>
+  <rect x="48" y="2" width="24" height="20" rx="3" fill="#4B5BFF" stroke-width="3"/>
+  <path d="M60 33 L77 36 L60 40 Z" fill="#FFD21F" stroke-width="3"/>
+ </g>
+ <g fill="#0F1B3D"><circle cx="54" cy="30" r="2.2"/><circle cx="66" cy="30" r="2.2"/><circle cx="60" cy="68" r="2.6"/><circle cx="60" cy="80" r="2.6"/><circle cx="60" cy="98" r="2.6"/></g>
+</symbol>
+<symbol id="bauble" viewBox="0 0 120 124">
+ <g stroke="#0F1B3D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 22 V8" fill="none"/>
+  <circle cx="60" cy="74" r="38" fill="#FF6F91"/>
+  <path d="M26 66 Q60 82 94 66" fill="none" stroke="#FFD21F" stroke-width="8"/>
+  <path d="M26 66 Q60 82 94 66" fill="none" stroke-width="0"/>
+  <rect x="48" y="26" width="24" height="14" rx="4" fill="#FFD21F" stroke-width="3.5"/>
+ </g>
+ <g fill="#FFFFFF" stroke="#0F1B3D" stroke-width="2.5"><circle cx="44" cy="92" r="4"/><circle cx="62" cy="98" r="4"/><circle cx="80" cy="92" r="4"/><circle cx="46" cy="50" r="4"/><circle cx="76" cy="50" r="4"/></g>
+</symbol>
+<symbol id="cane" viewBox="0 0 120 124">
+ <path d="M76 114 V44 Q76 16 52 16 Q30 16 30 38" fill="none" stroke="#0F1B3D" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M76 114 V44 Q76 16 52 16 Q30 16 30 38" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+ <path d="M76 110 V44 Q76 16 52 16 Q30 16 30 38" fill="none" stroke="#FF6F91" stroke-width="14" stroke-dasharray="9 9" stroke-dashoffset="2"/>
+</symbol>
+<symbol id="holly" viewBox="0 0 120 124">
+ <g stroke="#0F1B3D" stroke-width="4" stroke-linejoin="round">
+  <path d="M60 62 Q74 34 108 40 Q98 56 108 76 Q74 82 60 62 Z" fill="#4B5BFF"/>
+  <path d="M60 62 Q46 34 12 40 Q22 56 12 76 Q46 82 60 62 Z" fill="#4B5BFF"/>
+  <circle cx="50" cy="70" r="9" fill="#FF6F91"/><circle cx="70" cy="70" r="9" fill="#FF6F91"/><circle cx="60" cy="86" r="9" fill="#FF6F91"/>
+ </g>
+</symbol>
+<symbol id="tree" viewBox="0 0 120 124">
+ <g stroke="#0F1B3D" stroke-width="4" stroke-linejoin="round">
+  <rect x="50" y="104" width="20" height="16" fill="#0F1B3D"/>
+  <path d="M60 44 L110 108 H10 Z" fill="#4B5BFF"/>
+  <path d="M60 26 L98 76 H22 Z" fill="#4B5BFF"/>
+  <path d="M60 10 L88 48 H32 Z" fill="#4B5BFF"/>
+  <path d="M60 -2 L64 6 L73 7 L66 13 L68 22 L60 17 L52 22 L54 13 L47 7 L56 6 Z" fill="#FFD21F" transform="translate(0 4)"/>
+  <circle cx="44" cy="62" r="5" fill="#FF6F91"/><circle cx="76" cy="82" r="5" fill="#FFD21F"/><circle cx="34" cy="94" r="5" fill="#FFD21F"/><circle cx="84" cy="100" r="5" fill="#FF6F91"/><circle cx="66" cy="40" r="4.5" fill="#FF6F91"/>
+ </g>
+</symbol>
+<symbol id="reindeer" viewBox="-4 -8 128 108">
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M26 62 L22 90 M44 62 L44 90 M70 62 L74 90 M88 62 L92 90" fill="none" stroke="#0F1B3D" stroke-width="7"/>
+  <path d="M80 50 L94 28" fill="none" stroke="#0F1B3D" stroke-width="24"/>
+  <path d="M80 50 L94 28" fill="none" stroke="#FFFFFF" stroke-width="16"/>
+  <rect x="14" y="40" width="82" height="30" rx="15" fill="#FFFFFF" stroke="#0F1B3D" stroke-width="4"/>
+  <path d="M52 41 V69" fill="none" stroke="#4B5BFF" stroke-width="7"/>
+  <circle cx="14" cy="48" r="6" fill="#FFFFFF" stroke="#0F1B3D" stroke-width="3.5"/>
+  <path d="M92 12 L86 -2 M88 4 L80 0 M100 12 L106 -2 M104 4 L112 2" fill="none" stroke="#0F1B3D" stroke-width="3.5"/>
+  <circle cx="98" cy="24" r="13" fill="#FFFFFF" stroke="#0F1B3D" stroke-width="4"/>
+  <circle cx="109" cy="29" r="6.5" fill="#FF6F91" stroke="#0F1B3D" stroke-width="3"/>
+  <circle cx="99" cy="21" r="2.2" fill="#0F1B3D" stroke="none"/>
+ </g>
+</symbol>
+<symbol id="sleigh" viewBox="0 0 160 100">
+ <g stroke="#0F1B3D" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 86 H138 Q154 86 154 68" fill="none" stroke-width="5"/>
+  <path d="M40 78 V86 M110 74 V86" fill="none" stroke-width="5"/>
+  <circle cx="42" cy="30" r="15" fill="#FFD21F" stroke-width="4"/>
+  <path d="M36 17 L42 10 L48 17" fill="#FF6F91" stroke-width="3.5"/>
+  <path d="M60 34 L74 4 L94 30 Z" fill="#FF6F91" stroke-width="4"/>
+  <rect x="58" y="28" width="38" height="9" rx="4.5" fill="#FFFFFF" stroke-width="3.5"/>
+  <circle cx="74" cy="4" r="5.5" fill="#FFFFFF" stroke-width="3.5"/>
+  <circle cx="77" cy="40" r="13" fill="#FFFFFF" stroke-width="4"/>
+  <path d="M24 76 L30 44 Q32 36 40 36 H128 Q146 36 146 52 Q146 68 122 78 Z" fill="#4B5BFF" stroke-width="4"/>
+  <path d="M33 56 H141" fill="none" stroke="#FFD21F" stroke-width="6"/>
+  <circle cx="72" cy="42" r="2" fill="#0F1B3D" stroke="none"/><circle cx="82" cy="42" r="2" fill="#0F1B3D" stroke="none"/>
+ </g>
+</symbol>
+<symbol id="scene" viewBox="0 0 450 112">
+ <path d="M146 70 H190 M268 66 H318" stroke="#0F1B3D" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+ <use href="#sleigh" x="0" y="8" width="160" height="100"/>
+ <use href="#reindeer" x="176" y="2" width="128" height="108"/>
+ <use href="#reindeer" x="318" y="0" width="128" height="108"/>
+</symbol>
+<symbol id="tile28" viewBox="0 0 160 160">
+ <rect width="160" height="160" fill="#FF6F91"/>
+ <circle cx="72" cy="84" r="52" fill="#0F1B3D"/>
+ <circle cx="64" cy="76" r="52" fill="#FFD21F" stroke="#0F1B3D" stroke-width="5"/>
+ <text x="64" y="94" text-anchor="middle" font-family="Bricolage Grotesque,Arial Black,Arial,sans-serif" font-weight="800" font-size="52" fill="#0F1B3D" letter-spacing="-2">28</text>
+</symbol>
+</defs>
+</svg>
+<main class="wrap">
+
+<header class="intro">
+ <span class="label">Day 28 · 25 Dec · Preview only</span>
+ <h1>Christmas Day previews</h1>
+ <p>Snow, a sleigh flyby, wreaths and snowmen, a message banner and a launch badge only for 25 December. Built from the design system: Midnight outlines, hard shadows, and Launch yellow, Flamingo and Orbit. The palette has no green or red, so wreaths and trees use Orbit and the festive accents use Flamingo.</p>
+ <div class="themes"><button class="btn" id="theme" type="button">Switch light and dark</button></div>
+</header>
+
+<section class="sec" aria-labelledby="s1">
+ <h2 id="s1">Everything together</h2>
+ <p>A mock launch page with every idea switched on. Toggle each one to see it alone.</p>
+ <div class="controls" id="controls">
+  <button class="btn" type="button" data-t="snow" aria-pressed="true">Snow</button>
+  <button class="btn" type="button" data-t="lights" aria-pressed="true">Lights</button>
+  <button class="btn" type="button" data-t="caps" aria-pressed="true">Snow caps</button>
+  <button class="btn" type="button" data-t="decor" aria-pressed="true">Wreath and snowman</button>
+  <button class="btn" type="button" data-t="banner" aria-pressed="true">Message banner</button>
+  <button class="btn primary" type="button" id="fly">Fly the sleigh</button>
+ </div>
+
+ <div class="stage" id="stage">
+  <svg class="lights" id="lights" aria-hidden="true"></svg>
+  <svg class="sleigh" id="sleigh" viewBox="0 0 450 112" role="img" aria-label="Santa and two reindeer pulling a sleigh"><use href="#scene"/></svg>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <nav class="mocknav" aria-label="Example navigation">
+   <img src="../brand/logos/launch-badge.svg" width="40" height="40" alt="30 Products 30 Days">
+   <span>Home</span><span>Blog</span><span>Community</span><span>Skills</span><span>About</span>
+  </nav>
+
+  <section class="banner" aria-label="Christmas message">
+   <svg class="r" viewBox="0 0 120 124" aria-hidden="true"><use href="#wreath"/></svg>
+   <div class="txt">
+    <span class="label">25 December</span>
+    <h2>Merry Christmas from 30 Products 30 Days</h2>
+    <p>Day 28 of 30. Made today, live tonight.</p>
+   </div>
+   <svg class="r" viewBox="0 0 120 124" aria-hidden="true"><use href="#snowman"/></svg>
+  </section>
+
+  <article class="card cap">
+   <div class="deco d-wreath"><svg viewBox="0 0 120 124" aria-hidden="true"><use href="#wreath"/></svg></div>
+   <div class="tile"><svg viewBox="0 0 160 160" role="img" aria-label="Day 28 icon tile"><use href="#tile28"/></svg></div>
+   <div class="body">
+    <h3>Day 28: Product name here</h3>
+    <p>One sentence on what it does and who it is for.</p>
+    <div class="meta"><span class="tag shipped">Shipped</span><span class="tag">Digital</span><span class="tag">Games</span></div>
+   </div>
+   <div class="bdg"><img src="../brand/badges/christmas-day.svg" alt="Launched on Christmas Day, 25 December"></div>
+  </article>
+
+  <article class="card cap">
+   <div class="tile"><svg viewBox="0 0 160 160" role="img" aria-label="Icon tile"><use href="#tile28"/></svg></div>
+   <div class="body">
+    <h3>Day 27: Another product name</h3>
+    <p>An ordinary launch from yesterday, for comparison. No badge.</p>
+    <div class="meta"><span class="tag shipped">Shipped</span><span class="tag">Service</span></div>
+   </div>
+  </article>
+  <div class="deco d-snowman"><svg viewBox="0 0 120 124" aria-hidden="true"><use href="#snowman"/></svg></div>
+ </div>
+ <p class="note">Snow, lights and the sleigh stop when the viewer prefers reduced motion; the sleigh then sits still at the top. The sleigh flies once on load, then on request.</p>
+</section>
+
+<section class="sec" aria-labelledby="s2">
+ <h2 id="s2">Imagery set</h2>
+ <p>Flat shapes, 4px Midnight outlines, three brand colours at most. Each is a reusable SVG.</p>
+ <div class="grid">
+  <div class="item"><svg viewBox="0 0 120 124" role="img" aria-label="Wreath"><use href="#wreath"/></svg><span class="n">Wreath</span><span class="u">Hero, card corner</span></div>
+  <div class="item"><svg viewBox="0 0 120 124" role="img" aria-label="Snowman"><use href="#snowman"/></svg><span class="n">Snowman</span><span class="u">Footer, card edge</span></div>
+  <div class="item"><svg viewBox="0 0 120 124" role="img" aria-label="Bauble"><use href="#bauble"/></svg><span class="n">Bauble</span><span class="u">Dividers, bullets</span></div>
+  <div class="item"><svg viewBox="0 0 120 124" role="img" aria-label="Candy cane"><use href="#cane"/></svg><span class="n">Candy cane</span><span class="u">Dividers, bullets</span></div>
+  <div class="item"><svg viewBox="0 0 120 124" role="img" aria-label="Holly"><use href="#holly"/></svg><span class="n">Holly</span><span class="u">Corners, headings</span></div>
+  <div class="item"><svg viewBox="0 0 120 124" role="img" aria-label="Christmas tree"><use href="#tree"/></svg><span class="n">Tree</span><span class="u">Section breaks</span></div>
+ </div>
+</section>
+
+<section class="sec" aria-labelledby="s3">
+ <h2 id="s3">Merry Christmas message block</h2>
+ <p>Two options for the strip near the top. Yellow is the hero fill; Orbit is the louder one with white text.</p>
+ <div class="banner"><svg class="r" viewBox="0 0 120 124" aria-hidden="true"><use href="#wreath"/></svg><div class="txt"><span class="label">25 December</span><h2>Merry Christmas from 30 Products 30 Days</h2><p>Day 28 of 30. Made today, live tonight.</p></div><svg class="r" viewBox="0 0 120 124" aria-hidden="true"><use href="#snowman"/></svg></div>
+ <div class="banner orbit"><svg class="r" viewBox="0 0 120 124" aria-hidden="true"><use href="#tree"/></svg><div class="txt"><span class="label">Christmas Day</span><h2>Thank you for following along</h2><p>Merry Christmas. Two days left, and today's launch is live.</p></div><svg class="r" viewBox="0 0 120 124" aria-hidden="true"><use href="#bauble"/></svg></div>
+</section>
+
+<section class="sec" aria-labelledby="s4">
+ <h2 id="s4">Christmas Day launch badge</h2>
+ <p>Same pill as the streak and first launch badges, in Flamingo with a Launch yellow star. Awarded only to launches posted on 25 December Perth time.</p>
+ <div class="cols">
+  <div class="panel">
+   <span class="label">Sizes</span>
+   <div class="sizes">
+    <img src="../brand/badges/christmas-day.svg" width="240" alt="Christmas Day launch badge, large">
+    <img src="../brand/badges/christmas-day.svg" width="160" alt="Christmas Day launch badge, medium">
+    <img src="../brand/badges/christmas-day.svg" width="108" alt="Christmas Day launch badge, small">
+   </div>
+  </div>
+  <div class="panel">
+   <span class="label">On the home list</span>
+   <div class="list">
+    <div class="row"><div class="tile"><svg viewBox="0 0 160 160" aria-hidden="true"><use href="#tile28"/></svg></div><div class="t"><b>Day 28: Product name here</b><span>One sentence on what it does.</span></div><img src="../brand/badges/christmas-day.svg" alt="Christmas Day launch badge"></div>
+    <div class="row"><div class="tile"><svg viewBox="0 0 160 160" aria-hidden="true"><use href="#tile28"/></svg></div><div class="t"><b>Day 27: Another product name</b><span>An ordinary launch, no badge.</span></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" aria-labelledby="s5">
+ <h2 id="s5">Christmas launch post</h2>
+ <p>The post header for a Christmas Day launch: festive Orbit panel, day number, badge and a launched on line.</p>
+ <div class="postfrag cap">
+  <div class="pic"><div><span class="label" style="color:#fff">Launched on Christmas Day</span><div class="big">Day 28</div></div><svg viewBox="0 0 120 124" aria-hidden="true"><use href="#wreath"/></svg></div>
+  <h3>Product name here</h3>
+  <p>One sentence on what it does and who it is for. Made today, live tonight.</p>
+  <div class="meta" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="../brand/badges/christmas-day.svg" width="200" alt="Christmas Day launch badge"><span class="tag">Digital</span><span class="tag">Games</span></div>
+ </div>
+</section>
+
+<section class="sec" aria-labelledby="s6">
+ <h2 id="s6">Build notes</h2>
+ <ul class="plain">
+  <li>One <code>christmas</code> class on the body switches every effect on, and removing it on 26 December switches them off.</li>
+  <li>Snow and lights respect reduced motion and have an off switch.</li>
+  <li>The badge is generated by <code>brand/badges/build-christmas.py</code> from the design system fonts, like the other badges.</li>
+  <li>No prices, no stock photos, no exclamation marks.</li>
+ </ul>
+</section>
+</main>
+
+<script>
+(function(){
+ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var root=document.documentElement,stage=document.getElementById('stage');
+ function capImg(){var s=getComputedStyle(root).getPropertyValue('--cap-stroke').trim();
+  var svg="<svg xmlns='http://www.w3.org/2000/svg' width='40' height='16' viewBox='0 0 40 16'><path d='M0 0H40V6Q30 18 20 6Q10 18 0 6Z' fill='%23FFFFFF'/><path d='M0 6Q10 18 20 6Q30 18 40 6' fill='none' stroke='"+s+"' stroke-width='3'/></svg>";
+  document.querySelectorAll('.cap').forEach(function(e){e.style.setProperty('--cap-img',"url(\""+"data:image/svg+xml,"+svg.replace(/#/g,'%23').replace(/%2523/g,'%23')+"\")");});}
+ function isDark(){var t=root.getAttribute('data-theme');return t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;}
+ document.getElementById('theme').addEventListener('click',function(){root.setAttribute('data-theme',isDark()?'light':'dark');capImg();});
+ capImg();
+
+ /* lights */
+ var lights=document.getElementById('lights');
+ function buildLights(){
+  var w=stage.clientWidth,n=Math.max(6,Math.floor(w/44)),step=w/n,cols=['#FFD21F','#FF6F91','#4B5BFF','#FFFFFF'],d='M0 6',b='';
+  for(var i=0;i<=n;i++){var x=i*step,y=i%2?30:20;
+   if(i>0){var px=(i-1)*step;d+=' Q'+((px+x)/2)+' '+(Math.max(y,i%2?20:30)+6)+' '+x+' 6';}
+   b+='<g><line x1="'+x+'" y1="6" x2="'+x+'" y2="'+(y-6)+'" stroke="#0F1B3D" stroke-width="3"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="'+cols[i%4]+'" stroke="#0F1B3D" stroke-width="3" style="animation-delay:'+((i%5)*.35)+'s"/></g>';}
+  lights.setAttribute('viewBox','0 0 '+w+' 56');
+  lights.innerHTML='<path d="'+d+'" fill="none" stroke="#0F1B3D" stroke-width="3"/>'+b;}
+
+ /* snow */
+ var cv=document.getElementById('snow'),ctx=cv.getContext('2d'),flakes=[],raf=0,snowOn=true;
+ function size(){var r=stage.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  var n=Math.round(r.width*r.height/9000);flakes=[];
+  for(var i=0;i<n;i++){var s=1.6+Math.random()*3;flakes.push({x:Math.random()*r.width,y:Math.random()*r.height,r:s,v:.35+s*.22,p:Math.random()*6.28,a:.25+Math.random()*.4});}
+  buildLights();}
+ function draw(t){var r=stage.getBoundingClientRect(),cs=getComputedStyle(root);ctx.clearRect(0,0,r.width,r.height);
+  var fill=cs.getPropertyValue('--flake-fill').trim(),st=cs.getPropertyValue('--flake-stroke').trim();
+  ctx.fillStyle=fill;ctx.strokeStyle=st;ctx.lineWidth=1.5;
+  for(var i=0;i<flakes.length;i++){var f=flakes[i];
+   if(!reduce){f.y+=f.v;f.x+=Math.sin(t/1100+f.p)*f.a;if(f.y>r.height+6){f.y=-6;f.x=Math.random()*r.width;}if(f.x<-6)f.x=r.width+6;if(f.x>r.width+6)f.x=-6;}
+   ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();ctx.stroke();}}
+ function loop(t){draw(t);raf=requestAnimationFrame(loop);}
+ function startSnow(){cancelAnimationFrame(raf);if(reduce){draw(0);}else{raf=requestAnimationFrame(loop);}}
+ function stopSnow(){cancelAnimationFrame(raf);ctx.clearRect(0,0,cv.width,cv.height);}
+ size();startSnow();
+ if(window.ResizeObserver){new ResizeObserver(function(){size();if(snowOn)startSnow();}).observe(stage);}
+
+ /* toggles */
+ document.getElementById('controls').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-t]');if(!b)return;var on=b.getAttribute('aria-pressed')!=='true',k=b.getAttribute('data-t');
+  b.setAttribute('aria-pressed',on);
+  if(k==='snow'){snowOn=on;on?startSnow():stopSnow();}else{stage.classList.toggle('no-'+k,!on);}});
+
+ /* sleigh */
+ var sl=document.getElementById('sleigh');
+ function fly(){sl.classList.remove('fly');void sl.getBoundingClientRect();sl.classList.add('fly');}
+ document.getElementById('fly').addEventListener('click',fly);
+ setTimeout(fly,700);
+})();
+</script>
+</body>
+</html>

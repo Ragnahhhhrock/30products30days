@@ -1,0 +1,36 @@
+"""Builds the Christmas Day launch badge (brand/badges/christmas-day.svg) in the same pill format as the streak and first-launch badges.
+Run: python3 brand/badges/build-christmas.py   (needs fontTools)"""
+from fontTools.ttLib import TTFont
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+FONTS = os.path.join(HERE, "..", "..", "design-system", "fonts")
+INK = "#0F1B3D"
+
+def text_path(font, text, size, cx, base, tracking=0):
+    gs, cmap, upm = font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm
+    k = size / upm
+    names = [cmap[ord(c)] for c in text]
+    adv = [font["hmtx"][n][0] * k + tracking for n in names]
+    x = cx - (sum(adv) - tracking) / 2
+    pen = SVGPathPen(gs, ntos=lambda v: ("%.2f" % v).rstrip("0").rstrip("."))
+    for n, a in zip(names, adv):
+        gs[n].draw(TransformPen(pen, (k, 0, 0, -k, x, base)))
+        x += a
+    return pen.getCommands()
+
+big = TTFont(os.path.join(FONTS, "BricolageGrotesque-ExtraBold.ttf"))
+small = TTFont(os.path.join(FONTS, "DMSans-Bold.ttf"))
+STAR = '<path d="M292 4 L297 18 L311 23 L297 28 L292 42 L287 28 L273 23 L287 18 Z" fill="#FFD21F" stroke="%s" stroke-width="3.5" stroke-linejoin="round"/>' % INK
+num = text_path(big, "25", 64, 70, 76, -3)
+l1 = text_path(small, "CHRISTMAS", 21, 214, 50, 1.5)
+l2 = text_path(small, "DAY LAUNCH", 21, 214, 78, 1.5)
+svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 108" width="320" height="108" role="img" aria-label="Launched on Christmas Day, 25 December">'
+       '<rect x="11" y="21" width="298" height="80" rx="40" fill="%s"/>'
+       '<rect x="5" y="15" width="298" height="80" rx="40" fill="#FF6F91" stroke="%s" stroke-width="5"/>'
+       '<path d="M126 33 V77" stroke="%s" stroke-width="3.5" stroke-linecap="round" opacity=".35"/>'
+       '<path d="%s" fill="%s"/><path d="%s" fill="%s"/><path d="%s" fill="%s"/>%s</svg>'
+       ) % (INK, INK, INK, num, INK, l1, INK, l2, INK, STAR)
+open(os.path.join(HERE, "christmas-day.svg"), "w").write(svg)
+print("christmas-day.svg", len(svg))
