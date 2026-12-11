@@ -58,7 +58,7 @@
       }).join("");
     },
     nav: function (cur) {
-      var items = [["home","/","Home"],["blog","/blog/","Blog"],["community","/community/","Community"],["skills","/skills/","Skills"],["account","/account/","My account"],["about","/about/","About"],["contact","/contact/","Contact"]];
+      var items = [["home","/","Home"],["launches","/launches/","Launches"],["blog","/blog/","Blog"],["community","/community/","Community"],["skills","/skills/","Skills"],["account","/account/","My account"],["about","/about/","About"],["contact","/contact/","Contact"]];
       var li = items.map(function (i) { return '<li><a class="site-nav__link" href="' + i[1] + '"' + (i[0] === cur ? ' aria-current="page"' : "") + ">" + i[2] + "</a></li>"; }).join("");
       var el = document.getElementById("nav");
       if (el) el.innerHTML = '<div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list">' + li + "</ul></nav></div>";
