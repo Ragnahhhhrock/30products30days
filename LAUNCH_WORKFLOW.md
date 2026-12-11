@@ -92,3 +92,6 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 - [ ] Committed and pushed
 
 **Rule (10 Dec 2026): never link to the product launch blog post from summaries.** On the home page the icon tile and the title link to the product's own URL (`product_url`; opens in a new tab). The daily digest email and social captions link to the product URL too. The launch blog post still exists as the official launch notification, but nothing in the home list, digest email or social posts points to it.
+
+
+**Rule (11 Dec 2026): whenever a community member's name is inserted (home list, digest email, any page), link it to their profile page `/u/<username>/`.** Plain-text social captions can't link names, so they keep the name only.

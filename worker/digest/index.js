@@ -105,14 +105,16 @@ export function subjectFor(day, n) { return `Day ${pad(day)}: ${n} launch${n ===
 export function renderEmail(day, launches, unsub) {
   const when = dayDate(day);
   const rows = launches.map((e) => {
-    const meta = [e.by ? "by " + e.by : "", (e.tags || []).join(" · ")].filter(Boolean).join("  ·  ");
+    // Rule (11 Dec 2026): a community member's name links to their profile page.
+    const byHtml = e.by ? `by <a href="${esc(SITE + "/u/" + encodeURIComponent(e.username) + "/")}" style="color:#0F1B3D;text-decoration:underline">${esc(e.by)}</a>` : "";
+    const metaHtml = [byHtml, esc((e.tags || []).join(" · "))].filter(Boolean).join("  ·  ");
     return `<tr><td style="padding:0 0 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:3px solid #0F1B3D;border-radius:20px"><tr><td width="104" valign="top" style="padding:16px 0 16px 20px">` +
       (e.icon ? `${productUrl(e) ? `<a href="${esc(productUrl(e))}">` : "<span>"}<img src="${esc(e.icon)}" alt="" width="104" height="104" style="display:block;width:104px;height:104px;border:3px solid #0F1B3D;border-radius:20px">${productUrl(e) ? "</a>" : "</span>"}`
               : `<div style="width:98px;height:98px;line-height:98px;text-align:center;background:#FFD21F;border:3px solid #0F1B3D;border-radius:20px;font:800 36px/98px 'Arial Black',Arial,sans-serif;color:#0F1B3D">${esc(initials(e.product_name))}</div>`) +
       `</td><td valign="top" style="padding:16px 20px">` +
       (productUrl(e) ? `<a href="${esc(productUrl(e))}" style="font:800 20px/1.2 'Arial Black',Arial,sans-serif;color:#0F1B3D;text-decoration:underline">${esc(e.product_name || "Untitled")}</a>` : `<span style="font:800 20px/1.2 'Arial Black',Arial,sans-serif;color:#0F1B3D">${esc(e.product_name || "Untitled")}</span>`) +
       `<p style="margin:8px 0 0;font:400 16px/1.5 Arial,sans-serif;color:#33415F">${esc(e.pitch || "")}</p>` +
-      `<p style="margin:8px 0 0;font:700 13px/1.4 Arial,sans-serif;color:#0F1B3D">${esc(meta)}</p>` +
+      `<p style="margin:8px 0 0;font:700 13px/1.4 Arial,sans-serif;color:#0F1B3D">${metaHtml}</p>` +
       `</td></tr></table></td></tr>`;
   }).join("");
   const html = `<!doctype html><html lang="en"><body style="margin:0;padding:0;background:#F2F5FA"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F5FA"><tr><td align="center" style="padding:24px 12px">` +

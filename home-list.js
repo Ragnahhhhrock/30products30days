@@ -69,7 +69,7 @@
       '<div class="launch__main"><h3 class="launch__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h3>' +
       '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' +
       '<ul class="launch__tags" aria-label="Categories">' + tags + '</ul>' +
-      '<p class="launch__by">' + av + '<span>by ' + esc(e.display_name || e.username) + '</span></p></div>' +
+      '<p class="launch__by">' + av + '<span>by <a href="/u/' + encodeURIComponent(e.username) + '/">' + esc(e.display_name || e.username) + '</a></span></p></div>' +
       '<div class="launch__meta"><span class="label">Day ' + t + '</span>' +
       // Christmas Day launch badge: every launch posted for Day 28 (25 Dec 2026).
       (e.day === 28 ? '<img class="launch__xmas" src="/brand/badges/christmas-day.svg" alt="Launched on Christmas Day, 25 December" width="120" height="41" loading="lazy">' : '') + '</div>' +
