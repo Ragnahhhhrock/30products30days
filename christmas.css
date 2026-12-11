@@ -1,0 +1,26 @@
+/* Christmas Day mode. Switched on by christmas.js on 25 Dec (Perth time). Uses the design-system tokens the page already defines. */
+.christmas{--xm-cap:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='16' viewBox='0 0 40 16'><path d='M0 0H40V6Q30 18 20 6Q10 18 0 6Z' fill='%23FFFFFF'/><path d='M0 6Q10 18 20 6Q30 18 40 6' fill='none' stroke='%230F1B3D' stroke-width='3'/></svg>")}
+@media (prefers-color-scheme:dark){.christmas{--xm-cap:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='16' viewBox='0 0 40 16'><path d='M0 0H40V6Q30 18 20 6Q10 18 0 6Z' fill='%23FFFFFF'/><path d='M0 6Q10 18 20 6Q30 18 40 6' fill='none' stroke='%23F2F5FA' stroke-width='3'/></svg>")}}
+.christmas .home-hero,.christmas .launch{position:relative}
+.christmas .home-hero::before,.christmas .launch::before{content:"";position:absolute;left:22px;right:22px;top:-3px;height:16px;z-index:1;background-image:var(--xm-cap);background-repeat:repeat-x;background-size:40px 16px;pointer-events:none}
+.xmas-banner{display:flex;align-items:center;gap:var(--space-4);margin:var(--space-4) 0;padding:var(--space-4);background:var(--brand-orbit);color:#FFFFFF;border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md)}
+.xmas-banner__txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-2);align-items:flex-start}
+.xmas-banner .label{margin:0;color:#FFFFFF}
+.xmas-banner h2{margin:0;font:800 clamp(28px,5vw,44px)/1.05 var(--font-display);letter-spacing:-1.5px;text-wrap:balance}
+.xmas-banner p{margin:0;font-size:20px;max-width:56ch}
+.xmas-banner svg{flex:none;width:96px;height:100px}
+.xmas-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:#FFFFFF;color:#0F1B3D;border:var(--border-w) solid #0F1B3D;border-radius:var(--radius-pill);box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1 var(--font-body);cursor:pointer}
+.xmas-btn[aria-pressed="true"]{background:var(--brand-launch)}
+.xmas-btn:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+.xmas-lights{position:relative;height:0;z-index:30;pointer-events:none}
+.xmas-lights svg{position:absolute;left:0;top:0;width:100%;height:46px;overflow:visible}
+.xmas-lights circle{transform-box:fill-box;transform-origin:center;animation:xm-twinkle 1.8s ease-in-out infinite}
+@keyframes xm-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}
+.xmas-wreath{position:absolute;top:-30px;left:-14px;width:64px;height:67px;z-index:2;transform:rotate(-12deg);pointer-events:none}
+.xmas-wreath svg{display:block;width:100%;height:100%}
+.xmas-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.xmas-sleigh{position:fixed;top:96px;left:-420px;width:360px;height:90px;z-index:41;pointer-events:none;animation:xm-fly 11s linear 1 forwards}
+@keyframes xm-fly{0%{left:-420px;transform:translateY(0)}25%{transform:translateY(-14px)}50%{transform:translateY(4px)}75%{transform:translateY(-12px)}100%{left:100vw;transform:translateY(0)}}
+.launch__xmas{display:block;width:120px;height:auto;margin-top:var(--space-2)}
+@media (max-width:640px){.xmas-banner{flex-wrap:wrap}.xmas-banner svg{display:none}.xmas-sleigh{width:270px;height:68px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
