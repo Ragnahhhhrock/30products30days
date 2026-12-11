@@ -45,7 +45,7 @@
     var src = icons[e.username + '/' + e.day];
     var bg = TILES[e.day % 3];
     var art = src
-      ? '<span class="tile__art"><img src="' + esc(src) + '" alt="" width="200" height="200" loading="lazy"></span>'
+      ? '<span class="tile__art"><img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy"></span>'
       : '<span class="tile__art" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '">' + esc(initials(e.product_name)) + '</span>';
     var icon = href
       ? '<a class="tile__icon" href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="Open ' + name + '">' + art + '</a>'
