@@ -1,10 +1,11 @@
-// Badges: First launch (first post), then streaks of 3, 10, 20 and 30 posts in consecutive days. Shared by the participants and MCP Workers.
+// Badges: First launch (first post), the Made it half way badge (every day from 1 to 15 posted), then streaks of 3, 10, 20 and 30 posts in consecutive days. Shared by the participants and MCP Workers.
 // A streak counts days (1 to 30) that have a published, visible post whose date has arrived (Perth time).
 export const SITE_URL = "https://30products30days.com";
 export const BADGES = [
   { id: "first-launch", n: 1, name: "First launch", desc: "Posted their first launch" },   // n = longest run needed; 1 = any post
   { id: "streak-3", n: 3, name: "3 in a row", desc: "3 posts in 3 consecutive days" },
   { id: "streak-10", n: 10, name: "10 in a row", desc: "10 posts in 10 consecutive days" },
+  { id: "halfway", n: 15, name: "Made it half way", desc: "Posted all of days 1 to 15", firstDays: 15 },   // firstDays: needs every day from 1 to that number
   { id: "streak-20", n: 20, name: "20 in a row", desc: "20 posts in 20 consecutive days" },
   { id: "streak-30", n: 30, name: "30 in a row", desc: "30 posts in 30 consecutive days" },
 ];
@@ -19,7 +20,12 @@ export function longestRun(days) {
   return best;
 }
 // Badge ids earned for a list of opened post days, lowest first.
-export const earnedBadges = (days) => { const r = longestRun(days); return BADGES.filter((b) => r >= b.n).map((b) => b.id); };
+export const earnedBadges = (days) => {
+  const r = longestRun(days);
+  const have = new Set((days || []).map(Number));
+  const hasFirst = (k) => { for (let d = 1; d <= k; d++) if (!have.has(d)) return false; return true; };
+  return BADGES.filter((b) => (b.firstDays ? hasFirst(b.firstDays) : r >= b.n)).map((b) => b.id);
+};
 
 // Checks a participant's opened posts, records any newly earned badge and returns the new ones (empty when nothing new).
 // Safe to call as often as you like: a badge is only ever awarded once.

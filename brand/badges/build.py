@@ -1,4 +1,4 @@
-"""Builds the four streak badges (brand/badges/streak-N.svg) and the First launch badge (first-launch.svg) with text outlined from the design-system fonts.
+"""Builds the four streak badges, the Made it half way badge (brand/badges/streak-N.svg) and the First launch badge (first-launch.svg) with text outlined from the design-system fonts.
 Run: python3 brand/badges/build.py   (needs fontTools)"""
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -25,6 +25,8 @@ def text_path(font, text, size, cx, base, tracking=0):
 TIERS = [("first-launch", "1", "FIRST", "LAUNCH", "#FFD21F", INK, "First launch: posted their first launch")] + [
     ("streak-%d" % n, str(n), "DAYS", "IN A ROW", f, c, "%d posts in %d consecutive days" % (n, n))
     for n, f, c in [(3, "#FFFFFF", INK), (10, "#FFD21F", INK), (20, "#FF6F91", INK), (30, "#4B5BFF", "#FFFFFF")]]
+# Special badge: all of days 1 to 15 posted. Midnight fill, white text.
+TIERS.insert(1, ("halfway", "15", "MADE IT", "HALF WAY", INK, "#FFFFFF", "Made it half way: posted all of days 1 to 15"))
 big = TTFont(os.path.join(FONTS, "BricolageGrotesque-ExtraBold.ttf"))
 small = TTFont(os.path.join(FONTS, "DMSans-Bold.ttf"))
 STAR = '<path d="M292 4 L297 18 L311 23 L297 28 L292 42 L287 28 L273 23 L287 18 Z" fill="#FF6F91" stroke="%s" stroke-width="3.5" stroke-linejoin="round"/>' % INK
