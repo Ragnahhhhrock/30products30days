@@ -10,7 +10,7 @@ A design system for the 30 Products 30 Days challenge: one product made and ship
 
 ## Visual foundations
 - **Colour:** Midnight (`ink`) for text and every outline; Launch yellow (`brand-launch`) for hero fills and the badge; Flamingo (`brand-flamingo`) for highlights; Orbit (`brand-orbit`) for buttons and links; Cloud (`surface-page`) as the ground. Use at most three brand colours in a layout. Text pairs: ink on yellow or pink, white on Orbit or Midnight. A dark theme swaps surfaces and ink; the brand colours stay.
-- **Type:** Bricolage Grotesque 800 for anything shouted (headlines, day numbers, prices); DM Sans for everything else. Font files are in `fonts/`. Scale in `tokens.json`: 112 / 56 / 32 / 22 display, 20 / 16 body, 13 caps label.
+- **Type:** Bricolage Grotesque 800 for anything shouted (headlines, day numbers); DM Sans for everything else. Font files are in `fonts/`. Scale in `tokens.json`: 112 / 56 / 32 / 22 display, 20 / 16 body, 13 caps label.
 - **Shape:** 3px outline (`border-w`) on everything clickable or shareable. Hard offset shadows (`shadow-hard-sm`, `-md`, `-lg`), never blurred, always bottom-right. Corners `radius-sm` 12, `radius-md` 20, `radius-lg` 28; buttons and tags are pills.
 - **Spacing:** 4 / 8 / 16 / 24 / 40 / 64. Minimum side gutter 16px; touch targets 44px or more.
 - **Imagery:** product shots inside a rounded frame with the hard shadow. No stock photos.

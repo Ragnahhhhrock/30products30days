@@ -65,8 +65,8 @@ const summarise = (b, n = 160) => {
   const t = String(b || "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#*_`>~-]+/g, " ").replace(/\s+/g, " ").trim();
   return t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "").replace(/[.,;:!?]+$/, "") + "\u2026";
 };
-const entryOut = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type, body: e.body, image: imgUrl(e.image_key), status: e.status, hidden: !!e.hidden, updated_at: e.updated_at });
-const publicEntry = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, price: e.price, type: e.type, body: e.body, image: imgUrl(e.image_key), updated_at: e.updated_at });  // updated_at (seconds) orders community launches on the blog by time of post
+const entryOut = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, type: e.type, body: e.body, image: imgUrl(e.image_key), status: e.status, hidden: !!e.hidden, updated_at: e.updated_at });
+const publicEntry = (e) => ({ day: e.day, product_name: e.product_name, pitch: e.pitch, product_url: e.product_url, type: e.type, body: e.body, image: imgUrl(e.image_key), updated_at: e.updated_at });  // updated_at (seconds) orders community launches on the blog by time of post
 const linksOut = (p) => ({ website: p.website || "", x: p.x_url || "", instagram: p.instagram_url || "", linkedin: p.linkedin_url || "" });
 const profileOut = (env, p) => ({ email: p.email, username: p.username, display_name: p.display_name, bio: p.bio, avatar: imgUrl(p.avatar_key), ...linksOut(p), is_admin: isAdmin(env, p) });
 const publicProfile = (p) => ({ username: p.username, display_name: p.display_name, bio: p.bio, avatar: imgUrl(p.avatar_key), ...linksOut(p) });
@@ -96,7 +96,7 @@ function socialUrl(raw, kind) {
 function validateEntry(d, publish, skipSpam) {
   const e = {
     product_name: oneLine(d.product_name, 80), pitch: oneLine(d.pitch, 140), product_url: oneLine(d.product_url, 300),
-    price: "", type: TYPES.includes(d.type) ? d.type : "Digital", body: clean(d.body, 8000),
+    type: TYPES.includes(d.type) ? d.type : "Digital", body: clean(d.body, 8000),
   };
   if (e.product_url && !/^https:\/\/[^\s]+$/.test(e.product_url)) return { error: "Product link must start with https://" };
   if ((e.body.match(/https?:\/\//g) || []).length > 8) return { error: "Too many links in the post" };
@@ -168,7 +168,7 @@ export default {
         const td = todayDay();
         const lim = Math.min(Math.max(parseInt(url.searchParams.get("limit"), 10) || 6, 1), 12);
         const rows = await env.DB.prepare(
-          `SELECT p.username, p.display_name, p.avatar_key, e.day, e.product_name, e.pitch, e.type, e.price, e.body, e.updated_at
+          `SELECT p.username, p.display_name, p.avatar_key, e.day, e.product_name, e.pitch, e.type, e.body, e.updated_at
            FROM entries e JOIN participants p ON p.id=e.participant_id
            WHERE e.status='published' AND e.hidden=0 AND e.day<=? AND p.status='approved' AND p.username IS NOT NULL
            ORDER BY e.day DESC, e.updated_at DESC LIMIT ?`
@@ -293,11 +293,11 @@ export default {
         if (d.publish && await limited(env, "pub:" + me.id, 40, 3600)) return json({ error: "slow_down" }, 429, o);
         const e = v.e, status = d.publish ? "published" : "draft";
         await env.DB.prepare(
-          `INSERT INTO entries (participant_id, day, product_name, pitch, product_url, price, type, body, status, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO entries (participant_id, day, product_name, pitch, product_url, type, body, status, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT (participant_id, day) DO UPDATE SET product_name=excluded.product_name, pitch=excluded.pitch, product_url=excluded.product_url,
-             price=excluded.price, type=excluded.type, body=excluded.body, status=excluded.status, updated_at=excluded.updated_at`
-        ).bind(me.id, day, e.product_name, e.pitch, e.product_url, e.price, e.type, e.body, status, nowSec()).run();
+             type=excluded.type, body=excluded.body, status=excluded.status, updated_at=excluded.updated_at`
+        ).bind(me.id, day, e.product_name, e.pitch, e.product_url, e.type, e.body, status, nowSec()).run();
         const row = await env.DB.prepare("SELECT * FROM entries WHERE participant_id=? AND day=?").bind(me.id, day).first();
         if (status === "published") await requestIconTile(env, me.username, day, e);   // icon tile is made as part of the launch
         const fresh = status === "published" ? await awardBadges(env, me.id, todayDay()) : [];
@@ -380,7 +380,7 @@ async function serveImage(env, key) {
   } });
 }
 
-// POST /api/sync/entry  { username, day, product_name, pitch, product_url, price, type, body }
+// POST /api/sync/entry  { username, day, product_name, pitch, product_url, type, body }
 // Upserts and publishes that day's entry on the participant's page (blog post + advent door). Idempotent; keeps any admin "hidden" flag.
 // Only the account named in SYNC_USERNAME can be written, and only with the SYNC_TOKEN secret.
 async function syncEntry(request, env) {
@@ -401,11 +401,11 @@ async function syncEntry(request, env) {
   if (v.error) return jr({ error: v.error }, 400);
   const e = v.e;
   await env.DB.prepare(
-    `INSERT INTO entries (participant_id, day, product_name, pitch, product_url, price, type, body, status, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'published', ?)
+    `INSERT INTO entries (participant_id, day, product_name, pitch, product_url, type, body, status, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'published', ?)
      ON CONFLICT (participant_id, day) DO UPDATE SET product_name=excluded.product_name, pitch=excluded.pitch, product_url=excluded.product_url,
-       price=excluded.price, type=excluded.type, body=excluded.body, status='published', updated_at=excluded.updated_at`
-  ).bind(p.id, day, e.product_name, e.pitch, e.product_url, e.price, e.type, e.body, nowSec()).run();
+       type=excluded.type, body=excluded.body, status='published', updated_at=excluded.updated_at`
+  ).bind(p.id, day, e.product_name, e.pitch, e.product_url, e.type, e.body, nowSec()).run();
   const fresh = await awardBadges(env, p.id, todayDay());
   return jr({ ok: true, username, day, reveals_on_day: day, today_day: todayDay(), badges_awarded: fresh.map((b) => b.id) });
 }

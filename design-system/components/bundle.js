@@ -38,7 +38,6 @@
         h('h3', { className: 'l30-card__title' }, props.title),
         h('p', { className: 'l30-card__text' }, props.description),
         h('div', { className: 'l30-card__foot' },
-          h('b', { className: 'l30-card__price' }, props.price),
           h(Button, { href: props.href || '#' }, props.cta || 'Grab it'))));
   }
 

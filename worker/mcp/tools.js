@@ -40,7 +40,7 @@ const STYLE_GUIDE = `30 PRODUCTS 30 DAYS: STYLE GUIDE FOR POSTS AND PROFILES
 The challenge: one product made and shipped every day for 30 days (Day 1 = 28 Nov 2026, Perth time). Products can be digital, physical or a service. Each day has one entry: the product details plus a short post. Posts are public on the registrant's page at ${SITE}/u/<username>/ and appear in their advent calendar. A day's post stays hidden until that day's date has arrived (Perth time), so publishing ahead is fine.
 
 VOICE
-- Upbeat and short. Say what the product is, who it is for and what it costs.
+- Upbeat and short. Say what the product is, and who it is for.
 - Sentence case everywhere. One exclamation mark per post at most.
 - Plain, concrete claims. Avoid hype words and vague claims.
 - Do not write "built with Claude" (or similar) in the post unless the registrant asks for it.
@@ -50,7 +50,6 @@ FIELDS AND LIMITS
 - product_name: up to 80 characters. Required to publish.
 - pitch: one line, up to 140 characters. Required to publish.
 - product_url: must start with https://. Required to publish.
-- Do not mention price anywhere (rule 10 Dec 2026): not in the pitch, the post or the share text.
 - type: Digital, Physical or Service.
 - body: plain markdown, 20 to 8000 characters, at most 8 links, links must be https. It is escaped on render, so do not use raw HTML.
 - image: PNG, JPG or WebP up to 2 MB (a product shot works best, no stock photos).
@@ -65,7 +64,7 @@ PROFILE
 GOOD POST SHAPE
 1. One-sentence opener: what it is and who it is for.
 2. Two or three short paragraphs or bullets: what you get, how it works, why you made it today.
-3. Where to get it (no price).
+3. Where to get it.
 
 BEFORE YOU PUBLISH
 Show the registrant the preview from get_launch and get their OK before submit_launch. Drafts are private; a submitted launch goes public when its day arrives.`;
@@ -222,11 +221,11 @@ async function writeEntry(env, me, day, merged, status, spamOk) {
   if (perthMs() > EDIT_UNTIL) return fail("The challenge is closed for edits.");
   if (status === "published" && await limited(env, "pub:" + me.id, 40, 3600)) return fail("Slow down: too many submissions this hour.");
   await env.DB.prepare(
-    `INSERT INTO entries (participant_id, day, product_name, pitch, product_url, price, type, body, status, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO entries (participant_id, day, product_name, pitch, product_url, type, body, status, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (participant_id, day) DO UPDATE SET product_name=excluded.product_name, pitch=excluded.pitch, product_url=excluded.product_url,
-       price=excluded.price, type=excluded.type, body=excluded.body, status=excluded.status, updated_at=excluded.updated_at`
-  ).bind(me.id, day, merged.product_name, merged.pitch, merged.product_url, merged.price, merged.type, merged.body, status, nowSec()).run();
+       type=excluded.type, body=excluded.body, status=excluded.status, updated_at=excluded.updated_at`
+  ).bind(me.id, day, merged.product_name, merged.pitch, merged.product_url, merged.type, merged.body, status, nowSec()).run();
   return null;
 }
 
@@ -234,7 +233,7 @@ function mergeFields(a, cur) {
   const pick = (k, max, line) => (a[k] !== undefined ? (line ? oneLine(a[k], max) : clean(a[k], max)) : (cur[k] || ""));
   return {
     product_name: pick("product_name", 80, true), pitch: pick("pitch", 140, true), product_url: pick("product_url", 300, true),
-    price: "", body: pick("body", 8000, false),
+    body: pick("body", 8000, false),
     type: TYPES.includes(a.type) ? a.type : (TYPES.includes(cur.type) ? cur.type : "Digital"),
   };
 }
@@ -361,7 +360,7 @@ async function callTool(name, a, env, me, spamOk) {
       const day = parseDay(a); if (!day) return fail("day must be 1 to 30.");
       const cur = await getEntryRow(env, me, day);
       if (!cur) return fail(`No launch for Day ${day} yet. Call start_launch.`);
-      const merged = { product_name: cur.product_name, pitch: cur.pitch, product_url: cur.product_url, price: cur.price, body: cur.body, type: cur.type };
+      const merged = { product_name: cur.product_name, pitch: cur.pitch, product_url: cur.product_url, body: cur.body, type: cur.type };
       const problem = validateEntry(merged, true, spamOk) || (me.username ? null : "Set a username first with update_profile.");
       if (problem) return ok(launchOut(me, cur, { result: `Not ready to submit: ${problem}` }));
       if (cur.status === "published") return ok(launchOut(me, cur, { result: "Already submitted." }));
@@ -379,7 +378,7 @@ async function callTool(name, a, env, me, spamOk) {
       const day = parseDay(a); if (!day) return fail("day must be 1 to 30.");
       const cur = await getEntryRow(env, me, day);
       if (!cur) return fail(`No launch for Day ${day}.`);
-      const err = await writeEntry(env, me, day, { product_name: cur.product_name, pitch: cur.pitch, product_url: cur.product_url, price: cur.price, body: cur.body, type: cur.type }, "draft", spamOk);
+      const err = await writeEntry(env, me, day, { product_name: cur.product_name, pitch: cur.pitch, product_url: cur.product_url, body: cur.body, type: cur.type }, "draft", spamOk);
       if (err) return err;
       return ok(launchOut(me, await getEntryRow(env, me, day), { result: "Withdrawn. It is a private draft again." }));
     }

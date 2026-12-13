@@ -61,7 +61,6 @@ body{{width:540px;height:540px;background:#F2F5FA;font-family:"DM Sans",Arial,sa
 .body{{flex:1;padding:24px;display:flex;flex-direction:column;gap:12px}}
 h1{{font:800 {tsize}px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-2px}}
 p{{font:400 20px/1.55 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
-.price{{margin-top:auto;font:800 32px/1.1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-1px}}
 .foot{{padding:14px 24px 18px;border-top:3px solid #0F1B3D;background:#FFFFFF}}
 .label{{font:700 13px/1.3 "DM Sans",Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}}
 .track{{height:16px;border:3px solid #0F1B3D;border-radius:999px;background:#FFFFFF;overflow:hidden}}
@@ -97,7 +96,6 @@ p{{font:400 16px/1.5 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line
 .label{{font:700 13px/1.3 "DM Sans",Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;white-space:nowrap}}
 .track{{flex:1;height:16px;border:3px solid #0F1B3D;border-radius:999px;background:#FFFFFF;overflow:hidden}}
 .fill{{height:100%;width:{pct}%;background:#FFD21F;border-right:3px solid #0F1B3D}}
-.price{{font:800 22px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.5px;white-space:nowrap}}
 .body.has-shot{{flex-direction:row;gap:20px}}.body.has-shot .txt{{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}}
 .shot{{height:100%;aspect-ratio:8/5;border:3px solid #0F1B3D;border-radius:12px;object-fit:cover;object-position:top;display:block;min-height:0}}
 </style><body><div class="card">
@@ -126,7 +124,6 @@ body{{width:800px;height:450px;background:#F2F5FA;font-family:"DM Sans",Arial,sa
 .body{{flex:1;padding:22px 28px;display:flex;flex-direction:column;gap:10px;min-height:0}}
 h1{{font:800 {tsize}px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-2px}}
 p{{font:400 21px/1.5 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
-.price{{margin-top:auto;font:800 32px/1.1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-1px}}
 .foot{{display:flex;align-items:center;gap:18px;padding:14px 28px;border-top:3px solid #0F1B3D;background:#FFFFFF}}
 .label{{font:700 13px/1.3 "DM Sans",Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;white-space:nowrap}}
 .track{{flex:1;height:16px;border:3px solid #0F1B3D;border-radius:999px;background:#FFFFFF;overflow:hidden}}
@@ -174,7 +171,6 @@ body{{width:540px;height:960px;background:#FFD21F;font-family:"DM Sans",Arial,sa
 .body{{flex:1;padding:28px 24px;display:flex;flex-direction:column;gap:14px;min-height:0}}
 h1{{font:800 64px/1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-2px}}
 p{{font:400 22px/1.5 "DM Sans",Arial,sans-serif;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}}
-.price{{margin-top:auto;font:800 36px/1.1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:-1px}}
 .rows{{flex:1;min-height:0;display:flex;flex-direction:column}}
 .row{{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px;border-bottom:2px solid #0F1B3D;min-height:0}}
 .row:last-child{{border-bottom:0}}

@@ -28,7 +28,6 @@ body{background:#F2F5FA;font-family:"DM Sans",Arial,sans-serif;color:#0F1B3D;pos
 h1{font-family:"Bricolage Grotesque",Arial,sans-serif;font-weight:800}
 p{font-family:"DM Sans",Arial,sans-serif;font-weight:400}
 .foot{display:flex;align-items:center;justify-content:space-between;border-top:3px solid #0F1B3D;background:#FFD21F}
-.price{font-family:"Bricolage Grotesque",Arial,sans-serif;font-weight:800}
 .url{font-family:"DM Sans",Arial,sans-serif;font-weight:700}
 """
 
@@ -38,18 +37,18 @@ def page(m, kind):
         card = "left:24px;top:24px;width:482px;height:482px;border-radius:28px;box-shadow:10px 10px 0 0 #0F1B3D"
         css = (".head{padding:14px 20px;gap:12px}.body{padding:28px 24px;gap:14px}"
                "h1{font-size:50px;line-height:1;letter-spacing:-2px}p{font-size:21px;line-height:1.5}"
-               ".foot{padding:14px 24px}.price{font-size:30px}.url{font-size:15px}")
+               ".foot{padding:14px 24px}.url{font-size:15px}")
     else:
         w, h = 600, 314
         card = "left:20px;top:18px;width:556px;height:270px;border-radius:28px;box-shadow:8px 8px 0 0 #0F1B3D"
         css = (".head{padding:8px 20px;gap:12px}.body{padding:14px 24px;gap:8px}"
                "h1{font-size:34px;line-height:1;letter-spacing:-1.5px}p{font-size:16px;line-height:1.5}"
-               ".foot{padding:10px 24px}.price{font-size:22px}.url{font-size:13px}")
+               ".foot{padding:10px 24px}.url{font-size:13px}")
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><style>{CSS % {"f": FONTS}}'
             f'body{{width:{w}px;height:{h}px}}.card{{{card}}}{css}</style><body><div class="card">'
             f'<div class="head"><span class="name">30 Products 30 Days</span><span class="type" style="margin-left:auto">{E(m["type"])}</span></div>'
             f'<div class="body"><h1>{E(m["title"])}</h1><p>{E(m["summary"])}</p></div>'
-            f'<div class="foot"><span class="price"></span><span class="url">30products30days.com</span></div>'
+            f'<div class="foot"><span class="url">30products30days.com</span></div>'
             f'</div></body></html>')
 
 def main():
