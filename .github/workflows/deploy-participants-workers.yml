@@ -1,0 +1,40 @@
+name: Deploy participants and MCP Workers
+
+# Deploys worker/participants and worker/mcp (they share badges.js) to Cloudflare.
+# Runs on demand, and once when this file itself changes. Ordinary code pushes do not redeploy.
+# Needs repo secrets CLOUDFLARE_API_TOKEN (Workers edit) and CLOUDFLARE_ACCOUNT_ID. Worker secrets persist across deploys.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-participants-workers.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-participants-workers
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy participants Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          workingDirectory: worker/participants
+          command: deploy
+      - name: Deploy MCP Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          workingDirectory: worker/mcp
+          command: deploy
