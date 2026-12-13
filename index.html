@@ -171,6 +171,11 @@ gtag('config','G-FM1RLPT7RK');
   .home-stats dt{order:2;margin:6px 0 0;font:700 13px/1.3 var(--font-body);letter-spacing:2px;text-transform:uppercase}
   .home-stats dd{order:1;margin:0;font:800 56px/1 var(--font-display);letter-spacing:-2px;font-variant-numeric:tabular-nums}
   .home-stats div{display:flex;flex-direction:column}
+  .home-progress{margin-top:var(--space-4);max-width:none}
+  .home-progress .l30-progress__label{color:#0F1B3D;text-transform:uppercase}
+  .home-progress .l30-progress__track{background:#FFFFFF;border-color:#0F1B3D;box-shadow:var(--shadow-hard-sm)}
+  .home-progress .l30-progress__fill{background:#0F1B3D;border-right:0;transition:width 1.4s cubic-bezier(.2,.9,.3,1) .6s}
+  @media (prefers-reduced-motion:reduce){.home-progress .l30-progress__fill{transition:none}}
 
   /* Home hero load animation (skipped for reduced motion) */
   @media (prefers-reduced-motion:no-preference){
@@ -179,6 +184,7 @@ gtag('config','G-FM1RLPT7RK');
     .home-stats div{opacity:0;transform:translateY(20px) scale(.92);animation:tile-in .5s cubic-bezier(.2,.9,.3,1.2) forwards}
     .home-stats div:nth-child(1){animation-delay:.35s}.home-stats div:nth-child(2){animation-delay:.5s}.home-stats div:nth-child(3){animation-delay:.65s}
     .home-stats dd.bump{animation:dd-bump .35s ease-out}
+    .home-progress{opacity:0;animation:hw-fade .5s ease-out .45s forwards}
     @keyframes hw-in{to{opacity:1;transform:none}}
     @keyframes hw-fade{to{opacity:1}}
     @keyframes tile-in{to{opacity:1;transform:none}}
@@ -268,6 +274,10 @@ gtag('config','G-FM1RLPT7RK');
     <div class="home-hero__text">
       <h1>Made today, live tonight.</h1>
       <p class="lead">Every launch from everyone in the challenge, newest first. One product a day, for 30 days.</p>
+      <div class="l30-progress home-progress">
+        <div class="l30-progress__label" id="sprog-label">CHALLENGE PROGRESS</div>
+        <div class="l30-progress__track" id="sprog" role="progressbar" aria-labelledby="sprog-label" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><div class="l30-progress__fill" id="sprog-fill" style="width:0"></div></div>
+      </div>
     </div>
     <dl class="home-stats" id="stats">
       <div><dt>Day of 30</dt><dd id="sday">--</dd></div>
@@ -291,7 +301,7 @@ gtag('config','G-FM1RLPT7RK');
 <footer>
   <div class="wrap"><img src="brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span><a href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px 6px 8px;background:#FFD21F;color:#0F1B3D;border:3px solid #0F1B3D;border-radius:999px;box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="" width="32" height="32" style="display:block"><span>Part of 30 Products 30 Days</span></a></div>
 </footer>
-<script src="/home-list.js?v=20261211a"></script>
+<script src="/home-list.js?v=20261213a"></script>
 <script src="/christmas.js?v=20261211a" defer></script>
 </body>
 </html>

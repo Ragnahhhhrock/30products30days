@@ -143,6 +143,15 @@
     countUp(document.getElementById('sday'), d, 500);
     countUp(document.getElementById('sprod'), products, 650);
     countUp(document.getElementById('sleft'), 30 - d, 800);
+    var bar = document.getElementById('sprog'), fill = document.getElementById('sprog-fill'), lab = document.getElementById('sprog-label');
+    if (bar && fill) {
+      var pct = Math.round(d / 30 * 100);
+      bar.setAttribute('aria-valuenow', d);
+      bar.setAttribute('aria-valuetext', 'Day ' + d + ' of 30');
+      if (lab) lab.textContent = 'Challenge progress \u00b7 ' + pct + '%';
+      void fill.offsetWidth;
+      requestAnimationFrame(function () { fill.style.width = pct + '%'; });
+    }
   }
   function fail() { box.innerHTML = '<p class="muted">Couldn’t load the launches. Refresh to try again.</p>'; }
 
