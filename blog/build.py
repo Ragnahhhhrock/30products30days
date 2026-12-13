@@ -11,6 +11,7 @@ Front matter (between --- lines):
   category: Launch | Non-launch   (optional; Day 0 posts default to Non-launch, everything else to Launch)
   date: 2026-12-04  summary: One sentence.   link: https://...
   image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000)
+  video: /media/name.mp4   (optional; embeds a video player in place of the image. poster: still image, video_caption: caption)
   (no thumb: thumbnails are retired, 7 Dec 2026)
   (both made by blog/make_images.py)
 A post with an empty link or any {{placeholder}} is refused.
@@ -130,7 +131,7 @@ CSS = """
   .post ul{padding-left:22px}
   .note{color:var(--ink-muted);font-size:15px}
   .shot{margin:var(--space-5) 0;max-width:100%}
-  .shot img{display:block;width:100%;height:auto;border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);background:var(--surface-card)}
+  .shot img,.shot video{display:block;width:100%;height:auto;border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);background:var(--surface-card)}
   .shot figcaption{margin-top:var(--space-2);color:var(--ink-muted);font-size:15px}
   .actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-5) 0 0}
   .pills{list-style:none;margin:0;padding:0 4px 4px 0;display:flex;flex-wrap:wrap;gap:var(--space-3)}
@@ -152,7 +153,7 @@ CSS = """
   .entry__title a:hover{text-decoration:underline}
   .entry .meta{color:var(--ink-muted)}
   .entry .shot{margin:var(--space-4) 0}
-  .entry .shot img{box-shadow:var(--shadow-hard-sm)}
+  .entry .shot img,.entry .shot video{box-shadow:var(--shadow-hard-sm)}
   .entry .post h3{font:800 24px/1.1 var(--font-display);letter-spacing:-.5px;margin:var(--space-4) 0 var(--space-2)}
   .entry .l30-card{margin-top:var(--space-4)}
   .entry__link{margin:var(--space-4) 0 0;font-size:15px}
@@ -292,6 +293,11 @@ def cat_slug(c):
     return c.lower()
 
 def post_shot(p):
+    if p.get("video"):  # optional front matter: video (MP4 path), poster (still), video_caption
+        poster = f' poster="{E(p["poster"])}"' if p.get("poster") else ""
+        cap = f'<figcaption>{E(p["video_caption"])}</figcaption>' if p.get("video_caption") else ""
+        return (f'<figure class="shot"><video controls playsinline preload="metadata" width="1920" height="1080"{poster} aria-label="{E(p["title"])}">'
+                f'<source src="{E(p["video"])}" type="video/mp4"><a href="{E(p["video"])}">Watch the video (MP4)</a></video>{cap}</figure>')
     if not p.get("image"): return ""
     try: w, h = Image.open(ROOT.parent / p["image"].lstrip("/")).size
     except Exception: w, h = 1600, 1000
