@@ -33,10 +33,13 @@
     return hits.slice(0, 3);
   }
   function tagsFor(e, assigned) {
-    var t = (assigned[e.username + '/' + e.day] || autoTags(e)).slice(0, 3);
+    var raw = assigned[e.username + '/' + e.day] || autoTags(e), mf = raw.indexOf('Mobile first') >= 0; // Mobile first sits outside the 3-tag cap
+    var t = raw.filter(function (x) { return x !== 'Mobile first'; }).slice(0, 3);
     if (e.type && e.type !== 'Digital' && t.indexOf(e.type) < 0) t.unshift(e.type);
     if (!t.length) t = [e.type || 'Digital'];
-    return t.slice(0, 3);
+    t = t.slice(0, 3);
+    if (mf) t.push('Mobile first');
+    return t;
   }
   function dayLabel(day, today) {
     var d = new Date(Date.UTC(2026, 10, 27 + day));   // Day 1 = 28 Nov 2026

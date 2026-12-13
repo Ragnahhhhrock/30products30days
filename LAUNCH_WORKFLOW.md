@@ -27,6 +27,7 @@ Removed (3 Dec 2026). There is no advent calendar page or entry any more.
 ## 2b. Home page listing: category tags
 The home page lists every launch (organiser and community) newest first: title, description, category tags, using the launch's icon tile (`data/launch-icons.json`; no thumbnail, no OG image).
 - Tags: assign 2 or 3 from `data/launch-tag-list.json` in `data/launch-tags.json` as `"username/day"`. Community launches with no entry get automatic tags from `home-list.js`; correct them by adding an entry.
+- **Mobile first:** add `"Mobile first"` to a launch's tags when the game or app is designed for phones first. It does not count toward the 2 or 3 tags; it shows as an extra pill.
 
 Digest signup card: `home-list.js` inserts a signup card between the 2nd and 3rd launch on the home page. It posts name and email to the existing signup worker (role `digest`), so subscribers are the `signups` rows with role `digest`. `worker/digest` emails them yesterday's launches at midnight Perth and serves the unsubscribe page (deploy steps in `worker/digest/README.md`).
 

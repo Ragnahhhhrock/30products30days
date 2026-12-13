@@ -18,6 +18,7 @@
 .tc-web{background:#5FF2E8!important;color:#0F1B3D!important}
 .tc-physical{background:#F28E63!important;color:#0F1B3D!important}
 .tc-service{background:#90F25F!important;color:#0F1B3D!important}
+.tc-mobile-first{background:#C9D3E6!important;color:#0F1B3D!important}
 a[class*="tc-"]{text-decoration:none}
 a[class*="tc-"]:hover{box-shadow:3px 3px 0 0 #0F1B3D}
 a[class*="tc-"]:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}

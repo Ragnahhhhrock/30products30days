@@ -3,7 +3,7 @@
 (function () {
   var API = 'https://30p30d-participants.malgordonperth.workers.dev';
   var grid = document.getElementById('grid'), pillsEl = document.getElementById('pills'), status = document.getElementById('status');
-  var ORDER = ['Games','Puzzles','Christmas','Video','Photos','Creative tools','Productivity','Education','Health','Finance','Writing','Music','Social','Community','AI','Web','Physical','Service'];
+  var ORDER = ['Games','Puzzles','Christmas','Video','Photos','Creative tools','Productivity','Education','Health','Finance','Writing','Music','Social','Community','AI','Web','Physical','Service','Mobile first'];
   var RULES = [
     ['Games', /\b(game|games|pinball|arcade|shooter|multiplayer|strategy game)\b/i],
     ['Puzzles', /\b(puzzle|puzzles|crossword|scrabble)\b/i],
@@ -30,10 +30,13 @@
     return RULES.filter(function (r) { return r[1].test(text); }).map(function (r) { return r[0]; }).slice(0, 3);
   }
   function tagsFor(e, assigned) {
-    var t = (assigned[e.username + '/' + e.day] || autoTags(e)).slice(0, 3);
+    var raw = assigned[e.username + '/' + e.day] || autoTags(e), mf = raw.indexOf('Mobile first') >= 0; // Mobile first sits outside the 3-tag cap
+    var t = raw.filter(function (x) { return x !== 'Mobile first'; }).slice(0, 3);
     if (e.type && e.type !== 'Digital' && t.indexOf(e.type) < 0) t.unshift(e.type);
     if (!t.length) t = [e.type || 'Digital'];
-    return t.slice(0, 3);
+    t = t.slice(0, 3);
+    if (mf) t.push('Mobile first');
+    return t;
   }
   function initials(name) {
     var w = String(name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean);

@@ -50,10 +50,13 @@
   }
   function tagsFor(e, assigned) {
     var text = [e.product_name, e.pitch].join(" ");
-    var t = (assigned[e.username + "/" + e.day] || RULES.filter(function (r) { return r[1].test(text); }).map(function (r) { return r[0]; })).slice(0, 3);
+    var raw = assigned[e.username + "/" + e.day] || RULES.filter(function (r) { return r[1].test(text); }).map(function (r) { return r[0]; }), mf = raw.indexOf("Mobile first") >= 0; // Mobile first sits outside the 3-tag cap
+    var t = raw.filter(function (x) { return x !== "Mobile first"; }).slice(0, 3);
     if (e.type && e.type !== "Digital" && t.indexOf(e.type) < 0) t.unshift(e.type);
     if (!t.length) t = [e.type || "Digital"];
-    return t.slice(0, 3);
+    t = t.slice(0, 3);
+    if (mf) t.push("Mobile first");
+    return t;
   }
   function communityHtml(x, e, tags, ms) {
     var t = pad(e.day), url = "/u/" + encodeURIComponent(x.username) + "/day-" + t + "/", title = "Day " + t + ": " + (e.product_name || "Untitled");
