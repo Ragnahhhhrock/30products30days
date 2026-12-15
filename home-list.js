@@ -95,7 +95,7 @@
   }
   // Hover an icon tile: tiny copies of that tile shoot out in all directions.
   function burst(link) {
-    var tile = link.querySelector('.launch__icon');
+    var tile = link.classList.contains('launch__icon') ? link : link.querySelector('.launch__icon');
     if (!tile || link._bursting) return;
     link._bursting = true;
     setTimeout(function () { link._bursting = false; }, 500);
@@ -122,7 +122,7 @@
     if (REDUCE || box._burstBound || !Element.prototype.animate) return;
     box._burstBound = true;
     box.addEventListener('mouseover', function (ev) {
-      var link = ev.target.closest && ev.target.closest('.launch__icon-link');
+      var link = ev.target.closest && ev.target.closest('.launch__icon-link, .launch--digest > .launch__icon');
       if (!link || (ev.relatedTarget && link.contains(ev.relatedTarget))) return;
       burst(link);
     });
