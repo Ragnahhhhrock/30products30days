@@ -93,6 +93,40 @@
       '<div class="launch__meta"><span class="label">Midnight Perth</span></div>' +
       '</article></li>';
   }
+  // Hover an icon tile: tiny copies of that tile shoot out in all directions.
+  function burst(link) {
+    var tile = link.querySelector('.launch__icon');
+    if (!tile || link._bursting) return;
+    link._bursting = true;
+    setTimeout(function () { link._bursting = false; }, 500);
+    var r = tile.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var COUNT = 12, w = tile.offsetWidth || r.width, size = Math.round(w * 0.34);
+    for (var i = 0; i < COUNT; i++) {
+      var m = tile.cloneNode(true);
+      m.setAttribute('aria-hidden', 'true');
+      m.style.cssText += ';position:fixed;left:' + (cx - size / 2) + 'px;top:' + (cy - size / 2) + 'px;width:' + size + 'px;height:' + size +
+        'px;margin:0;opacity:1;z-index:50;pointer-events:none;border-width:2px;border-radius:6px;box-shadow:2px 2px 0 0 #0F1B3D;font-size:' + Math.round(size * 0.38) + 'px;animation:none;transition:none';
+      document.body.appendChild(m);
+      var a = (i / COUNT) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+      var d = w * (0.9 + Math.random() * 0.7);
+      var dx = Math.cos(a) * d, dy = Math.sin(a) * d, spin = (Math.random() - 0.5) * 540;
+      var anim = m.animate([
+        { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 1, easing: 'cubic-bezier(.15,.8,.3,1)' },
+        { transform: 'translate(' + dx * 0.7 + 'px,' + dy * 0.7 + 'px) scale(1) rotate(' + spin * 0.6 + 'deg)', opacity: 1, offset: 0.5, easing: 'ease-in' },
+        { transform: 'translate(' + dx + 'px,' + (dy + 20) + 'px) scale(.6) rotate(' + spin + 'deg)', opacity: 0 }
+      ], { duration: 700 + Math.random() * 250 });
+      anim.onfinish = (function (el) { return function () { el.remove(); }; })(m);
+    }
+  }
+  function bindBurst() {
+    if (REDUCE || box._burstBound || !Element.prototype.animate) return;
+    box._burstBound = true;
+    box.addEventListener('mouseover', function (ev) {
+      var link = ev.target.closest && ev.target.closest('.launch__icon-link');
+      if (!link || (ev.relatedTarget && link.contains(ev.relatedTarget))) return;
+      burst(link);
+    });
+  }
   function bindDigest() {
     var form = document.getElementById('digest-form');
     if (!form) return;
@@ -206,6 +240,7 @@
       Array.prototype.forEach.call(cards, function (el) { el.classList.add('in'); });
     }
     bindDigest();
+    bindBurst();
     setStats(today, total);
   }).catch(fail);
 })();
