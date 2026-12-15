@@ -74,8 +74,13 @@
     var shown = 0;
     tiles.forEach(function (li) {
       var on = cat === 'all' || (' ' + li.getAttribute('data-tags') + ' ').indexOf(' ' + cat + ' ') >= 0;
-      li.hidden = !on; if (on) shown++;
+      li.hidden = !on;
+      li.classList.remove('is-revealing');
+      if (on) { li.style.setProperty('--i', Math.min(shown, 12)); shown++; }
     });
+    // Restart the staggered reveal on the tiles now in view (cap the stagger so long lists don't lag)
+    void grid.offsetWidth;
+    tiles.forEach(function (li) { if (!li.hidden) li.classList.add('is-revealing'); });
     Array.prototype.forEach.call(pillsEl.querySelectorAll('button'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-cat') === cat ? 'true' : 'false');
     });
