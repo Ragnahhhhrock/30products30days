@@ -240,6 +240,8 @@ gtag('config','G-FM1RLPT7RK');
 </main>
 <footer><div class="wrap"><img src="/brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><a href="/">Home</a><a href="/blog/">Blog</a><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span></div></footer>
 {script}
+<!-- Stupidly Easy Analytics -->
+<img src="https://sea.marcusholmes.me/p/wrz5fr37.gif" referrerpolicy="no-referrer-when-downgrade" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 </body>
 </html>
 """
