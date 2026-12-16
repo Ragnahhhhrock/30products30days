@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-16",
+  "day": 19,
+  "reviewed_at": "2026-12-17T07:29+08:00",
+  "items": [
+    {
+      "maker": "Malcolm Gordon",
+      "name": "PopCard",
+      "url": "https://popcard.30products30days.com/",
+      "own": false,
+      "image": "/api/img/1/19-mxy3fE0qEKb1POgt.png",
+      "user": "malgordon"
+    },
+    {
+      "maker": "The Gentleman Technologist",
+      "name": "Build Clock",
+      "url": "https://buildclock.marcusholmes.me/",
+      "own": false,
+      "image": "/api/img/3/19--2AN3_ltNqHaT6Oz.jpg",
+      "user": "marcush"
+    },
+    {
+      "maker": "Camila Reyes",
+      "name": "Idea Garden",
+      "url": "https://idea-garden-by-cami.vercel.app/",
+      "own": false,
+      "image": null,
+      "user": "camiderey"
+    },
+    {
+      "maker": "Michael Williams",
+      "name": "Terminal Velocity (With Friends!)",
+      "url": "https://terminalvelocitywf.buildiy.com.au/",
+      "own": false,
+      "image": null,
+      "user": "thatmichaelguy"
+    }
+  ],
+  "captions": {
+    "instagram": "Yesterday's launches: Day 19 of 30 (Wed 16 Dec). 4 new products launched yesterday.\n• PopCard, by Malcolm Gordon. popcard.30products30days.com/\n• Build Clock, by The Gentleman Technologist. buildclock.marcusholmes.me/\n• Idea Garden, by Camila Reyes. idea-garden-by-cami.vercel.app/\n• Terminal Velocity (With Friends!), by Michael Williams. terminalvelocitywf.buildiy.com.au/\nEveryone taking part: 30products30days.com/community/\n19 of 30 shipped.\n#30products30days",
+    "facebook": "Yesterday's launches: Day 19 of 30 (Wed 16 Dec). 4 new products launched yesterday.\n• PopCard, by Malcolm Gordon. https://popcard.30products30days.com/\n• Build Clock, by The Gentleman Technologist. https://buildclock.marcusholmes.me/\n• Idea Garden, by Camila Reyes. https://idea-garden-by-cami.vercel.app/\n• Terminal Velocity (With Friends!), by Michael Williams. https://terminalvelocitywf.buildiy.com.au/\nEveryone taking part: https://30products30days.com/community/\n19 of 30 shipped.\n#30products30days",
+    "linkedin": "Yesterday's launches: Day 19 of 30 (Wed 16 Dec). 4 new products launched yesterday.\n• PopCard, by Malcolm Gordon. https://popcard.30products30days.com/\n• Build Clock, by The Gentleman Technologist. https://buildclock.marcusholmes.me/\n• Idea Garden, by Camila Reyes. https://idea-garden-by-cami.vercel.app/\n• Terminal Velocity (With Friends!), by Michael Williams. https://terminalvelocitywf.buildiy.com.au/\nEveryone taking part: https://30products30days.com/community/\n19 of 30 shipped.\n#30products30days\n\n30 Products 30 Days is a West Tech Fest satellite event.\nhttps://www.linkedin.com/company/west-tech-fest/ https://www.linkedin.com/company/30-products-30-days/"
+  },
+  "alt": "Card for Day 19 of 30 listing 4 products launched yesterday, with its icon tile: PopCard by Malcolm Gordon; Build Clock by The Gentleman Technologist; Idea Garden by Camila Reyes; Terminal Velocity (With Friends!) by Michael Williams. Progress bar showing 19 of 30 shipped."
+}
