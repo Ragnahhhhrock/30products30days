@@ -1,0 +1,47 @@
+# Kestrel Strike design system
+
+Neon grid at night, seen as a toy-sized world (tilt-shift). Everything glows; nothing is flat white.
+Build every page, asset and social image to this guide. Extend the guide before adding anything it doesn't cover.
+
+## Brand
+- **Name:** Kestrel Strike (never "Kestrel Dodge" or "Neon Grid" in public copy).
+- **Logo:** `public/brand/logo.png` (transparent) and `logo-dark.png` (on #05030F). Jet mark left, KESTREL in cyan over S T R I K E in magenta, wide tracking.
+- **Mark:** `public/brand/mark.svg`, the cyan jet outline over a magenta grid. App icons (`public/icons/`) are the mark on the night gradient with 112/512 corner radius.
+- Keep clear space of half the mark's height round the logo. Never recolour, outline or put it on a light background.
+
+## Colour tokens
+| Token | Hex | Use |
+|---|---|---|
+| `--sky` | #05030F | Page and canvas background |
+| `--night` | #140A3A | Top of icon and page gradients |
+| `--card` | rgba(6,8,26,.92) | Panels and cards |
+| `--track` | #161C3A | Empty meter tracks, input fill #0B1030 |
+| `--cyan` | #00E5FF | Primary: headings, primary buttons, borders, player |
+| `--coral` (magenta) | #FF2BD6 | Secondary: section labels, combat zone, focus rings |
+| `--amber` | #FFB020 | Bombs, warnings, ground targets |
+| `--sun` | #FFD23F | Rare highlight only |
+| `--ink` | #E6FCFF | Body text |
+| Stripe | #635BFF | Coffee button only |
+
+Glow = `box-shadow:0 0 12-30px` of the same colour at .35-.6 alpha, plus `text-shadow:0 0 8-14px` on display type.
+
+## Type
+- **Display:** Orbitron 800 (titles 30-52px, section labels 16px uppercase +.08em tracking, HUD numbers 18-20px).
+- **Body/UI:** Inter 400/600/700, 16px body, 13-15px small and keys.
+- Sentence case everywhere except HUD/section labels.
+
+## Layout and components
+- Radius: chips 10px, cards 16px, buttons 12px, pills 999px. Touch targets 44px minimum.
+- **Card:** `--card` fill, 1px cyan border at .7, cyan outer glow. Wide card 860px with two columns at 760px+.
+- **Primary button (`.go`):** Orbitron 20px, cyan outline, cyan fill on hover.
+- **Secondary button:** magenta outline on magenta 15% fill (Log score).
+- **Coffee button:** Stripe purple pill "Buy me a coffee ☕ $5", title screen and game-over only.
+- **Leaderboard:** "Top pilots" magenta label, rows on alternating cyan 6% stripes, your row magenta 20% with a magenta ring.
+- **Badge:** 30P30D dark badge, title screen footer only, pasted as-is.
+- Focus: 3px magenta outline, 2px offset. Respect `prefers-reduced-motion`.
+
+## Imagery
+- Share image 1200x630: live gameplay frame (cyan river, magenta/orange canyon walls, neon spires), logo card bottom-left, tagline "Dodge. Shoot. Bomb. Top the board." with the last phrase in magenta.
+
+## Voice
+Short, punchy, pilot-flavoured ("Take off", "Kestrel down", "Fly again", "Top pilots"). Plain English, no hype, no prices in launch or social copy.

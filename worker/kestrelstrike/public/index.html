@@ -101,6 +101,8 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 @media(max-width:600px){.card h1{font-size:34px}.stat b{font-size:18px}#alt{right:8px}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
 .wide{max-width:860px}
+.card h1.logo{margin:-6px 0 10px;line-height:0}
+.card h1.logo img{display:block;width:min(400px,100%);height:auto;margin-left:-14px}
 .cols{display:grid;gap:18px 26px}
 @media(min-width:760px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 .board h3{font:800 16px Orbitron,sans-serif;color:var(--coral);text-shadow:0 0 8px var(--coral);letter-spacing:.08em;margin:0 0 8px;text-transform:uppercase}
@@ -150,7 +152,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 </div>
 <div id="touch"><div id="stick"><div id="nub"></div></div><div id="tbtn"><button id="tGun">Guns</button><button id="tBomb">Bomb</button></div></div>
 <div class="panel show" id="titleP"><div class="card wide">
-  <h1>Kestrel Strike<em>Neon Grid</em></h1>
+  <h1 class="logo"><img src="/brand/logo.png" alt="Kestrel Strike" width="1400" height="420"></h1>
   <div class="cols"><div>
   <p>Fly the Kestrel down a glowing canyon. Canyon runs are pure flying: dodge everything. Combat zones bring fighters to shoot down and armour to bomb.</p>
   <dl class="keys">
@@ -161,7 +163,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
     <dt><kbd>P</kbd></dt><dd>Pause</dd>
   </dl>
   <p class="small">Thread energy gates, slip round spires and pylons, go over or under bridges and climb over ridges. In combat zones, guns can't hurt tanks, flak guns or depots: bomb them, and watch the ring on the ground for where bombs land. Bomb or shoot a bridge's glowing weak points to bring it down. Clearing a section repairs your hull.</p>
-  <div class="actions"><button class="go" id="start">Take off</button><a class="coffee" id="coffee" href="https://buy.stripe.com/cNi9AL2TT0hD4gUauMaAw03" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
+  <div class="actions"><button class="go" id="start">Take off</button><a class="coffee" id="coffee" href="https://buy.stripe.com/cNi00bfGFe8tdRu7iAaAw0p" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
   </div>
   <section class="board" aria-labelledby="topT"><h3 id="topT">Top pilots</h3><ol id="topList"></ol><p class="empty" id="topEmpty">Loading the high scores…</p></section>
   </div>
@@ -172,7 +174,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div class="cols"><div>
     <form class="submit" id="subF" autocomplete="off"><label class="sr" for="pName">Pilot name</label><input id="pName" maxlength="12" placeholder="Pilot name" enterkeyhint="send"><button id="subB" type="submit">Log score</button></form>
     <p id="subMsg" role="status"></p>
-    <div class="actions"><button class="go" id="again">Fly again</button><a class="coffee" id="coffee2" href="https://buy.stripe.com/cNi9AL2TT0hD4gUauMaAw03" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
+    <div class="actions"><button class="go" id="again">Fly again</button><a class="coffee" id="coffee2" href="https://buy.stripe.com/cNi00bfGFe8tdRu7iAaAw0p" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
   </div>
   <section class="board" aria-labelledby="topT2"><h3 id="topT2">Top pilots</h3><ol id="topList2"></ol><p class="empty" id="topEmpty2"></p></section>
   </div>
