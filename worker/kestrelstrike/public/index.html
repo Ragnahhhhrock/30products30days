@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kestrel Strike: neon tilt-shift canyon shooter</title>
+<title>Kestrel Strike: neon canyon shooter</title>
 <meta name="description" content="Fly a neon jet down a toy-sized canyon. Dodge gates, spires and bridges, shoot down fighters, bomb tanks and climb the global high score table.">
 <link rel="canonical" href="https://kestrelstrike.30products30days.com/">
 <meta name="theme-color" content="#05030f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kestrel Strike">
-<meta property="og:title" content="Kestrel Strike: neon tilt-shift canyon shooter">
+<meta property="og:title" content="Kestrel Strike: neon canyon shooter">
 <meta property="og:description" content="Fly a neon jet down a toy-sized canyon. Dodge gates, spires and bridges, shoot down fighters, bomb tanks and climb the global high score table.">
 <meta property="og:url" content="https://kestrelstrike.30products30days.com/">
 <meta property="og:image" content="https://kestrelstrike.30products30days.com/og.jpg">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A neon jet flying low through a glowing miniature canyon">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Kestrel Strike: neon tilt-shift canyon shooter">
+<meta name="twitter:title" content="Kestrel Strike: neon canyon shooter">
 <meta name="twitter:description" content="Fly a neon jet down a toy-sized canyon. Dodge gates, spires and bridges, shoot down fighters, bomb tanks and climb the global high score table.">
 <meta name="twitter:image" content="https://kestrelstrike.30products30days.com/og.jpg">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -99,11 +99,11 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 #touch.on{display:block}
 #stick{position:absolute;left:16px;bottom:110px;width:140px;height:140px;border-radius:50%;background:rgba(0,229,255,.12);border:2px solid rgba(0,229,255,.8);box-shadow:0 0 14px rgba(0,229,255,.5);pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(0,229,255,.7);box-shadow:0 0 12px var(--cyan)}
-#tbtn{position:absolute;right:16px;bottom:110px;display:none;gap:12px;pointer-events:auto}
+#tbtn{position:absolute;right:16px;bottom:110px;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
 #touch.combat #tbtn{display:flex}
 #tbtn button{width:76px;height:76px;border-radius:50%;font:600 14px Inter,sans-serif;color:#fff;touch-action:none;border:2px solid currentColor}
 #tFire{background:rgba(255,43,214,.3);box-shadow:0 0 16px #ff2bd6;width:88px!important;height:88px!important;font-size:16px!important}
-#tSw{background:rgba(0,229,255,.18);box-shadow:0 0 12px #00e5ff;align-self:flex-end;display:grid;place-items:center;gap:0;line-height:1.1}
+#tSw{background:rgba(0,229,255,.18);box-shadow:0 0 12px #00e5ff;display:grid;place-items:center;gap:0;line-height:1.1;width:68px!important;height:68px!important}
 #tSw small{font-size:11px;opacity:.8}#tSw b{font-size:12px}
 @media(max-width:600px){.card h1{font-size:34px}.stat b{font-size:18px}#alt{right:8px}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
@@ -286,7 +286,7 @@ const $=id=>document.getElementById(id);
 const V3=THREE.Vector3, rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v, pick=a=>a[Math.floor(Math.random()*a.length)];
 const tmp=new V3(), tmp2=new V3();
 
-/* ---------- renderer + tilt-shift post ---------- */
+/* ---------- renderer + post (bloom, tone map; no tilt-shift blur) ---------- */
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
 const PR=Math.min(window.devicePixelRatio||1,1.5);
@@ -307,10 +307,7 @@ const post=new THREE.ShaderMaterial({
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D t,bl;uniform vec2 res;uniform float focus,band,blur;varying vec2 vUv;
   void main(){
-    float d=abs(vUv.y-focus);
-    float b=smoothstep(band,band+.36,d)*blur;
     vec3 c=texture2D(t,vUv).rgb;
-    if(b>.35){vec3 s=c;for(int i=0;i<28;i++){float f=float(i)+.5;float r=sqrt(f/28.)*b;float a=f*2.39996;s+=texture2D(t,vUv+vec2(cos(a),sin(a))*r/res).rgb;}c=s/29.;}
     c+=texture2D(bl,vUv).rgb*1.35;
     c=1.-exp(-c*1.15);
     c=linearToOutputTexel(vec4(c,1.)).rgb;
@@ -617,7 +614,7 @@ function scorch(pos){const m=mesh(G.scorch,scorchMat,pos.x,height(pos.x,pos.z)+.
 
 /* ---------- sound ---------- */
 let AC=null, muted=false, nbuf=null;
-function audio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const len=AC.sampleRate;nbuf=AC.createBuffer(1,len,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}if(AC.state==='suspended')AC.resume();}catch(e){}}
+function audio(){try{if(!AC){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}AC=new (window.AudioContext||window.webkitAudioContext)();const len=AC.sampleRate;nbuf=AC.createBuffer(1,len,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const u=AC.createBufferSource();u.buffer=AC.createBuffer(1,1,22050);u.connect(AC.destination);u.start(0);}if(AC.state==='suspended')AC.resume();}catch(e){}}
 function tone(f1,f2,dur,type,vol){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur);}
 function hiss(dur,vol,freq){if(!AC||muted)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nbuf;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(80,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(AC.destination);s.start(t);s.stop(t+dur);}
 let gunTick=0;
@@ -741,6 +738,7 @@ if(matchMedia('(pointer:coarse)').matches)$('touch').classList.add('on');
 }
 function start(){audio();music.start();board.begin();track('game_start',{plays:++plays});$('titleP').classList.remove('show');$('overP').classList.remove('show');reset();state='play';canvas.focus();banner('run');}
 function togglePause(){if(state==='play'){state='pause';$('pauseP').classList.add('show');$('pauseB').textContent='Resume';}else if(state==='pause'){state='play';$('pauseP').classList.remove('show');$('pauseB').textContent='Pause';last=performance.now();}}
+for(const ev of ['touchend','pointerup','keydown'])addEventListener(ev,()=>{if(!AC)return;if(AC.state!=='running')AC.resume();if(state==='play')music.start();},{passive:true});
 /* ---------- soundtrack: decoded once, looped gaplessly through Web Audio ---------- */
 const music={g:null,src:null,loading:false,
   start(){if(!AC||this.src||this.loading)return;this.loading=true;

@@ -5,7 +5,8 @@ Build every page, asset and social image to this guide. Extend the guide before 
 
 ## Brand
 - **Name:** Kestrel Strike (never "Kestrel Dodge" or "Neon Grid" in public copy).
-- **Logo:** `public/brand/logo.png` (transparent) and `logo-dark.png` (on #05030F). Jet mark left, KESTREL in cyan over S T R I K E in magenta, wide tracking.
+- **Logo:** `public/brand/logo.png` (transparent) and `logo-dark.png` (on #05030F). Rounded tile (`brand/tile.png`: three-quarter front render of the Kestrel over the neon canyon, cyan glowing border) left, KESTREL in cyan over S T R I K E in magenta, wide tracking.
+- **App icons:** full-bleed render tile. Favicon keeps the line mark (renders cleanly at 16px).
 - **Mark:** `public/brand/mark.svg`, the cyan jet outline over a magenta grid. App icons (`public/icons/`) are the mark on the night gradient with 112/512 corner radius.
 - Keep clear space of half the mark's height round the logo. Never recolour, outline or put it on a light background.
 
@@ -43,7 +44,7 @@ Glow = `box-shadow:0 0 12-30px` of the same colour at .35-.6 alpha, plus `text-s
 - Focus: 3px magenta outline, 2px offset. Respect `prefers-reduced-motion`.
 
 ## Imagery
-- Share image 1200x630: live gameplay frame (cyan river, magenta/orange canyon walls, neon spires), logo card bottom-left, tagline "Dodge. Shoot. Bomb. Top the board." with the last phrase in magenta.
+- Share image 1200x630: three-quarter front render of the Kestrel with the canyon behind (no blur), wordmark and tagline top-left over a dark left-to-right fade.
 
 ## Voice
 Short, punchy, pilot-flavoured ("Take off", "Kestrel down", "Fly again", "Top pilots"). Plain English, no hype, no prices in launch or social copy.
