@@ -48,3 +48,6 @@ Glow = `box-shadow:0 0 12-30px` of the same colour at .35-.6 alpha, plus `text-s
 
 ## Voice
 Short, punchy, pilot-flavoured ("Take off", "Kestrel down", "Fly again", "Top pilots"). Plain English, no hype, no prices in launch or social copy.
+
+## Stages
+Each stage is one canyon run plus one combat zone (2.56 km). Tiers: stages 1-2 Easy (cyan), 3-4 Normal (ink), 5-6 Hard (amber), 7+ Expert (coral); difficulty peaks at stage 8. Stage start banner: tier kicker ("Difficulty up: Hard" on a tier change), big "Stage N", subline. Stage clear banner: amber "Stage N clear", +500×N bonus, up to +40 hull. HUD chip: "Stage N · Tier · X to go".
