@@ -118,17 +118,18 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 .small{font-size:13px;opacity:.75}
 #touch{position:absolute;inset:0;display:none;pointer-events:none}
 #touch.on{display:block}
-#stick{position:absolute;right:16px;bottom:110px;width:140px;height:140px;border-radius:50%;background:rgba(0,229,255,.12);border:2px solid rgba(0,229,255,.8);box-shadow:0 0 14px rgba(0,229,255,.5);pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:50%;margin-left:-70px;bottom:110px;width:140px;height:140px;border-radius:50%;background:rgba(0,229,255,.12);border:2px solid rgba(0,229,255,.8);box-shadow:0 0 14px rgba(0,229,255,.5);pointer-events:auto;touch-action:none}
+#stick.fire #nub{background:rgba(255,43,214,.85);box-shadow:0 0 18px #ff2bd6}#stick .hint{position:absolute;left:0;right:0;top:-22px;text-align:center;font:600 11px Inter,sans-serif;opacity:.7;color:var(--ink);pointer-events:none}
 #nub{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(0,229,255,.7);box-shadow:0 0 12px var(--cyan)}
-#tbtn{position:absolute;left:16px;bottom:110px;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
+#tbtn{position:absolute;left:calc(50% + 86px);bottom:110px;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
 #touch.combat #tbtn{display:flex}
 #tbtn button{width:76px;height:76px;border-radius:50%;font:600 14px Inter,sans-serif;color:#fff;touch-action:none;border:2px solid currentColor}
-#tFire{background:rgba(255,43,214,.3);box-shadow:0 0 16px #ff2bd6;width:88px!important;height:88px!important;font-size:16px!important}
-#tSw{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:186px;height:44px;border-radius:22px;background:rgba(6,8,26,.85);border:2px solid #00e5ff;box-shadow:0 0 12px #00e5ff;touch-action:none;pointer-events:auto}
-#tSw i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:18px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:transform .15s}
-#tSw span{position:relative;z-index:1;display:grid;place-items:center;font:700 12px Inter,sans-serif;color:#e6fcff}
+#tFire{display:none!important;background:rgba(255,43,214,.3);box-shadow:0 0 16px #ff2bd6;width:88px!important;height:88px!important;font-size:16px!important}
+#tSw{position:relative;display:grid;grid-template-rows:repeat(3,1fr);width:58px;height:140px;border-radius:22px;background:rgba(6,8,26,.85);border:2px solid #00e5ff;box-shadow:0 0 12px #00e5ff;touch-action:none;pointer-events:auto}
+#tSw i{position:absolute;left:3px;right:3px;top:3px;height:calc((100% - 6px)/3);border-radius:18px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:transform .15s}
+#tSw span{position:relative;z-index:1;display:grid;place-items:center;font:700 10px Inter,sans-serif;color:#e6fcff}
 #tSw span.on{color:#05030f}#tSw span.na{opacity:.25;text-decoration:line-through}
-#tSw[data-w="1"] i{transform:translateX(100%)}#tSw[data-w="2"] i{transform:translateX(200%)}
+#tSw[data-w="1"] i{transform:translateY(100%)}#tSw[data-w="2"] i{transform:translateY(200%)}
 @media(max-width:600px){.card h1{font-size:34px}.stat b{font-size:18px}#alt{right:8px}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
 .wide{max-width:860px}
@@ -161,8 +162,8 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid rgba(0,229,255,.25)}
 .foot a.plain{color:var(--ink);opacity:.75;font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(pointer:coarse){#stick{right:58px}#stick,#tbtn{bottom:150px}}
-@media(pointer:coarse) and (max-height:520px){#bl{left:50%;transform:translateX(-50%);width:220px;bottom:8px;gap:4px;padding:5px 10px}#stick,#tbtn{bottom:18px}}
+@media(pointer:coarse){#stick,#tbtn{bottom:150px}}
+@media(pointer:coarse) and (max-height:520px){#bl{width:220px;bottom:8px;gap:4px;padding:5px 10px}#stick,#tbtn{bottom:18px}}
 #tut{margin:0 0 14px}
 #tut .stage{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(0,229,255,.5);box-shadow:inset 0 0 24px rgba(0,229,255,.15)}
 #tut svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
@@ -252,7 +253,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div id="tip"></div>
   <div id="hit"></div>
 </div>
-<div id="touch"><div id="stick"><div id="nub"></div></div><div id="tbtn"><div id="tSw" role="radiogroup" aria-label="Weapon: slide to change" data-w="0"><i></i><span class="on">Guns</span><span>Missiles</span><span>Bombs</span></div><button id="tFire">Fire</button></div></div>
+<div id="touch"><div id="stick"><span class="hint">Hold to fire</span><div id="nub"></div></div><div id="tbtn"><div id="tSw" role="radiogroup" aria-label="Weapon: slide up or down to change" data-w="0"><i></i><span class="on">Guns</span><span>Missiles</span><span>Bombs</span></div><button id="tFire">Fire</button></div></div>
 <div class="panel show" id="titleP"><div class="card wide">
   <h1 class="logo"><img src="/brand/logo.png" alt="Kestrel Strike" width="1400" height="420"></h1>
   <div class="cols"><div>
@@ -902,14 +903,16 @@ if(matchMedia('(pointer:coarse)').matches)$('touch').classList.add('on');
 {
   const st=$('stick'),nub=$('nub');let id=null;
   const mv=e=>{const r=st.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}touch.x=dx;touch.y=-dy;nub.style.transform=`translate(${dx*40}px,${dy*40}px)`;};
-  st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);mv(e);});
+  let lpT=0;const fireOff=()=>{clearTimeout(lpT);touch.f=false;st.classList.remove('fire');};
+  st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);mv(e);clearTimeout(lpT);
+    lpT=setTimeout(()=>{if(id!==null&&isCbt(curSec)){touch.f=true;press.f=true;st.classList.add('fire');}},320);});
   st.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e);});
-  const up=e=>{if(e.pointerId===id){id=null;touch.x=touch.y=0;nub.style.transform='';}};
+  const up=e=>{if(e.pointerId===id){id=null;touch.x=touch.y=0;nub.style.transform='';fireOff();}};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   const f=$('tFire');f.addEventListener('pointerdown',e=>{touch.f=true;press.f=true;f.setPointerCapture(e.pointerId);});
   f.addEventListener('pointerup',()=>touch.f=false);f.addEventListener('pointercancel',()=>touch.f=false);
   {const sw=$('tSw');let sid=null;
-   const pick=e=>{const r=sw.getBoundingClientRect(),i=clamp(Math.floor((e.clientX-r.left)/r.width*3),0,2);if(P.wpn!==i&&(WOK[curSec]||WOK.run).includes(i)){P.wpn=i;sfx.sw();}};
+   const pick=e=>{const r=sw.getBoundingClientRect(),i=clamp(Math.floor((e.clientY-r.top)/r.height*3),0,2);if(P.wpn!==i&&(WOK[curSec]||WOK.run).includes(i)){P.wpn=i;sfx.sw();}};
    sw.addEventListener('pointerdown',e=>{sid=e.pointerId;sw.setPointerCapture(sid);pick(e);});
    sw.addEventListener('pointermove',e=>{if(e.pointerId===sid)pick(e);});
    for(const ev of['pointerup','pointercancel'])sw.addEventListener(ev,e=>{if(e.pointerId===sid)sid=null;});}
@@ -968,9 +971,9 @@ function enterSec(sec,newM){
   if(newM||sec==='run'||sec==='boss')for(const e of enemies)if(e.air&&!e.part)e.leave=true;
   if(sec==='combat'||sec==='air'){airT=1.5;shipT=(sec==='air'||desc(P.lvl).s>1)?rnd(9,13)-DF()*3:1e9;}
   if(sec==='boss'&&!boss&&state==='play')spawnBoss(desc(P.lvl),segOf(chunkOf(P.pos.z)));
-  if(sec==='air')tip('air',touchUI0?'Hold Fire for guns. Slide the weapon switch to Missiles.':'Space fires. Q switches guns / missiles.');
+  if(sec==='air')tip('air',touchUI0?'Hold the stick to fire. Slide the weapon switch to Missiles.':'Space fires. Q switches guns / missiles.');
   else if(sec==='ground')tip('ground',touchUI0?'Bombs only. Fire drops a bomb on the target ring.':'Bombs only. Space drops a bomb on the target ring.');
-  else if(sec==='combat')tip('combat',touchUI0?'Slide the weapon switch to change weapon, hold Fire to shoot.':'Space fires. Q switches weapon: guns, missiles, bombs.');
+  else if(sec==='combat')tip('combat',touchUI0?'Hold the stick to fire. Slide the switch up or down to change weapon.':'Space fires. Q switches weapon: guns, missiles, bombs.');
 }
 function score(){return Math.floor(P.dist)+P.pts;}
 function hurt(n){
@@ -1253,7 +1256,7 @@ function frame(now){
   const touchUI=matchMedia('(pointer:coarse)').matches;
   const K=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join('');
   const W=(n,c)=>`<span class="wtag" style="background:${c}">${n}</span>`;
-  const sw=touchUI?['Switch','Fire']:['Q','Space'];
+  const sw=touchUI?['Slide','Hold stick']:['Q','Space'];
   const S=[
     {h:'Steer through the canyon',p:'Dodge spires, pylons and energy gates.',k:touchUI?K('Stick'):K('A','D'),hit:[[.1,.4,0],[.45,.8,1]]},
     {h:'Climb and dive',p:'Go under bridges, over ridges.',k:touchUI?K('Stick'):K('W','S'),hit:[[.05,.38,1],[.4,.72,0]]},
