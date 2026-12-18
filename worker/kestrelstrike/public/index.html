@@ -124,8 +124,11 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 #touch.combat #tbtn{display:flex}
 #tbtn button{width:76px;height:76px;border-radius:50%;font:600 14px Inter,sans-serif;color:#fff;touch-action:none;border:2px solid currentColor}
 #tFire{background:rgba(255,43,214,.3);box-shadow:0 0 16px #ff2bd6;width:88px!important;height:88px!important;font-size:16px!important}
-#tSw{background:rgba(0,229,255,.18);box-shadow:0 0 12px #00e5ff;display:grid;place-items:center;gap:0;line-height:1.1;width:68px!important;height:68px!important}
-#tSw small{font-size:11px;opacity:.8}#tSw b{font-size:12px}
+#tSw{position:relative;display:grid;grid-template-columns:repeat(3,1fr);width:186px;height:44px;border-radius:22px;background:rgba(6,8,26,.85);border:2px solid #00e5ff;box-shadow:0 0 12px #00e5ff;touch-action:none;pointer-events:auto}
+#tSw i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:18px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:transform .15s}
+#tSw span{position:relative;z-index:1;display:grid;place-items:center;font:700 12px Inter,sans-serif;color:#e6fcff}
+#tSw span.on{color:#05030f}#tSw span.na{opacity:.25;text-decoration:line-through}
+#tSw[data-w="1"] i{transform:translateX(100%)}#tSw[data-w="2"] i{transform:translateX(200%)}
 @media(max-width:600px){.card h1{font-size:34px}.stat b{font-size:18px}#alt{right:8px}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
 .wide{max-width:860px}
@@ -249,7 +252,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div id="tip"></div>
   <div id="hit"></div>
 </div>
-<div id="touch"><div id="stick"><div id="nub"></div></div><div id="tbtn"><button id="tSw" aria-label="Switch weapon"><small>Switch</small><b id="tSwN">Guns</b></button><button id="tFire">Fire</button></div></div>
+<div id="touch"><div id="stick"><div id="nub"></div></div><div id="tbtn"><div id="tSw" role="radiogroup" aria-label="Weapon: slide to change" data-w="0"><i></i><span class="on">Guns</span><span>Missiles</span><span>Bombs</span></div><button id="tFire">Fire</button></div></div>
 <div class="panel show" id="titleP"><div class="card wide">
   <h1 class="logo"><img src="/brand/logo.png" alt="Kestrel Strike" width="1400" height="420"></h1>
   <div class="cols"><div>
@@ -905,7 +908,11 @@ if(matchMedia('(pointer:coarse)').matches)$('touch').classList.add('on');
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   const f=$('tFire');f.addEventListener('pointerdown',e=>{touch.f=true;press.f=true;f.setPointerCapture(e.pointerId);});
   f.addEventListener('pointerup',()=>touch.f=false);f.addEventListener('pointercancel',()=>touch.f=false);
-  $('tSw').addEventListener('pointerdown',()=>press.w=true);
+  {const sw=$('tSw');let sid=null;
+   const pick=e=>{const r=sw.getBoundingClientRect(),i=clamp(Math.floor((e.clientX-r.left)/r.width*3),0,2);if(P.wpn!==i&&(WOK[curSec]||WOK.run).includes(i)){P.wpn=i;sfx.sw();}};
+   sw.addEventListener('pointerdown',e=>{sid=e.pointerId;sw.setPointerCapture(sid);pick(e);});
+   sw.addEventListener('pointermove',e=>{if(e.pointerId===sid)pick(e);});
+   for(const ev of['pointerup','pointercancel'])sw.addEventListener(ev,e=>{if(e.pointerId===sid)sid=null;});}
 }
 let overAt=0;const overReady=()=>$('overP').classList.contains('show')&&performance.now()-overAt>1200;
 function start(){if(state==='play')return;audio();music.start();board.begin();track('game_start',{plays:++plays});$('titleP').classList.remove('show');$('overP').classList.remove('show');reset();state='play';canvas.focus();stageStart(1);}
@@ -961,9 +968,9 @@ function enterSec(sec,newM){
   if(newM||sec==='run'||sec==='boss')for(const e of enemies)if(e.air&&!e.part)e.leave=true;
   if(sec==='combat'||sec==='air'){airT=1.5;shipT=(sec==='air'||desc(P.lvl).s>1)?rnd(9,13)-DF()*3:1e9;}
   if(sec==='boss'&&!boss&&state==='play')spawnBoss(desc(P.lvl),segOf(chunkOf(P.pos.z)));
-  if(sec==='air')tip('air',touchUI0?'Hold Fire for guns. Tap Switch for missiles.':'Space fires. Q switches guns / missiles.');
+  if(sec==='air')tip('air',touchUI0?'Hold Fire for guns. Slide the weapon switch to Missiles.':'Space fires. Q switches guns / missiles.');
   else if(sec==='ground')tip('ground',touchUI0?'Bombs only. Fire drops a bomb on the target ring.':'Bombs only. Space drops a bomb on the target ring.');
-  else if(sec==='combat')tip('combat',touchUI0?'Tap Switch to change weapon, hold Fire to shoot.':'Space fires. Q switches weapon: guns, missiles, bombs.');
+  else if(sec==='combat')tip('combat',touchUI0?'Slide the weapon switch to change weapon, hold Fire to shoot.':'Space fires. Q switches weapon: guns, missiles, bombs.');
 }
 function score(){return Math.floor(P.dist)+P.pts;}
 function hurt(n){
@@ -1192,10 +1199,10 @@ function updateHUD(dt){
   setText('score',sc.toLocaleString()); setText('dist',(P.dist/1000).toFixed(1)); setText('best',Math.max(best,sc).toLocaleString());
   setText('sec',SECN[curSec]);
   const n=chunkOf(P.pos.z), sg=segOf(n), left=sg.b-n, dt_=desc(P.lvl); setText('secSub',`${mName(P.lvl)}${dt_.t!=='train'?' · '+tierOf(P.lvl)[0]:''}${n<2||sg.k==='boss'||left>SEC?'':' · '+left+' to go'}`);
-  if(hud.sc!==curSec){hud.sc=curSec;$('secChip').classList.toggle('combat',isCbt(curSec));[...$('wsel').children].forEach((c,i)=>c.classList.toggle('na',!(WOK[curSec]||WOK.run).includes(i)));}
+  if(hud.sc!==curSec){hud.sc=curSec;$('secChip').classList.toggle('combat',isCbt(curSec));for(const el of[$('wsel'),$('tSw')])[...el.querySelectorAll('span')].forEach((c,i)=>c.classList.toggle('na',!(WOK[curSec]||WOK.run).includes(i)));}
   const hw=Math.max(0,Math.round(P.hull))+'%'; if(hud.hull!==hw){hud.hull=hw;const h=$('hull');h.style.width=hw;h.style.background=P.hull>50?'#00e5ff':P.hull>25?'#ffb020':'#ff2bd6';h.style.color=h.style.background;}
   if(hud.m!==P.msl){hud.m=P.msl;[...mslPips.children].forEach((c,i)=>c.classList.toggle('on',i<P.msl));}
-  if(hud.w!==P.wpn){hud.w=P.wpn;[...$('wsel').children].forEach((c,i)=>c.classList.toggle('on',i===P.wpn));$('tSwN').textContent=WPN[P.wpn];}
+  if(hud.w!==P.wpn){hud.w=P.wpn;[...$('wsel').children].forEach((c,i)=>c.classList.toggle('on',i===P.wpn));$('tSw').dataset.w=P.wpn;[...$('tSw').querySelectorAll('span')].forEach((c,i)=>c.classList.toggle('on',i===P.wpn));}
   if(hud.b!==P.bmb){hud.b=P.bmb;[...bmbPips.children].forEach((c,i)=>c.classList.toggle('on',i<P.bmb));}
   const g=height(P.pos.x,P.pos.z); let ah=0; for(let k=1;k<=6;k++)ah=Math.max(ah,height(P.pos.x,P.pos.z-k*7*DIRf()));
   const col=document.querySelector('#alt .col');
