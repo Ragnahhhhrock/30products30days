@@ -60,13 +60,6 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #tr{position:absolute;right:12px;top:12px;display:flex;gap:8px}
 #tr button{pointer-events:auto;font:600 14px Inter,sans-serif;border:0;cursor:pointer;color:var(--ink);min-width:44px;min-height:44px}
 #bl{position:absolute;left:12px;bottom:12px;display:grid;gap:6px;width:min(250px,calc(100% - 24px))}
-.wsel{display:flex;gap:4px}
-.wsel span{flex:1;text-align:center;font:600 12px Inter,sans-serif;padding:4px 0;border-radius:6px;background:#161c3a;opacity:.6}
-.wsel span.na{opacity:.15;text-decoration:line-through}
-.wsel span.on{opacity:1;color:#05030f;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-.wsel span.on[data-w="1"]{background:#fff;box-shadow:0 0 10px #fff}
-.wsel span.on[data-w="2"]{background:#ffb020;box-shadow:0 0 10px #ffb020}
-#msls .pips i.on{background:#fff;box-shadow:0 0 6px #fff}
 .meter{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
 .meter label{width:52px}
 .bar{flex:1;height:12px;border-radius:7px;background:#161c3a;overflow:hidden}
@@ -118,18 +111,15 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 .small{font-size:13px;opacity:.75}
 #touch{position:absolute;inset:0;display:none;pointer-events:none}
 #touch.on{display:block}
-#stick{position:absolute;left:50%;margin-left:-70px;bottom:110px;width:140px;height:140px;border-radius:50%;background:rgba(0,229,255,.12);border:2px solid rgba(0,229,255,.8);box-shadow:0 0 14px rgba(0,229,255,.5);pointer-events:auto;touch-action:none}
-#stick.fire #nub{background:rgba(255,43,214,.85);box-shadow:0 0 18px #ff2bd6}#stick .hint{position:absolute;left:0;right:0;top:-22px;text-align:center;font:600 11px Inter,sans-serif;opacity:.7;color:var(--ink);pointer-events:none}
+#stick{position:absolute;right:16px;bottom:110px;width:140px;height:140px;border-radius:50%;background:rgba(0,229,255,.12);border:2px solid rgba(0,229,255,.8);box-shadow:0 0 14px rgba(0,229,255,.5);pointer-events:auto;touch-action:none}
+
 #nub{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(0,229,255,.7);box-shadow:0 0 12px var(--cyan)}
-#tbtn{position:absolute;left:calc(50% + 86px);bottom:110px;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
+#tbtn{position:absolute;left:16px;bottom:110px;display:none;flex-direction:row;align-items:center;gap:8px;pointer-events:auto}
 #touch.combat #tbtn{display:flex}
 #tbtn button{width:76px;height:76px;border-radius:50%;font:600 14px Inter,sans-serif;color:#fff;touch-action:none;border:2px solid currentColor}
-#tFire{display:none!important;background:rgba(255,43,214,.3);box-shadow:0 0 16px #ff2bd6;width:88px!important;height:88px!important;font-size:16px!important}
-#tSw{position:relative;display:grid;grid-template-rows:repeat(3,1fr);width:58px;height:140px;border-radius:22px;background:rgba(6,8,26,.85);border:2px solid #00e5ff;box-shadow:0 0 12px #00e5ff;touch-action:none;pointer-events:auto}
-#tSw i{position:absolute;left:3px;right:3px;top:3px;height:calc((100% - 6px)/3);border-radius:18px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:transform .15s}
-#tSw span{position:relative;z-index:1;display:grid;place-items:center;font:700 10px Inter,sans-serif;color:#e6fcff}
-#tSw span.on{color:#05030f}#tSw span.na{opacity:.25;text-decoration:line-through}
-#tSw[data-w="1"] i{transform:translateY(100%)}#tSw[data-w="2"] i{transform:translateY(200%)}
+#tGun{background:rgba(0,229,255,.25);box-shadow:0 0 16px #00e5ff;color:#e6fcff!important;width:88px!important;height:88px!important;font-size:16px!important;align-self:flex-end}
+#tBomb{background:rgba(255,176,32,.25);box-shadow:0 0 16px #ffb020;color:#ffe2a8!important;margin-bottom:46px}
+#tbtn button.na{opacity:.2;box-shadow:none}#tbtn button:active{filter:brightness(1.6)}
 @media(max-width:600px){.card h1{font-size:34px}.stat b{font-size:18px}#alt{right:8px}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
 .wide{max-width:860px}
@@ -162,7 +152,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid rgba(0,229,255,.25)}
 .foot a.plain{color:var(--ink);opacity:.75;font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(pointer:coarse){#stick,#tbtn{bottom:150px}}
+@media(pointer:coarse){#stick{right:58px}#stick,#tbtn{bottom:150px}}
 @media(pointer:coarse) and (max-height:520px){#bl{width:220px;bottom:8px;gap:4px;padding:5px 10px}#stick,#tbtn{bottom:18px}}
 #tut{margin:0 0 14px}
 #tut .stage{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(0,229,255,.5);box-shadow:inset 0 0 24px rgba(0,229,255,.15)}
@@ -242,8 +232,6 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div id="tr"><button class="chip" id="mute" aria-label="Toggle sound">Sound on</button><button class="chip" id="pauseB" aria-label="Pause">Pause</button></div>
   <div id="bl" class="chip">
     <div class="meter"><label>Hull</label><div class="bar"><i id="hull"></i></div></div>
-    <div class="wsel" id="wsel"><span data-w="0">Guns</span><span data-w="1">Missiles</span><span data-w="2">Bombs</span></div>
-    <div class="meter" id="msls"><label>Missiles</label><div class="pips"></div></div>
     <div class="meter" id="bombs"><label>Bombs</label><div class="pips"></div></div>
   </div>
   <div id="alt" class="chip"><small>Alt</small><div class="col"><div class="gnd"></div><div class="ahd"></div><div class="ceil"></div><div class="me"></div></div></div>
@@ -253,7 +241,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div id="tip"></div>
   <div id="hit"></div>
 </div>
-<div id="touch"><div id="stick"><span class="hint">Hold to fire</span><div id="nub"></div></div><div id="tbtn"><div id="tSw" role="radiogroup" aria-label="Weapon: slide up or down to change" data-w="0"><i></i><span class="on">Guns</span><span>Missiles</span><span>Bombs</span></div><button id="tFire">Fire</button></div></div>
+<div id="touch"><div id="stick"><div id="nub"></div></div><div id="tbtn"><button id="tBomb" aria-label="Drop bomb">Bombs</button><button id="tGun" aria-label="Fire guns">Guns</button></div></div>
 <div class="panel show" id="titleP"><div class="card wide">
   <h1 class="logo"><img src="/brand/logo.png" alt="Kestrel Strike" width="1400" height="420"></h1>
   <div class="cols"><div>
@@ -272,10 +260,6 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <line class="bul" x1="155" y1="122" x2="155" y2="52"/><line class="bul" x1="165" y1="122" x2="165" y2="52"/>
   <g transform="translate(160 40)"><g class="drone"><path d="M0 9L14 -6L4 -3L0 -10L-4 -3L-14 -6Z" fill="rgba(255,43,214,.25)" stroke="#ff2bd6" stroke-width="2" stroke-linejoin="round"/></g><circle class="boom" r="16" fill="url(#tb)"/><text class="pts" y="-14">+100</text></g>
   <g transform="translate(160 140)"><g transform="scale(0.075) translate(-256 -260)"><path d="M256 40L300 230L440 320L440 352L300 320L290 384L344 422L344 444L256 422L168 444L168 422L222 384L212 320L72 352L72 320L212 230Z" fill="#05030f" stroke="#00e5ff" stroke-width="26" stroke-linejoin="round"/><circle cx="256" cy="172" r="26" fill="#00e5ff"/></g></g></g>
-<g class="sl" data-s="m"><g class="scroll"><rect x="0" y="-40" width="320" height="260" fill="url(#tg)"/></g><path d="M40 0L60 180M280 0L260 180" stroke="#ff2bd6" stroke-width="3" opacity=".7"/>
-  <g transform="translate(196 44)"><g class="ship"><path d="M0 16L24 -4L10 -2L6 -14L0 -8L-6 -14L-10 -2L-24 -4Z" fill="rgba(255,43,214,.25)" stroke="#ff2bd6" stroke-width="2.4" stroke-linejoin="round"/></g><rect class="lock" x="-17" y="-17" width="34" height="34" fill="none" stroke="#ff2bd6" stroke-width="2"/><circle class="boom" r="24" fill="url(#tb)"/><text class="pts" y="-22">+600</text></g>
-  <path class="mtrail" d="M160 128C160 95 150 70 196 44" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" pathLength="100"/>
-  <g transform="translate(160 140)"><g transform="scale(.075) translate(-256 -260)"><path d="M256 40L300 230L440 320L440 352L300 320L290 384L344 422L344 444L256 422L168 444L168 422L222 384L212 320L72 352L72 320L212 230Z" fill="#05030f" stroke="#00e5ff" stroke-width="26" stroke-linejoin="round"/><circle cx="256" cy="172" r="26" fill="#00e5ff"/></g></g></g>
 <g class="sl" data-s="3"><g class="scroll"><rect x="0" y="-40" width="320" height="260" fill="url(#tg)"/></g><path d="M40 0L60 180M280 0L260 180" stroke="#ff2bd6" stroke-width="3" opacity=".7"/>
   <circle cx="160" cy="62" r="13" fill="none" stroke="#ffb020" stroke-width="2" stroke-dasharray="4 4"/>
   <g class="tank"><g transform="translate(160 0)"><rect x="-8" y="-6" width="16" height="12" rx="2" fill="rgba(255,176,32,.25)" stroke="#ffb020" stroke-width="2"/><circle r="3.5" fill="#ffb020"/><path d="M0 0V-12" stroke="#ffb020" stroke-width="2.5"/></g></g>
@@ -591,11 +575,11 @@ function segOf(n){if(n<2)return {k:'run',m:1,a:0,b:2+SEC};
 const section=n=>segOf(n).k;
 const isCbt=s=>s!=='run';
 const SECN={run:'Canyon run',combat:'Combat zone',air:'Air to air',ground:'Bombing run',boss:'Boss mission'};
-const WOK={run:[0,1,2],combat:[0,1,2],air:[0,1],ground:[2],boss:[0,1,2]};
+const WOK={run:[0,2],combat:[0,2],air:[0],ground:[2],boss:[0,2]};
 const chunkOf=z=>Math.floor(-z/CH+.5);
 const stageOf=n=>segOf(n).m;
 const stageD=m=>{const d=desc(m);return d.t==='train'?0:Math.min(1,(d.s-1)/7+(d.lap||0)*.15);};
-const TRAIN=[['Navigation','No enemies. Just fly'],['Air to air','Guns and missiles vs aircraft'],['Bombing run','Bombs vs ground targets']];
+const TRAIN=[['Navigation','No enemies. Just fly'],['Air to air','Guns vs aircraft'],['Bombing run','Bombs vs ground targets']];
 const mName=m=>{const d=desc(m);return d.t==='train'?`Training ${d.i}`:d.t==='stage'?`Stage ${d.s}`:BOSSES[d.b].name;};
 const TIERS=[['Easy','easy'],['Normal','normal'],['Hard','hard'],['Expert','expert']];
 const tierOf=m=>{const d=desc(m);return d.t==='train'?['Training','training']:TIERS[Math.min(3,Math.floor((d.s-1)/2))];};
@@ -822,7 +806,7 @@ function addEnemy(type,x,y,z,extra){
   const mk={emsl:()=>{const g=new THREE.Group();g.add(mesh(G.msl,M(0xffb020)));const t=mesh(G.glow,B(0xffb020),0,0,1.2);g.add(t);g.scale.setScalar(1.6);return g;},part:()=>extra.mk(),tank,flak,depot,drone:()=>{const j=jet(0xff2bd6,0xff7a20,0xffd23f,0xff3df0);j.scale.setScalar(.85);return j;},gunship}[type];
   const m=mk(); m.position.set(x,y,z); scene.add(m);
   const D={tank:{hp:1,r:3.2,air:false,score:150,cool:rnd(1,3)},flak:{hp:1,r:3,air:false,score:250,cool:rnd(1,2)},depot:{hp:1,r:4.4,air:false,score:100,cool:0},
-    drone:{hp:3,r:3.6,air:true,score:100,cool:rnd(.8,2)},emsl:{hp:1,r:2.4,air:true,score:50,cool:0},part:{hp:6,r:4,air:true,score:200,cool:rnd(1,2.5)},gunship:{hp:22,r:5.5,air:true,score:600,cool:2}}[type];
+    drone:{hp:3,r:3.6,air:true,score:100,cool:rnd(.8,2)},emsl:{hp:1,r:2.4,air:true,score:50,cool:0},part:{hp:6,r:4,air:true,score:200,cool:rnd(1,2.5)},gunship:{hp:16,r:5.5,air:true,score:600,cool:2}}[type];
   const e=Object.assign({type,mesh:m,pos:m.position,t:0,ph:rnd(0,6)},D,extra||{});
   if(!e.air&&type!=='depot')m.rotation.y=rnd(0,6);
   enemies.push(e); return e;
@@ -879,7 +863,7 @@ function spawnWave(){
 
 /* ---------- input ---------- */
 const keys={};
-const MAP={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',Space:'f',KeyJ:'f',KeyQ:'w',KeyE:'w',Tab:'w',ShiftLeft:'w',ShiftRight:'w',KeyK:'w'};
+const MAP={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',Space:'f',KeyJ:'f',KeyB:'b',KeyL:'b',KeyK:'b',Enter:'b',NumpadEnter:'b'};
 let press={};
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
@@ -888,7 +872,6 @@ addEventListener('keydown',e=>{
   const a=MAP[e.code]; if(a){if(!keys[a])press[a]=true;keys[a]=true;e.preventDefault();}
   if(e.code==='Escape'&&state==='over'){toMenu();return;}
   if(e.code==='KeyP'||e.code==='Escape')togglePause();
-  if(/^Digit[123]$/.test(e.code)&&state==='play')setWpn(+e.code.slice(5)-1);
   if(e.code==='KeyN')toggleMute();
 });
 addEventListener('keyup',e=>{if(e.target&&e.target.tagName==='INPUT')return;const a=MAP[e.code];if(a)keys[a]=false;});
@@ -903,19 +886,13 @@ if(matchMedia('(pointer:coarse)').matches)$('touch').classList.add('on');
 {
   const st=$('stick'),nub=$('nub');let id=null;
   const mv=e=>{const r=st.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}touch.x=dx;touch.y=-dy;nub.style.transform=`translate(${dx*40}px,${dy*40}px)`;};
-  let lpT=0;const fireOff=()=>{clearTimeout(lpT);touch.f=false;st.classList.remove('fire');};
-  st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);mv(e);clearTimeout(lpT);
-    lpT=setTimeout(()=>{if(id!==null&&isCbt(curSec)){touch.f=true;press.f=true;st.classList.add('fire');}},320);});
+  st.addEventListener('pointerdown',e=>{id=e.pointerId;st.setPointerCapture(id);mv(e);});
   st.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e);});
-  const up=e=>{if(e.pointerId===id){id=null;touch.x=touch.y=0;nub.style.transform='';fireOff();}};
+  const up=e=>{if(e.pointerId===id){id=null;touch.x=touch.y=0;nub.style.transform='';}};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
-  const f=$('tFire');f.addEventListener('pointerdown',e=>{touch.f=true;press.f=true;f.setPointerCapture(e.pointerId);});
+  const f=$('tGun');f.addEventListener('pointerdown',e=>{touch.f=true;f.setPointerCapture(e.pointerId);});
   f.addEventListener('pointerup',()=>touch.f=false);f.addEventListener('pointercancel',()=>touch.f=false);
-  {const sw=$('tSw');let sid=null;
-   const pick=e=>{const r=sw.getBoundingClientRect(),i=clamp(Math.floor((e.clientY-r.top)/r.height*3),0,2);if(P.wpn!==i&&(WOK[curSec]||WOK.run).includes(i)){P.wpn=i;sfx.sw();}};
-   sw.addEventListener('pointerdown',e=>{sid=e.pointerId;sw.setPointerCapture(sid);pick(e);});
-   sw.addEventListener('pointermove',e=>{if(e.pointerId===sid)pick(e);});
-   for(const ev of['pointerup','pointercancel'])sw.addEventListener(ev,e=>{if(e.pointerId===sid)sid=null;});}
+  $('tBomb').addEventListener('pointerdown',()=>{press.b=true;});
 }
 let overAt=0;const overReady=()=>$('overP').classList.contains('show')&&performance.now()-overAt>1200;
 function start(){if(state==='play')return;audio();music.start();board.begin();track('game_start',{plays:++plays});$('titleP').classList.remove('show');$('overP').classList.remove('show');reset();state='play';canvas.focus();stageStart(1);}
@@ -935,7 +912,6 @@ $('start').onclick=start;$('again').onclick=start;$('resume').onclick=togglePaus
 
 /* ---------- HUD helpers ---------- */
 const bmbPips=$('bombs').querySelector('.pips'); bmbPips.innerHTML='<i></i>'.repeat(MAXB);
-const mslPips=$('msls').querySelector('.pips'); mslPips.innerHTML='<i></i>'.repeat(MAXM);
 const hud={};
 function setText(id,v){if(hud[id]!==v){hud[id]=v;$(id).textContent=v;}}
 function popup(pos,text){tmp.copy(pos).project(camera);const d=document.createElement('div');d.className='pop';d.textContent=text;d.style.left=((tmp.x+1)/2*innerWidth)+'px';d.style.top=((1-tmp.y)/2*innerHeight)+'px';$('hud').appendChild(d);setTimeout(()=>d.remove(),950);}
@@ -967,13 +943,12 @@ function stageClear(st,bonus,rep){
 }
 function enterSec(sec,newM){
   const c=isCbt(sec); $('touch').classList.toggle('combat',c);
-  if(!(WOK[sec]||WOK.run).includes(P.wpn))setWpn(P.wpn);
   if(newM||sec==='run'||sec==='boss')for(const e of enemies)if(e.air&&!e.part)e.leave=true;
   if(sec==='combat'||sec==='air'){airT=1.5;shipT=(sec==='air'||desc(P.lvl).s>1)?rnd(9,13)-DF()*3:1e9;}
   if(sec==='boss'&&!boss&&state==='play')spawnBoss(desc(P.lvl),segOf(chunkOf(P.pos.z)));
-  if(sec==='air')tip('air',touchUI0?'Hold the stick to fire. Slide the weapon switch to Missiles.':'Space fires. Q switches guns / missiles.');
-  else if(sec==='ground')tip('ground',touchUI0?'Bombs only. Fire drops a bomb on the target ring.':'Bombs only. Space drops a bomb on the target ring.');
-  else if(sec==='combat')tip('combat',touchUI0?'Hold the stick to fire. Slide the switch up or down to change weapon.':'Space fires. Q switches weapon: guns, missiles, bombs.');
+  if(sec==='air')tip('air',touchUI0?'Hold Guns to shoot down the drones.':'Hold Space to fire guns at the drones.');
+  else if(sec==='ground')tip('ground',touchUI0?'Bombs only. Tap Bombs to hit the target ring.':'Bombs only. B or Enter drops a bomb on the target ring.');
+  else if(sec==='combat')tip('combat',touchUI0?'Guns for aircraft, Bombs for ground targets.':'Space fires guns. B or Enter drops bombs.');
 }
 function score(){return Math.floor(P.dist)+P.pts;}
 function hurt(n){
@@ -990,7 +965,7 @@ function vuln(e,dir,w){return !e.crit||((!e.face||dir===e.face)&&(!w||w==='b'));
 function dmg(e,n,dir,w){
   if(e.dead)return false;
   if(!vuln(e,dir,w)){spark(e.pos,0xffffff);
-    if(w&&w!=='b')tip('critbomb','Weak points need bombs. Switch to bombs and fly over it.');
+    if(w&&w!=='b')tip('critbomb','Weak points need bombs. Fly over and drop one.');
     else tip('critface','Shielded on this side. Fly past, turn round and bomb it from the other side.');
     return false;}
   e.hp-=n; if(e.hp<=0)kill(e); return true;
@@ -1063,18 +1038,13 @@ function updatePlayer(dt,auto){
   }
   // weapons: one fire button for the selected weapon (combat zones only)
   P.gunCd-=dt;P.bmbCd-=dt;P.mslCd-=dt;
-  P.mslR+=dt;if(P.mslR>3.5){P.mslR=0;P.msl=Math.min(MAXM,P.msl+1);}
-  if(press.w){setWpn(P.wpn+1);}
   if(!isCbt(curSec)){press={};return;}
-  const fire=keys.f||touch.f;
-  if(P.wpn===0&&fire&&P.gunCd<=0){P.gunCd=.075;sfx.gun();
+  const fire=keys.f||touch.f, ok=WOK[curSec]||WOK.run;
+  if(fire&&!ok.includes(0))tip('nogun','Bombs only in this mission. Drop them on the ring.');
+  if(press.b&&!ok.includes(2))tip('nobomb','Guns only in this mission.');
+  if(ok.includes(0)&&fire&&P.gunCd<=0){P.gunCd=.075;sfx.gun();
     for(const s of[-1,1]){const m=mesh(G.bullet,B(0x7afcff),P.pos.x+s*1.5,P.pos.y,P.pos.z-2*DIRf());scene.add(m);bullets.push({mesh:m,vel:new V3(P.vx*.5,0,(-170-P.speed)*DIRf()),life:.9,dir:DIRf()});}}
-  if(P.wpn===1&&press.f&&P.mslCd<=0){
-    if(P.msl>0){P.msl--;P.mslCd=.25;sfx.msl();const m=mesh(G.msl,B(0xffffff),P.pos.x,P.pos.y-.6,P.pos.z);scene.add(m);
-      missiles.push({mesh:m,vel:new V3(P.vx,0,(-P.speed-20)*DIRf()),target:lock,life:4,spd:P.speed+20,dir:DIRf()});}
-    else tip('nomsl','Out of missiles. They reload over time.');
-  }
-  if(P.wpn===2&&press.f&&P.bmbCd<=0){
+  if(ok.includes(2)&&press.b&&P.bmbCd<=0){
     if(P.bmb>0){P.bmb--;P.bmbCd=.3;sfx.bomb();const m=mesh(G.bomb,M(0xffb020),P.pos.x,P.pos.y-.8,P.pos.z);m.castShadow=true;scene.add(m);
       bombs.push({mesh:m,vel:new V3(P.vx*.6,-2,-P.speed*.95*DIRf()),dir:DIRf()});}
     else tip('nobmb','Out of bombs. They reload over time.');
@@ -1127,7 +1097,7 @@ function updateEnemies(dt){
   if(boss)updateBoss(dt,D);
   if(state==='play'&&(curSec==='combat'||curSec==='air')&&section(chunkOf(P.pos.z-300))===curSec){
     airT-=dt;if(airT<=0){spawnWave();airT=rnd(3.8,5.2)-D*2.4;}
-    shipT-=dt;if(shipT<=0){shipT=D>=.85?rnd(14,18):1e9;const z=P.pos.z-320;addEnemy('gunship',cx(z),20,z);tip('ship','Heavy gunship. Lock on with missiles.');}
+    shipT-=dt;if(shipT<=0){shipT=D>=.85?rnd(14,18):1e9;const z=P.pos.z-320;addEnemy('gunship',cx(z),20,z);tip('ship','Heavy gunship. Keep your guns on it.');}
   }
 }
 function updateShots(dt){
@@ -1151,7 +1121,7 @@ function updateWeapons(dt){
     for(const e of enemies){if(b.dead||e.dead)break;
       if(Math.abs(p.x-e.pos.x)<e.r&&Math.abs(p.z-e.pos.z)<e.r+3){
         if(e.air&&Math.abs(p.y-e.pos.y)<(e.part?e.r+2:12)){b.dead=true;spark(p);dmg(e,1,b.dir,'g');}
-        else if(!e.air&&p.y-e.pos.y<10){b.dead=true;spark(p,0xffffff);tip('armour','Guns bounce off armour. Switch to bombs.');}
+        else if(!e.air&&p.y-e.pos.y<10){b.dead=true;spark(p,0xffffff);tip('armour','Guns bounce off armour. Use bombs.');}
       }}
     if(b.dead||b.life<=0){b.dead=true;scene.remove(b.mesh);}
   }
@@ -1186,10 +1156,10 @@ function updateWeapons(dt){
 function updateReticle(){
   const cbt=state==='play'&&isCbt(curSec);
   let bestS=1e9;lock=null;
-  if(cbt&&P.wpn===1)for(const e of enemies){if(!e.air||e.dead)continue;const dz=(e.pos.z-P.pos.z)*DIRf(),dx=Math.abs(e.pos.x-P.pos.x);if(dz>-8||dz<-240||dx>-dz*.6+10)continue;const sc=dx*2-dz*.3;if(sc<bestS){bestS=sc;lock=e;}}
+  if(false)for(const e of enemies){if(!e.air||e.dead)continue;const dz=(e.pos.z-P.pos.z)*DIRf(),dx=Math.abs(e.pos.x-P.pos.x);if(dz>-8||dz<-240||dx>-dz*.6+10)continue;const sc=dx*2-dz*.3;if(sc<bestS){bestS=sc;lock=e;}}
   lockRing.visible=!!lock&&P.msl>0;
   if(lock){lockRing.position.copy(lock.pos);lockRing.quaternion.copy(camera.quaternion);lockRing.rotateZ(performance.now()*.003);lockRing.scale.setScalar(lock.r/3.6);}
-  ret.visible=cbt&&P.wpn===2;
+  ret.visible=cbt&&(WOK[curSec]||WOK.run).includes(2);
   if(!ret.visible)return;
   const p=tmp.set(P.pos.x,P.pos.y-.8,P.pos.z), v=tmp2.set(P.vx*.6,-2,-P.speed*.95*DIRf()); let h=0;
   for(let i=0;i<120;i++){v.y-=40*.03;p.addScaledVector(v,.03);h=Math.max(height(p.x,p.z),bossTop(p.x,p.z));if(p.y<=h)break;}
@@ -1202,10 +1172,8 @@ function updateHUD(dt){
   setText('score',sc.toLocaleString()); setText('dist',(P.dist/1000).toFixed(1)); setText('best',Math.max(best,sc).toLocaleString());
   setText('sec',SECN[curSec]);
   const n=chunkOf(P.pos.z), sg=segOf(n), left=sg.b-n, dt_=desc(P.lvl); setText('secSub',`${mName(P.lvl)}${dt_.t!=='train'?' · '+tierOf(P.lvl)[0]:''}${n<2||sg.k==='boss'||left>SEC?'':' · '+left+' to go'}`);
-  if(hud.sc!==curSec){hud.sc=curSec;$('secChip').classList.toggle('combat',isCbt(curSec));for(const el of[$('wsel'),$('tSw')])[...el.querySelectorAll('span')].forEach((c,i)=>c.classList.toggle('na',!(WOK[curSec]||WOK.run).includes(i)));}
+  if(hud.sc!==curSec){hud.sc=curSec;$('secChip').classList.toggle('combat',isCbt(curSec));const ok=WOK[curSec]||WOK.run;$('tGun').classList.toggle('na',!ok.includes(0));$('tBomb').classList.toggle('na',!ok.includes(2));}
   const hw=Math.max(0,Math.round(P.hull))+'%'; if(hud.hull!==hw){hud.hull=hw;const h=$('hull');h.style.width=hw;h.style.background=P.hull>50?'#00e5ff':P.hull>25?'#ffb020':'#ff2bd6';h.style.color=h.style.background;}
-  if(hud.m!==P.msl){hud.m=P.msl;[...mslPips.children].forEach((c,i)=>c.classList.toggle('on',i<P.msl));}
-  if(hud.w!==P.wpn){hud.w=P.wpn;[...$('wsel').children].forEach((c,i)=>c.classList.toggle('on',i===P.wpn));$('tSw').dataset.w=P.wpn;[...$('tSw').querySelectorAll('span')].forEach((c,i)=>c.classList.toggle('on',i===P.wpn));}
   if(hud.b!==P.bmb){hud.b=P.bmb;[...bmbPips.children].forEach((c,i)=>c.classList.toggle('on',i<P.bmb));}
   const g=height(P.pos.x,P.pos.z); let ah=0; for(let k=1;k<=6;k++)ah=Math.max(ah,height(P.pos.x,P.pos.z-k*7*DIRf()));
   const col=document.querySelector('#alt .col');
@@ -1256,14 +1224,13 @@ function frame(now){
   const touchUI=matchMedia('(pointer:coarse)').matches;
   const K=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join('');
   const W=(n,c)=>`<span class="wtag" style="background:${c}">${n}</span>`;
-  const sw=touchUI?['Slide','Hold stick']:['Q','Space'];
+  const gk=touchUI?K('Guns'):K('Space'), bk=touchUI?K('Bombs'):K('B');
   const S=[
     {h:'Steer through the canyon',p:'Dodge spires, pylons and energy gates.',k:touchUI?K('Stick'):K('A','D'),hit:[[.1,.4,0],[.45,.8,1]]},
     {h:'Climb and dive',p:'Go under bridges, over ridges.',k:touchUI?K('Stick'):K('W','S'),hit:[[.05,.38,1],[.4,.72,0]]},
-    {h:'Guns for fighters',p:W('Guns','#00e5ff')+'Hold fire in combat zones.',k:K(...sw),hit:[[0,.08,0],[.12,.5,1]]},
-    {h:'Missiles lock on',p:W('Missiles','#fff')+'Fire when the diamond locks a gunship.',k:K(...sw),hit:[[0,.08,0],[.22,.3,1]]},
-    {h:'Bombs for armour',p:W('Bombs','#ffb020')+'Guns can\'t hurt tanks. Drop on the ring.',k:K(...sw),hit:[[0,.08,0],[.2,.27,1]]},
-    {h:'Bring bridges down',p:W('Bombs','#ffb020')+'Hit the glowing weak points. +500.',k:K(...sw),hit:[[0,.08,0],[.2,.27,1]]},
+    {h:'Guns for aircraft',p:W('Guns','#00e5ff')+'Hold to fire at drones and gunships.',k:gk,hit:[[.12,.5,0]]},
+    {h:'Bombs for armour',p:W('Bombs','#ffb020')+'Guns can\'t hurt tanks. Drop on the ring.',k:bk,hit:[[.2,.27,0]]},
+    {h:'Bring bridges down',p:W('Bombs','#ffb020')+'Hit the glowing weak points. +500.',k:bk,hit:[[.2,.27,0]]},
   ];
   const T=$('tut'), sl=[...T.querySelectorAll('.sl')], dots=T.querySelector('.dots'), D=3600;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
