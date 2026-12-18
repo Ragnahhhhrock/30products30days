@@ -123,7 +123,9 @@ def ask_model(client, name, pitch, ptype, tags, feedback=None):
     user = f"<product>\nname: {name}\ntype: {ptype}\nsummary: {pitch}\n</product>"
     if feedback:
         user += f"\n\nYour previous attempt was rejected: {feedback}. Fix that and output the SVG and TAGS line again."
-    r = client.messages.create(model=MODEL, max_tokens=2000, system=SYSTEM.replace("{TAGS}", ", ".join(tags)),
+    # The system prompt (rules + example SVGs) repeats across retries and sweeps: cache it.
+    system = [{"type": "text", "text": SYSTEM.replace("{TAGS}", ", ".join(tags)), "cache_control": {"type": "ephemeral"}}]
+    r = client.messages.create(model=MODEL, max_tokens=2000, system=system,
                                messages=[{"role": "user", "content": user}])
     text = "".join(b.text for b in r.content if b.type == "text")
     m = re.search(r"<svg.*?</svg>", text, re.S)
