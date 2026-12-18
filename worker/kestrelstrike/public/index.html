@@ -62,6 +62,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #bl{position:absolute;left:12px;bottom:12px;display:grid;gap:6px;width:min(250px,calc(100% - 24px))}
 .wsel{display:flex;gap:4px}
 .wsel span{flex:1;text-align:center;font:600 12px Inter,sans-serif;padding:4px 0;border-radius:6px;background:#161c3a;opacity:.6}
+.wsel span.na{opacity:.15;text-decoration:line-through}
 .wsel span.on{opacity:1;color:#05030f;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
 .wsel span.on[data-w="1"]{background:#fff;box-shadow:0 0 10px #fff}
 .wsel span.on[data-w="2"]{background:#ffb020;box-shadow:0 0 10px #ffb020}
@@ -87,7 +88,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #banner span{font:600 16px Inter,sans-serif;text-shadow:0 0 8px #000}
 #banner i{display:block;font:700 13px/1.4 Orbitron,sans-serif;font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);opacity:.85;margin-bottom:6px;text-shadow:0 0 8px #000}
 #banner.stage b{font-size:clamp(40px,9vw,76px)}
-#banner.easy i{color:var(--cyan)}#banner.normal i{color:var(--ink)}#banner.hard i{color:var(--amber)}#banner.expert i{color:var(--coral)}
+#banner.training i{color:var(--cyan)}#banner.easy i{color:var(--cyan)}#banner.normal i{color:var(--ink)}#banner.hard i{color:var(--amber)}#banner.expert i{color:var(--coral)}
 #banner.hard b{color:var(--amber);text-shadow:0 0 12px var(--amber),0 0 30px rgba(255,176,32,.6)}
 #banner.expert b{color:var(--coral);text-shadow:0 0 12px var(--coral),0 0 30px rgba(255,43,214,.6)}
 #banner.clear b{color:var(--amber);text-shadow:0 0 12px var(--amber),0 0 30px rgba(255,176,32,.6)}
@@ -227,7 +228,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
     <div class="chip stat"><b id="score">0</b><span>Score</span></div>
     <div class="chip stat"><b id="dist">0.0</b><span>km</span></div>
     <div class="chip stat"><b id="best">0</b><span>Best</span></div>
-    <div class="chip stat" id="secChip"><b id="sec">Canyon run</b><span id="secSub">Stage 1 · Easy</span></div>
+    <div class="chip stat" id="secChip"><b id="sec">Canyon run</b><span id="secSub">Training 1</span></div>
   </div>
   <div id="tr"><button class="chip" id="mute" aria-label="Toggle sound">Sound on</button><button class="chip" id="pauseB" aria-label="Pause">Pause</button></div>
   <div id="bl" class="chip">
@@ -558,14 +559,21 @@ function updateChunks(){
 
 /* ---------- sections: canyon run (dodge only) alternates with combat zone ---------- */
 const SEC=8;                                     // chunks per section (8 x 160 = 1.28 km)
-const section=n=>n<2?'run':(Math.floor((n-2)/SEC)%2?'combat':'run');
+const TRN=3, BASE=2+TRN*SEC;                     // 3 training missions (one section each) before stage 1
+const section=n=>n<2+SEC?'run':n<2+2*SEC?'air':n<BASE?'ground':(Math.floor((n-BASE)/SEC)%2?'combat':'run');
+const isCbt=s=>s!=='run';
+const SECN={run:'Canyon run',combat:'Combat zone',air:'Air to air',ground:'Bombing run'};
+const WOK={run:[0,1,2],combat:[0,1,2],air:[0,1],ground:[2]};
 const chunkOf=z=>Math.floor(-z/CH+.5);
 /* ---------- stages: each = canyon run + combat zone; difficulty Easy → Expert ---------- */
 const STG=2*SEC;                                 // chunks per stage (2.56 km)
-const stageOf=n=>n<2?1:Math.floor((n-2)/STG)+1;
-const stageD=st=>Math.min(1,(st-1)/7);           // 0 on stage 1, 1 from stage 8
+// mission number: 1-3 training, 4+ = stage (m-3)
+const stageOf=n=>n<BASE?(n<2?1:Math.floor((n-2)/SEC)+1):TRN+Math.floor((n-BASE)/STG)+1;
+const stageD=m=>m<=TRN?0:Math.min(1,(m-TRN-1)/7);  // 0 in training + stage 1, 1 from stage 8
+const TRAIN=[['Navigation','No enemies. Just fly'],['Air to air','Guns and missiles vs aircraft'],['Bombing run','Bombs vs ground targets']];
+const mName=m=>m<=TRN?`Training ${m}`:`Stage ${m-TRN}`;
 const TIERS=[['Easy','easy'],['Normal','normal'],['Hard','hard'],['Expert','expert']];
-const tierOf=st=>TIERS[Math.min(3,Math.floor((st-1)/2))];
+const tierOf=m=>m<=TRN?['Training','training']:TIERS[Math.min(3,Math.floor((m-TRN-1)/2))];
 const DF=()=>stageD(P.lvl);
 
 /* ---------- enemy models ---------- */
@@ -661,7 +669,7 @@ ret.add(retRing,retDot); retRing.renderOrder=10; retDot.renderOrder=10; scene.ad
 const MAXB=8, MAXM=4, WPN=['Guns','Missiles','Bombs'];
 const lockRing=new THREE.Mesh(new THREE.RingGeometry(3.2,3.9,4),new THREE.MeshBasicMaterial({color:new THREE.Color(0xff2bd6).multiplyScalar(2),depthTest:false,transparent:true,side:THREE.DoubleSide}));
 lockRing.renderOrder=10; scene.add(lockRing); let lock=null;
-function setWpn(i){P.wpn=(i+3)%3;sfx.sw&&sfx.sw();}
+function setWpn(i){const ok=WOK[curSec]||WOK.run;i=(i+3)%3;for(let k=0;k<3&&!ok.includes(i);k++)i=(i+1)%3;P.wpn=i;sfx.sw&&sfx.sw();}
 let enemies=[], eShots=[], bullets=[], bombs=[], missiles=[];
 const touchUI0=matchMedia('(pointer:coarse)').matches;
 let plays=0, state='title', tipShown={}, best=0, time=0, kills=0, curSec='run', secIdx=0, airT=3, shipT=1e9, camX=0;
@@ -714,17 +722,19 @@ function collapse(o){
   P.pts+=500; popup(tmp.set(o.x,o.y+4,o.z),'Bridge down! +500'); kills++;
 }
 function spawnCombat(n,zc,grp){
-  if(Math.random()<.4){const z=zc+rnd(-55,55);if(Math.abs(z-Math.round(z/RS)*RS)>40)weakBridge(n,grp,cx(z),rnd(10,13),z,cw(z));}
+  const kind=section(n);
+  if(kind!=='air'&&Math.random()<.4){const z=zc+rnd(-55,55);if(Math.abs(z-Math.round(z/RS)*RS)>40)weakBridge(n,grp,cx(z),rnd(10,13),z,cw(z));}
 
   // a few terrain hazards so combat zones still need flying
   if(Math.random()<.45){
     const z=zc+rnd(-60,60); if(Math.abs(z-Math.round(z/RS)*RS)>34){
       const w=cw(z),c=cx(z);
       if(Math.random()<.6){const x=c+rnd(-1,1)*(w-10),m=spire();m.position.set(x,0,z);grp.add(m);obstacles.push({n,type:'spire',x,z,r:4.2});}
-      else weakBridge(n,grp,c,rnd(10,13),z,w);
+      else if(kind!=='air')weakBridge(n,grp,c,rnd(10,13),z,w);
     }
   }
-  const sd=stageD(stageOf(n)), cnt=2+Math.round(sd*4+Math.random()*(1+sd));
+  if(kind==='air')return;
+  const sd=stageD(stageOf(n)), cnt=(kind==='ground'?1:2)+Math.round(sd*4+Math.random()*(1+sd));
   for(let i=0;i<cnt;i++){
     const z=zc+rnd(-75,75),w=cw(z),c=cx(z);let off=rnd(-1,1)*(w-7); if(Math.abs(off)<6)off=Math.sign(off||1)*7;
     const x=c+off, r=Math.random(), type=r<.5?'tank':r<.75?'flak':'depot';
@@ -801,17 +811,28 @@ function showBan(cls,kick,title,sub,dur){
 }
 function banner(sec,extra){
   const c=sec==='combat';
-  showBan(c?'combat':'',`Stage ${P.lvl} · ${tierOf(P.lvl)[0]}`,c?'Combat zone':'Canyon run',(extra?extra+' · ':'')+(c?'Guns up, bombs ready':'No enemies. Just fly'));
-  sfx.section(c); $('touch').classList.toggle('combat',c);
+  showBan(c?'combat':'',`${mName(P.lvl)} · ${tierOf(P.lvl)[0]}`,c?'Combat zone':'Canyon run',(extra?extra+' · ':'')+(c?'Guns up, bombs ready':'No enemies. Just fly'));
+  sfx.section(c);
 }
-function stageStart(st){
-  const [t,k]=tierOf(st), up=st>1&&tierOf(st-1)[0]!==t;
-  showBan('stage '+k,up?`Difficulty up: ${t}`:t,`Stage ${st}`,'Canyon run · No enemies. Just fly',3.2);
-  sfx.stage(); $('touch').classList.remove('combat');
+function stageStart(m){
+  const [t,k]=tierOf(m);
+  if(m<=TRN){const [h,sub]=TRAIN[m-1];showBan('stage training',`Training mission ${m} of ${TRN}`,h,sub,3.4);}
+  else{const up=m===TRN+1?'Training complete · Easy':tierOf(m-1)[0]!==t?`Difficulty up: ${t}`:t;
+    showBan('stage '+k,up,mName(m),'Canyon run · No enemies. Just fly',3.2);}
+  sfx.stage();
 }
 function stageClear(st,bonus,rep){
-  showBan('clear','Stage complete',`Stage ${st} clear`,`+${bonus.toLocaleString()} bonus`+(rep>0?` · +${Math.round(rep)} hull`:''),2.2);
+  showBan('clear',st<=TRN?'Training complete':'Stage complete',st<=TRN?`${TRAIN[st-1][0]} passed`:`${mName(st)} clear`,`+${bonus.toLocaleString()} bonus`+(rep>0?` · +${Math.round(rep)} hull`:''),2.2);
   sfx.clear();
+}
+function enterSec(sec,newM){
+  const c=isCbt(sec); $('touch').classList.toggle('combat',c);
+  if(!(WOK[sec]||WOK.run).includes(P.wpn))setWpn(P.wpn);
+  if(newM||sec==='run')for(const e of enemies)if(e.air)e.leave=true;
+  if(sec==='combat'||sec==='air'){airT=1.5;shipT=(sec==='air'||P.lvl>TRN+1)?rnd(9,13)-DF()*3:1e9;}
+  if(sec==='air')tip('air',touchUI0?'Hold Fire for guns. Tap Switch for missiles.':'Space fires. Q switches guns / missiles.');
+  else if(sec==='ground')tip('ground',touchUI0?'Bombs only. Fire drops a bomb on the target ring.':'Bombs only. Space drops a bomb on the target ring.');
+  else if(sec==='combat')tip('combat',touchUI0?'Tap Switch to change weapon, hold Fire to shoot.':'Space fires. Q switches weapon: guns, missiles, bombs.');
 }
 function score(){return Math.floor(P.dist)+P.pts;}
 function hurt(n){
@@ -821,7 +842,7 @@ function hurt(n){
     const s=score();best=Math.max(best,s);try{localStorage.setItem('kestrel-dodge-best2',best);}catch(e){}
     track('game_over',{score:s,km:+(P.dist/1000).toFixed(1),level:P.lvl,kills});
     board.over(s);
-    setTimeout(()=>{if(state!=='over')return;overAt=performance.now();$('overTxt').textContent=`Score ${s.toLocaleString()} · ${(P.dist/1000).toFixed(1)} km · stage ${P.lvl} (${tierOf(P.lvl)[0]}) · ${kills} enemies destroyed. Best ${best.toLocaleString()}.`;$('overP').classList.add('show');},1100);}
+    setTimeout(()=>{if(state!=='over')return;overAt=performance.now();$('overTxt').textContent=`Score ${s.toLocaleString()} · ${(P.dist/1000).toFixed(1)} km · ${mName(P.lvl)}${P.lvl>TRN?' ('+tierOf(P.lvl)[0]+')':''} · ${kills} enemies destroyed. Best ${best.toLocaleString()}.`;$('overP').classList.add('show');},1100);}
   return true;
 }
 function kill(e){
@@ -838,7 +859,7 @@ function updatePlayer(dt,auto){
   if(auto){ix=clamp((cx(P.pos.z-30)-P.pos.x)/10,-1,1);const ah=Math.max(height(P.pos.x,P.pos.z-30),height(P.pos.x,P.pos.z-15));iy=clamp((ah+8-P.pos.y)/6,-1,1);}
   else{ix=clamp((keys.r?1:0)-(keys.l?1:0)+touch.x,-1,1);iy=clamp((keys.u?1:0)-(keys.d?1:0)+touch.y,-1,1);}
   P.vx+=(ix*44-P.vx)*Math.min(1,dt*6); P.vy+=(iy*22-P.vy)*Math.min(1,dt*6);
-  const D=DF(), sp=(chunkOf(P.pos.z)-2)%STG/STG; let spd=curSec==='combat'?32+D*18:32+D*36+Math.max(0,sp)*4;
+  const D=DF(), sp=P.lvl>TRN?(chunkOf(P.pos.z)-BASE)%STG/STG:0; let spd=isCbt(curSec)?32+D*18:32+D*36+Math.max(0,sp)*4;
   P.speed+=(spd-P.speed)*Math.min(1,dt*1.5);
   P.pz=P.pos.z;
   P.pos.x+=P.vx*dt; P.pos.y=clamp(P.pos.y+P.vy*dt,2.5,CEIL); P.pos.z-=P.speed*dt; P.dist+=P.speed*dt;
@@ -853,15 +874,14 @@ function updatePlayer(dt,auto){
   if(lv>P.lvl){
     const done=P.lvl, bonus=500*done, rep=Math.min(40,100-P.hull);
     P.lvl=lv; P.pts+=bonus; P.hull+=rep; curSec=sec; secIdx++;
-    track('stage_clear',{stage:done,tier:tierOf(done)[0]});
+    track('stage_clear',{stage:done,name:mName(done),tier:tierOf(done)[0]});
     stageClear(done,bonus,rep); setTimeout(()=>{if(state==='play')stageStart(lv);},2300);
-    for(const e of enemies)if(e.air)e.leave=true;
+    enterSec(sec,true);
   }else if(sec!==curSec){
     curSec=sec; secIdx++; track('section_clear',{section_index:secIdx,level:P.lvl});
     const rep=P.hull<100?Math.min(25,100-P.hull):0; P.hull+=rep;
     banner(sec,rep?`+${Math.round(rep)} hull`:'');
-    if(sec==='combat'){airT=1.5;shipT=P.lvl>1?rnd(9,13)-DF()*3:1e9;tip('combat',touchUI0?'Tap Switch to change weapon, hold Fire to shoot.':'Space fires. Q switches weapon: guns, missiles, bombs.');}
-    else{for(const e of enemies)if(e.air)e.leave=true;}
+    enterSec(sec,false);
   }
   // terrain
   const g=height(P.pos.x,P.pos.z);
@@ -879,7 +899,7 @@ function updatePlayer(dt,auto){
       if(Math.hypot(dx,P.pos.z-o.z)<o.r+1.6){if(hurt(25)){P.vx=Math.sign(dx||1)*30;spark(P.pos);}}
       else if(crossed&&!o.done){o.done=1;if(Math.abs(dx)<o.r+6&&P.inv<=0){popup(P.pos,'Close! +25');P.pts+=25;sfx.pass();}}
     }else if(o.type==='bridge'){
-      if(o.weak&&!o.broken&&o.z<P.pos.z&&o.z>P.pos.z-150)tip('weakb','Bomb or shoot the glowing weak points to bring the bridge down.');
+      if(o.weak&&!o.broken&&o.z<P.pos.z&&o.z>P.pos.z-150)tip('weakb',curSec==='ground'?'Bomb the glowing weak points to bring the bridge down.':'Bomb or shoot the glowing weak points to bring the bridge down.');
       if(!o.broken&&crossed&&Math.abs(P.pos.y-o.y)<2.6&&Math.abs(P.pos.x-o.x)<o.hw){P.pos.y=P.pos.y>o.y?o.y+3.2:Math.max(2.5,o.y-3.2);P.vy=0;spark(P.pos);hurt(25);}
     }else if(o.type==='gate'&&crossed){
       const ok=Math.abs(P.pos.x-o.gx)<o.gw-1.6&&Math.abs(P.pos.y-o.gy)<o.gh-.9;
@@ -891,7 +911,7 @@ function updatePlayer(dt,auto){
   P.gunCd-=dt;P.bmbCd-=dt;P.mslCd-=dt;
   P.mslR+=dt;if(P.mslR>3.5){P.mslR=0;P.msl=Math.min(MAXM,P.msl+1);}
   if(press.w){setWpn(P.wpn+1);}
-  if(curSec!=='combat'){press={};return;}
+  if(!isCbt(curSec)){press={};return;}
   const fire=keys.f||touch.f;
   if(P.wpn===0&&fire&&P.gunCd<=0){P.gunCd=.075;sfx.gun();
     for(const s of[-1,1]){const m=mesh(G.bullet,B(0x7afcff),P.pos.x+s*1.5,P.pos.y,P.pos.z-2);scene.add(m);bullets.push({mesh:m,vel:new V3(P.vx*.5,0,-170-P.speed),life:.9});}}
@@ -947,7 +967,7 @@ function updateEnemies(dt){
     if(dz>60||(e.air&&dz<-600))e.dead=true,scene.remove(e.mesh);
   }
   enemies=enemies.filter(e=>!e.dead);
-  if(state==='play'&&curSec==='combat'&&section(chunkOf(P.pos.z-300))==='combat'){
+  if(state==='play'&&(curSec==='combat'||curSec==='air')&&section(chunkOf(P.pos.z-300))===curSec){
     airT-=dt;if(airT<=0){spawnWave();airT=rnd(3.8,5.2)-D*2.4;}
     shipT-=dt;if(shipT<=0){shipT=D>=.85?rnd(14,18):1e9;const z=P.pos.z-320;addEnemy('gunship',cx(z),20,z);tip('ship','Heavy gunship. Lock on with missiles.');}
   }
@@ -1004,7 +1024,7 @@ function updateWeapons(dt){
   bombs=bombs.filter(b=>!b.dead);
 }
 function updateReticle(){
-  const cbt=state==='play'&&curSec==='combat';
+  const cbt=state==='play'&&isCbt(curSec);
   let bestS=1e9;lock=null;
   if(cbt&&P.wpn===1)for(const e of enemies){if(!e.air||e.dead)continue;const dz=e.pos.z-P.pos.z,dx=Math.abs(e.pos.x-P.pos.x);if(dz>-8||dz<-240||dx>-dz*.6+10)continue;const sc=dx*2-dz*.3;if(sc<bestS){bestS=sc;lock=e;}}
   lockRing.visible=!!lock&&P.msl>0;
@@ -1020,9 +1040,9 @@ function updateReticle(){
 function updateHUD(dt){
   const sc=state==='title'?0:score();
   setText('score',sc.toLocaleString()); setText('dist',(P.dist/1000).toFixed(1)); setText('best',Math.max(best,sc).toLocaleString());
-  setText('sec',curSec==='combat'?'Combat zone':'Canyon run');
-  const n=chunkOf(P.pos.z), left=n<2?0:SEC-((n-2)%SEC); setText('secSub',`Stage ${P.lvl} · ${tierOf(P.lvl)[0]}${n<2?'':' · '+left+' to go'}`);
-  if(hud.sc!==curSec){hud.sc=curSec;$('secChip').classList.toggle('combat',curSec==='combat');}
+  setText('sec',SECN[curSec]);
+  const n=chunkOf(P.pos.z), left=n<2?0:SEC-((n-2)%SEC); setText('secSub',`${mName(P.lvl)}${P.lvl>TRN?' · '+tierOf(P.lvl)[0]:''}${n<2?'':' · '+left+' to go'}`);
+  if(hud.sc!==curSec){hud.sc=curSec;$('secChip').classList.toggle('combat',isCbt(curSec));[...$('wsel').children].forEach((c,i)=>c.classList.toggle('na',!(WOK[curSec]||WOK.run).includes(i)));}
   const hw=Math.max(0,Math.round(P.hull))+'%'; if(hud.hull!==hw){hud.hull=hw;const h=$('hull');h.style.width=hw;h.style.background=P.hull>50?'#00e5ff':P.hull>25?'#ffb020':'#ff2bd6';h.style.color=h.style.background;}
   if(hud.m!==P.msl){hud.m=P.msl;[...mslPips.children].forEach((c,i)=>c.classList.toggle('on',i<P.msl));}
   if(hud.w!==P.wpn){hud.w=P.wpn;[...$('wsel').children].forEach((c,i)=>c.classList.toggle('on',i===P.wpn));$('tSwN').textContent=WPN[P.wpn];}
