@@ -1,0 +1,21 @@
+name = "kestrelstrike"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# Served at https://kestrelstrike.30products30days.com (Custom Domain on the 30products30days.com zone).
+# workers.dev stays on as a fallback while the custom domain is set up.
+workers_dev = true
+routes = [
+  { pattern = "kestrelstrike.30products30days.com", custom_domain = true },
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kestrelstrike-scores"
+database_id = "f081a124-faeb-4e91-a033-e885b4816bcc"

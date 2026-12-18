@@ -1,0 +1,31 @@
+name: Deploy Kestrel Strike
+
+# Deploys worker/kestrelstrike (game + high score API) to Cloudflare on every push to main that touches it.
+# Live at https://kestrelstrike.30products30days.com. Uses repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/kestrelstrike/**'
+      - '.github/workflows/deploy-kestrelstrike.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-kestrelstrike
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          workingDirectory: worker/kestrelstrike
+          command: deploy
