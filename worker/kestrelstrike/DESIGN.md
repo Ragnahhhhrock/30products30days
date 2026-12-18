@@ -58,3 +58,6 @@ Every stage = canyon run, combat zone, boss. Bosses rotate: Bastion (cannon fort
 
 ## Canyon width
 Half-width follows difficulty: training 88 m (reads as open ground), stage 1 80, then 64, 52, 44, 38, 33, 29 and 26 from stage 8. The new width eases in over the first chunks of each stage's canyon run; boss arenas keep the stage width.
+
+## Height cues
+A pink ring and dark ground shadow sit directly under the jet on the terrain (or boss deck) with a dashed drop line up to the plane; the ring shrinks and fades as you climb. The see-through silhouette behind obstacles is now faint (12%) so the jet visibly passes behind towers.

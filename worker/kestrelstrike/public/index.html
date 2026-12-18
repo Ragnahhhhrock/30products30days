@@ -783,8 +783,22 @@ const sfx={gun(){if(gunTick++%2)tone(820,260,.05,'square',.02);},bomb(){tone(100
 const player=jet(0x00e5ff,0xbff8ff,0x00e5ff,0x00e5ff); scene.add(player);
 const P={pos:player.position,yaw:0,turn:null}; player.rotation.order='YXZ';
 const DIRf=()=>Math.cos(P.yaw)>=0?1:-1;
-{const ghost=new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:.45,depthFunc:THREE.GreaterDepth,depthWrite:false});
+{const ghost=new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:.12,depthFunc:THREE.GreaterDepth,depthWrite:false});
  const ud=player.userData;player.userData={};const gh=player.clone();player.userData=ud;gh.traverse(o=>{if(o.isLineSegments)o.visible=false;if(o.isMesh){o.material=ghost;o.castShadow=false;o.renderOrder=5;}});gh.position.set(0,0,0);gh.rotation.set(0,0,0);gh.userData={};player.add(gh);}
+// ground shadow + drop line directly under the jet, so height is readable at a glance
+const shad=new THREE.Group();
+{const blob=new THREE.Mesh(new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));blob.scale.set(4,1,5.4);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(0xff2bd6).multiplyScalar(1.8),transparent:true,opacity:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));ring.scale.set(4.2,1,5.6);
+ shad.add(blob,ring);shad.userData={blob,ring};scene.add(shad);}
+const dropG=new THREE.BufferGeometry().setFromPoints([new V3(),new V3(0,1,0)]);
+const drop=new THREE.Line(dropG,new THREE.LineDashedMaterial({color:new THREE.Color(0xff2bd6).multiplyScalar(1.6),dashSize:.8,gapSize:.8,transparent:true,opacity:.55}));scene.add(drop);
+function updateShadow(){
+  const on=player.visible&&state!=='title'&&state!=='replay'; shad.visible=drop.visible=on; if(!on)return;
+  const g=Math.max(height(P.pos.x,P.pos.z),bossTop(P.pos.x,P.pos.z)), hgt=Math.max(0,P.pos.y-g), k=clamp(1-hgt/40,.35,1);
+  shad.position.set(P.pos.x,g+.15,P.pos.z); shad.rotation.y=P.yaw; shad.scale.setScalar(.6+.5*k);
+  shad.userData.blob.material.opacity=.4+.45*k; shad.userData.ring.material.opacity=.3+.6*k;
+  drop.position.set(P.pos.x,g+.15,P.pos.z); dropG.attributes.position.setY(1,Math.max(.01,hgt-.8)); dropG.attributes.position.needsUpdate=true; drop.computeLineDistances();
+}
 const ret=new THREE.Group();
 const retRing=new THREE.Mesh(new THREE.RingGeometry(2.6,3.4,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(0x00e5ff).multiplyScalar(2),depthTest:false,transparent:true,opacity:.9}));
 const retDot=new THREE.Mesh(new THREE.CircleGeometry(.6,10).rotateX(-Math.PI/2),retRing.material);
@@ -1249,7 +1263,7 @@ function frame(now){
     camera.position.set(camX+fx+150*cy+150*sy_+sx,175+sy,P.pos.z+fz-150*sy_+150*cy);
     camera.lookAt(camX+fx+sx,sy,P.pos.z+fz);
     sun.position.set(P.pos.x+50*cy+30*sy_,120,P.pos.z-50*sy_+30*cy); sun.target.position.set(P.pos.x-sy_*30,0,P.pos.z-cy*30);
-    updateReticle();
+    updateReticle(); updateShadow();
     updateHUD(dt);
     tmp.copy(P.pos).project(camera); post.uniforms.focus.value+=(((tmp.y+1)/2)-post.uniforms.focus.value)*Math.min(1,dt*4);
     press={};
