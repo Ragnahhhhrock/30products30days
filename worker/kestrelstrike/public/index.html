@@ -131,6 +131,9 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 .coffee{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#635bff;color:#fff;font:700 15px/1.2 Inter,sans-serif;text-decoration:none;border:2px solid #8f88ff;box-shadow:0 0 14px rgba(99,91,255,.5)}
 .coffee:hover{background:#7a73ff}
 .coffee:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.menu{font:700 15px Inter,sans-serif;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid rgba(230,252,255,.5);background:transparent;color:var(--ink);cursor:pointer}
+.menu:hover{border-color:var(--ink);background:rgba(230,252,255,.08)}
+.menu:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid rgba(0,229,255,.25)}
 .foot a.plain{color:var(--ink);opacity:.75;font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -273,7 +276,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div class="cols"><div>
     <form class="submit" id="subF" autocomplete="off"><label class="sr" for="pName">Pilot name</label><input id="pName" maxlength="12" placeholder="Pilot name" enterkeyhint="send"><button id="subB" type="submit">Log score</button></form>
     <p id="subMsg" role="status"></p>
-    <div class="actions"><button class="go" id="again">Fly again</button><a class="coffee" id="coffee2" href="https://buy.stripe.com/cNi00bfGFe8tdRu7iAaAw0p" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
+    <div class="actions"><button class="go" id="again">Fly again</button><button class="menu" id="menuB" type="button">Main menu</button><a class="coffee" id="coffee2" href="https://buy.stripe.com/cNi00bfGFe8tdRu7iAaAw0p" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
   </div>
   <section class="board" aria-labelledby="topT2"><h3 id="topT2">Top pilots</h3><ol id="topList2"></ol><p class="empty" id="topEmpty2"></p></section>
   </div>
@@ -717,6 +720,7 @@ addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   if((e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')&&(state==='title'||state==='over')){e.preventDefault();start();return;}
   const a=MAP[e.code]; if(a){if(!keys[a])press[a]=true;keys[a]=true;e.preventDefault();}
+  if(e.code==='Escape'&&state==='over'){toMenu();return;}
   if(e.code==='KeyP'||e.code==='Escape')togglePause();
   if(/^Digit[123]$/.test(e.code)&&state==='play')setWpn(+e.code.slice(5)-1);
   if(e.code==='KeyN')toggleMute();
@@ -747,6 +751,8 @@ const music={g:null,src:null,loading:false,
       const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(this.g);s.start();this.src=s;}).catch(()=>{this.loading=false;});},
   mute(m){if(this.g)this.g.gain.setTargetAtTime(m?0:.5,AC.currentTime,.05);}};
 function toggleMute(){muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';music.mute(muted);}
+function toMenu(){$('overP').classList.remove('show');reset();state='title';$('titleP').classList.add('show');board.load();track('main_menu',{});}
+$('menuB').onclick=toMenu;
 $('start').onclick=start;$('again').onclick=start;$('resume').onclick=togglePause;$('pauseB').onclick=togglePause;$('mute').onclick=()=>{audio();music.start();toggleMute();};
 
 /* ---------- HUD helpers ---------- */
