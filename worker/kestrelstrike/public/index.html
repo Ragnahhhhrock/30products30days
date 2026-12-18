@@ -411,7 +411,10 @@ function jet(body,accent,canopy,glowC){
 /* ---------- terrain ---------- */
 const CEIL=26, RS=360, CH=160, CW=480, SXn=120, SZn=32, TOP=34;
 const cx=z=>52*Math.sin(z*.0042)+22*Math.sin(z*.0125+1.3);
-const cw=z=>30+8*Math.sin(z*.0061+.5);
+// canyon half-width follows difficulty: wide open in training, narrowing stage by stage
+const WT=m=>{const d=desc(m);return d.t==='train'?88:[80,64,52,44,38,33,29,26][Math.min(7,d.s-1)];};
+const wAt=n=>{const sg=segOf(n),W=WT(sg.m);if(sg.k==='run'&&sg.m>1){const pw=WT(sg.m-1),k=clamp((n-sg.a-2)/4,0,1);return pw+(W-pw)*k*k*(3-2*k);}return W;};
+const cw=z=>{const u=-z/CH,n0=Math.floor(u),f=u-n0,base=wAt(n0)+(wAt(n0+1)-wAt(n0))*f;return base*(1+.27*Math.sin(z*.0061+.5));};
 const nz=(x,z)=>Math.sin(x*.09+z*.05)*Math.cos(z*.07-x*.045)+.5*Math.sin(x*.23-z*.19);
 const ridgeH=k=>k>=-1?0:[9,13,17,11,19][(-k)%5];
 let lastT=0;
@@ -538,7 +541,7 @@ function spawnObstacles(n,zc,grp){
       if(d>.35&&Math.random()<d){const x2=x+(x>c?-1:1)*rnd(16,22),m2=spire();m2.position.set(x2,0,z+rnd(-6,6));grp.add(m2);obstacles.push({n,type,x:x2,z:m2.position.z,r:4.2});}
     }else if(type==='pylon'){
       const m=pylon(); m.position.set(c,0,z); grp.add(m);
-      obstacles.push({n,type,x:c,z,r:3.6,mesh:m,c,amp:w-6,f:rnd(.7,1)+d*.8,ph:rnd(0,6)});
+      obstacles.push({n,type,x:c,z,r:3.6,mesh:m,c,amp:Math.min(w-6,30),f:rnd(.7,1)+d*.8,ph:rnd(0,6)});
     }else{
       const y=rnd(9,14), m=bridge(w); m.position.set(c,y,z); grp.add(m);
       obstacles.push({n,type,x:c,z,y,hw:w+20});

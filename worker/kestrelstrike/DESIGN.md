@@ -55,3 +55,6 @@ Each stage is one canyon run plus one combat zone (2.56 km). Tiers: stages 1-2 E
 
 ## Bosses
 Every stage = canyon run, combat zone, boss. Bosses rotate: Bastion (cannon fortress), Hive (missile base, launches homing missiles you can shoot down), Starbreaker (interplanetary laser, pink telegraph line then a white beam down your lane). Weak points = stage number (max 6), alternating near/far side. Weak points take bombs only, and only from their exposed side (glowing ring pulses, boss bar turns amber "bomb now"); the far side needs a pass and an automatic turn (the camera swings 180°). Destroying every weak point blows the whole structure; if a bomb made the final hit, a letterboxed slow-motion "Replay" of that bomb follows it down onto the weak point, then the explosion. Touch: stick bottom right; Guns (hold) and Bombs (tap) buttons bottom left. Keyboard: Space/J guns, B/L/K/Enter bombs. Missiles removed (mal, 18 Dec).
+
+## Canyon width
+Half-width follows difficulty: training 88 m (reads as open ground), stage 1 80, then 64, 52, 44, 38, 33, 29 and 26 from stage 8. The new width eases in over the first chunks of each stage's canyon run; boss arenas keep the stage width.
