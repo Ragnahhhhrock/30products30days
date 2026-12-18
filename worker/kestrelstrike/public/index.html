@@ -45,21 +45,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(-
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #hud{position:absolute;inset:0;pointer-events:none}
 .chip{background:var(--card);border-radius:10px;padding:6px 12px;border:1px solid rgba(0,229,255,.6);box-shadow:0 0 12px rgba(0,229,255,.35),inset 0 0 10px rgba(0,229,255,.12)}
-#tl{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 200px)}
+#tl{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 24px)}
 .stat b{font-variant-numeric:tabular-nums}
 #tl .chip{box-sizing:border-box;text-align:center}
-#tl .chip:nth-child(1),#tl .chip:nth-child(3){width:8.6em}#tl .chip:nth-child(2){width:5.4em}
+#tl .chip:nth-child(1),#tl .chip:nth-child(3){width:8.6em}#tl .chip:nth-child(2){display:none!important}
 #secChip{width:13.5em;text-align:left!important}
 #secSub{display:block;white-space:nowrap}
-@media(max-width:600px){#tl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:6px}#tl .chip{padding:5px 8px}#tl .stat b{font-size:16px}#tl .chip:nth-child(1){width:6.6em}#tl .chip:nth-child(2){width:4.4em}#tl .chip:nth-child(3){display:none}#secChip{grid-column:1/-1;width:auto}}
+@media(max-width:600px){#tl #bl{grid-column:1/-1;width:auto;gap:4px}#warn{top:232px}#tip{top:280px}#bossbar{top:196px!important}#tl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:6px}#tl .chip{padding:5px 8px}#tl .stat b{font-size:16px}#tl .chip:nth-child(1),#tl .chip:nth-child(3){width:6.6em}#secChip{grid-column:1/-1;width:auto}}
 .stat b{font:20px/1 Orbitron,sans-serif;display:block;color:var(--cyan);text-shadow:0 0 8px rgba(0,229,255,.8)}
 .stat span{font-size:13px;opacity:.7}
 #secChip b{font-size:15px;line-height:20px}
 #secChip.combat{border-color:rgba(255,43,214,.8);box-shadow:0 0 12px rgba(255,43,214,.45)}
 #secChip.combat b{color:var(--coral);text-shadow:0 0 8px rgba(255,43,214,.8)}
-#tr{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+#tr{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px}
 #tr button{pointer-events:auto;font:600 14px Inter,sans-serif;border:0;cursor:pointer;color:var(--ink);min-width:44px;min-height:44px}
-#bl{position:absolute;left:12px;bottom:12px;display:grid;gap:6px;width:min(250px,calc(100% - 24px))}
+#tl #bl{display:grid;align-content:center;gap:5px;width:15em;text-align:left}
 .meter{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
 .meter label{width:52px}
 .bar{flex:1;height:12px;border-radius:7px;background:#161c3a;overflow:hidden}
@@ -153,7 +153,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 .foot a.plain{color:var(--ink);opacity:.75;font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(pointer:coarse){#stick{right:58px}#stick,#tbtn{bottom:150px}}
-@media(pointer:coarse) and (max-height:520px){#bl{width:220px;bottom:8px;gap:4px;padding:5px 10px}#stick,#tbtn{bottom:18px}}
+@media(pointer:coarse) and (max-height:520px){#tr{bottom:8px}#stick,#tbtn{bottom:18px}}
 #tut{margin:0 0 14px}
 #tut .stage{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(0,229,255,.5);box-shadow:inset 0 0 24px rgba(0,229,255,.15)}
 #tut svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
@@ -228,12 +228,12 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
     <div class="chip stat"><b id="dist">0.0</b><span>km</span></div>
     <div class="chip stat"><b id="best">0</b><span>Best</span></div>
     <div class="chip stat" id="secChip"><b id="sec">Canyon run</b><span id="secSub">Training 1</span></div>
+    <div id="bl" class="chip">
+      <div class="meter"><label>Hull</label><div class="bar"><i id="hull"></i></div></div>
+      <div class="meter" id="bombs"><label>Bombs</label><div class="pips"></div></div>
+    </div>
   </div>
   <div id="tr"><button class="chip" id="mute" aria-label="Toggle sound">Sound on</button><button class="chip" id="pauseB" aria-label="Pause">Pause</button></div>
-  <div id="bl" class="chip">
-    <div class="meter"><label>Hull</label><div class="bar"><i id="hull"></i></div></div>
-    <div class="meter" id="bombs"><label>Bombs</label><div class="pips"></div></div>
-  </div>
   <div id="alt" class="chip"><small>Alt</small><div class="col"><div class="gnd"></div><div class="ahd"></div><div class="ceil"></div><div class="me"></div></div></div>
   <div id="banner"><i></i><b></b><span></span></div>
   <div id="bossbar"><b id="bossName"></b><div><i id="bossFill"></i></div></div>
