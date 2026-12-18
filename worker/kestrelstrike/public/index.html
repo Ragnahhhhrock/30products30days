@@ -81,7 +81,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #banner span{font:600 16px Inter,sans-serif;text-shadow:0 0 8px #000}
 #banner i{display:block;font:700 13px/1.4 Orbitron,sans-serif;font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);opacity:.85;margin-bottom:6px;text-shadow:0 0 8px #000}
 #banner.stage b{font-size:clamp(40px,9vw,76px)}
-#banner.training i{color:var(--cyan)}#bossbar{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:min(440px,60vw);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#banner.training i{color:var(--cyan)}#replay{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}#replay.show{opacity:1}
+#replay i{position:absolute;left:0;right:0;height:11%;background:#000}#replay i:first-child{top:0}#replay i:nth-child(2){bottom:0}
+#replay b{position:absolute;left:24px;top:calc(11% + 14px);font:800 20px Orbitron,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--coral);text-shadow:0 0 10px var(--coral);animation:rpb 1s steps(2) infinite}
+#replay span{position:absolute;left:0;right:0;bottom:calc(11% + 18px);text-align:center;font:700 clamp(20px,4vw,34px) Orbitron,sans-serif;color:var(--amber);text-shadow:0 0 12px var(--amber);opacity:0;transition:opacity .3s}#replay.hit span{opacity:1}
+@keyframes rpb{50%{opacity:.35}}
+body.rp #touch,body.rp #hud>#tl,body.rp #bossbar,body.rp #tr,body.rp #alt,body.rp #tip{visibility:hidden}
+#bossbar{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:min(440px,60vw);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
 #bossbar.show{opacity:1}#bossbar.open b{color:var(--amber);text-shadow:0 0 8px var(--amber)}#bossbar.open div{border-color:var(--amber);box-shadow:0 0 16px rgba(255,176,32,.8)}#bossbar b{display:block;font:700 13px Orbitron,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);text-shadow:0 0 8px var(--coral);margin-bottom:5px}
 #bossbar div{height:10px;border:1px solid var(--coral);border-radius:6px;background:rgba(6,8,26,.8);box-shadow:0 0 12px rgba(255,43,214,.5);overflow:hidden}#bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--coral),var(--amber));transition:width .2s}
 @media(max-width:600px){#bossbar{top:128px;width:70vw}}
@@ -240,6 +246,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div id="warn">Climb!</div>
   <div id="tip"></div>
   <div id="hit"></div>
+  <div id="replay"><i></i><i></i><b>Replay</b><span>Critical hit</span></div>
 </div>
 <div id="touch"><div id="stick"><div id="nub"></div></div><div id="tbtn"><button id="tBomb" aria-label="Drop bomb">Bombs</button><button id="tGun" aria-label="Fire guns">Guns</button></div></div>
 <div class="panel show" id="titleP"><div class="card wide">
@@ -975,7 +982,7 @@ function kill(e){
   boom(e.pos,e.type==='gunship'?2.4:e.type==='depot'?2:e.air?1.1:1.5);
   if(!e.air)scorch(e.pos);
   P.pts+=e.score; popup(e.pos,'+'+e.score);
-  if(e.crit&&boss&&!boss.dead){const left=boss.crits.filter(c=>!c.dead).length;if(!left)bossDown();else{popup(e.pos,`Weak point down! ${left} left`);sfx.pass();}}
+  if(e.crit&&boss&&!boss.dead){const left=boss.crits.filter(c=>!c.dead).length;if(!left){if(hitSrc&&hitSrc.trail&&hitSrc.trail.length>3)startReplay(hitSrc,e);else bossDown();}else{popup(e.pos,`Weak point down! ${left} left`);sfx.pass();}}
   if(e.type==='depot'){P.hull=Math.min(100,P.hull+15);setTimeout(()=>popup(P.pos,'+15 hull'),250);}
 }
 
@@ -1137,6 +1144,7 @@ function updateWeapons(dt){
   }
   missiles=missiles.filter(m=>!m.dead);
   for(const b of bombs){
+    hitSrc=b; (b.trail||(b.trail=[])).push({x:b.mesh.position.x,y:b.mesh.position.y,z:b.mesh.position.z,dt}); if(b.trail.length>90)b.trail.shift();
     const p=b.mesh.position, py=p.y; b.vel.y-=40*dt; p.addScaledVector(b.vel,dt); b.mesh.lookAt(tmp2.copy(p).add(b.vel));
     for(const o of obstacles){if(!o.weak||o.broken||b.dead)continue;const top=o.y+1.1;
       if(py>=top&&p.y<top&&Math.abs(p.z-o.z)<4.5&&Math.abs(p.x-o.x)<o.hw){
@@ -1151,6 +1159,7 @@ function updateWeapons(dt){
       let hit=0;for(const e of enemies){if(e.dead)continue;const dx=e.pos.x-p.x,dz=e.pos.z-p.z,dy=e.pos.y-p.y;if(dx*dx+dz*dz<(e.r+(e.crit?3.5:7))**2&&Math.abs(dy)<(e.air?6:10)){if(dmg(e,e.air&&!e.part?3:9,b.dir,'b')&&e.dead)hit++;}}
       if(!hit&&p.y<height(p.x,p.z)+.5)scorch(p);}
   }
+  hitSrc=null;
   bombs=bombs.filter(b=>!b.dead);
 }
 function updateReticle(){
@@ -1188,12 +1197,40 @@ function updateHUD(dt){
   if(banT>0){banT-=dt;if(banT<=0)$('banner').style.opacity=0;}
 }
 
+/* ---------- boss kill replay: slow-motion re-run of the bomb that hit the last weak point ---------- */
+let hitSrc=null, RP=null;
+function startReplay(bomb,crit){
+  const tr=bomb.trail.slice(); let T=0; for(const s of tr)T+=s.dt;
+  const imp=tr[tr.length-1], g=new THREE.Group(); const m=mesh(G.bomb,M(0xffb020));m.scale.setScalar(1.6);g.add(m);scene.add(g);
+  scene.add(crit.mesh); for(const q of parts)q.life=0;
+  RP={tr,T,t:0,slow:.28,imp:new V3(imp.x,imp.y,imp.z),g,crit,hit:false,post:0,a0:Math.atan2(P.pos.x-imp.x,P.pos.z-imp.z)+1.4,look:new V3(tr[0].x,tr[0].y,tr[0].z)};
+  state='replay'; document.body.classList.add('rp'); $('banner').style.opacity=0; banT=0; $('replay').className='show'; $('warn').style.display='none'; hud.warn='';
+  touch.f=false; for(const k in keys)keys[k]=false; hiss(1.2,.08,1200); track('boss_replay',{boss:boss?BOSSES[boss.b].name:''});
+}
+function updateReplay(dt){
+  const R_=RP; let pos;
+  if(!R_.hit){R_.t+=dt*R_.slow; let acc=0,i=0; for(;i<R_.tr.length-1;i++){if(acc+R_.tr[i+1].dt>=R_.t)break;acc+=R_.tr[i+1].dt;}
+    const a=R_.tr[i],b=R_.tr[Math.min(i+1,R_.tr.length-1)],k=b.dt?clamp((R_.t-acc)/b.dt,0,1):1;
+    pos=tmp2.set(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k,a.z+(b.z-a.z)*k); R_.g.position.copy(pos);
+    if(i<R_.tr.length-1)R_.g.lookAt(b.x,b.y,b.z);
+    emit(pos,tmp.set(rnd(-1,1),rnd(0,1),rnd(-1,1)),.5,.4,0xffb020);
+    if(R_.t>=R_.T){R_.hit=true;scene.remove(R_.g);scene.remove(R_.crit.mesh);boom(R_.imp,2.6);shake=1.8;$('replay').className='show hit';bossDown();}}
+  else{R_.post+=dt;pos=R_.imp;if(boss)updateBoss(dt*.5,DF());if(R_.post>2.4)endReplay();}
+  R_.look.lerp(pos,Math.min(1,dt*6));
+  const f=R_.hit?1:R_.t/R_.T, a=R_.a0+f*.9+(R_.hit?R_.post*.25:0), rad=46-f*16, sx=rnd(-1,1)*shake,sy=rnd(-1,1)*shake;
+  shake=Math.max(0,shake-dt*2);
+  camera.position.set(R_.imp.x+Math.sin(a)*rad+sx,R_.imp.y+16-f*6+sy,R_.imp.z+Math.cos(a)*rad);
+  camera.lookAt(R_.look);
+}
+function endReplay(){RP=null;state='play';document.body.classList.remove('rp');$('replay').className='';last=performance.now();}
+
 /* ---------- loop ---------- */
 let last=performance.now(), clock=0;
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000); last=now;
-  if(state!=='pause'){
+  if(state==='replay'){updateReplay(dt);updateParts(dt);}
+  else if(state!=='pause'){
     clock+=dt;
     if(state==='play')updatePlayer(dt,false);
     else if(state==='title')updatePlayer(dt,true);
