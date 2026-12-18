@@ -61,3 +61,10 @@ Half-width follows difficulty: training 88 m (reads as open ground), stage 1 80,
 
 ## Height cues
 A pink ring and dark ground shadow sit directly under the jet on the terrain (or boss deck) with a dashed drop line up to the plane; the ring shrinks and fades as you climb. The see-through silhouette behind obstacles is now faint (12%) so the jet visibly passes behind towers.
+
+## HUD icons, targets and pause (18 Dec)
+- Pause and sound are round neon icon buttons (42px, cyan stroke, coral when muted), bottom right above the stick on phones.
+- Stick sits in the far bottom-right corner; Guns and Bombs in the far bottom-left.
+- Keep on-screen text minimal: stage banners are centred and wrap; boss bar shows name plus one ◆ per weak point left; only key tips show.
+- Ground targets get an amber spinning, bobbing diamond with a down arrow; shielded weak points use pink.
+- Pause screen offers Resume and Quit to main menu.
