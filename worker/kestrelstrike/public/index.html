@@ -739,10 +739,17 @@ if(matchMedia('(pointer:coarse)').matches)$('touch').classList.add('on');
   f.addEventListener('pointerup',()=>touch.f=false);f.addEventListener('pointercancel',()=>touch.f=false);
   $('tSw').addEventListener('pointerdown',()=>press.w=true);
 }
-function start(){audio();board.begin();track('game_start',{plays:++plays});$('titleP').classList.remove('show');$('overP').classList.remove('show');reset();state='play';canvas.focus();banner('run');}
+function start(){audio();music.start();board.begin();track('game_start',{plays:++plays});$('titleP').classList.remove('show');$('overP').classList.remove('show');reset();state='play';canvas.focus();banner('run');}
 function togglePause(){if(state==='play'){state='pause';$('pauseP').classList.add('show');$('pauseB').textContent='Resume';}else if(state==='pause'){state='play';$('pauseP').classList.remove('show');$('pauseB').textContent='Pause';last=performance.now();}}
-function toggleMute(){muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';}
-$('start').onclick=start;$('again').onclick=start;$('resume').onclick=togglePause;$('pauseB').onclick=togglePause;$('mute').onclick=()=>{audio();toggleMute();};
+/* ---------- soundtrack: decoded once, looped gaplessly through Web Audio ---------- */
+const music={g:null,src:null,loading:false,
+  start(){if(!AC||this.src||this.loading)return;this.loading=true;
+    this.g=AC.createGain();this.g.gain.value=muted?0:.5;this.g.connect(AC.destination);
+    fetch('/audio/soundtrack.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{
+      const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(this.g);s.start();this.src=s;}).catch(()=>{this.loading=false;});},
+  mute(m){if(this.g)this.g.gain.setTargetAtTime(m?0:.5,AC.currentTime,.05);}};
+function toggleMute(){muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';music.mute(muted);}
+$('start').onclick=start;$('again').onclick=start;$('resume').onclick=togglePause;$('pauseB').onclick=togglePause;$('mute').onclick=()=>{audio();music.start();toggleMute();};
 
 /* ---------- HUD helpers ---------- */
 const bmbPips=$('bombs').querySelector('.pips'); bmbPips.innerHTML='<i></i>'.repeat(MAXB);
