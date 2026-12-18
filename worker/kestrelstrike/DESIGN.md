@@ -36,6 +36,8 @@ Glow = `box-shadow:0 0 12-30px` of the same colour at .35-.6 alpha, plus `text-s
 - **Primary button (`.go`):** Orbitron 20px, cyan outline, cyan fill on hover.
 - **Secondary button:** magenta outline on magenta 15% fill (Log score).
 - **Coffee button:** Stripe purple pill "Buy me a coffee ☕ $5", title screen and game-over only.
+- **How-to-play:** animated 16:9 SVG tutorial on the title card (6 slides, 3.6s each, magenta progress dots, key chips light up in time). No instruction paragraphs.
+- **Weapons HUD:** Guns (cyan), Missiles (white), Bombs (amber) selector tabs; touch has one Switch and one Fire button.
 - **Leaderboard:** "Top pilots" magenta label, rows on alternating cyan 6% stripes, your row magenta 20% with a magenta ring.
 - **Badge:** 30P30D dark badge, title screen footer only, pasted as-is.
 - Focus: 3px magenta outline, 2px offset. Respect `prefers-reduced-motion`.
