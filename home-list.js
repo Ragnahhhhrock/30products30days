@@ -81,7 +81,48 @@
     }, { threshold: 0.4 });
     Array.prototype.forEach.call(vids, function (v) { io.observe(v); });
   }
+  // Wide layout (preview, 19 Dec 2026): every card has the same shape. Text on the left with a small icon badge by
+  // the title; a fixed 16:9 media box on the right holding the clip (portrait clips framed in /launch-clips/wide/),
+  // or the launch image, or the icon tile on a yellow field when there is no clip yet.
+  var WIDE = window.HOME_LAYOUT === 'wide';
+  function wideSrc(u, c) { return c.wide ? u : String(u).replace(/^\/launch-clips\//, '/launch-clips/wide/'); }
+  function media(e, clips, icons, href) {
+    var c = clips[e.username + '/' + e.day], inner;
+    if (c && c.src) {
+      inner = '<video class="launch__video" muted loop playsinline preload="none" width="320" height="180"' + (c.poster ? ' poster="' + esc(wideSrc(c.poster, c)) + '"' : '') +
+        ' aria-label="' + esc(c.alt || '') + '"><source src="' + esc(wideSrc(c.src, c)) + '" type="video/mp4"></video>';
+    } else if (e.image) {
+      inner = '<img class="launch__poster" src="' + esc(/^https?:/i.test(e.image) ? e.image : API + e.image) + '" alt="" width="320" height="180" loading="lazy">';
+    } else {
+      var src = icons[e.username + '/' + e.day];
+      inner = '<span class="launch__poster launch__poster--tile">' + (src ? '<img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy">' : '<b>' + esc(initials(e.product_name)) + '</b>') + '</span>';
+    }
+    return '<figure class="launch__media">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + inner + '</a>' : inner) + '</figure>';
+  }
+  function badge(e, icons) {
+    var src = icons[e.username + '/' + e.day];
+    if (src) return '<img class="launch__badge" src="' + esc(src) + '" alt="" width="40" height="40" loading="lazy">';
+    var bg = TILES[e.day % 3];
+    return '<span class="launch__badge launch__badge--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '" aria-hidden="true">' + esc(initials(e.product_name)) + '</span>';
+  }
+  function wideCard(e, live, icons, assigned, clips) {
+    var t = pad(e.day), name = esc(e.product_name || 'Untitled');
+    var href = /^https?:\/\//i.test(e.product_url || '') ? e.product_url : '';
+    var av = e.avatar ? '<a class="launch__av-link" href="/u/' + encodeURIComponent(e.username) + '/" tabindex="-1" aria-hidden="true"><img class="launch__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy"></a>' : '';
+    var tags = tagsFor(e, assigned).map(function (x) { return '<li><a class="cat tc-' + esc(String(x).toLowerCase().replace(/ /g, '-')) + '" href="/blog/?tag=' + encodeURIComponent(String(x).toLowerCase().replace(/ /g, '-')) + '">' + esc(x) + '</a></li>'; }).join('');
+    return '<li><article class="launch launch--wide">' +
+      '<div class="launch__main"><div class="launch__head">' + badge(e, icons) +
+      '<h3 class="launch__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h3>' +
+      '<span class="label launch__day">Day ' + t + '</span></div>' +
+      '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' +
+      '<ul class="launch__tags" aria-label="Categories">' + tags + '</ul>' +
+      '<p class="launch__by">' + av + '<span>by <a href="/u/' + encodeURIComponent(e.username) + '/">' + esc(e.display_name || e.username) + '</a></span>' +
+      (e.day === 28 ? '<img class="launch__xmas" src="/brand/badges/christmas-day.svg" alt="Launched on Christmas Day, 25 December" width="120" height="41" loading="lazy">' : '') + '</p></div>' +
+      media(e, clips || {}, icons, href) +
+      '</article></li>';
+  }
   function card(e, live, icons, assigned, clips) {
+    if (WIDE) return wideCard(e, live, icons, assigned, clips);
     var t = pad(e.day), name = esc(e.product_name || 'Untitled');
     // Rule (10 Dec 2026): icon tile and title link to the product itself, never to the launch blog post.
     var href = /^https?:\/\//i.test(e.product_url || '') ? e.product_url : '';
@@ -101,8 +142,8 @@
   // Daily digest signup card: sits between the 2nd and 3rd launch and is built like a launch card.
   var SIGNUP = 'https://30p30d-signup.malgordonperth.workers.dev';
   function digestCard() {
-    return '<li><article class="launch launch--digest">' +
-      '<div class="launch__icon"><img src="/launch-icons/digest.svg" alt="" width="104" height="104" loading="lazy"></div>' +
+    return '<li><article class="launch launch--digest' + (WIDE ? ' launch--wide' : '') + '">' +
+      (WIDE ? '' : '<div class="launch__icon"><img src="/launch-icons/digest.svg" alt="" width="104" height="104" loading="lazy"></div>') +
       '<div class="launch__main"><h3 class="launch__title">Get the daily launch digest</h3>' +
       '<p class="launch__pitch digest__status" id="digest-status" role="status" aria-live="polite">Every launch from the last day, in your inbox each midnight. Unsubscribe any time.</p>' +
       '<form class="digest__form" id="digest-form" novalidate>' +
@@ -110,7 +151,8 @@
       '<label class="sr-only" for="digest-email">Email address</label><input class="digest__in" id="digest-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="200" required>' +
       '<div class="hp" aria-hidden="true"><label>Leave blank <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>' +
       '<button class="l30-btn l30-btn--primary" type="submit" id="digest-go">Subscribe</button></form></div>' +
-      '<div class="launch__meta"><span class="label">Midnight Perth</span></div>' +
+      (WIDE ? '<figure class="launch__media"><span class="launch__poster launch__poster--tile"><img src="/launch-icons/digest.svg" alt="" width="104" height="104" loading="lazy"></span></figure>'
+            : '<div class="launch__meta"><span class="label">Midnight Perth</span></div>') +
       '</article></li>';
   }
   // Hover an icon tile: tiny copies of that tile shoot out in all directions.
