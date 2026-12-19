@@ -65,9 +65,9 @@
   function clip(e, clips, href) {
     var c = clips[e.username + '/' + e.day];
     if (!c || !c.src) return '';
-    var v = '<video class="launch__video" muted loop playsinline preload="none" width="180" height="320"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') +
+    var v = '<video class="launch__video" muted loop playsinline preload="none" width="' + (c.wide ? 320 : 180) + '" height="' + (c.wide ? 180 : 320) + '"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') +
       ' aria-label="' + esc(c.alt || '') + '"><source src="' + esc(c.src) + '" type="video/mp4"></video>';
-    return '<figure class="launch__clip">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="Play ' + esc(e.product_name || '') + '">' + v + '</a>' : v) + '</figure>';
+    return '<figure class="launch__clip' + (c.wide ? ' launch__clip--wide' : '') + '">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(e.product_name || '') + '">' + v + '</a>' : v) + '</figure>';
   }
   // Play clips only while they are on screen; under reduced motion they stay on the poster frame.
   function bindClips() {

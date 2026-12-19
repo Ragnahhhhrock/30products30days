@@ -1,6 +1,340 @@
 {
-  "_note": "Gameplay clip per game launch, keyed username/day: a 6-7s muted loop screen-recorded from the real game (portrait 360x640 MP4 + poster JPG). Plays under the pitch on the home page while in view; poster only under reduced motion.",
-  "malgordon/2": { "src": "/launch-clips/bauble-smash.mp4", "poster": "/launch-clips/bauble-smash.jpg", "alt": "Bauble Smash gameplay: golden baubles smashed on the tree as the game reaches level 3" },
-  "malgordon/4": { "src": "/launch-clips/jingle-flip.mp4", "poster": "/launch-clips/jingle-flip.jpg", "alt": "Jingle Flip gameplay: a flipper shot up the table completes the Wrap the Presents mission for 100,000" },
-  "malgordon/8": { "src": "/launch-clips/santa-putt.mp4", "poster": "/launch-clips/santa-putt.jpg", "alt": "Santa Putt gameplay: a putt across the ice rink past the spinning candy cane for a hole in one" }
+  "_note": "Clip per launch, keyed username/day: a 6-7s muted loop screen-recorded from the real product (portrait 360x640 MP4 + poster JPG; \"wide\": true for landscape-only products, 640x360). Plays under the pitch on the home page while in view; poster only under reduced motion. See LAUNCH_WORKFLOW.md 2c.",
+  "malgordon/2": {
+    "src": "/launch-clips/bauble-smash.mp4",
+    "poster": "/launch-clips/bauble-smash.jpg",
+    "alt": "Bauble Smash gameplay: golden baubles smashed on the tree as the game reaches level 3"
+  },
+  "malgordon/4": {
+    "src": "/launch-clips/jingle-flip.mp4",
+    "poster": "/launch-clips/jingle-flip.jpg",
+    "alt": "Jingle Flip gameplay: a flipper shot up the table completes the Wrap the Presents mission for 100,000"
+  },
+  "malgordon/8": {
+    "src": "/launch-clips/santa-putt.mp4",
+    "poster": "/launch-clips/santa-putt.jpg",
+    "alt": "Santa Putt gameplay: a putt across the ice rink past the spinning candy cane for a hole in one"
+  },
+  "camiderey/8": {
+    "src": "/launch-clips/camiderey-08.mp4",
+    "poster": "/launch-clips/camiderey-08.jpg",
+    "alt": "Ambiance in use: the Rainy Retreat scene opens with its rain, thunder and music sliders"
+  },
+  "camiderey/19": {
+    "src": "/launch-clips/camiderey-19.mp4",
+    "poster": "/launch-clips/camiderey-19.jpg",
+    "alt": "Idea Garden in use: walking from the gate into the garden and the nursery"
+  },
+  "malgordon/1": {
+    "src": "/launch-clips/malgordon-01.mp4",
+    "poster": "/launch-clips/malgordon-01.jpg",
+    "alt": "Advent calendar creator in use: opening advent calendar doors to reveal decorated photos"
+  },
+  "malgordon/3": {
+    "src": "/launch-clips/malgordon-03.mp4",
+    "poster": "/launch-clips/malgordon-03.jpg",
+    "alt": "My Birthday Video in use: typing a name and age, then the confetti birthday video plays"
+  },
+  "malgordon/5": {
+    "src": "/launch-clips/malgordon-05.mp4",
+    "poster": "/launch-clips/malgordon-05.jpg",
+    "alt": "Autocue in use: the live teleprompter demo scrolling a script"
+  },
+  "malgordon/6": {
+    "src": "/launch-clips/malgordon-06.mp4",
+    "poster": "/launch-clips/malgordon-06.jpg",
+    "alt": "Bubble Bauble in use: firing baubles to pop matching clusters on level 1"
+  },
+  "malgordon/7": {
+    "src": "/launch-clips/malgordon-07.mp4",
+    "poster": "/launch-clips/malgordon-07.jpg",
+    "alt": "30 Products 30 Days in use: scrolling the home page launch list"
+  },
+  "malgordon/9": {
+    "src": "/launch-clips/malgordon-09.mp4",
+    "poster": "/launch-clips/malgordon-09.jpg",
+    "alt": "Read My Spread in use: the home page, demo video and how it works"
+  },
+  "malgordon/10": {
+    "src": "/launch-clips/malgordon-10.mp4",
+    "poster": "/launch-clips/malgordon-10.jpg",
+    "alt": "Freoport in use: the 3D night view of Fremantle Port"
+  },
+  "malgordon/11": {
+    "src": "/launch-clips/malgordon-11.mp4",
+    "poster": "/launch-clips/malgordon-11.jpg",
+    "alt": "Kickflip City in use: skating the streets, landing tricks for cash, then a bail"
+  },
+  "malgordon/12": {
+    "src": "/launch-clips/malgordon-12.mp4",
+    "poster": "/launch-clips/malgordon-12.jpg",
+    "alt": "Breakdance Hero in use: hitting arrows to the beat as the b-boy dances"
+  },
+  "malgordon/13": {
+    "src": "/launch-clips/malgordon-13.mp4",
+    "poster": "/launch-clips/malgordon-13.jpg",
+    "alt": "Shape Rush in use: drawing the falling shape cards before they land"
+  },
+  "malgordon/14": {
+    "src": "/launch-clips/malgordon-14.mp4",
+    "poster": "/launch-clips/malgordon-14.jpg",
+    "alt": "Dream Analyser in use: the dream entry screen and how it works"
+  },
+  "malgordon/15": {
+    "src": "/launch-clips/malgordon-15.mp4",
+    "poster": "/launch-clips/malgordon-15.jpg",
+    "alt": "Shape Recall in use: memorising a shape, then drawing it from memory"
+  },
+  "malgordon/16": {
+    "src": "/launch-clips/malgordon-16.mp4",
+    "poster": "/launch-clips/malgordon-16.jpg",
+    "alt": "Update Required in use: the PC boots and demands updates before you can check your balance"
+  },
+  "malgordon/17": {
+    "src": "/launch-clips/malgordon-17.mp4",
+    "poster": "/launch-clips/malgordon-17.jpg",
+    "alt": "Classic Joysticks 3D in use: waggling a 3D Atari joystick"
+  },
+  "malgordon/18": {
+    "src": "/launch-clips/malgordon-18.mp4",
+    "poster": "/launch-clips/malgordon-18.jpg",
+    "alt": "Handbrake Hero in use: the countdown, then racing down the desert stage"
+  },
+  "malgordon/19": {
+    "src": "/launch-clips/malgordon-19.mp4",
+    "poster": "/launch-clips/malgordon-19.jpg",
+    "alt": "PopCard in use: describing a card and watching the designer build it"
+  },
+  "malgordon/20": {
+    "src": "/launch-clips/malgordon-20.mp4",
+    "poster": "/launch-clips/malgordon-20.jpg",
+    "alt": "Doodle Duel in use: the computer sketching a drawing for you to guess"
+  },
+  "malgordon/21": {
+    "src": "/launch-clips/malgordon-21.mp4",
+    "poster": "/launch-clips/malgordon-21.jpg",
+    "alt": "Tilt Rally in use: racing the toy rally car through the course"
+  },
+  "malgordon/22": {
+    "src": "/launch-clips/malgordon-22.mp4",
+    "poster": "/launch-clips/malgordon-22.jpg",
+    "alt": "Sugar Brick Road in use: the warm-up lane, eating sugar bricks"
+  },
+  "marcush/1": {
+    "src": "/launch-clips/marcush-01.mp4",
+    "poster": "/launch-clips/marcush-01.jpg",
+    "alt": "Spec Sergeant in use: the page and the start of the interrogation"
+  },
+  "marcush/2": {
+    "src": "/launch-clips/marcush-02.mp4",
+    "poster": "/launch-clips/marcush-02.jpg",
+    "alt": "Snaidhm in use: a Celtic knot and the pattern, shape and style controls"
+  },
+  "marcush/3": {
+    "src": "/launch-clips/marcush-03.mp4",
+    "poster": "/launch-clips/marcush-03.jpg",
+    "alt": "The Anglo-Saxon Chronicle in use: starting a new chronicle in Britain, around the year 430"
+  },
+  "marcush/4": {
+    "src": "/launch-clips/marcush-04.mp4",
+    "poster": "/launch-clips/marcush-04.jpg",
+    "alt": "Dungeon Chief in use: leading the goblin tribe into the dungeon",
+    "wide": true
+  },
+  "marcush/5": {
+    "src": "/launch-clips/marcush-05.mp4",
+    "poster": "/launch-clips/marcush-05.jpg",
+    "alt": "Stupidly Easy Analytics in use: the page, sample dashboard and how it works"
+  },
+  "marcush/6": {
+    "src": "/launch-clips/marcush-06.mp4",
+    "poster": "/launch-clips/marcush-06.jpg",
+    "alt": "The Fan Plan in use: the runway planner introduction"
+  },
+  "marcush/7": {
+    "src": "/launch-clips/marcush-07.mp4",
+    "poster": "/launch-clips/marcush-07.jpg",
+    "alt": "Greater Fool in use: today's bubble: the market, the room and the tutorial"
+  },
+  "marcush/8": {
+    "src": "/launch-clips/marcush-08.mp4",
+    "poster": "/launch-clips/marcush-08.jpg",
+    "alt": "Trolley in use: planning the week's dinners on a budget"
+  },
+  "marcush/9": {
+    "src": "/launch-clips/marcush-09.mp4",
+    "poster": "/launch-clips/marcush-09.jpg",
+    "alt": "Sleigh Drop in use: dropping presents and merging them for a combo"
+  },
+  "marcush/10": {
+    "src": "/launch-clips/marcush-10.mp4",
+    "poster": "/launch-clips/marcush-10.jpg",
+    "alt": "Scrap Crew in use: the crew fighting in the strip mall and the scrap crate"
+  },
+  "marcush/11": {
+    "src": "/launch-clips/marcush-11.mp4",
+    "poster": "/launch-clips/marcush-11.jpg",
+    "alt": "Silent Night Patrol in use: Santa's sleigh flying over the village in wave 1",
+    "wide": true
+  },
+  "marcush/12": {
+    "src": "/launch-clips/marcush-12.mp4",
+    "poster": "/launch-clips/marcush-12.jpg",
+    "alt": "Verge Run in use: the ute driving the verge street in Perth"
+  },
+  "marcush/13": {
+    "src": "/launch-clips/marcush-13.mp4",
+    "poster": "/launch-clips/marcush-13.jpg",
+    "alt": "Talk to Time in use: the page and a sample talk playing"
+  },
+  "marcush/14": {
+    "src": "/launch-clips/marcush-14.mp4",
+    "poster": "/launch-clips/marcush-14.jpg",
+    "alt": "Ooh Aah in use: the fireworks show over the Swan River"
+  },
+  "marcush/15": {
+    "src": "/launch-clips/marcush-15.mp4",
+    "poster": "/launch-clips/marcush-15.jpg",
+    "alt": "Fairylit in use: dragging bulbs to untangle the fairy lights"
+  },
+  "marcush/16": {
+    "src": "/launch-clips/marcush-16.mp4",
+    "poster": "/launch-clips/marcush-16.jpg",
+    "alt": "30p30d Toolkit in use: the toolkit page and how a day goes"
+  },
+  "marcush/17": {
+    "src": "/launch-clips/marcush-17.mp4",
+    "poster": "/launch-clips/marcush-17.jpg",
+    "alt": "Stupidly Easy Ad Exchange in use: the page and how the swap works"
+  },
+  "marcush/18": {
+    "src": "/launch-clips/marcush-18.mp4",
+    "poster": "/launch-clips/marcush-18.jpg",
+    "alt": "Silly Season in use: matching summer Christmas tiles in the front yard"
+  },
+  "marcush/19": {
+    "src": "/launch-clips/marcush-19.mp4",
+    "poster": "/launch-clips/marcush-19.jpg",
+    "alt": "Build Clock in use: the page and measured build times"
+  },
+  "marcush/20": {
+    "src": "/launch-clips/marcush-20.mp4",
+    "poster": "/launch-clips/marcush-20.jpg",
+    "alt": "Seagull Strike in use: seagulls diving at Christmas lunch on the beach"
+  },
+  "marcush/21": {
+    "src": "/launch-clips/marcush-21.mp4",
+    "poster": "/launch-clips/marcush-21.jpg",
+    "alt": "Pointy Questions I Ask Every Startup in use: the introduction and the first question"
+  },
+  "marcush/22": {
+    "src": "/launch-clips/marcush-22.mp4",
+    "poster": "/launch-clips/marcush-22.jpg",
+    "alt": "Unwritten Rules in use: the page and how it works"
+  },
+  "thatmichaelguy/1": {
+    "src": "/launch-clips/thatmichaelguy-01.mp4",
+    "poster": "/launch-clips/thatmichaelguy-01.jpg",
+    "alt": "ISMART Building Group in use: scrolling the new company website"
+  },
+  "thatmichaelguy/2": {
+    "src": "/launch-clips/thatmichaelguy-02.mp4",
+    "poster": "/launch-clips/thatmichaelguy-02.jpg",
+    "alt": "Scrabfast in use: the live shared Scrabble board and your tile rack"
+  },
+  "thatmichaelguy/3": {
+    "src": "/launch-clips/thatmichaelguy-03.mp4",
+    "poster": "/launch-clips/thatmichaelguy-03.jpg",
+    "alt": "MTR//MAP in use: a sample trace running and mapping the route on the globe"
+  },
+  "thatmichaelguy/4": {
+    "src": "/launch-clips/thatmichaelguy-04.mp4",
+    "poster": "/launch-clips/thatmichaelguy-04.jpg",
+    "alt": "Treewright in use: the browser version's folder mapping tool"
+  },
+  "thatmichaelguy/5": {
+    "src": "/launch-clips/thatmichaelguy-05.mp4",
+    "poster": "/launch-clips/thatmichaelguy-05.jpg",
+    "alt": "Inframan in use: scrolling the SSH workspace page"
+  },
+  "thatmichaelguy/6": {
+    "src": "/launch-clips/thatmichaelguy-06.mp4",
+    "poster": "/launch-clips/thatmichaelguy-06.jpg",
+    "alt": "WTProcess in use: the page and how it checks running processes"
+  },
+  "thatmichaelguy/7": {
+    "src": "/launch-clips/thatmichaelguy-07.mp4",
+    "poster": "/launch-clips/thatmichaelguy-07.jpg",
+    "alt": "Healthy Building Solutions in use: scrolling the new website and the wall build-up"
+  },
+  "thatmichaelguy/8": {
+    "src": "/launch-clips/thatmichaelguy-08.mp4",
+    "poster": "/launch-clips/thatmichaelguy-08.jpg",
+    "alt": "The Intersection Optimisation Game in use: traffic flowing through the Fair Shares intersection"
+  },
+  "thatmichaelguy/9": {
+    "src": "/launch-clips/thatmichaelguy-09.mp4",
+    "poster": "/launch-clips/thatmichaelguy-09.jpg",
+    "alt": "Professional Profile in use: scrolling the profile page"
+  },
+  "thatmichaelguy/10": {
+    "src": "/launch-clips/thatmichaelguy-10.mp4",
+    "poster": "/launch-clips/thatmichaelguy-10.jpg",
+    "alt": "Critical Reactor in use: launching and flying the ship near a planet"
+  },
+  "thatmichaelguy/11": {
+    "src": "/launch-clips/thatmichaelguy-11.mp4",
+    "poster": "/launch-clips/thatmichaelguy-11.jpg",
+    "alt": "Terminal Velocity in use: jumping, falling and pulling the ripcord"
+  },
+  "thatmichaelguy/12": {
+    "src": "/launch-clips/thatmichaelguy-12.mp4",
+    "poster": "/launch-clips/thatmichaelguy-12.jpg",
+    "alt": "Split The G! in use: drinking the pint down to the bar of the G"
+  },
+  "thatmichaelguy/13": {
+    "src": "/launch-clips/thatmichaelguy-13.mp4",
+    "poster": "/launch-clips/thatmichaelguy-13.jpg",
+    "alt": "PreconST in use: scrolling the takeoff and estimating page"
+  },
+  "thatmichaelguy/14": {
+    "src": "/launch-clips/thatmichaelguy-14.mp4",
+    "poster": "/launch-clips/thatmichaelguy-14.jpg",
+    "alt": "TPTrack in use: the toilet paper price index and cheapest rolls"
+  },
+  "thatmichaelguy/15": {
+    "src": "/launch-clips/thatmichaelguy-15.mp4",
+    "poster": "/launch-clips/thatmichaelguy-15.jpg",
+    "alt": "Calengen in use: the calendar designer page and how it works"
+  },
+  "thatmichaelguy/16": {
+    "src": "/launch-clips/thatmichaelguy-16.mp4",
+    "poster": "/launch-clips/thatmichaelguy-16.jpg",
+    "alt": "ARHS in use: the how to play steps"
+  },
+  "thatmichaelguy/17": {
+    "src": "/launch-clips/thatmichaelguy-17.mp4",
+    "poster": "/launch-clips/thatmichaelguy-17.jpg",
+    "alt": "Avataris in use: the home page and the character classes"
+  },
+  "thatmichaelguy/18": {
+    "src": "/launch-clips/thatmichaelguy-18.mp4",
+    "poster": "/launch-clips/thatmichaelguy-18.jpg",
+    "alt": "#Tibialike.net in use: the news feed page"
+  },
+  "thatmichaelguy/19": {
+    "src": "/launch-clips/thatmichaelguy-19.mp4",
+    "poster": "/launch-clips/thatmichaelguy-19.jpg",
+    "alt": "Terminal Velocity (With Friends!) in use: a solo jump from the plane under canopy"
+  },
+  "thatmichaelguy/20": {
+    "src": "/launch-clips/thatmichaelguy-20.mp4",
+    "poster": "/launch-clips/thatmichaelguy-20.jpg",
+    "alt": "Past Midnight in use: the tutorial board with players preparing launches"
+  },
+  "thatmichaelguy/21": {
+    "src": "/launch-clips/thatmichaelguy-21.mp4",
+    "poster": "/launch-clips/thatmichaelguy-21.jpg",
+    "alt": "ReadyFrame in use: scrolling to the wall frame configurator"
+  }
 }

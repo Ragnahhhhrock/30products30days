@@ -31,6 +31,14 @@ The home page lists every launch (organiser and community) newest first: title, 
 
 Digest signup card: `home-list.js` inserts a signup card between the 2nd and 3rd launch on the home page. It posts name and email to the existing signup worker (role `digest`), so subscribers are the `signups` rows with role `digest`. `worker/digest` emails them yesterday's launches at midnight Perth and serves the unsubscribe page (deploy steps in `worker/digest/README.md`).
 
+## 2c. Home page clip (rule 19 Dec 2026)
+Every launch, from every community member, games and non-games, past and future, gets a short clip of the product in use, shown in its home page card under the pitch.
+- **Record it from the real product**, never a drawn animation: open the product URL on a phone-sized screen (390x693), use it the way a first-time visitor would (press Play or Start, play a few seconds, tap through the main feature or scroll the page), and screen-record it. `scripts/clips/` has the recorder: `node scripts/clips/tour.js list.json` for the generic tour, then pick the best 6-7 seconds from the contact sheet (`python3 scripts/clips/sheet.py DIR 1.2 10 out.png`) and cut it (`python3 scripts/clips/cut.py DIR START END name [speed]`). Games deserve a scripted bot for a key moment (see `bauble.js`, `jingle.js`, `putt.js`).
+- **Safety while recording:** every non-GET request is blocked, so nothing is submitted, bought, scored or signed up for; analytics are blocked; never type into fields or press sign-up, log-in, pay, donate or share buttons.
+- **Output:** `launch-clips/<username>-NN.mp4` (portrait 360x640, H.264, muted, about 6-7 s, under 500 KB) plus `launch-clips/<username>-NN.jpg` poster (the three first game clips keep their names). Add `"username/day": {"src", "poster", "alt"}` to `data/launch-clips.json`; the alt says what happens in the clip.
+- The home page plays it muted on a loop only while it is on screen, shows the poster under reduced motion, and links it to the product URL.
+- If a product cannot be recorded (sign-in wall, blocked site, physical product with no page to use), record its homepage being scrolled instead and say so in the commit message.
+
 ## 3-5a. Social posts: daily digest (replaces per-push posting from 2 Dec 2026)
 Social posting no longer fires when a blog post is pushed. `.github/workflows/social-digest.yml` runs on a schedule (Perth time):
 - **00:00:** review every launch on the site from the previous day (blog post plus every participant's launch), build ONE combined image showing each launch's icon tile (square for Instagram and Facebook, landscape for LinkedIn, 9:16 for the stories) and the captions (`python3 social/digest.py --render`; output `social/out/digest-YYYY-MM-DD.*`).
@@ -86,6 +94,7 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 - [ ] Blog post built, no placeholders
 - [ ] Home page category tags added (step 2b)
 - [ ] Product's OG image inserted in the launch blog post (OG-sized homepage screenshot, blog post only, if it has none)
+- [ ] Home page clip recorded from the real product: `launch-clips/<username>-NN.mp4` + `.jpg` and a `data/launch-clips.json` entry
 - [ ] Icon tile created: `launch-icons/day-NN.svg`, `data/launch-icons.json` entry and `launch-icons/png/day-NN.png`
 - [ ] No thumbnail used anywhere
 - [ ] Launch pushed before midnight Perth so the next digest (image 00:00, social 10:00, email 00:00) includes it
