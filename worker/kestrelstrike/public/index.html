@@ -573,11 +573,12 @@ const TRN=3;
 const BOSSES=[
   {name:'Bastion',kind:'Cannon fortress',goal:'Bomb the weak points. Fly past and turn to reach the far side'},
   {name:'Hive',kind:'Missile base',goal:'Bomb the weak points. Shoot down incoming missiles'},
-  {name:'Starbreaker',kind:'Interplanetary laser',goal:'Bomb the weak points. Dodge the beam'}];
+  {name:'Starbreaker',kind:'Interplanetary laser',goal:'Bomb the weak points. Dodge the beam'},
+  {name:'Juggernaut',kind:'Giant tank',goal:'Bomb the weak points. It moves, so lead your bombs'}];
 const MIS=[null];
 function desc(m){while(MIS.length<=m){const k=MIS.length;let d;
   if(k<=TRN)d={t:'train',i:k,s:0};
-  else{const st=k-TRN;d={t:'stage',s:st,b:(st-1)%3,lap:Math.floor((st-1)/3)};}
+  else{const st=k-TRN;d={t:'stage',s:st,b:(st-1)%BOSSES.length,lap:Math.floor((st-1)/BOSSES.length)};}
   MIS.push(d);}return MIS[m];}
 const SEG=[]; let nextM=1;
 function pushMission(){const m=nextM++,d=desc(m);let a=SEG.length?SEG[SEG.length-1].b:2;
@@ -662,6 +663,18 @@ function bossBody(b){const g=new THREE.Group(),col=[];
     const dish=mesh(G.cyl,B(0xffd23f),0,10.5,9);dish.scale.set(5,.4,5);dish.rotation.x=.6;g.add(dish);g.userData.dish=dish;
     const pit=mesh(G.box,M(0x05030f),0,2.05,-1);pit.scale.set(12,.2,10);g.add(pit);
     const h1=mesh(G.box,M(0xff2bd6),-3,2.6,-1),h2=mesh(G.box,M(0xff2bd6),3,2.6,-1);h1.scale.set(6,.8,10);h2.scale.set(6,.8,10);g.add(h1,h2);g.userData.hatch=[h1,h2];
+  }else if(b===3){ // Juggernaut: giant tank that crawls up and down the canyon; main gun tracks you
+    const h=mesh(G.box,M(0x3a2790),0,0,0);h.scale.set(28,5,40);g.add(h);col.push([0,0,14,20,2.5]);
+    const gl=mesh(G.box,M(0x7a2cff),0,3.2,-2);gl.scale.set(22,1.6,30);g.add(gl);col.push([0,-2,11,15,4]);
+    const tr=[];for(const sx of[-1,1]){const t=mesh(G.box,M(0x1a1240),sx*16,-.6,0);t.scale.set(5,5.4,42);g.add(t);col.push([sx*16,0,2.5,21,2.2]);
+      const ed=mesh(G.box,B(0x00e5ff),sx*18.6,1.9,0);ed.scale.set(.3,.3,42);g.add(ed);
+      for(let i=0;i<12;i++){const c=mesh(G.box,B(0xffb020),sx*18.6,-.6,-20+i*3.6);c.scale.set(.3,4,.9);g.add(c);tr.push(c);}}
+    g.userData.treads=tr;
+    const tu=new THREE.Group();tu.position.set(0,6.5,-2);g.add(tu);g.userData.turret=tu;
+    const dome=mesh(HEX,M(0xff2bd6));dome.scale.set(9,3.4,9);tu.add(dome);col.push([0,-2,8,8,8.2]);
+    tu.add(mesh(G.orb,B(0xff3df0),0,2.2,0));
+    for(const sx of[-1.3,1.3]){const br=mesh(G.cyl,M(0xffd23f),sx,.6,8);br.scale.set(.7,14,.7);br.rotation.x=Math.PI/2;tu.add(br);}
+    const mz=mesh(G.box,B(0xffd23f),0,.6,15.2);mz.scale.set(4.2,.5,.5);tu.add(mz);
   }else{ // Starbreaker: planet-killer lance on a ring frame; the lens is exposed while it charges
     const d=mesh(HEX,M(0x3a2790));d.scale.set(20,4,14);g.add(d);col.push([0,0,18,12,2]);
     const m_=mesh(G.cyl,M(0x7a2cff),0,10,0);m_.scale.set(4,18,4);g.add(m_);col.push([0,0,4,4,19]);
@@ -673,16 +686,17 @@ function bossBody(b){const g=new THREE.Group(),col=[];
 function spawnBoss(d,sg){
   const hpM=1+.4*(d.lap||0)+stageD(P.lvl)*.5, g=bossBody(d.b), z=-(sg.a+2)*CH, x=cx(z);
   g.position.set(x,Math.max(0,height(x,z))+3,z); scene.add(g);
-  boss={g,d,b:d.b,z,t:0,parts:[],crit:null,beam:null,beamT:5,hatchT:4,dead:false,passes:0,near:false};
+  boss={g,d,b:d.b,z,z0:z,t:0,mainT:3,parts:[],crit:null,beam:null,beamT:5,hatchT:4,dead:false,passes:0,near:false};
   const add=(mk,x,y,z,hp,score,role,extra)=>{const e=addEnemy('part',g.position.x+x,g.position.y+y,g.position.z+z,Object.assign({mk,part:true,lx:x,ly:y,lz:z,hp:Math.round(hp*hpM),score,role,r:3.6},extra||{}));boss.parts.push(e);return e;};
   // weak points: one per stage number (max 6), alternating far side (bomb flying back) and near side
-  const N=Math.min(6,d.s), Z=d.b===1?12:d.b===0?13:11, XS=[0,0,-12,12,-6,6];
+  const N=Math.min(6,d.s), Z=d.b===1?12:d.b===0?13:d.b===3?20.5:11, XS=[0,0,-12,12,-6,6];
   const wpk=(face)=>()=>{const g=critM(face<0?0xffb020:0xff2bd6);const sh=mesh(G.box,new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:.35}),0,1.5,face*-3.4);sh.scale.set(6,4,.3);g.add(sh);return g;};
   boss.crits=[];
   for(let i=0;i<N;i++){const face=i%2?1:-1;boss.crits.push(add(wpk(face),XS[i],d.b===2?3:3.2,face<0?-Z:Z,1,1500,'crit',{crit:true,face,r:3.4}));}
   if(d.b===0){for(const x of[-17,-7,7,17])for(const z of[-5,6])add(cannonM,x,3.4,z,5,150,'cannon');}
   else if(d.b===1){for(const x of[-21,-14,14,21])for(const z of[-5,4])add(siloM,x,2,z,6,200,'silo',{cool:rnd(1,5)});
     add(cannonM,-8,3,5,5,150,'cannon');add(cannonM,8,3,5,5,150,'cannon');}
+  else if(d.b===3){for(const x of[-9,9])for(const z of[-12,10])add(cannonM,x,4.6,z,5,150,'cannon');}
   else{for(const[x,z]of[[-14,-5],[14,-5],[-14,5],[14,5]])add(podM,x,4.5,z,7,200,'pod');}
   boss.crit=boss.crits[0]; boss.max=N;
   $('bossName').textContent=BOSSES[d.b].name; $('bossbar').classList.add('show'); updBossBar();
@@ -720,6 +734,17 @@ function updateBoss(dt,D){
   if(b.dead){b.dt-=dt;g.y-=dt*4;b.g.rotation.z+=dt*.08;if(Math.random()<.4)boom(tmp.copy(g).add(tmp2.set(rnd(-20,20),rnd(0,6),rnd(-12,12))),rnd(.8,1.8));
     if(b.dt<=0){scene.remove(b.g);boss=null;}return;}
   const ud=b.g.userData; if(ud.dish)ud.dish.rotation.y+=dt; if(ud.ring)ud.ring.rotation.z+=dt*.6; if(ud.ring2)ud.ring2.rotation.x+=dt*.9;
+  if(b.b===3&&state==='play'){ // Juggernaut crawls up and down the canyon and weaves side to side
+    const pz=g.z; g.z=b.z0+70*Math.sin(b.t*.16); b.z=g.z; const w=cw(g.z);
+    g.x=cx(g.z)+Math.max(0,w-24)*.6*Math.sin(b.t*.23); g.y=Math.max(0,height(g.x,g.z))+2.6;
+    const v=(g.z-pz)/Math.max(dt,1e-4); for(const c of ud.treads)c.position.z=((c.position.z+20+v*dt*.6)%43.2+43.2)%43.2-20;
+    if(Math.random()<Math.abs(v)*dt*.8)for(const sx of[-16,16])emit(tmp.set(g.x+sx,g.y-2,g.z-Math.sign(v||1)*21),tmp2.set(rnd(-2,2),rnd(1,4),-Math.sign(v||1)*rnd(2,6)),.8,1.2,0x7a2cff);
+    const tu=ud.turret; tu.rotation.y+=(Math.atan2(P.pos.x-g.x,P.pos.z-g.z+2)-tu.rotation.y)*Math.min(1,dt*1.5);
+    if(Math.abs(g.z-P.pos.z)<220&&(g.z-P.pos.z)*DIRf()<-20){b.mainT-=dt;if(b.mainT<=0){b.mainT=rnd(2.6,3.6)-D*1.2;
+      const o={pos:new V3(g.x+Math.sin(tu.rotation.y)*15,g.y+5,g.z+2+Math.cos(tu.rotation.y)*15),air:true};
+      for(const sx of[-3,3]){enemyFire(o,64+D*14,12,0xffd23f);const sh=eShots[eShots.length-1];sh.vel.x+=sx;sh.mesh.scale.setScalar(2);sh.r=1.6;}
+      shake=Math.min(1.2,shake+.3);hiss(.4,.12,500);}}
+  }
   const rel=(b.z-P.pos.z)*DIRf();          // >0: boss is behind us
   if(Math.abs(b.z-P.pos.z)<40)b.near=true;
   if(!P.turn&&rel>210){startTurn();b.passes++;tip('pass','Past the target. Turning for another pass.');}

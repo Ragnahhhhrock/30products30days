@@ -69,3 +69,4 @@ A pink ring and dark ground shadow sit directly under the jet on the terrain (or
 - Ground targets get an amber spinning, bobbing diamond with a down arrow; shielded weak points use pink.
 - Pause screen offers Resume and Quit to main menu.
 - Enemy aircraft (drones, gunships, boss missiles) steer around terrain, spires, pylons, bridges and through gates; anything that still hits terrain or an obstacle crashes and explodes.
+- Fourth boss, Juggernaut (giant tank): crawls up and down the canyon and weaves side to side, tracks animate, main turret tracks the player and fires twin heavy shells, 4 deck cannons; weak points on its front and rear plates. Boss rotation is now Bastion, Hive, Starbreaker, Juggernaut.
