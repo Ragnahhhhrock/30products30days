@@ -79,7 +79,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #alt .me{position:absolute;left:-2px;right:-2px;height:4px;margin-bottom:-2px;background:var(--cyan);border-radius:3px;box-shadow:0 0 8px var(--cyan)}
 #alt small{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700}
 #warn{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:22px Orbitron,sans-serif;color:#fff;background:var(--coral);padding:6px 16px;border-radius:10px;display:none;box-shadow:0 0 18px var(--coral)}
-#tip{position:absolute;left:50%;top:calc(18% + 52px);transform:translateX(-50%);background:var(--card);border:1px solid rgba(0,229,255,.6);padding:8px 14px;border-radius:12px;font-size:14px;font-weight:600;max-width:90%;text-align:center;display:none}
+#tip{position:absolute;left:50%;top:calc(18% + 52px);transform:translateX(-50%);background:rgba(6,8,26,.55);border:2px solid var(--cyan);padding:9px 16px;border-radius:12px;font:700 14px/1.35 Orbitron,sans-serif;letter-spacing:.04em;color:#e6fcff;text-shadow:0 0 6px var(--cyan),0 0 14px rgba(0,229,255,.8);box-shadow:0 0 14px rgba(0,229,255,.6),inset 0 0 10px rgba(0,229,255,.3);max-width:90%;text-align:center;display:none;animation:tipin .35s ease-out}@keyframes tipin{from{opacity:0;transform:translateX(-50%) scale(.9)}}
 #banner{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);width:min(94vw,900px);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none}
 #banner b{display:block;font:800 clamp(28px,6vw,52px)/1.05 Orbitron,sans-serif;color:var(--cyan);text-shadow:0 0 12px var(--cyan),0 0 30px rgba(0,229,255,.6)}
 #banner span{font:600 16px Inter,sans-serif;text-shadow:0 0 8px #000}
@@ -723,7 +723,7 @@ function bossPart(e,dt,D){
   else if(e.role==='pod'){if(e.cool<=0&&ahead){e.cool=rnd(2.4,3.4)-D*.8;enemyFire(e,70+D*10,6,0x00e5ff);}}
 }
 function bossDown(){
-  const b=boss; b.dead=true; b.dt=2.4; const bonus=1000*b.max*(b.d.lap+1);
+  const b=boss; b.dead=true; b.dt=2.4; zoomV=1.35; zoomTo(1.3,1.4); const bonus=1000*b.max*(b.d.lap+1);
   for(const e of b.parts)if(!e.dead){e.dead=true;scene.remove(e.mesh);boom(e.pos,1.4);P.pts+=e.score;}
   for(const e of enemies)if(e.type==='emsl'){e.dead=true;scene.remove(e.mesh);}
   if(b.beam){scene.remove(b.beam.m);b.beam=null;}
@@ -786,7 +786,9 @@ function updateParts(dt){
   pIM.instanceMatrix.needsUpdate=true;
 }
 const balls=[]; for(let i=0;i<12;i++){const m=new THREE.Mesh(G.puff,new THREE.MeshBasicMaterial({color:new THREE.Color(0xff3da0).multiplyScalar(1.8),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.visible=false;scene.add(m);balls.push({m,t:9,s:1});}
-let bi=0, shake=0;
+let bi=0, shake=0, zoomV=1, zoomK=1, zoomKT=0;
+// camera zoom at key moments: zoomTo(z,t) holds z for t seconds, then eases back to the section's base zoom
+function zoomTo(z,t){zoomK=z;zoomKT=t;}
 const FIRE=[0xff2bd6,0x00e5ff,0xffd23f,0xffffff,0xff7a20];
 function boom(pos,size=1,snd=true){
   const n=Math.floor(18*size+6);
@@ -907,7 +909,7 @@ function collapse(o){
   if(o.broken)return; o.broken=true; o.ft=0;
   for(const k of o.kps){k.m.visible=false;k.ring.visible=false;boom(tmp.set(k.x,o.y+1,o.z),1.6);}
   boom(tmp.set(o.x,o.y,o.z),2);
-  P.pts+=500; popup(tmp.set(o.x,o.y+4,o.z),'Bridge down! +500'); kills++;
+  P.pts+=500; popup(tmp.set(o.x,o.y+4,o.z),'Bridge down! +500'); kills++; zoomTo(1.12,.6);
 }
 function spawnCombat(n,zc,grp){
   const kind=section(n);
@@ -1000,12 +1002,14 @@ function showBan(cls,kick,title,sub,dur){
   b.style.opacity=1; banT=dur||2.6;
 }
 function banner(sec,extra){
+  zoomV=.78;
   if(sec==='boss'){const d=desc(P.lvl),B_=BOSSES[d.b];showBan('stage boss',`${mName(P.lvl)} boss · ${B_.kind}`,B_.name,B_.goal,3.6);sfx.boss();return;}
   const c=sec==='combat';
   showBan(c?'combat':'',`${mName(P.lvl)} · ${tierOf(P.lvl)[0]}`,c?'Combat zone':'Canyon run',(extra?extra+' · ':'')+(c?'Guns up, bombs ready':'No enemies. Just fly'));
   sfx.section(c);
 }
 function stageStart(m){
+  zoomV=.72;
   const [t,k]=tierOf(m);
   const d=desc(m);
   if(d.t==='train'){const [h,sub]=TRAIN[d.i-1];showBan('stage training',`Training mission ${d.i} of ${TRN}`,h,sub,3.4);sfx.stage();}
@@ -1031,7 +1035,7 @@ function score(){return Math.floor(P.dist)+P.pts;}
 const MAXL=5;
 function addLife(why){if(P.lives>=MAXL)return;P.lives++;popup(P.pos,why?`+1 ship · ${why}`:'+1 ship');sfx.pass();track('extra_life',{why:why||'',lives:P.lives});}
 function hurt(n){
-  if(P.inv>0||state!=='play')return false; shake=Math.min(2,shake+1); sfx.hurt();
+  if(P.inv>0||state!=='play')return false; shake=Math.min(2,shake+1); sfx.hurt(); zoomTo(1.18,.35);
   const h=$('hit');h.style.transition='none';h.style.opacity=1;requestAnimationFrame(()=>{h.style.transition='opacity .45s';h.style.opacity=0;});
   P.lives--; boom(P.pos,2.2);
   if(P.lives<=0){P.lives=0;player.visible=false;state='over';ret.visible=false;setTimeout(()=>{try{if(AC&&state==='over')AC.suspend();}catch(e){}},900);
@@ -1351,6 +1355,8 @@ function frame(now){
     for(let i=scorches.length-1;i>=0;i--)if((scorches[i].position.z-P.pos.z)*DIRf()>80&&curSec!=='boss'){scene.remove(scorches[i]);scorches.splice(i,1);}
     camX+=(P.pos.x-camX)*Math.min(1,dt*2.5);
     shake=Math.max(0,shake-dt*2.5);
+    zoomKT-=dt; const zBase=state!=='play'?1:hud.ba?.82:curSec==='boss'?.88:1, zT=zoomKT>0?zoomK:zBase;
+    zoomV+=(zT-zoomV)*Math.min(1,dt*(zoomKT>0?5:1.6)); if(Math.abs(camera.zoom-zoomV)>1e-4){camera.zoom=zoomV;camera.updateProjectionMatrix();}
     const sx=rnd(-1,1)*shake,sy=rnd(-1,1)*shake;const cy=Math.cos(P.yaw),sy_=Math.sin(P.yaw),fx=-sy_*28,fz=-cy*28;
     camera.position.set(camX+fx+150*cy+150*sy_+sx,175+sy,P.pos.z+fz-150*sy_+150*cy);
     camera.lookAt(camX+fx+sx,sy,P.pos.z+fz);
