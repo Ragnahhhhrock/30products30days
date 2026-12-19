@@ -1115,6 +1115,28 @@ function enemyFire(e,spd,dmg,col){
   const m=mesh(G.shot,B(col),e.pos.x,e.pos.y+(e.air?0:2.5),e.pos.z);
   scene.add(m); eShots.push({mesh:m,vel:tmp.clone(),life:3,dmg,r:.8});
 }
+/* enemy aircraft: steer around terrain and obstacles, crash if they still hit something */
+function airAvoid(e){
+  const la=Math.sign(e.pos.z-(e.pz??e.pos.z))||1;
+  let g=0; for(const d of[0,8,16,28])g=Math.max(g,height(e.pos.x,e.pos.z+la*d));
+  let ty=g+5.5, tx=0, gate=null;
+  for(const o of obstacles){const a=(o.z-e.pos.z)*la; if(a<-8||a>45)continue;
+    if(o.type==='spire'||o.type==='pylon'){const dx=e.pos.x-o.x;if(Math.abs(dx)<o.r+8)tx+=Math.sign(dx||1)*(o.r+9-Math.abs(dx));}
+    else if(o.type==='bridge'&&!o.broken&&Math.abs(e.pos.x-o.x)<o.hw){e.br=e.br||(e.pos.y>o.y-1||o.y-4.5<g+4?1:-1);ty=e.br>0?Math.max(ty,o.y+5):Math.min(e.pos.y,o.y-4.5);}
+    else if(o.type==='gate'&&a>-2)gate=o;}
+  if(!obstacles.some(o=>o.type==='bridge'&&Math.abs(o.z-e.pos.z)<45))e.br=0;
+  return{tx,ty,gate,g};
+}
+function airCrash(e){
+  if(e.pos.y<height(e.pos.x,e.pos.z)+.8)return true;
+  const z0=e.pz??e.pos.z,z1=e.pos.z;
+  for(const o of obstacles){const crossed=(z0-o.z)*(z1-o.z)<=0&&z0!==z1;
+    if((o.type==='spire'||o.type==='pylon')&&Math.hypot(e.pos.x-o.x,e.pos.z-o.z)<o.r+.8&&e.pos.y<(o.type==='spire'?26:24))return true;
+    if(o.type==='bridge'&&!o.broken&&crossed&&Math.abs(e.pos.y-o.y)<1.8&&Math.abs(e.pos.x-o.x)<o.hw)return true;
+    if(o.type==='gate'&&crossed&&!(Math.abs(e.pos.x-o.gx)<o.gw-1&&Math.abs(e.pos.y-o.gy)<o.gh-.6))return true;}
+  return false;
+}
+function crash(e){e.dead=true;scene.remove(e.mesh);boom(e.pos,e.type==='gunship'?2:1);scorch(tmp2.set(e.pos.x,height(e.pos.x,e.pos.z),e.pos.z));}
 function updateEnemies(dt){
   const D=DF();
   for(const e of enemies){
@@ -1122,16 +1144,24 @@ function updateEnemies(dt){
     if(e.part){bossPart(e,dt,D);continue;}
     if(e.leave&&e.air){e.pos.z-=90*dt;e.pos.y+=10*dt;if(dz<-400)e.dead=true,scene.remove(e.mesh);continue;}
     if(e.type==='emsl'){e.life-=dt;tmp.subVectors(P.pos,e.pos);const dd=tmp.length();tmp.normalize().multiplyScalar(26+D*10);e.vel.lerp(tmp,Math.min(1,dt*(1.1+D)));e.pos.addScaledVector(e.vel,dt);e.mesh.lookAt(tmp2.copy(e.pos).add(e.vel));emit(e.pos,tmp2.set(rnd(-1,1),rnd(0,1),rnd(-1,1)),.6,.5,0xffb020);
+      e.pz=e.pos.z-e.vel.z*dt;if(dd>=3.2&&e.t>.6&&airCrash(e)){crash(e);continue;}
       if(dd<3.2&&state==='play'){e.dead=true;scene.remove(e.mesh);boom(e.pos,.8);hurt(14);}else if(e.life<=0){e.dead=true;scene.remove(e.mesh);boom(e.pos,.5,false);}continue;}
     if(e.type==='drone'){
-      e.pos.z+=22*dt; const w=cw(e.pos.z); e.off=clamp(e.off,-(w-8),w-8);
-      e.pos.x+=((cx(e.pos.z)+e.off+Math.sin(e.t*1.8+e.ph)*6)-e.pos.x)*Math.min(1,dt*2);
-      e.pos.y=e.by+Math.sin(e.t*2+e.ph)*2; e.mesh.rotation.set(0,Math.PI,Math.cos(e.t*1.8+e.ph)*.5);
+      e.pz=e.pos.z; e.pos.z+=22*dt; const w=cw(e.pos.z),c=cx(e.pos.z); e.off=clamp(e.off,-(w-8),w-8);
+      const av=airAvoid(e); let tx=c+e.off+Math.sin(e.t*1.8+e.ph)*6+av.tx, ty=Math.max(e.by,av.ty);
+      if(av.gate){tx=av.gate.gx;ty=av.gate.gy;} if(av.ty<e.by&&e.br<0)ty=av.ty;
+      e.pos.x+=(clamp(tx,c-w+5,c+w-5)-e.pos.x)*Math.min(1,dt*(av.gate||av.tx?3.5:2));
+      e.cy=e.cy??e.pos.y; e.cy+=(clamp(ty,av.g+3.5,CEIL-1)-e.cy)*Math.min(1,dt*3.5);
+      e.pos.y=e.cy+Math.sin(e.t*2+e.ph)*(av.gate||e.br?.3:1.5);
+      if(airCrash(e)){crash(e);continue;} e.mesh.rotation.set(0,Math.PI,Math.cos(e.t*1.8+e.ph)*.5);
       if(e.cool<=0&&dz<-30&&dz>-140){e.cool=rnd(2.2,3.2)-D*1.3;enemyFire(e,75,7,0xff3df0);}
     }else if(e.type==='gunship'){
-      if(e.t<18){e.pos.z+=((P.pos.z-85)-e.pos.z)*Math.min(1,dt*1.2);const c=cx(e.pos.z),w=cw(e.pos.z);e.pos.x+=(clamp(P.pos.x,c-w+8,c+w-8)-e.pos.x)*dt*.8;e.pos.y+=(20-e.pos.y)*dt;
+      e.pz=e.pos.z;
+      if(e.t<18){e.pos.z+=((P.pos.z-85*DIRf())-e.pos.z)*Math.min(1,dt*1.2);const c=cx(e.pos.z),w=cw(e.pos.z),av=airAvoid(e);let tx=P.pos.x+av.tx,ty=Math.max(20,av.ty+2);if(av.gate){tx=av.gate.gx;ty=av.gate.gy;}else if(e.br>0)ty=Math.max(ty,av.ty+2);
+        e.pos.x+=(clamp(tx,c-w+8,c+w-8)-e.pos.x)*dt*(av.tx||av.gate?2.5:.8);e.pos.y+=(clamp(ty,av.g+4,CEIL-1)-e.pos.y)*Math.min(1,dt*2.5);
         if(e.cool<=0){e.cool=2.6-D*1.1;for(const s of[-6,0,6]){enemyFire(e,60,8,0xff3df0);eShots[eShots.length-1].vel.x+=s;}}}
-      else{e.pos.z-=70*dt;e.pos.y+=12*dt;}
+      else{e.pos.z-=70*dt*DIRf();e.pos.y+=12*dt;}
+      if(airCrash(e)){crash(e);continue;}
       e.mesh.rotation.set(0,0,Math.sin(e.t)*.12); e.mesh.userData['r-1'].rotation.y+=dt*25; e.mesh.userData.r1.rotation.y-=dt*25;
     }else if(e.type==='tank'||e.type==='flak'){
       e.mesh.userData.tur.rotation.y=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z))-e.mesh.rotation.y;

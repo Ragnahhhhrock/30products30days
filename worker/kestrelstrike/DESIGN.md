@@ -68,3 +68,4 @@ A pink ring and dark ground shadow sit directly under the jet on the terrain (or
 - Keep on-screen text minimal: stage banners are centred and wrap; boss bar shows name plus one ◆ per weak point left; only key tips show.
 - Ground targets get an amber spinning, bobbing diamond with a down arrow; shielded weak points use pink.
 - Pause screen offers Resume and Quit to main menu.
+- Enemy aircraft (drones, gunships, boss missiles) steer around terrain, spires, pylons, bridges and through gates; anything that still hits terrain or an obstacle crashes and explodes.
