@@ -512,7 +512,7 @@ function bridge(w){
   const b=new THREE.Group();
   const d=mesh(G.box,M(0xff5a3d));d.scale.set(2*w+40,2.2,6);b.add(d);
   for(const s of[-1,1]){const r=mesh(G.box,M(0xffffff),0,1.6,s*2.8);r.scale.set(2*w+40,1,.4);b.add(r);}
-  for(let i=-3;i<=3;i++){const a=mesh(G.box,M(0xffffff),i*w/3.5,-2.2,0);a.scale.set(.6,2.4,5.6);b.add(a);}
+  for(let i=-3;i<=3;i++){const a=mesh(G.box,M(0xffffff),i*w/3.5,-1.4,0);a.scale.set(.6,1,5.6);b.add(a);}
   return shadowAll(b);
 }
 
@@ -579,7 +579,7 @@ function spawnObstacles(n,zc,grp){
       const m=pylon(); m.position.set(c,0,z); grp.add(m);
       obstacles.push({n,type,x:c,z,r:3.6,mesh:m,c,amp:Math.min(w-6,30),f:rnd(.7,1)+d*.8,ph:rnd(0,6)});
     }else{
-      const y=rnd(9,14), m=bridge(w); m.position.set(c,y,z); grp.add(m);
+      const y=rnd(11,15), m=bridge(w); m.position.set(c,y,z); grp.add(m);
       obstacles.push({n,type,x:c,z,y,hw:w+20});
     }
   }
@@ -1001,7 +1001,7 @@ function weakBridge(n,grp,c,y,z,w){
     const h=new THREE.Group(); h.position.x=s*L;
     const d=mesh(G.box,M(0xff5a3d),-s*L/2,0,0);d.scale.set(L,2.2,6);h.add(d);
     for(const k of[-1,1]){const r=mesh(G.box,M(0xffffff),-s*L/2,1.6,k*2.8);r.scale.set(L,1,.4);h.add(r);}
-    for(let i=1;i<=3;i++){const a=mesh(G.box,M(0xffffff),-s*i*w/3.5,-2.2,0);a.scale.set(.6,2.4,5.6);h.add(a);}
+    for(let i=1;i<=3;i++){const a=mesh(G.box,M(0xffffff),-s*i*w/3.5,-1.4,0);a.scale.set(.6,1,5.6);h.add(a);}
     shadowAll(h); g.add(h); return h;
   });
   const kps=[-1,1].map(s=>{
@@ -1021,14 +1021,14 @@ function collapse(o){
 }
 function spawnCombat(n,zc,grp){
   const kind=section(n);
-  if(kind!=='air'&&Math.random()<.4){const z=zc+rnd(-55,55);if(Math.abs(z-Math.round(z/RS)*RS)>40)weakBridge(n,grp,cx(z),rnd(10,13),z,cw(z));}
+  if(kind!=='air'&&Math.random()<.4){const z=zc+rnd(-55,55);if(Math.abs(z-Math.round(z/RS)*RS)>40)weakBridge(n,grp,cx(z),rnd(11,14),z,cw(z));}
 
   // a few terrain hazards so combat zones still need flying
   if(Math.random()<.45){
     const z=zc+rnd(-60,60); if(Math.abs(z-Math.round(z/RS)*RS)>34){
       const w=cw(z),c=cx(z);
       if(Math.random()<.6){const x=c+rnd(-1,1)*(w-10),m=spire();m.position.set(x,0,z);grp.add(m);obstacles.push({n,type:'spire',x,z,r:4.2});}
-      else if(kind!=='air')weakBridge(n,grp,c,rnd(10,13),z,w);
+      else if(kind!=='air')weakBridge(n,grp,c,rnd(11,14),z,w);
     }
   }
   if(kind==='air')return;
@@ -1289,8 +1289,9 @@ function updatePlayer(dt,auto){
       else if(crossed&&!o.done){o.done=1;if(Math.abs(dx)<o.r+6&&P.inv<=0){popup(P.pos,'Close! +25');P.pts+=25;sfx.pass();}}
     }else if(o.type==='bridge'){
       if(o.weak&&!o.broken&&o.z<P.pos.z&&o.z>P.pos.z-150)tip('weakb',curSec==='ground'?'Bomb the glowing weak points to bring the bridge down.':'Bomb or shoot the glowing weak points to bring the bridge down.');
-      if(!o.broken&&crossed){ST.obs++;if(!(Math.abs(P.pos.y-o.y)<2.6&&Math.abs(P.pos.x-o.x)<o.hw))ST.ok++;}
-      if(!o.broken&&crossed&&Math.abs(P.pos.y-o.y)<2.6&&Math.abs(P.pos.x-o.x)<o.hw){P.pos.y=P.pos.y>o.y?o.y+3.2:Math.max(2.5,o.y-3.2);P.vy=0;spark(P.pos);hurt(25);}
+      const onDeck=Math.abs(P.pos.y-o.y)<2.1&&Math.abs(P.pos.x-o.x)<o.hw;
+      if(!o.broken&&crossed){ST.obs++;if(!onDeck){ST.ok++;const un=P.pos.y<o.y;P.pts+=un?100:25;popup(P.pos,un?'Under the bridge! +100':'Over the top +25');sfx.pass();}}
+      if(!o.broken&&crossed&&onDeck){P.pos.y=P.pos.y>o.y?o.y+3.2:Math.max(2.5,o.y-3.2);P.vy=0;spark(P.pos);hurt(25);}
     }else if(o.type==='fuel'&&crossed&&!o.taken){
       ST.ft++; if(Math.abs(P.pos.x-o.gx)<o.gw&&Math.abs(P.pos.y-o.gy)<o.gh){o.taken=1;ST.fok++;o.mesh.visible=false;P.fuel=Math.min(100,P.fuel+35);sfx.fuel();popup(P.pos,'Fuel +35');for(let i=0;i<10;i++)emit(P.pos,tmp.set(rnd(-1,1),rnd(-1,1),rnd(-.2,.2)).multiplyScalar(18),.5,.6,0xffd23f);}
     }else if(o.type==='gate'&&crossed){
@@ -1483,9 +1484,11 @@ function updateHUD(dt){
   col.querySelector('.ceil').style.bottom=(CEIL/36*100)+'%';
   col.querySelector('.me').style.bottom=(P.pos.y/36*100)+'%';
   // wall hole guide: next gate ahead gets an on-screen box, an arrow from the jet and a band on the altitude meter
-  let ng=null,nd=1e9; if(state==='play'&&!P.land)for(const o of obstacles){if(!(o.type==='gate'||(o.type==='fuel'&&!o.taken&&P.fuel<80)))continue;const dz=(P.pos.z-o.z)*DIRf();if(dz>0&&dz<300&&dz<nd){nd=dz;ng=o;}}
+  let ng=null,nd=1e9; if(state==='play'&&!P.land)for(const o of obstacles){if(!(o.type==='gate'||(o.type==='bridge'&&!o.broken)||(o.type==='fuel'&&!o.taken&&P.fuel<80)))continue;const dz=(P.pos.z-o.z)*DIRf();if(dz>0&&dz<300&&dz<nd){nd=dz;ng=o;}}
   const gm=$('gmark'),ga=$('garrow'),gb=document.querySelector('#alt .gband');
   if(ng!==hud.g){hud.g=ng;gm.style.display=ga.style.display=ng?'block':'none';gb.classList.toggle('on',!!ng);if(ng){gm.classList.remove('new');void gm.offsetWidth;gm.classList.add('new');sfx.sw();}}
+  if(ng&&ng.type==='bridge'){const o=ng,lo=height(o.x,o.z)+2,hi=o.y-2.3,un=P.pos.y<o.y&&hi-lo>2.5,y0=un?lo:o.y+2.3,y1=un?hi:CEIL-.5;
+    ng={type:'bridge',z:o.z,gx:clamp(P.pos.x,o.x-o.hw+8,o.x+o.hw-8),gy:(y0+y1)/2,gw:8,gh:(y1-y0)/2};}
   if(ng){const W=innerWidth,H=innerHeight,pr=v=>{v.project(camera);return[(v.x+1)/2*W,(1-v.y)/2*H];};
     const a=pr(tmp.set(ng.gx-ng.gw,ng.gy+ng.gh,ng.z)),b=pr(tmp.set(ng.gx+ng.gw,ng.gy-ng.gh,ng.z)),c=pr(tmp.set(ng.gx,ng.gy,ng.z)),me=pr(tmp.set(P.pos.x,P.pos.y,P.pos.z)),mv=pr(tmp.set(ng.gx,ng.gy,P.pos.z));
     // box round the hole; while the hole is still off screen it is pinned to the screen edge, so it warns early
