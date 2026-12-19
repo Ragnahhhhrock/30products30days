@@ -61,12 +61,25 @@
     var bg = TILES[e.day % 3];
     return open + '<div class="launch__icon launch__icon--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '">' + esc(initials(e.product_name)) + '</div>' + close;
   }
-  // Gameplay clip (19 Dec 2026): looping animation of a key moment, for game launches listed in /data/launch-clips.json.
+  // Gameplay clip (19 Dec 2026): a short muted loop recorded from the real game, for launches listed in /data/launch-clips.json.
   function clip(e, clips, href) {
     var c = clips[e.username + '/' + e.day];
     if (!c || !c.src) return '';
-    var img = '<img src="' + esc(c.src) + '" alt="' + esc(c.alt || '') + '" width="320" height="180" loading="lazy" decoding="async">';
-    return '<figure class="launch__clip">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + img + '</a>' : img) + '</figure>';
+    var v = '<video class="launch__video" muted loop playsinline preload="none" width="180" height="320"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') +
+      ' aria-label="' + esc(c.alt || '') + '"><source src="' + esc(c.src) + '" type="video/mp4"></video>';
+    return '<figure class="launch__clip">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="Play ' + esc(e.product_name || '') + '">' + v + '</a>' : v) + '</figure>';
+  }
+  // Play clips only while they are on screen; under reduced motion they stay on the poster frame.
+  function bindClips() {
+    var vids = box.querySelectorAll('.launch__video');
+    if (!vids.length || REDUCE || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        var v = it.target;
+        if (it.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+      });
+    }, { threshold: 0.4 });
+    Array.prototype.forEach.call(vids, function (v) { io.observe(v); });
   }
   function card(e, live, icons, assigned, clips) {
     var t = pad(e.day), name = esc(e.product_name || 'Untitled');
@@ -249,6 +262,7 @@
     }
     bindDigest();
     bindBurst();
+    bindClips();
     setStats(today, total);
   }).catch(fail);
 })();

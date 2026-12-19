@@ -1,6 +1,6 @@
 {
-  "_note": "Looping gameplay animation per game launch, keyed username/day. Shown under the pitch on the home page. SVG 320x180, design-system colours, CSS animation, stops under reduced motion.",
-  "malgordon/2": { "src": "/launch-clips/bauble-smash.svg", "alt": "Bauble Smash gameplay: a bauble pops up and gets smashed for a point" },
-  "malgordon/4": { "src": "/launch-clips/jingle-flip.svg", "alt": "Jingle Flip gameplay: the flipper fires the ball through three bumpers" },
-  "malgordon/8": { "src": "/launch-clips/santa-putt.svg", "alt": "Santa Putt gameplay: a bank shot off the wall drops in for a hole in one" }
+  "_note": "Gameplay clip per game launch, keyed username/day: a 6-7s muted loop screen-recorded from the real game (portrait 360x640 MP4 + poster JPG). Plays under the pitch on the home page while in view; poster only under reduced motion.",
+  "malgordon/2": { "src": "/launch-clips/bauble-smash.mp4", "poster": "/launch-clips/bauble-smash.jpg", "alt": "Bauble Smash gameplay: golden baubles smashed on the tree as the game reaches level 3" },
+  "malgordon/4": { "src": "/launch-clips/jingle-flip.mp4", "poster": "/launch-clips/jingle-flip.jpg", "alt": "Jingle Flip gameplay: a flipper shot up the table completes the Wrap the Presents mission for 100,000" },
+  "malgordon/8": { "src": "/launch-clips/santa-putt.mp4", "poster": "/launch-clips/santa-putt.jpg", "alt": "Santa Putt gameplay: a putt across the ice rink past the spinning candy cane for a hole in one" }
 }
