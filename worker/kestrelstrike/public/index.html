@@ -70,6 +70,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .pips{display:flex;gap:3px;flex:1}
 .pips i{flex:1;height:12px;border-radius:3px;background:#161c3a}
 .pips i.on{background:#ffb020;box-shadow:0 0 6px #ffb020}
+.pips.ships{flex:none;gap:6px}.pips.ships i{flex:none;width:16px;height:14px;background:#1c2550;border-radius:0;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}.pips.ships i.on{background:#00e5ff;box-shadow:none;filter:drop-shadow(0 0 4px #00e5ff)}.pips.ships i.x{display:none}
 #alt{position:absolute;right:10px;top:38%;transform:translateY(-50%);width:20px;height:min(26vh,160px);padding:4px}
 #alt .col{position:relative;width:100%;height:100%;border-radius:6px;background:#161c3a;overflow:hidden}
 #alt .gnd{position:absolute;left:0;right:0;bottom:0;background:#3a1a6a}
@@ -138,12 +139,13 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 @media(min-width:760px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 .board h3{font:800 16px Orbitron,sans-serif;color:var(--coral);text-shadow:0 0 8px var(--coral);letter-spacing:.08em;margin:0 0 8px;text-transform:uppercase}
 .board ol{list-style:none;margin:0 0 10px;padding:0;font-size:14px}
-.board li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:5px 8px;border-radius:8px}
+.board li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:baseline;gap:8px;padding:5px 8px;border-radius:8px}
 .board li:nth-child(odd){background:rgba(0,229,255,.06)}
 .board li.me{background:rgba(255,43,214,.2);box-shadow:inset 0 0 0 1px var(--coral)}
 .board li b{color:var(--cyan);font-family:Orbitron,sans-serif;font-size:13px}
 .board li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.board li em{font-style:normal;font-weight:700}
+.board li em{font-style:normal;font-weight:700;min-width:5.2em;text-align:right}
+.board li i.lvl{font-style:normal;font-size:12px;color:var(--coral);white-space:nowrap}
 .board .empty{opacity:.7;font-size:14px;margin:0 0 10px}
 .submit{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .submit input{flex:1;min-width:140px;min-height:44px;font:600 16px Inter,sans-serif;color:var(--ink);background:#0b1030;border:1px solid rgba(0,229,255,.7);border-radius:10px;padding:8px 12px}
@@ -239,7 +241,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
     <div class="chip stat"><b id="best">0</b><span>Best</span></div>
     <div class="chip stat" id="secChip"><b id="sec">Canyon run</b><span id="secSub">Training 1</span></div>
     <div id="bl" class="chip">
-      <div class="meter"><label>Hull</label><div class="bar"><i id="hull"></i></div></div>
+      <div class="meter" id="lives"><label>Ships</label><div class="pips ships"></div></div>
       <div class="meter" id="bombs"><label>Bombs</label><div class="pips"></div></div>
     </div>
   </div>
@@ -727,6 +729,7 @@ function bossDown(){
   showBan('clear boss','Critical hit',`${BOSSES[b.b].name} destroyed`,`+${bonus.toLocaleString()} bonus · ${b.passes+1} pass${b.passes?'es':''}`,2.6);sfx.clear();
   track('boss_down',{boss:BOSSES[b.b].name,secs:Math.round(b.t),passes:b.passes+1});
   const sg=segOf(chunkOf(b.z)); if(sg.k==='boss')sg.b=chunkOf(b.z)+3;
+  setTimeout(()=>addLife('boss down'),1200);
   for(let i=0;i<8;i++)setTimeout(()=>{if(boss)boom(tmp.copy(boss.g.position).add(tmp2.set(rnd(-20,20),rnd(0,6),rnd(-12,12))),2.6);},i*220);
 }
 function updateBoss(dt,D){
@@ -862,7 +865,7 @@ function reset(){
   enemies=[];eShots=[];bullets=[];bombs=[];missiles=[];
   for(const m of scorches)scene.remove(m); scorches.length=0;
   for(const n of [...chunks.keys()])dropChunk(n);
-  Object.assign(P,{vx:0,vy:0,speed:34,hull:100,inv:0,dist:0,pz:0,lvl:1,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0});
+  Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,inv:0,dist:0,pz:0,lvl:1,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0});
   P.pos.set(cx(0),14,0); P.yaw=0; P.turn=null; player.visible=true; camX=P.pos.x; time=0; kills=0; curSec='run'; secIdx=0; airT=3; shipT=1e9;
   SEG.length=0;nextM=1;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
   updateChunks();
@@ -982,6 +985,7 @@ $('start').onclick=start;$('again').onclick=start;$('resume').onclick=togglePaus
 
 /* ---------- HUD helpers ---------- */
 const bmbPips=$('bombs').querySelector('.pips'); bmbPips.innerHTML='<i></i>'.repeat(MAXB);
+const shipPips=$('lives').querySelector('.pips'); shipPips.innerHTML='<i></i>'.repeat(5);
 const hud={};
 function setText(id,v){if(hud[id]!==v){hud[id]=v;$(id).textContent=v;}}
 function popup(pos,text){tmp.copy(pos).project(camera);const d=document.createElement('div');d.className='pop';d.textContent=text;d.style.left=((tmp.x+1)/2*innerWidth)+'px';d.style.top=((1-tmp.y)/2*innerHeight)+'px';$('hud').appendChild(d);setTimeout(()=>d.remove(),950);}
@@ -1009,7 +1013,7 @@ function stageStart(m){
 }
 function stageClear(st,bonus,rep){
   const d=desc(st);
-  showBan('clear',d.t==='train'?'Training complete':d.t==='boss'?'Boss down':'Stage complete',d.t==='train'?`${TRAIN[d.i-1][0]} passed`:d.t==='boss'?`${mName(st)} destroyed`:`${mName(st)} clear`,`+${bonus.toLocaleString()} bonus`+(rep>0?` · +${Math.round(rep)} hull`:''),2.2);
+  showBan('clear',d.t==='train'?'Training complete':d.t==='boss'?'Boss down':'Stage complete',d.t==='train'?`${TRAIN[d.i-1][0]} passed`:d.t==='boss'?`${mName(st)} destroyed`:`${mName(st)} clear`,`+${bonus.toLocaleString()} bonus`,2.2);
   sfx.clear();
 }
 function enterSec(sec,newM){
@@ -1022,14 +1026,21 @@ function enterSec(sec,newM){
   else if(sec==='combat')tip('combat',touchUI0?'Guns for aircraft, Bombs for ground targets.':'Space fires guns. B or Enter drops bombs.');
 }
 function score(){return Math.floor(P.dist)+P.pts;}
+const MAXL=5;
+function addLife(why){if(P.lives>=MAXL)return;P.lives++;popup(P.pos,why?`+1 ship · ${why}`:'+1 ship');sfx.pass();track('extra_life',{why:why||'',lives:P.lives});}
 function hurt(n){
-  if(P.inv>0||state!=='play')return false; P.hull-=n; P.inv=.6; shake=Math.min(1.6,shake+.6); sfx.hurt();
+  if(P.inv>0||state!=='play')return false; shake=Math.min(2,shake+1); sfx.hurt();
   const h=$('hit');h.style.transition='none';h.style.opacity=1;requestAnimationFrame(()=>{h.style.transition='opacity .45s';h.style.opacity=0;});
-  if(P.hull<=0){P.hull=0;boom(P.pos,2.2);player.visible=false;state='over';ret.visible=false;setTimeout(()=>{try{if(AC&&state==='over')AC.suspend();}catch(e){}},900);
+  P.lives--; boom(P.pos,2.2);
+  if(P.lives<=0){P.lives=0;player.visible=false;state='over';ret.visible=false;setTimeout(()=>{try{if(AC&&state==='over')AC.suspend();}catch(e){}},900);
     const s=score();best=Math.max(best,s);try{localStorage.setItem('kestrel-dodge-best2',best);}catch(e){}
     track('game_over',{score:s,km:+(P.dist/1000).toFixed(1),level:P.lvl,kills});
     board.over(s);
     setTimeout(()=>{if(state!=='over')return;overAt=performance.now();$('overTxt').textContent=`Score ${s.toLocaleString()} · ${(P.dist/1000).toFixed(1)} km · ${mName(P.lvl)}${desc(P.lvl).t!=='train'?' ('+tierOf(P.lvl)[0]+')':''} · ${kills} enemies destroyed. Best ${best.toLocaleString()}.`;$('overP').classList.add('show');},1100);}
+  else{ // lose a ship: respawn mid-canyon at a safe height with a short shield
+    track('life_lost',{lives:P.lives,level:P.lvl});
+    const c=cx(P.pos.z); P.pos.x=c; P.vx=0; P.vy=0; P.pos.y=clamp(Math.max(height(c,P.pos.z),height(c,P.pos.z-30*DIRf()))+8,8,CEIL-2);
+    P.inv=2.5; popup(P.pos,P.lives===1?'Last ship!':`${P.lives} ships left`);}
   return true;
 }
 function vuln(e,dir,w){return !e.crit||((!e.face||dir===e.face)&&(!w||w==='b'));}
@@ -1047,7 +1058,6 @@ function kill(e){
   if(!e.air)scorch(e.pos);
   P.pts+=e.score; popup(e.pos,'+'+e.score);
   if(e.crit&&boss&&!boss.dead){const left=boss.crits.filter(c=>!c.dead).length;if(!left){if(hitSrc&&hitSrc.trail&&hitSrc.trail.length>3)startReplay(hitSrc,e);else bossDown();}else{popup(e.pos,`Weak point down! ${left} left`);sfx.pass();}}
-  if(e.type==='depot'){P.hull=Math.min(100,P.hull+15);setTimeout(()=>popup(P.pos,'+15 hull'),250);}
 }
 
 /* ---------- update ---------- */
@@ -1073,15 +1083,14 @@ function updatePlayer(dt,auto){
   // sections + levels
   const cn=chunkOf(P.pos.z), sec=section(cn), lv=stageOf(cn);
   if(lv>P.lvl){
-    const done=P.lvl, bonus=500*Math.min(done,12), rep=Math.min(40,100-P.hull);
-    P.lvl=lv; P.pts+=bonus; P.hull+=rep; curSec=sec; secIdx++;
+    const done=P.lvl, bonus=500*Math.min(done,12), rep=0;
+    P.lvl=lv; P.pts+=bonus; curSec=sec; secIdx++;
     track('stage_clear',{stage:done,name:mName(done),tier:tierOf(done)[0]});
     stageClear(done,bonus,rep); setTimeout(()=>{if(state==='play')stageStart(lv);},2300);
     enterSec(sec,true);
   }else if(sec!==curSec){
     curSec=sec; secIdx++; track('section_clear',{section_index:secIdx,level:P.lvl});
-    const rep=P.hull<100?Math.min(25,100-P.hull):0; P.hull+=rep;
-    banner(sec,rep?`+${Math.round(rep)} hull`:'');
+    banner(sec,'');
     enterSec(sec,false);
   }
   // terrain
@@ -1277,7 +1286,8 @@ function updateHUD(dt){
   setText('sec',SECN[curSec]);
   const n=chunkOf(P.pos.z), sg=segOf(n), left=sg.b-n, dt_=desc(P.lvl); setText('secSub',`${mName(P.lvl)}${dt_.t!=='train'?' · '+tierOf(P.lvl)[0]:''}${n<2||sg.k==='boss'||left>SEC?'':' · '+left+' to go'}`);
   if(hud.sc!==curSec){hud.sc=curSec;$('secChip').classList.toggle('combat',isCbt(curSec));const ok=isCbt(curSec)?(WOK[curSec]||WOK.run):[];$('tGun').classList.toggle('na',!ok.includes(0));$('tBomb').classList.toggle('na',!ok.includes(2));}
-  const hw=Math.max(0,Math.round(P.hull))+'%'; if(hud.hull!==hw){hud.hull=hw;const h=$('hull');h.style.width=hw;h.style.background=P.hull>50?'#00e5ff':P.hull>25?'#ffb020':'#ff2bd6';h.style.color=h.style.background;}
+  if(state==='play'&&score()>=P.nextL){P.nextL+=10000;addLife('10,000 pts');}
+  if(hud.lv!==P.lives){hud.lv=P.lives;[...shipPips.children].forEach((x,i)=>{x.className=i<P.lives?'on':i<3?'':'x';});}
   if(hud.b!==P.bmb){hud.b=P.bmb;[...bmbPips.children].forEach((c,i)=>c.classList.toggle('on',i<P.bmb));}
   const g=height(P.pos.x,P.pos.z); let ah=0; for(let k=1;k<=6;k++)ah=Math.max(ah,height(P.pos.x,P.pos.z-k*7*DIRf()));
   const col=document.querySelector('#alt .col');
@@ -1330,7 +1340,7 @@ function frame(now){
     if(state==='play')updatePlayer(dt,false);
     else if(state==='title')updatePlayer(dt,true);
     else P.pos.z-=P.speed*dt*.3*Math.cos(P.yaw);
-    player.visible=state!=='over';
+    player.visible=state!=='over'&&!(state==='play'&&P.inv>.6&&Math.floor(clock*12)%2);
     if(state!=='title')updateEnemies(dt);
     updateShots(dt); updateWeapons(dt); updateObstacles(dt,clock); updateParts(dt); updateBalls(dt);
     updateChunks();
@@ -1358,7 +1368,7 @@ function frame(now){
   const W=(n,c)=>`<span class="wtag" style="background:${c}">${n}</span>`;
   const gk=touchUI?K('Guns'):K('Space'), bk=touchUI?K('Bombs'):K('B');
   const S=[
-    {h:'Steer through the canyon',p:'Dodge spires, pylons and energy gates.',k:touchUI?K('Stick'):K('A','D'),hit:[[.1,.4,0],[.45,.8,1]]},
+    {h:'Steer through the canyon',p:'Dodge spires, pylons and gates. One hit costs a ship.',k:touchUI?K('Stick'):K('A','D'),hit:[[.1,.4,0],[.45,.8,1]]},
     {h:'Climb and dive',p:'Go under bridges, over ridges.',k:touchUI?K('Stick'):K('W','S'),hit:[[.05,.38,1],[.4,.72,0]]},
     {h:'Guns for aircraft',p:W('Guns','#00e5ff')+'Hold to fire at drones and gunships.',k:gk,hit:[[.12,.5,0]]},
     {h:'Bombs for armour',p:W('Bombs','#ffb020')+'Guns can\'t hurt tanks. Drop on the ring.',k:bk,hit:[[.2,.27,0]]},
@@ -1388,9 +1398,10 @@ const board=(()=>{
   let token=null, run=null, logged=false, mine=null;
   const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function render(list){
+    const lvlTag=l=>{if(!(l>=1))return '';const d=desc(l);return d.t==='train'?`Training ${d.i}`:`Stage ${d.s}`;};
     for(const [ol,em] of [['topList','topEmpty'],['topList2','topEmpty2']]){
       const o=$(ol),e=$(em);
-      o.innerHTML=list.map(r=>`<li${mine&&r.rank===mine?' class="me"':''}><b>${r.rank}</b><span>${esc(r.name)}</span><em>${r.score.toLocaleString()}</em></li>`).join('');
+      o.innerHTML=list.map(r=>`<li${mine&&r.rank===mine?' class="me"':''}><b>${r.rank}</b><span>${esc(r.name)}</span><i class="lvl">${lvlTag(r.level)}</i><em>${r.score.toLocaleString()}</em></li>`).join('');
       e.textContent=list.length?'':'No scores yet. Be the first pilot on the board.';
     }
   }

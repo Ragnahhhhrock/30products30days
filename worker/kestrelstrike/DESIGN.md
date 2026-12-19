@@ -70,3 +70,5 @@ A pink ring and dark ground shadow sit directly under the jet on the terrain (or
 - Pause screen offers Resume and Quit to main menu.
 - Enemy aircraft (drones, gunships, boss missiles) steer around terrain, spires, pylons, bridges and through gates; anything that still hits terrain or an obstacle crashes and explodes.
 - Fourth boss, Juggernaut (giant tank): crawls up and down the canyon and weaves side to side, tracks animate, main turret tracks the player and fires twin heavy shells, 4 deck cannons; weak points on its front and rear plates. Boss rotation is now Bastion, Hive, Starbreaker, Juggernaut.
+- Lives replace the hull meter: 3 ships, one hit or collision loses a ship, respawn mid-canyon at a safe height with 2.5 s blinking shield. Extra ship every 10,000 points and per boss kill, max 5. Header shows cyan ship icons.
+- High score table shows the level reached (Training N or Stage N) next to each score.
