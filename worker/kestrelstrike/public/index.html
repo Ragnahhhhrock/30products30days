@@ -79,7 +79,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #alt .me{position:absolute;left:-2px;right:-2px;height:4px;margin-bottom:-2px;background:var(--cyan);border-radius:3px;box-shadow:0 0 8px var(--cyan)}
 #alt small{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700}
 #warn{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:22px Orbitron,sans-serif;color:#fff;background:var(--coral);padding:6px 16px;border-radius:10px;display:none;box-shadow:0 0 18px var(--coral)}
-#tip{position:absolute;left:50%;top:calc(18% + 52px);transform:translateX(-50%);background:var(--card);border:1px solid rgba(0,229,255,.6);padding:8px 14px;border-radius:12px;font-size:14px;font-weight:600;max-width:90%;text-align:center;display:none}
+#tip{position:absolute;left:50%;top:calc(18% + 52px);transform:translateX(-50%);background:rgba(6,8,26,.55);border:2px solid var(--cyan);padding:9px 16px;border-radius:12px;font:700 14px/1.35 Orbitron,sans-serif;letter-spacing:.04em;color:#e6fcff;text-shadow:0 0 6px var(--cyan),0 0 14px rgba(0,229,255,.8);box-shadow:0 0 14px rgba(0,229,255,.6),inset 0 0 10px rgba(0,229,255,.3);max-width:90%;text-align:center;display:none;animation:tipin .35s ease-out}@keyframes tipin{from{opacity:0;transform:translateX(-50%) scale(.9)}}
 #banner{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);width:min(94vw,900px);text-align:center;opacity:0;transition:opacity .5s;pointer-events:none}
 #banner b{display:block;font:800 clamp(28px,6vw,52px)/1.05 Orbitron,sans-serif;color:var(--cyan);text-shadow:0 0 12px var(--cyan),0 0 30px rgba(0,229,255,.6)}
 #banner span{font:600 16px Inter,sans-serif;text-shadow:0 0 8px #000}
@@ -91,6 +91,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #replay span{position:absolute;left:0;right:0;bottom:calc(11% + 18px);text-align:center;font:700 clamp(20px,4vw,34px) Orbitron,sans-serif;color:var(--amber);text-shadow:0 0 12px var(--amber);opacity:0;transition:opacity .3s}#replay.hit span{opacity:1}
 @keyframes rpb{50%{opacity:.35}}
 body.rp #touch,body.rp #hud>#tl,body.rp #bossbar,body.rp #tr,body.rp #alt,body.rp #tip{visibility:hidden}
+#bossAlert{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 40px #ff2b4a;background:rgba(255,30,60,.22)}#bossAlert.on{animation:balert .7s ease-in-out infinite}@keyframes balert{50%{opacity:1}}
 #bossbar{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:min(440px,60vw);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
 #bossbar.show{opacity:1}#bossbar.open b{color:var(--amber);text-shadow:0 0 8px var(--amber)}#bossbar.open div{border-color:var(--amber);box-shadow:0 0 16px rgba(255,176,32,.8)}#bossbar b{display:block;font:700 13px Orbitron,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);text-shadow:0 0 8px var(--coral);margin-bottom:5px}
 #bossbar div{height:10px;border:1px solid var(--coral);border-radius:6px;background:rgba(6,8,26,.8);box-shadow:0 0 12px rgba(255,43,214,.5);overflow:hidden}#bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--coral),var(--amber));transition:width .2s}
@@ -124,9 +125,10 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 #stick{position:absolute;right:8px;bottom:110px;width:128px;height:128px;border-radius:50%;background:rgba(0,229,255,.12);border:2px solid rgba(0,229,255,.8);box-shadow:0 0 14px rgba(0,229,255,.5);pointer-events:auto;touch-action:none}
 
 #nub{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(0,229,255,.7);box-shadow:0 0 12px var(--cyan)}
-#tbtn{position:absolute;left:6px;bottom:6px;display:none;flex-direction:row;align-items:center;gap:8px;pointer-events:auto}
+#tbtn{position:absolute;left:6px;bottom:6px;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
 #touch.on #tbtn{display:flex}
-#tbtn button{width:78px;height:78px;border-radius:50%;font:600 14px Inter,sans-serif;color:#fff;touch-action:none;border:2px solid currentColor}
+#tbtn button{width:78px;height:78px;border-radius:50%;padding:0;display:grid;place-items:center;color:#fff;touch-action:none;border:2px solid currentColor}#tbtn svg{width:42px;height:42px;pointer-events:none}
+#tbtn button.flash{animation:bflash .3s ease-in-out 5}@keyframes bflash{50%{filter:brightness(2.4);transform:scale(1.12);box-shadow:0 0 34px currentColor}}
 #tGun{background:rgba(0,229,255,.25);box-shadow:0 0 16px #00e5ff;color:#e6fcff!important;font-size:15px!important}
 #tBomb{background:rgba(255,176,32,.25);box-shadow:0 0 16px #ffb020;color:#ffe2a8!important;font-size:15px!important}
 #tbtn button.na{opacity:.2;box-shadow:none}#tbtn button:active{filter:brightness(1.6)}
@@ -248,13 +250,13 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div id="tr"><button class="ico" id="mute" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="ico" id="pauseB" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
   <div id="alt" class="chip"><small>Alt</small><div class="col"><div class="gnd"></div><div class="ahd"></div><div class="ceil"></div><div class="me"></div></div></div>
   <div id="banner"><i></i><b></b><span></span></div>
-  <div id="bossbar"><b id="bossName"></b><div><i id="bossFill"></i></div></div>
+  <div id="bossAlert"></div><div id="bossbar"><b id="bossName"></b><div><i id="bossFill"></i></div></div>
   <div id="warn">Climb!</div>
   <div id="tip"></div>
   <div id="hit"></div>
   <div id="replay"><i></i><i></i><b>Replay</b><span>Critical hit</span></div>
 </div>
-<div id="touch"><div id="stick"><div id="nub"></div></div><div id="tbtn"><button id="tBomb" aria-label="Drop bomb">Bombs</button><button id="tGun" aria-label="Fire guns">Guns</button></div></div>
+<div id="touch"><div id="stick"><div id="nub"></div></div><div id="tbtn"><button id="tGun" aria-label="Fire guns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button><button id="tBomb" aria-label="Drop bomb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.6 2 3.5 4.5 3.5 7.5v6a3.5 3.5 0 0 1-7 0v-6C8.5 6.5 9.4 4 12 2z" fill="currentColor" fill-opacity=".35"/><path d="M8.5 17.5 6 22h12l-2.5-4.5M12 19v3"/></svg></button></div></div>
 <div class="panel show" id="titleP"><div class="card wide">
   <h1 class="logo"><img src="/brand/logo.png" alt="Kestrel Strike" width="1400" height="420"></h1>
   <div class="cols"><div>
@@ -529,15 +531,15 @@ function buildChunk(n){
 function spawnObstacles(n,zc,grp){
   const d=stageD(stageOf(n));                 // 0 on stage 1 → 1 on stage 8
   const nearRidge=z=>Math.abs(z-Math.round(z/RS)*RS)<34;
-  let cnt=1+(Math.random()<.25+d*.75?1:0)+(Math.random()<d*.85-.1?1:0);
+  let cnt=1+(Math.random()<.15+d*.6?1:0)+(Math.random()<d*.6-.2?1:0);
   const slots=[-53,0,53].sort(()=>Math.random()-.5).slice(0,cnt);
   for(const s of slots){
     const z=zc+s+rnd(-7,7); if(nearRidge(z))continue;
     const w=cw(z),c=cx(z),r=Math.random();
     const type=n<4?pick(['spire','gate']):r<.34?'gate':r<.56?'spire':r<.56+.24*Math.min(1,d*2)?'pylon':'bridge';
     if(type==='gate'){
-      const gw=12-5*d+rnd(-1,1), gh=7-2.6*d;
-      const gx=c+rnd(-1,1)*(w-gw-3), gy=rnd(4+gh,CEIL-1.5-gh);
+      const gw=16-4*d+rnd(-1,1), gh=9.5-2.5*d;
+      const gx=c+rnd(-1,1)*(w-gw-3)*.7, gy=(4+gh+CEIL-1.5-gh)/2+rnd(-1,1)*Math.max(0,(CEIL-5.5-2*gh)/2)*.6;
       grp.add(gate(c,z,gx,gy,gw,gh,pick(GATEC)));
       obstacles.push({n,type,z,gx,gy,gw,gh});
     }else if(type==='spire'){
@@ -721,7 +723,7 @@ function bossPart(e,dt,D){
   else if(e.role==='pod'){if(e.cool<=0&&ahead){e.cool=rnd(2.4,3.4)-D*.8;enemyFire(e,70+D*10,6,0x00e5ff);}}
 }
 function bossDown(){
-  const b=boss; b.dead=true; b.dt=2.4; const bonus=1000*b.max*(b.d.lap+1);
+  const b=boss; b.dead=true; b.dt=2.4; zoomV=1.35; zoomTo(1.3,1.4); const bonus=1000*b.max*(b.d.lap+1);
   for(const e of b.parts)if(!e.dead){e.dead=true;scene.remove(e.mesh);boom(e.pos,1.4);P.pts+=e.score;}
   for(const e of enemies)if(e.type==='emsl'){e.dead=true;scene.remove(e.mesh);}
   if(b.beam){scene.remove(b.beam.m);b.beam=null;}
@@ -784,7 +786,9 @@ function updateParts(dt){
   pIM.instanceMatrix.needsUpdate=true;
 }
 const balls=[]; for(let i=0;i<12;i++){const m=new THREE.Mesh(G.puff,new THREE.MeshBasicMaterial({color:new THREE.Color(0xff3da0).multiplyScalar(1.8),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.visible=false;scene.add(m);balls.push({m,t:9,s:1});}
-let bi=0, shake=0;
+let bi=0, shake=0, zoomV=1, zoomK=1, zoomKT=0;
+// camera zoom at key moments: zoomTo(z,t) holds z for t seconds, then eases back to the section's base zoom
+function zoomTo(z,t){zoomK=z;zoomKT=t;}
 const FIRE=[0xff2bd6,0x00e5ff,0xffd23f,0xffffff,0xff7a20];
 function boom(pos,size=1,snd=true){
   const n=Math.floor(18*size+6);
@@ -905,7 +909,7 @@ function collapse(o){
   if(o.broken)return; o.broken=true; o.ft=0;
   for(const k of o.kps){k.m.visible=false;k.ring.visible=false;boom(tmp.set(k.x,o.y+1,o.z),1.6);}
   boom(tmp.set(o.x,o.y,o.z),2);
-  P.pts+=500; popup(tmp.set(o.x,o.y+4,o.z),'Bridge down! +500'); kills++;
+  P.pts+=500; popup(tmp.set(o.x,o.y+4,o.z),'Bridge down! +500'); kills++; zoomTo(1.12,.6);
 }
 function spawnCombat(n,zc,grp){
   const kind=section(n);
@@ -998,12 +1002,14 @@ function showBan(cls,kick,title,sub,dur){
   b.style.opacity=1; banT=dur||2.6;
 }
 function banner(sec,extra){
+  zoomV=.78;
   if(sec==='boss'){const d=desc(P.lvl),B_=BOSSES[d.b];showBan('stage boss',`${mName(P.lvl)} boss · ${B_.kind}`,B_.name,B_.goal,3.6);sfx.boss();return;}
   const c=sec==='combat';
   showBan(c?'combat':'',`${mName(P.lvl)} · ${tierOf(P.lvl)[0]}`,c?'Combat zone':'Canyon run',(extra?extra+' · ':'')+(c?'Guns up, bombs ready':'No enemies. Just fly'));
   sfx.section(c);
 }
 function stageStart(m){
+  zoomV=.72;
   const [t,k]=tierOf(m);
   const d=desc(m);
   if(d.t==='train'){const [h,sub]=TRAIN[d.i-1];showBan('stage training',`Training mission ${d.i} of ${TRN}`,h,sub,3.4);sfx.stage();}
@@ -1029,7 +1035,7 @@ function score(){return Math.floor(P.dist)+P.pts;}
 const MAXL=5;
 function addLife(why){if(P.lives>=MAXL)return;P.lives++;popup(P.pos,why?`+1 ship · ${why}`:'+1 ship');sfx.pass();track('extra_life',{why:why||'',lives:P.lives});}
 function hurt(n){
-  if(P.inv>0||state!=='play')return false; shake=Math.min(2,shake+1); sfx.hurt();
+  if(P.inv>0||state!=='play')return false; shake=Math.min(2,shake+1); sfx.hurt(); zoomTo(1.18,.35);
   const h=$('hit');h.style.transition='none';h.style.opacity=1;requestAnimationFrame(()=>{h.style.transition='opacity .45s';h.style.opacity=0;});
   P.lives--; boom(P.pos,2.2);
   if(P.lives<=0){P.lives=0;player.visible=false;state='over';ret.visible=false;setTimeout(()=>{try{if(AC&&state==='over')AC.suspend();}catch(e){}},900);
@@ -1069,7 +1075,7 @@ function updatePlayer(dt,auto){
     ix=clamp((cx(P.pos.z)-P.pos.x)/12,-1,1);iy=k<.5?1:-.3;P.inv=Math.max(P.inv,.2);if(k>=1){P.yaw=T.to%(2*Math.PI);P.turn=null;}}
   else if(!auto&&P.yaw&&!(boss&&!boss.dead))startTurn();
   P.vx+=(ix*44-P.vx)*Math.min(1,dt*6); P.vy+=(iy*22-P.vy)*Math.min(1,dt*6);
-  const D=DF(), sg=segOf(chunkOf(P.pos.z)), sp=sg.k==='run'&&desc(sg.m).t==='stage'?(chunkOf(P.pos.z)-sg.a)/SEC:0; let spd=P.turn?20:curSec==='boss'?30:isCbt(curSec)?32+D*18:32+D*36+Math.max(0,sp)*4;
+  const D=DF(), sg=segOf(chunkOf(P.pos.z)), sp=sg.k==='run'&&desc(sg.m).t==='stage'?(chunkOf(P.pos.z)-sg.a)/SEC:0; let spd=P.turn?20:curSec==='boss'?30:isCbt(curSec)?32+D*18:30+D*26+Math.max(0,sp)*3;
   P.speed+=(spd-P.speed)*Math.min(1,dt*1.5);
   P.pz=P.pos.z;
   P.pos.x+=P.vx*dt; P.pos.y=clamp(P.pos.y+P.vy*dt,2.5,CEIL); P.pos.z-=P.speed*dt*Math.cos(P.yaw); P.dist+=P.speed*dt;
@@ -1112,7 +1118,7 @@ function updatePlayer(dt,auto){
       if(o.weak&&!o.broken&&o.z<P.pos.z&&o.z>P.pos.z-150)tip('weakb',curSec==='ground'?'Bomb the glowing weak points to bring the bridge down.':'Bomb or shoot the glowing weak points to bring the bridge down.');
       if(!o.broken&&crossed&&Math.abs(P.pos.y-o.y)<2.6&&Math.abs(P.pos.x-o.x)<o.hw){P.pos.y=P.pos.y>o.y?o.y+3.2:Math.max(2.5,o.y-3.2);P.vy=0;spark(P.pos);hurt(25);}
     }else if(o.type==='gate'&&crossed){
-      const ok=Math.abs(P.pos.x-o.gx)<o.gw-1.6&&Math.abs(P.pos.y-o.gy)<o.gh-.9;
+      const ok=Math.abs(P.pos.x-o.gx)<o.gw-.4&&Math.abs(P.pos.y-o.gy)<o.gh+.3;
       if(ok){sfx.pass();P.pts+=50;popup(P.pos,'+50');for(let i=0;i<8;i++)emit(P.pos,tmp.set(rnd(-1,1),rnd(-1,1),rnd(-.2,.2)).multiplyScalar(18),.4,.5,0xffffff);}
       else{spark(P.pos,0xff2bd6);hurt(25);}
     }
@@ -1285,7 +1291,7 @@ function updateHUD(dt){
   setText('score',sc.toLocaleString()); setText('dist',(P.dist/1000).toFixed(1)); setText('best',Math.max(best,sc).toLocaleString());
   setText('sec',SECN[curSec]);
   const n=chunkOf(P.pos.z), sg=segOf(n), left=sg.b-n, dt_=desc(P.lvl); setText('secSub',`${mName(P.lvl)}${dt_.t!=='train'?' · '+tierOf(P.lvl)[0]:''}${n<2||sg.k==='boss'||left>SEC?'':' · '+left+' to go'}`);
-  if(hud.sc!==curSec){hud.sc=curSec;$('secChip').classList.toggle('combat',isCbt(curSec));const ok=isCbt(curSec)?(WOK[curSec]||WOK.run):[];$('tGun').classList.toggle('na',!ok.includes(0));$('tBomb').classList.toggle('na',!ok.includes(2));}
+  if(hud.sc!==curSec){hud.sc=curSec;$('secChip').classList.toggle('combat',isCbt(curSec));const ok=isCbt(curSec)?(WOK[curSec]||WOK.run):[];for(const[id,i]of[['tGun',0],['tBomb',2]]){const b=$(id),was=b.classList.contains('na'),on=ok.includes(i);b.classList.toggle('na',!on);if(on&&was){b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');}}}
   if(state==='play'&&score()>=P.nextL){P.nextL+=10000;addLife('10,000 pts');}
   if(hud.lv!==P.lives){hud.lv=P.lives;[...shipPips.children].forEach((x,i)=>{x.className=i<P.lives?'on':i<3?'':'x';});}
   if(hud.b!==P.bmb){hud.b=P.bmb;[...bmbPips.children].forEach((c,i)=>c.classList.toggle('on',i<P.bmb));}
@@ -1295,6 +1301,8 @@ function updateHUD(dt){
   col.querySelector('.ahd').style.bottom=clamp(ah/36*100,0,100)+'%';
   col.querySelector('.ceil').style.bottom=(CEIL/36*100)+'%';
   col.querySelector('.me').style.bottom=(P.pos.y/36*100)+'%';
+  const ba=state==='play'&&curSec==='combat'&&section(chunkOf(P.pos.z-240*DIRf()))==='boss';
+  if(hud.ba!==ba){hud.ba=ba;$('bossAlert').classList.toggle('on',ba);if(ba)sfx.warn();}
   const w=$('warn'); let msg='';
   if(state==='play'){if(ah>P.pos.y-1.5&&ah<CEIL-1)msg='Climb!';else if(ah>CEIL-1)msg='Wall ahead!';}
   if(hud.warn!==msg){hud.warn=msg;w.textContent=msg;w.style.display=msg?'block':'none';if(msg)sfx.warn();}
@@ -1347,6 +1355,8 @@ function frame(now){
     for(let i=scorches.length-1;i>=0;i--)if((scorches[i].position.z-P.pos.z)*DIRf()>80&&curSec!=='boss'){scene.remove(scorches[i]);scorches.splice(i,1);}
     camX+=(P.pos.x-camX)*Math.min(1,dt*2.5);
     shake=Math.max(0,shake-dt*2.5);
+    zoomKT-=dt; const zBase=state!=='play'?1:hud.ba?.82:curSec==='boss'?.88:1, zT=zoomKT>0?zoomK:zBase;
+    zoomV+=(zT-zoomV)*Math.min(1,dt*(zoomKT>0?5:1.6)); if(Math.abs(camera.zoom-zoomV)>1e-4){camera.zoom=zoomV;camera.updateProjectionMatrix();}
     const sx=rnd(-1,1)*shake,sy=rnd(-1,1)*shake;const cy=Math.cos(P.yaw),sy_=Math.sin(P.yaw),fx=-sy_*28,fz=-cy*28;
     camera.position.set(camX+fx+150*cy+150*sy_+sx,175+sy,P.pos.z+fz-150*sy_+150*cy);
     camera.lookAt(camX+fx+sx,sy,P.pos.z+fz);
