@@ -799,7 +799,7 @@ const drop=new THREE.Line(dropG,new THREE.LineDashedMaterial({color:new THREE.Co
 function updateShadow(){
   const on=player.visible&&state!=='title'&&state!=='replay'; shad.visible=drop.visible=on; if(!on)return;
   const g=Math.max(height(P.pos.x,P.pos.z),bossTop(P.pos.x,P.pos.z)), hgt=Math.max(0,P.pos.y-g), k=clamp(1-hgt/40,.35,1);
-  shad.position.set(P.pos.x,g+.15,P.pos.z); shad.rotation.y=P.yaw; shad.scale.setScalar(.6+.5*k);
+  shad.position.set(P.pos.x,g+.15,P.pos.z); shad.rotation.y=player.rotation.y; shad.scale.setScalar(.6+.5*k);
   shad.userData.blob.material.opacity=.4+.45*k; shad.userData.ring.material.opacity=.3+.6*k;
   drop.position.set(P.pos.x,g+.15,P.pos.z); dropG.attributes.position.setY(1,Math.max(.01,hgt-.8)); dropG.attributes.position.needsUpdate=true; drop.computeLineDistances();
 }
@@ -1038,7 +1038,8 @@ function updatePlayer(dt,auto){
   P.speed+=(spd-P.speed)*Math.min(1,dt*1.5);
   P.pz=P.pos.z;
   P.pos.x+=P.vx*dt; P.pos.y=clamp(P.pos.y+P.vy*dt,2.5,CEIL); P.pos.z-=P.speed*dt*Math.cos(P.yaw); P.dist+=P.speed*dt;
-  player.rotation.set(P.vy*.013-(P.turn?Math.sin(Math.min(1,P.turn.t/1.9)*Math.PI)*.9:0),P.yaw,-P.vx*.018*DIRf());
+  const hd=P.turn?0:clamp(-Math.atan2(P.vx,Math.max(20,P.speed))*.7,-.45,.45)*DIRf(); P.hd=(P.hd||0)+(hd-(P.hd||0))*Math.min(1,dt*8);
+  player.rotation.set(P.vy*.013-(P.turn?Math.sin(Math.min(1,P.turn.t/1.9)*Math.PI)*.9:0),P.yaw+P.hd,-P.vx*.018*DIRf());
   player.userData.glow.scale.set(1,1,1+.6+P.speed/60*Math.random());
   P.inv=Math.max(0,P.inv-dt);
   if(state!=='over')for(const s of[-1,1])emit(tmp.set(P.pos.x+s*4.1*DIRf(),P.pos.y-.2,P.pos.z+1.8*DIRf()),tmp2.set(0,0,0),.6,.45,0x00e5ff);
