@@ -1,0 +1,6 @@
+{
+  "_note": "Looping gameplay animation per game launch, keyed username/day. Shown under the pitch on the home page. SVG 320x180, design-system colours, CSS animation, stops under reduced motion.",
+  "malgordon/2": { "src": "/launch-clips/bauble-smash.svg", "alt": "Bauble Smash gameplay: a bauble pops up and gets smashed for a point" },
+  "malgordon/4": { "src": "/launch-clips/jingle-flip.svg", "alt": "Jingle Flip gameplay: the flipper fires the ball through three bumpers" },
+  "malgordon/8": { "src": "/launch-clips/santa-putt.svg", "alt": "Santa Putt gameplay: a bank shot off the wall drops in for a hole in one" }
+}

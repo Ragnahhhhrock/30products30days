@@ -61,7 +61,14 @@
     var bg = TILES[e.day % 3];
     return open + '<div class="launch__icon launch__icon--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '">' + esc(initials(e.product_name)) + '</div>' + close;
   }
-  function card(e, live, icons, assigned) {
+  // Gameplay clip (19 Dec 2026): looping animation of a key moment, for game launches listed in /data/launch-clips.json.
+  function clip(e, clips, href) {
+    var c = clips[e.username + '/' + e.day];
+    if (!c || !c.src) return '';
+    var img = '<img src="' + esc(c.src) + '" alt="' + esc(c.alt || '') + '" width="320" height="180" loading="lazy" decoding="async">';
+    return '<figure class="launch__clip">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + img + '</a>' : img) + '</figure>';
+  }
+  function card(e, live, icons, assigned, clips) {
     var t = pad(e.day), name = esc(e.product_name || 'Untitled');
     // Rule (10 Dec 2026): icon tile and title link to the product itself, never to the launch blog post.
     var href = /^https?:\/\//i.test(e.product_url || '') ? e.product_url : '';
@@ -70,7 +77,7 @@
     var tags = tagsFor(e, assigned).map(function (x) { return '<li><a class="cat tc-' + esc(String(x).toLowerCase().replace(/ /g, '-')) + '" href="/blog/?tag=' + encodeURIComponent(String(x).toLowerCase().replace(/ /g, '-')) + '">' + esc(x) + '</a></li>'; }).join('');
     return '<li><article class="launch">' + img +
       '<div class="launch__main"><h3 class="launch__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h3>' +
-      '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' +
+      '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' + clip(e, clips || {}, href) +
       '<ul class="launch__tags" aria-label="Categories">' + tags + '</ul>' +
       '<p class="launch__by">' + av + '<span>by <a href="/u/' + encodeURIComponent(e.username) + '/">' + esc(e.display_name || e.username) + '</a></span></p></div>' +
       '<div class="launch__meta"><span class="label">Day ' + t + '</span>' +
@@ -194,6 +201,7 @@
 
   var thumbsP = fetch('/data/launch-icons.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
   var tagsP = fetch('/data/launch-tags.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+  var clipsP = fetch('/data/launch-clips.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
   var liveP = fetch('/u/', { method: 'HEAD' }).then(function (r) { return r.ok; }).catch(function () { return false; });
 
   get('/api/public/participants').then(function (d) {
@@ -206,10 +214,10 @@
         });
       }).catch(function () { return []; });
     })).then(function (lists) {
-      return Promise.all([[].concat.apply([], lists), today, liveP, thumbsP, tagsP]);
+      return Promise.all([[].concat.apply([], lists), today, liveP, thumbsP, tagsP, clipsP]);
     });
   }).then(function (r) {
-    var all = r[0], today = r[1], live = r[2], icons = r[3], assigned = r[4];
+    var all = r[0], today = r[1], live = r[2], icons = r[3], assigned = r[4], clips = r[5];
     if (!all.length) { box.innerHTML = '<p class="muted">No launches yet. The first ones land on 28 November.</p>'; setStats(today, 0); return; }
     all.sort(function (a, b) { return (b.day - a.day) || ((b.updated_at || 0) - (a.updated_at || 0)); });
     var days = {}, order = [];
@@ -219,7 +227,7 @@
       return '<div class="launches__day"><h2>' + esc(dayLabel(day, today)) + '</h2><ul>' +
         days[day].map(function (e) {
           n++;
-          return card(e, live, icons, assigned) + ((n === 2 || (total < 2 && n === total)) ? digestCard() : '');
+          return card(e, live, icons, assigned, clips) + ((n === 2 || (total < 2 && n === total)) ? digestCard() : '');
         }).join('') + '</ul></div>';
     }).join('');
     // Play the icon/title entrance when a card scrolls into view, and again each time it re-enters.
