@@ -136,6 +136,22 @@ function notFound(c) {
     body: '<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">404</p><h1>We couldn\'t find <mark>that page</mark></h1><p class="lead">Pick someone from the community instead.</p></div></div></header><main class="wrap"><div class="actions"><a class="l30-btn l30-btn--primary" href="/community/">See the community</a></div></main>' }), 404);
 }
 
+// Launch clip (rule 20 Dec 2026): every launch post shows the screen recording of the real product from
+// /data/launch-clips.json (the same clip as the home page card). Cached at the edge for 5 minutes.
+async function loadClips(c) {
+  try {
+    const r = await fetch(`${c.site}/data/launch-clips.json`, { cf: { cacheTtl: 300, cacheEverything: true } });
+    return r.ok ? await r.json() : {};
+  } catch (e) { return {}; }
+}
+function clipHtml(c, clip, name, href) {
+  if (!clip || !clip.src || !/^\/launch-clips\/[a-z0-9._/-]+\.mp4$/i.test(clip.src)) return "";
+  const abs = (u) => (u && /^\/launch-clips\/[a-z0-9._/-]+$/i.test(u) ? c.site + u : "");
+  const w = clip.wide ? 640 : 300, h = clip.wide ? 360 : 533;
+  const v = `<video src="${esc(abs(clip.src))}"${clip.poster ? ` poster="${esc(abs(clip.poster))}"` : ""} width="${w}" height="${h}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(clip.alt || name + " in use")}" style="display:block;width:100%;max-width:${clip.wide ? "100%" : "300px"};height:auto;aspect-ratio:${clip.wide ? "16/9" : "9/16"};margin:0 auto;border:var(--border-w,3px) solid var(--outline,#0F1B3D);border-radius:var(--radius-sm,12px);box-shadow:var(--shadow-hard-sm,4px 4px 0 0 #0F1B3D);background:#0F1B3D"></video>`;
+  return `<figure class="launch-clip" style="margin:var(--space-3) 0 var(--space-4);padding:var(--space-4) var(--space-3);background:var(--brand-launch,#FFD21F);border:var(--border-w,3px) solid var(--outline,#0F1B3D);border-radius:var(--radius-md,20px);box-shadow:var(--shadow-hard-sm,4px 4px 0 0 #0F1B3D)">${href ? `<a href="${esc(href)}" rel="noopener nofollow ugc" style="display:block">${v}</a>` : v}<figcaption style="margin-top:var(--space-2);text-align:center;font:700 14px/1.3 var(--font-body,sans-serif);color:#0F1B3D">${esc(name)} in action</figcaption></figure>`;
+}
+
 async function loadPerson(c, env, user) {
   const p = await env.DB.prepare("SELECT id, username, display_name, bio, avatar_key, website, x_url, instagram_url, linkedin_url FROM participants WHERE username=? AND status='approved'").bind(user).first();
   if (!p) return null;
@@ -171,10 +187,13 @@ export async function handlePublic(request, env, c) {
     const day = Number(dayStr), e = byDay[day];
     if (!e) return notFound(c);
     const d = dayDate(c, day), t = pad(day), path2 = `${base}day-${t}/`, pageUrl = c.site + path2, img = imgAbs(c, e);
+    const clips = await loadClips(c);
+    const clip = clipHtml(c, clips[`${user}/${day}`], e.product_name || "This product", /^https?:\/\//i.test(e.product_url || "") ? e.product_url : "");
     const body = `<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">Day ${t} &middot; ${d.label} 2026 &middot; ${esc(e.type)}</p><h1>${esc(e.product_name)}</h1><p class="lead">${esc(e.pitch)}</p></div>${badge(day, 120)}</div></header>
 <main class="wrap" style="padding-bottom:var(--space-6)">
 <p class="help">By <a href="${base}">${esc(name)}</a></p>
 ${img ? `<img class="cover" src="${esc(img)}" alt="${esc(e.product_name)}" style="margin:var(--space-3) 0 var(--space-4)">` : ""}
+${clip}
 <div class="post">${md(e.body)}</div>
 <article class="l30-card" style="margin-top:var(--space-5)"><header class="l30-card__head"><span class="l30-card__day">Day ${t}</span><span class="l30-card__type">${esc(e.type)}</span></header><div class="l30-card__body"><h2 class="l30-card__title">${esc(e.product_name)}</h2><p class="l30-card__text">${esc(e.pitch)}</p><div class="l30-card__foot"><a class="l30-btn l30-btn--primary" href="${esc(e.product_url)}" rel="noopener nofollow ugc">Grab it</a></div></div></article>
 ${shareBar(pageUrl, `Day ${t}: ${e.product_name} by ${name} #30products30days`, "Share this post")}

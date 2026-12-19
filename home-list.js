@@ -70,8 +70,8 @@
     return '<figure class="launch__clip' + (c.wide ? ' launch__clip--wide' : '') + '">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(e.product_name || '') + '">' + v + '</a>' : v) + '</figure>';
   }
   // Play clips only while they are on screen; under reduced motion they stay on the poster frame.
-  function bindClips() {
-    var vids = box.querySelectorAll('.launch__video');
+  function bindClips(root) {
+    var vids = (root || box).querySelectorAll('.launch__video');
     if (!vids.length || REDUCE || !('IntersectionObserver' in window)) return;
     var io = new IntersectionObserver(function (items) {
       items.forEach(function (it) {
@@ -278,6 +278,7 @@
     var days = {}, order = [];
     all.forEach(function (e) { if (!days[e.day]) { days[e.day] = []; order.push(e.day); } days[e.day].push(e); });
     var n = 0, total = all.length;
+    if (WIDE) { renderWide(order, days, today, live, icons, assigned, clips); setStats(today, total); return; }
     box.innerHTML = order.map(function (day) {
       return '<div class="launches__day"><h2>' + esc(dayLabel(day, today)) + '</h2><ul>' +
         days[day].map(function (e) {
@@ -307,4 +308,57 @@
     bindClips();
     setStats(today, total);
   }).catch(fail);
+
+  // Wide layout (preview, 20 Dec 2026): load 20 cards at a time as the reader nears the end of the list, each card
+  // fades and rises in as it scrolls into view, and a Day menu jumps straight to any day (loading up to it first).
+  function renderWide(order, days, today, live, icons, assigned, clips) {
+    var BATCH = 20, gi = 0, n = 0, total = 0;
+    order.forEach(function (d) { total += days[d].length; });
+    var jump = document.createElement('nav'); jump.className = 'day-jump'; jump.setAttribute('aria-label', 'Jump to a day');
+    jump.innerHTML = '<label for="day-jump-select">Jump to</label><select id="day-jump-select"><option value="">Latest</option>' +
+      order.map(function (d) { return '<option value="' + d + '">' + esc(dayLabel(d, today)) + ' (' + days[d].length + ')</option>'; }).join('') + '</select>';
+    var list = document.createElement('div'), more = document.createElement('div');
+    list.className = 'launches__list';
+    more.className = 'launches__more';
+    more.innerHTML = '<button type="button" class="l30-btn l30-btn--secondary">Show more launches</button>';
+    box.innerHTML = ''; box.appendChild(jump); box.appendChild(list); box.appendChild(more);
+    var reveal = ('IntersectionObserver' in window && !REDUCE) ? new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        var el = it.target;
+        if (it.isIntersecting) { el.classList.add('seen', 'in'); }
+        else if (it.boundingClientRect.bottom < 0 || it.boundingClientRect.top > innerHeight) { el.classList.remove('in'); el.style.setProperty('--n', 0); }
+      });
+    }, { threshold: 0.15 }) : null;
+    function next() {
+      if (gi >= order.length) return false;
+      var html = '', added = 0, start = n;
+      while (gi < order.length && (added < BATCH || added === 0)) {
+        var d = order[gi++];
+        html += '<div class="launches__day" id="day-' + pad(d) + '"><h2>' + esc(dayLabel(d, today)) + '</h2><ul>' +
+          days[d].map(function (e) { n++; added++; return card(e, live, icons, assigned, clips) + (n === 2 || (total < 2 && n === total) ? digestCard() : ''); }).join('') + '</ul></div>';
+      }
+      var frag = document.createElement('div'); frag.innerHTML = html;
+      var groups = Array.prototype.slice.call(frag.children);
+      groups.forEach(function (g) { list.appendChild(g); });
+      groups.forEach(function (g) {
+        Array.prototype.forEach.call(g.querySelectorAll('.launch'), function (el, i) {
+          if (reveal) { el.style.setProperty('--n', Math.min(i, 4)); reveal.observe(el); } else el.classList.add('seen', 'in');
+        });
+        bindClips(g);
+      });
+      if (start === 0) bindDigest();
+      if (gi >= order.length) more.hidden = true;
+      return true;
+    }
+    next();
+    more.querySelector('button').addEventListener('click', next);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (items) { if (items[0].isIntersecting) next(); }, { rootMargin: '800px 0px' }).observe(more);
+    }
+    jump.querySelector('select').addEventListener('change', function () {
+      var v = this.value, target = v ? document.getElementById('day-' + pad(+v)) : box;
+      while (v && !target && next()) target = document.getElementById('day-' + pad(+v));
+      if (target) target.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
 })();

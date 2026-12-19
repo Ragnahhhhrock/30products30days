@@ -2,6 +2,7 @@ name: Deploy participants and MCP Workers
 
 # Deploys worker/participants and worker/mcp (they share badges.js) to Cloudflare.
 # Runs on demand, and once when this file itself changes. Ordinary code pushes do not redeploy.
+# 20 Dec 2026: launch posts show the launch clip (pages.js).
 # Needs repo secrets CLOUDFLARE_API_TOKEN (Workers edit) and CLOUDFLARE_ACCOUNT_ID. Worker secrets persist across deploys.
 on:
   push:

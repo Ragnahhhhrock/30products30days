@@ -5,6 +5,9 @@ const { open, record, sleep, tapMarkers } = require('./lib');
 const fs = require('fs');
 const list = JSON.parse(fs.readFileSync(process.argv[2]));
 const OUT = process.env.CLIP_OUT || 'clip-rec'; fs.mkdirSync(OUT, { recursive: true });
+// CLIP_VP=desktop (rule 20 Dec 2026, most visitors are on desktop): record on a 1280x720 desktop screen instead of a phone.
+const DESK = process.env.CLIP_VP === 'desktop';
+const VP = DESK ? { width: 1280, height: 720, deviceScaleFactor: 1, isMobile: false, hasTouch: false } : { width: 390, height: 693, deviceScaleFactor: 1, isMobile: true, hasTouch: false };
 const CTA = /^\s*(▶|►)?\s*(play( now| game| free| the game)?|start( game| playing| now| here)?|begin|tap to (play|start)|click to (play|start)|let'?s go|go!?|new game|try( it)?( now| free)?|demo|launch|enter|explore|open( the)? (app|map|game)|get started|continue|skip|got it|ok(ay)?|next|accept|i'?m ready|ready)\b/i;
 const BAD = /(log ?in|sign ?(in|up)|register|subscribe|buy|pay|checkout|donate|stripe|cart|order|book|contact|github|download|install|share|tweet|email|delete|reset)/i;
 (async () => {
@@ -14,7 +17,7 @@ const BAD = /(log ?in|sign ?(in|up)|register|subscribe|buy|pay|checkout|donate|s
     let browser;
     const killer = setTimeout(() => { res.err = 'timeout'; try { browser && browser.process() && browser.process().kill('SIGKILL'); } catch (e) {} }, 100000);
     try {
-      const o = await open(url, { width: 390, height: 693, deviceScaleFactor: 1, isMobile: true, hasTouch: false });
+      const o = await open(url, VP);
       browser = o.browser; const page = o.page;
       await sleep(3000);
       await tapMarkers(page);
@@ -59,7 +62,7 @@ const BAD = /(log ?in|sign ?(in|up)|register|subscribe|buy|pay|checkout|donate|s
         } else {
           res.steps.push('scroll');
           const H = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-          const target = Math.min(H, 693 * 2.2), steps = 60;
+          const target = Math.min(H, VP.height * 2.2), steps = 60;
           for (let s = 1; s <= steps; s++) { await page.evaluate(y => scrollTo(0, y), target * s / steps); await sleep(70); }
           await sleep(1200);
           for (let s = steps; s >= 0; s -= 3) { await page.evaluate(y => scrollTo(0, y), target * s / steps); await sleep(40); }

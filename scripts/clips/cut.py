@@ -11,7 +11,7 @@ for k in range(n):
     while j+1<len(t) and t[j+1]<=tt: j+=1
     os.symlink(os.path.abspath(files[j]),f'{tmp}/{k:05d}.jpg')
 OUTD=os.environ.get('CLIP_DEST','out');os.makedirs(OUTD,exist_ok=True)
-vf=(f'crop={crop},' if crop else '')+('scale=640:-2' if os.environ.get('WIDE') else 'scale=360:-2')+':flags=lanczos,format=yuv420p'
+vf=(f'crop={crop},' if crop else '')+('scale=%s:-2' % os.environ.get('CLIP_W', '640') if os.environ.get('WIDE') else 'scale=360:-2')+':flags=lanczos,format=yuv420p'
 inp=['-y','-loglevel','error','-framerate',str(fps),'-i',f'{tmp}/%05d.jpg','-vf',vf,'-an']
 subprocess.run(['ffmpeg',*inp,'-c:v','libx264','-preset','veryfast','-crf','30','-movflags','+faststart','-pix_fmt','yuv420p',f'{OUTD}/{name}.mp4'],check=True)
 0 and subprocess.run(['ffmpeg',*inp,'-c:v','libvpx-vp9','-b:v','0','-crf','38','-row-mt','1','-deadline','good','-cpu-used','4',f'{OUTD}/{name}.webm'],check=True)

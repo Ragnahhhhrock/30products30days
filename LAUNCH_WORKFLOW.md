@@ -39,6 +39,10 @@ Every launch, from every community member, games and non-games, past and future,
 - The home page plays it muted on a loop only while it is on screen, shows the poster under reduced motion, and links it to the product URL.
 - If a product cannot be recorded (sign-in wall, blocked site, physical product with no page to use), record its homepage being scrolled instead and say so in the commit message.
 
+- **Automatic (rule 20 Dec 2026, desktop first).** The moment a launch is published, `icon-tile.yml` (dispatched by the Workers, plus hourly) runs `scripts/make_launch_clip.py --sweep`: it opens the product URL on a **desktop screen (1280x720)**, uses it like a first-time visitor (`tour.js` with `CLIP_VP=desktop`), finds the three busiest non-blank 6.5 s windows, asks Claude which one best shows the product working (and for the alt text), and cuts it to `launch-clips/<username>-NN.mp4` at **960x540, 16:9**, entry `"wide": true, "auto": true` in `data/launch-clips.json`. Newest launch first, up to 3 per run; a launch that can't be recorded is retried 3 times (`data/launch-clip-skips.json`), then left for the daily manual sweep.
+- **Where the clip shows:** the home page card and, automatically, the top of the launch post (`/u/<username>/day-NN/`, rendered by `worker/participants/pages.js` from `data/launch-clips.json`, right under the cover image). Nothing to edit in the post itself.
+- Most visitors are on desktop, so new clips are desktop recordings. The older phone recordings (portrait 360x640) still work; `scripts/clips/widen.py` frames them 16:9 for the wide card layout.
+
 ## 3-5a. Social posts: daily digest (replaces per-push posting from 2 Dec 2026)
 Social posting no longer fires when a blog post is pushed. `.github/workflows/social-digest.yml` runs on a schedule (Perth time):
 - **00:00:** review every launch on the site from the previous day (blog post plus every participant's launch), build ONE combined image showing each launch's icon tile (square for Instagram and Facebook, landscape for LinkedIn, 9:16 for the stories) and the captions (`python3 social/digest.py --render`; output `social/out/digest-YYYY-MM-DD.*`).

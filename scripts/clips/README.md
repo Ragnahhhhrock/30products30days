@@ -1,6 +1,6 @@
 # Home page clips
 
-Screen-records each launch's real product on a phone-sized screen for its home page card (see LAUNCH_WORKFLOW.md, 2c).
+Screen-records each launch's real product (desktop 1280x720 since 20 Dec 2026, CLIP_VP=desktop; phone 390x693 otherwise) for its home page card (see LAUNCH_WORKFLOW.md, 2c).
 
     npm i puppeteer-core            # once
     echo '[["username/day","https://product.url/"]]' > list.json
