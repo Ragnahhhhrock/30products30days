@@ -437,11 +437,17 @@ function jet(body,accent,canopy,glowC){
 
 /* ---------- terrain ---------- */
 const CEIL=26, RS=360, CH=160, CW=480, SXn=120, SZn=32, TOP=34;
-const cx=z=>52*Math.sin(z*.0042)+22*Math.sin(z*.0125+1.3);
+const cx0=z=>52*Math.sin(z*.0042)+22*Math.sin(z*.0125+1.3);
+// airfield at the start of every mission after the first: from z0 the canyon eases (60 m) into a straight,
+// level, ridge-free plain 240 m long for the runway, then eases back to its normal course
+const AF=[], sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+function afAt(z){for(let i=AF.length-1;i>=0;i--){const f=AF[i],d=f.z0-z;if(d>=-40&&d<=400){if(f.X==null)f.X=cx0(f.z0-180);return{f,d,k:d<60?sm(d/60):sm((360-d)/60)};}}return null;}
+const cx=z=>{const c=cx0(z),a=afAt(z);return a?c+(a.f.X-c)*a.k:c;};
+const onRW=(x,z)=>{const a=afAt(z);return !!a&&a.d>50&&a.d<310&&Math.abs(x-a.f.X)<16;};
 // canyon half-width follows difficulty: wide open in training, narrowing stage by stage
 const WT=m=>{const d=desc(m);return d.t==='train'?88:[80,64,52,44,38,33,29,26][Math.min(7,d.s-1)];};
 const wAt=n=>{const sg=segOf(n),W=WT(sg.m);if(sg.k==='run'&&sg.m>1){const pw=WT(sg.m-1),k=clamp((n-sg.a-2)/4,0,1);return pw+(W-pw)*k*k*(3-2*k);}return W;};
-const cw=z=>{const u=-z/CH,n0=Math.floor(u),f=u-n0,base=wAt(n0)+(wAt(n0+1)-wAt(n0))*f;return base*(1+.27*Math.sin(z*.0061+.5));};
+const cw=z=>{const u=-z/CH,n0=Math.floor(u),f=u-n0,base=wAt(n0)+(wAt(n0+1)-wAt(n0))*f,w=base*(1+.27*Math.sin(z*.0061+.5)),a=afAt(z);return a?w+(Math.max(w,40)-w)*a.k:w;};
 const nz=(x,z)=>Math.sin(x*.09+z*.05)*Math.cos(z*.07-x*.045)+.5*Math.sin(x*.23-z*.19);
 const ridgeH=k=>k>=-1?0:[9,13,17,11,19][(-k)%5];
 let lastT=0;
@@ -449,9 +455,10 @@ function height(x,z){
   const c=cx(z),w=cw(z),d=Math.abs(x-c);
   let t=clamp((d-w)/18,0,1); t=t*t*(3-2*t); t=.35*t+.65*Math.round(t*4)/4; lastT=t;
   const top=Math.max(31,35+3*nz(x*.5,z*.5)+(d>w+50?6*Math.sin(x*.05)*Math.cos(z*.04):0));
-  const floor=d<4.5?-.6:.5+.4*nz(x,z);
+  const af=afAt(z),fl=af?af.k:0;
+  const floor=(d<4.5?-.6:.5+.4*nz(x,z))*(1-fl)+.5*fl;
   let h=floor+(top-floor)*t;
-  const k=Math.round(z/RS),rh=ridgeH(k);
+  const k=Math.round(z/RS),rz=afAt(k*RS),rh=rz&&rz.d>-30&&rz.d<380?0:ridgeH(k);
   if(rh){const g=Math.exp(-(((z-k*RS)/13)**2));if(g>.02)h=Math.max(h,rh*g+.6*nz(x*2,z));}
   return h;
 }
@@ -528,6 +535,7 @@ function fuelRing(n,zc,grp){
 const dummy=new THREE.Object3D();
 const GATEC=[0x00e5ff,0xff2bd6,0x00ffa3,0xffd23f];
 function buildChunk(n){
+  segOf(n+3);
   const zc=-n*CH, grp=new THREE.Group();
   const g=new THREE.PlaneGeometry(CW,CH,SXn,SZn); g.rotateX(-Math.PI/2);
   const p=g.attributes.position, col=new Float32Array(p.count*3), cc=new THREE.Color();
@@ -544,12 +552,13 @@ function buildChunk(n){
   for(let k=0;k<400&&ti<110;k++){
     const x=rnd(-CW/2,CW/2),z=zc+rnd(-CH/2,CH/2),h=height(x,z);
     if(!(h>.2&&h<2)&&!(lastT>.97))continue;
+    if(onRW(x,z))continue;
     dummy.position.set(x,h-.2,z); dummy.rotation.set(0,rnd(0,6),0); dummy.scale.setScalar(rnd(.8,1.6)); dummy.updateMatrix();
     trees.setMatrixAt(ti,dummy.matrix); trees.setColorAt(ti,pick(treeCols)); ti++;
   }
   trees.count=ti; trees.castShadow=false; trees.receiveShadow=true; grp.add(trees);
   const rocks=new THREE.InstancedMesh(G.rock,rockMat,24);
-  for(let k=0;k<24;k++){const z=zc+rnd(-CH/2,CH/2),x=cx(z)+rnd(-1,1)*cw(z)*.9;dummy.position.set(x,height(x,z),z);dummy.rotation.set(rnd(0,3),rnd(0,3),0);dummy.scale.setScalar(rnd(.6,1.5));dummy.updateMatrix();rocks.setMatrixAt(k,dummy.matrix);}
+  for(let k=0;k<24;k++){const z=zc+rnd(-CH/2,CH/2),x=cx(z)+rnd(-1,1)*cw(z)*.9;dummy.position.set(x,height(x,z),z);dummy.rotation.set(rnd(0,3),rnd(0,3),0);dummy.scale.setScalar(onRW(x,z)?0:rnd(.6,1.5));dummy.updateMatrix();rocks.setMatrixAt(k,dummy.matrix);}
   grp.add(rocks);
   if(n>=2&&!quiet(n)){const k=section(n);if(k==='run')spawnObstacles(n,zc,grp);else if(k!=='boss')spawnCombat(n,zc,grp);
     if((k==='run'||k==='combat')&&desc(segOf(n).m).t==='stage'&&n%3===0)fuelRing(n,zc,grp);}
@@ -613,7 +622,7 @@ function desc(m){while(MIS.length<=m){const k=MIS.length;let d;
   else{const st=k-TRN;d={t:'stage',s:st,b:(st-1)%BOSSES.length,lap:Math.floor((st-1)/BOSSES.length)};}
   MIS.push(d);}return MIS[m];}
 const SEG=[]; let nextM=1;
-function pushMission(){const m=nextM++,d=desc(m);let a=SEG.length?SEG[SEG.length-1].b:2;
+function pushMission(){const m=nextM++,d=desc(m);let a=SEG.length?SEG[SEG.length-1].b:2;if(m>1)AF.push({z0:-(a-.5)*CH,X:null});
   const ks=d.t==='train'?[['run','air','ground'][d.i-1]]:['run','combat','boss'];
   for(const k of ks){const len=k==='boss'?1e9:SEC;SEG.push({k,a,b:a+len,m});a+=len;}}
 function segOf(n){if(n<2)return {k:'run',m:1,a:0,b:2+SEC};
@@ -979,7 +988,7 @@ function reset(){
   for(const n of [...chunks.keys()])dropChunk(n);
   Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,inv:0,dist:0,pz:0,lvl:1,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,fuel:100,land:null,wingM:0});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
   P.pos.set(cx(0),14,0); P.yaw=0; P.turn=null; player.visible=true; camX=P.pos.x; time=0; kills=0; curSec='run'; secIdx=0; airT=3; shipT=1e9;
-  SEG.length=0;nextM=1;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
+  SEG.length=0;nextM=1;AF.length=0;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
   updateChunks();
   for(const p of parts)p.life=0;
 }
@@ -1020,6 +1029,7 @@ function collapse(o){
   P.pts+=500; popup(tmp.set(o.x,o.y+4,o.z),'Bridge down! +500'); kills++; zoomTo(1.12,.6);
 }
 function spawnCombat(n,zc,grp){
+  {const sg=segOf(n);if(desc(sg.m).t==='train'&&n-sg.a<3)return;}
   const kind=section(n);
   if(kind!=='air'&&Math.random()<.4){const z=zc+rnd(-55,55);if(Math.abs(z-Math.round(z/RS)*RS)>40)weakBridge(n,grp,cx(z),rnd(11,14),z,cw(z));}
 
@@ -1189,9 +1199,9 @@ const fuelOn=()=>desc(P.lvl).t==='stage';
 function beginLanding(done,bonus,next){
   for(const e of enemies)if(!e.crit&&!e.part){e.dead=true;scene.remove(e.mesh);} enemies=enemies.filter(e=>!e.dead);
   for(const o of eShots)scene.remove(o.mesh); eShots=[];
-  const D=DIRf(), zs=P.pos.z-D*110, xr=cx(zs); let hr=-9;
-  for(let k=-60;k<=150;k+=6)for(const dx of[-7,0,7])hr=Math.max(hr,height(xr+dx,P.pos.z-D*k));
-  const top=Math.max(hr+.3,1.2), len=230, zc=P.pos.z-D*45;
+  const D=DIRf(), a=afAt(P.pos.z-D*150), z0=a&&D>0?a.f.z0:P.pos.z, xr=a&&D>0?a.f.X:cx(P.pos.z-D*110), zs=z0-D*205; let hr=-9;
+  for(let k=70;k<=250;k+=6)for(const dx of[-9,0,9])hr=Math.max(hr,height(xr+dx,z0-D*k));
+  const top=Math.max(hr+.3,1.2), len=180, zc=z0-D*160;
   if(RW)scene.remove(RW); RW=new THREE.Group(); RW.position.set(xr,0,zc);
   const deck=mesh(G.box,M(0x1c2550),0,top-3,0); deck.scale.set(18,6,len); RW.add(deck);
   for(const s of[-1,1]){const e=mesh(G.box,B(0x00e5ff),s*9,top+.05,0);e.scale.set(.5,.25,len);RW.add(e);}
@@ -1237,7 +1247,7 @@ $('toB').addEventListener('click',()=>takeOff());
 function updatePlayer(dt,auto){
   let ix,iy;
   const cr=!auto&&state==='play'&&quiet(chunkOf(P.pos.z));
-  if(cr&&!P.cr)P.cr=1; else if(!cr&&P.cr){P.cr=0;zoomTo(.74,.9);sfx.section(isCbt(curSec));}
+  if(cr&&!P.cr)P.cr=1; else if(!cr&&P.cr){P.cr=0;zoomTo(.74,.9);sfx.section(isCbt(curSec));airT=Math.max(airT,desc(P.lvl).t==='train'?4.5:2);}
   if(cr)P.inv=Math.max(P.inv,.15);
   if(auto||cr){ix=clamp((cx(P.pos.z-30)-P.pos.x)/10,-1,1);const ah=Math.max(height(P.pos.x,P.pos.z-30),height(P.pos.x,P.pos.z-15));iy=clamp((ah+(cr?12:8)-P.pos.y)/6,-1,1);}
   else{ix=clamp((keys.r?1:0)-(keys.l?1:0)+touch.x,-1,1)*DIRf();iy=clamp((keys.u?1:0)-(keys.d?1:0)+touch.y,-1,1);}
