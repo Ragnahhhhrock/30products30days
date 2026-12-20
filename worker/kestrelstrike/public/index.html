@@ -81,6 +81,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #gmark{position:absolute;left:0;top:0;pointer-events:none;display:none;border:3px solid var(--cyan);border-radius:8px;box-shadow:0 0 14px var(--cyan),inset 0 0 14px rgba(0,229,255,.5);animation:gmp .45s ease-in-out infinite alternate}#gmark.ok{border-color:#00ffa3;box-shadow:0 0 18px #00ffa3,inset 0 0 14px rgba(0,255,163,.6)}#gmark.new{animation:gmin .5s ease-out,gmp .45s .5s ease-in-out infinite alternate}@keyframes gmp{to{opacity:.55}}@keyframes gmin{from{transform:scale(2.4);opacity:0}}
 #garrow{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:none}#garrow i{position:absolute;left:30px;top:-15px;width:0;height:0;border-left:28px solid #00ffa3;border-top:15px solid transparent;border-bottom:15px solid transparent;filter:drop-shadow(0 0 8px #00ffa3) drop-shadow(0 0 2px #fff);animation:gar .4s ease-in-out infinite alternate}@keyframes gar{to{transform:translateX(9px)}}
 body.rp #gmark,body.rp #garrow{visibility:hidden}
+#bpI{display:none;margin:10px 0 2px;border:2px solid #ff2b4a;border-radius:10px;overflow:hidden;background:rgba(10,2,14,.7);box-shadow:0 0 14px rgba(255,43,74,.45)}#bpI.on{display:block}
+#bpI .hd{padding:6px 10px 0;font:800 12px Orbitron,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ff2b4a;text-shadow:0 0 6px #ff2b4a}#bpI .hd span{color:#fff;text-shadow:0 0 8px #ff2bd6}
+#bpI .vw{height:min(150px,20vh);position:relative}#bpI .vw::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+#bpI p{margin:0;padding:0 10px 7px;font:700 12px/1.3 Orbitron,sans-serif;color:#ffb020;text-shadow:0 0 6px #ffb020}
 #baseP{position:absolute;left:50%;top:76px;transform:translateX(-50%);width:min(500px,94vw);display:none;pointer-events:auto;background:rgba(6,8,26,.82);border:2px solid var(--cyan);border-radius:14px;padding:12px 16px 14px;box-shadow:0 0 18px rgba(0,229,255,.5),inset 0 0 12px rgba(0,229,255,.2);animation:tipin .4s ease-out}
 #baseP.show{display:block}#baseP i.k{display:block;font:700 14px Orbitron,sans-serif;font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);text-shadow:0 0 8px var(--amber)}
 #baseP h2{font:800 30px/1.1 Orbitron,sans-serif;margin:2px 0 8px;color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
@@ -88,7 +92,7 @@ body.rp #gmark,body.rp #garrow{visibility:hidden}
 #baseP dl>*{opacity:0;transform:translateX(-12px);transition:opacity .25s,transform .25s}#baseP dl>.in{opacity:1;transform:none}#baseP dd.p.in{animation:gmin .35s ease-out}
 #baseP .meter{font-size:16px}#baseP .meter label{width:64px}#baseP .bar{height:14px}
 #baseP .meter{margin:4px 0}#baseP .go{width:100%;margin-top:10px;font-size:17px;padding:10px}#baseP .go:disabled{opacity:.35;box-shadow:none}
-@media(max-height:520px){#baseP{top:8px;padding:8px 14px}#baseP h2{font-size:22px;margin-bottom:4px}#baseP dl{font-size:15px;gap:2px 12px;margin-bottom:4px}#baseP dd{font-size:16px}#baseP .meter{margin:2px 0}#baseP .go{margin-top:6px;padding:6px}}
+@media(max-height:520px){#bpI .vw{height:84px}#bpI{margin-top:4px}#baseP{top:8px;padding:8px 14px}#baseP h2{font-size:22px;margin-bottom:4px}#baseP dl{font-size:15px;gap:2px 12px;margin-bottom:4px}#baseP dd{font-size:16px}#baseP .meter{margin:2px 0}#baseP .go{margin-top:6px;padding:6px}}
 #fuel .bar i{background:#00ffa3;color:#00ffa3}#fuel.low .bar i{background:var(--coral);color:var(--coral);animation:gbl .35s infinite alternate}
 #gmark.fuel{border-color:#ffd23f;box-shadow:0 0 14px #ffd23f,inset 0 0 14px rgba(255,210,63,.5);border-radius:50%}
 #pups{position:absolute;left:12px;top:86px;display:flex;gap:6px;pointer-events:none}
@@ -286,7 +290,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 <img src="https://sea.marcusholmes.me/p/qz8de2tk.gif" referrerpolicy="no-referrer-when-downgrade" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 <div id="wrap">
 <canvas id="c" tabindex="-1"></canvas>
-<div id="hud"><div id="apB">AUTOPILOT</div><div id="ffB" aria-hidden="true">▶▶ Returning to base</div><div id="slowfx"></div><div id="pups"></div><div id="baseP"><i class="k" id="bpK"></i><h2 id="bpH"></h2><dl id="bpT"></dl><div class="meter"><label>Fuel</label><div class="bar"><i id="rfF"></i></div></div><div class="meter"><label>Bombs</label><div class="bar"><i id="rfB" style="background:#ffb020;color:#ffb020"></i></div></div><button class="go" id="toB" type="button" disabled>Next mission</button></div><div id="gmark"></div><div id="garrow"><i></i></div>
+<div id="hud"><div id="apB">AUTOPILOT</div><div id="ffB" aria-hidden="true">▶▶ Returning to base</div><div id="slowfx"></div><div id="pups"></div><div id="baseP"><i class="k" id="bpK"></i><h2 id="bpH"></h2><dl id="bpT"></dl><div class="meter"><label>Fuel</label><div class="bar"><i id="rfF"></i></div></div><div class="meter"><label>Bombs</label><div class="bar"><i id="rfB" style="background:#ffb020;color:#ffb020"></i></div></div><div id="bpI"><div class="hd"><b>Next target</b> <span></span></div><div class="vw"></div><p></p></div><button class="go" id="toB" type="button" disabled>Next mission</button></div><div id="gmark"></div><div id="garrow"><i></i></div>
   <div id="tl">
     <div class="chip stat"><b id="score">0</b><span>Score</span></div>
     <div class="chip stat"><b id="dist">0.0</b><span>km</span></div>
@@ -834,6 +838,9 @@ function intelModel(b,N){const g=new THREE.Group();g.add(bossBody(b));const crit
   for(const w of critSpots(b,N)){const c=wpM(w.face);c.position.set(w.x,w.y,w.z);
     const bm=mesh(G.box,new THREE.MeshBasicMaterial({color:w.face<0?0xffb020:0xff2bd6,transparent:true,opacity:.2,depthWrite:false}),0,13,0);bm.scale.set(.8,22,.8);c.add(bm);c.userData.beam=bm;g.add(c);crits.push(c);}
   g.userData.crits=crits;return g;}
+function intelTick(t,dt,cam,root){const a=.6+t*.55;cam.position.set(Math.sin(a)*64,36,Math.cos(a)*64);cam.lookAt(0,3,0);
+    const cs=root.userData.crits,k=Math.floor(t/.55)%cs.length;
+    cs.forEach((c,i)=>{const on=i===k;c.scale.setScalar(on?1.35+.25*Math.sin(t*16):1);c.userData.beam.material.opacity=on?.85:.18;if(c.userData.spin)c.userData.spin.rotation.y+=dt*3;if(c.userData.ring)c.userData.ring.rotation.x+=dt*2;});}
 const bw={t:-1,n:0,hits:[]};
 function bossWarn(){const d=desc(P.lvl);if(d.b===undefined)return;const N=Math.min(6,d.s||1),B_=BOSSES[d.b];
   const el=$('bwarn'),w=el.querySelector('.w b');el.querySelector('em').textContent=B_.name;el.classList.add('on');
@@ -843,9 +850,7 @@ function bossWarn(){const d=desc(P.lvl);if(d.b===undefined)return;const N=Math.m
   const punch=()=>{w.classList.remove('hit');void w.offsetWidth;w.classList.add('hit');};
   voice.play('warning');punch();bw.hits.forEach(clearTimeout);bw.hits=[setTimeout(punch,675)];
   track('boss_warning',{boss:B_.name});
-  cine.show(it.querySelector('.vw'),intelModel(d.b,N),(t,dt,cam,root)=>{const a=.6+t*.55;cam.position.set(Math.sin(a)*82,44,Math.cos(a)*82);cam.lookAt(0,2,0);
-    const cs=root.userData.crits,k=Math.floor(t/.55)%cs.length;
-    cs.forEach((c,i)=>{const on=i===k;c.scale.setScalar(on?1.35+.25*Math.sin(t*16):1);c.userData.beam.material.opacity=on?.85:.18;if(c.userData.spin)c.userData.spin.rotation.y+=dt*3;if(c.userData.ring)c.userData.ring.rotation.x+=dt*2;});});}
+  cine.show(it.querySelector('.vw'),intelModel(d.b,N),intelTick);}
 function updBossWarn(dt){if(bw.t<0)return;bw.t+=dt;const el=$('bwarn');
   if(bw.t>1.1&&!bw.shown){bw.shown=true;el.querySelector('.intel').classList.add('on');}
   if(bw.t>5.2||state!=='play'){bw.t=-1;el.classList.remove('on');el.querySelector('.intel').classList.remove('on');if(state==='play'||state==='pause')cine.stop();}}
@@ -1409,9 +1414,14 @@ function showDebrief(){
       setTimeout(()=>{if(P.land!==L)return;dv.textContent=b;if(c){dp.textContent=c;dp.classList.add('in');sfx.tallyHit(parseInt(c)||0);}else dp.classList.add('in');if(i===rows.length-1){L.tally=1;sfx.clear();}},steps*32+120);
     },t0); t0+=560;});
   $('toB').disabled=true; $('baseP').classList.add('show');
+  // briefing: the next mission's boss turning on the intel feed, its weak points lit in turn
+  const nd=desc(L.next),bi=$('bpI');bi.classList.toggle('on',nd.b!==undefined);
+  if(nd.b!==undefined){const N=Math.min(6,nd.s||1);bi.querySelector('span').textContent=BOSSES[nd.b].name;
+    bi.querySelector('p').textContent=`${N} weak point${N>1?'s':''} ${'◆'.repeat(N)} · bomb the glowing cores`;
+    setTimeout(()=>{if(P.land===L&&L.ph==='park')cine.show(bi.querySelector('.vw'),intelModel(nd.b,N),intelTick);},60);}
   track('stage_debrief',{stage:L.done,targets_pct:S.tgt?Math.round(S.kd/S.tgt*100):-1,obstacles_pct:S.obs?Math.round(S.ok/S.obs*100):-1});
 }
-function takeOff(){const L=P.land;if(!L||L.ph!=='park')return;if(!L.ready){L.want=1;return;}L.ph='to';L.t=0;$('baseP').classList.remove('show');ST=newST();sfx.takeoff();stageStart(L.next);}
+function takeOff(){const L=P.land;if(!L||L.ph!=='park')return;if(!L.ready){L.want=1;return;}L.ph='to';cine.stop();$('bpI').classList.remove('on');L.t=0;$('baseP').classList.remove('show');ST=newST();sfx.takeoff();stageStart(L.next);}
 function landCtl(dt){
   const L=P.land,D=DIRf(); L.t+=dt; P.inv=Math.max(P.inv,.5);
   if(L.ph==='app'){
