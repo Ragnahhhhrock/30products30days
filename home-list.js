@@ -171,12 +171,12 @@
   }
   // Hover an icon tile: tiny copies of that tile shoot out in all directions.
   function burst(link) {
-    var tile = link.classList.contains('launch__icon') ? link : link.querySelector('.launch__icon');
+    var tile = link.matches('.launch__icon, .launch__badge, .launch__poster--tile > img') ? link : link.querySelector('.launch__icon, .launch__badge, .launch__poster--tile > img');
     if (!tile || link._bursting) return;
     link._bursting = true;
     setTimeout(function () { link._bursting = false; }, 500);
     var r = tile.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var COUNT = 12, w = tile.offsetWidth || r.width, size = Math.round(w * 0.34);
+    var COUNT = 12, w = tile.offsetWidth || r.width, size = Math.max(18, Math.round(w * 0.34)), reach = Math.max(w, 80);
     for (var i = 0; i < COUNT; i++) {
       var m = tile.cloneNode(true);
       m.setAttribute('aria-hidden', 'true');
@@ -184,7 +184,7 @@
         'px;margin:0;opacity:1;z-index:50;pointer-events:none;border-width:2px;border-radius:6px;box-shadow:2px 2px 0 0 #0F1B3D;font-size:' + Math.round(size * 0.38) + 'px;animation:none;transition:none';
       document.body.appendChild(m);
       var a = (i / COUNT) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-      var d = w * (0.9 + Math.random() * 0.7);
+      var d = reach * (0.9 + Math.random() * 0.7);
       var dx = Math.cos(a) * d, dy = Math.sin(a) * d, spin = (Math.random() - 0.5) * 540;
       var anim = m.animate([
         { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 1, easing: 'cubic-bezier(.15,.8,.3,1)' },
@@ -198,7 +198,7 @@
     if (REDUCE || box._burstBound || !Element.prototype.animate) return;
     box._burstBound = true;
     box.addEventListener('mouseover', function (ev) {
-      var link = ev.target.closest && ev.target.closest('.launch__icon-link, .launch--digest > .launch__icon');
+      var link = ev.target.closest && ev.target.closest('.launch__icon-link, .launch--digest > .launch__icon, .launch__badge-link, .launch__badge, .launch__poster--tile');
       if (!link || (ev.relatedTarget && link.contains(ev.relatedTarget))) return;
       burst(link);
     });
@@ -293,7 +293,7 @@
     var days = {}, order = [];
     all.forEach(function (e) { if (!days[e.day]) { days[e.day] = []; order.push(e.day); } days[e.day].push(e); });
     var n = 0, total = all.length;
-    if (WIDE) { renderWide(order, days, today, live, icons, assigned, clips); setStats(today, total); return; }
+    if (WIDE) { renderWide(order, days, today, live, icons, assigned, clips); bindBurst(); setStats(today, total); return; }
     box.innerHTML = order.map(function (day) {
       return '<div class="launches__day"><h2>' + esc(dayLabel(day, today)) + '</h2><ul>' +
         days[day].map(function (e) {
