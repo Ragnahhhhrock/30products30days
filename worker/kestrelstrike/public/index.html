@@ -521,7 +521,10 @@ const wAt=n=>{const sg=segOf(n),W=WT(sg.m);if(sg.k==='run'&&sg.m>1){const pw=WT(
 const cw=z=>{const u=-z/CH,n0=Math.floor(u),f=u-n0,base=wAt(n0)+(wAt(n0+1)-wAt(n0))*f,w=base*(1+.27*Math.sin(z*.0061+.5)),a=afAt(z);return a?w+(Math.max(w,40)-w)*a.k:w;};
 const nz=(x,z)=>Math.sin(x*.09+z*.05)*Math.cos(z*.07-x*.045)+.5*Math.sin(x*.23-z*.19);
 // naval stages: the canyon floods into open sea dotted with islands (enemy bases on them, boats on the water)
-const seaM=n=>{const d=desc(segOf(n).m);return d.t==='stage'&&BOSSES[d.b].sea?1:0;};
+const isSea=m=>{const d=m>0&&desc(m);return !!d&&d.t==='stage'&&!!BOSSES[d.b].sea;};
+// sea also carries on under the first chunks of the mission after a naval stage, where the carrier waits
+const seaM=n=>{const sg=segOf(n);if(isSea(sg.m))return 1;if(!isSea(sg.m-1))return 0;const i=SEG.indexOf(sg);return i>0&&SEG[i-1].m!==sg.m&&n-sg.a<4?1:0;};
+const afKind=f=>f.kind||(f.kind=f.m&&isSea(f.m)?'island':f.m&&isSea(f.m-1)?'carrier':'land');
 const seaK=z=>{const u=-z/CH,n0=Math.floor(u),a=seaM(n0),b=seaM(n0+1);return a===b?a:a+(b-a)*sm(u-n0);};
 const hs=k=>{const s=Math.sin(k*127.1+311.7)*43758.5453;return s-Math.floor(s);};
 const ISP=96;   // one island slot every 96 m of sea
@@ -541,7 +544,9 @@ function height(x,z){
   const c=cx(z),w=cw(z),d=Math.abs(x-c);
   let t=clamp((d-w)/18,0,1); t=t*t*(3-2*t); t=.35*t+.65*Math.round(t*4)/4; lastT=t;
   const top=Math.max(31,35+3*nz(x*.5,z*.5)+(d>w+50?6*Math.sin(x*.05)*Math.cos(z*.04):0));
-  const af=afAt(z),fl=af?af.k:0,sk=seaK(z)*(1-fl);
+  const af=afAt(z),fl=af?af.k:0,sr=seaK(z);let ak=fl;
+  if(af&&sr>0){const kd=afKind(af.f);if(kd==='carrier')ak=0;else if(kd==='island'){const r=Math.hypot((x-af.f.X)/60,(z-(af.f.z0-160))/138);ak=fl*sm((1.1-r)/.22);}}
+  const sk=sr*(1-ak);
   let floor=(d<4.5?-.6:.5+.4*nz(x,z))*(1-fl)+.5*fl;
   lastI=0;if(sk>0){floor+=(-.6-floor)*sk;if(d<w+4){const ih=isl(x,z);if(ih>floor){lastI=sk;floor+=(ih-floor)*sk;}}}
   let h=floor+(top-floor)*t;
@@ -704,13 +709,14 @@ function dropChunk(n){
 // Built as soon as it comes within chunk range so the pilot sees it on the way in.
 function buildAirbase(f){
   if(f.X==null)f.X=cx0(f.z0-180);
-  const X=f.X,top=.8,len=180,g=new THREE.Group(); g.position.set(X,0,f.z0-160); f.top=top; f.bld=[];
+  const X=f.X,top=afKind(f)==='carrier'?4.4:.8,len=180,g=new THREE.Group(); g.position.set(X,0,f.z0-160); f.top=top; f.bld=[];
   const deck=mesh(G.box,M(0x1c2550),0,top-.5,0); deck.scale.set(18,1,len); g.add(deck);
   for(const s of[-1,1]){const e=mesh(G.box,B(0x00e5ff),s*9,top+.05,0);e.scale.set(.5,.25,len);g.add(e);}
   for(let k=-len/2+10;k<len/2;k+=16){const d=mesh(G.box,B(0xffffff),0,top+.05,k);d.scale.set(.7,.15,7);g.add(d);}
   for(const e of[-1,1])for(let i=-3;i<=3;i++){const t=mesh(G.box,B(0xffffff),i*2.2,top+.05,e*(len/2-6));t.scale.set(1.2,.15,6);g.add(t);}
   for(let k=-len/2;k<=len/2;k+=18)for(const s of[-1,1]){const l=mesh(G.orb,B(0xffd23f),s*10,top+.6,k);l.scale.setScalar(.6);g.add(l);}
   for(let i=0;i<6;i++){const l=mesh(G.orb,B(0x00ffa3),0,top+.6,len/2+6+i*5);l.scale.setScalar(.7);g.add(l);}
+  if(afKind(f)==='carrier'){buildCarrier(f,g,top,len);return;}
   const add=(m,x,z,hx,hz,h)=>{m.position.x=x;m.position.z=z;g.add(m);f.bld.push({x:X+x,z:f.z0-160+z,hx,hz,h});};
   // control tower
   const tw=new THREE.Group();
@@ -749,6 +755,38 @@ function buildAirbase(f){
   g.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});
   scene.add(g); f.base=g;
 }
+// friendly aircraft carrier: a floating runway with an island tower, parked jets and deck guns
+function buildCarrier(f,g,top,len){
+  const X=f.X,Z=f.z0-160,HL=len+24;
+  const hull=mesh(G.box,M(0x1c2550),0,top/2-1.6,4);hull.scale.set(30,top+2.4,HL);g.add(hull);
+  const fd=mesh(G.box,M(0x24305e),-3,top-.55,4);fd.scale.set(38,.9,HL-4);g.add(fd);
+  const bw=mesh(G.box,M(0x1c2550),0,top/2-1.6,4-HL/2);bw.scale.set(21.2,top+2.4,21.2);bw.rotation.y=Math.PI/4;g.add(bw);
+  for(const s of[-1,1]){const wl=mesh(G.box,B(0x00e5ff),s*15.1,-.2,4);wl.scale.set(.3,.3,HL);g.add(wl);
+    const de=mesh(G.box,B(0x00ffa3),s*19-3,top-.1,4);de.scale.set(.3,.25,HL-6);g.add(de);}
+  for(let i=0;i<3;i++){const w=mesh(G.box,B(0xffffff),-3+(i-1)*7,top+.05,len/2-14);w.scale.set(.5,.12,26);w.rotation.y=-.18;g.add(w);} // angled deck lines
+  f.bld.push({x:X,z:Z+4,hx:15,hz:HL/2,h:top});
+  // island superstructure on the starboard side
+  const tw=new THREE.Group();const b1=mesh(G.box,M(0x2a3470),0,4,0);b1.scale.set(6,8,16);tw.add(b1);
+  const b2=mesh(G.box,M(0x2a3470),0,9.5,-1);b2.scale.set(5,3,9);tw.add(b2);
+  const gl=mesh(G.box,B(0x00e5ff),-2.55,9.8,-1);gl.scale.set(.1,1,8);tw.add(gl);
+  const ms=mesh(G.cyl,M(0x2a3470),0,14,-1);ms.scale.set(.4,6,.4);tw.add(ms);
+  const dish=mesh(G.cyl,B(0x00ffa3),0,15.5,-1);dish.scale.set(2.2,.25,2.2);dish.rotation.z=.6;tw.add(dish);f.dish=dish;
+  const bc=mesh(G.orb,B(0xff2bd6),0,17.5,-1);bc.scale.setScalar(.7);tw.add(bc);f.beacon=bc;
+  tw.position.set(15,top,-10);g.add(shadowAll(tw));f.bld.push({x:X+15,z:Z-10,hx:3.5,hz:8.5,h:top+17});
+  // parked jets on the port side
+  for(let i=0;i<4;i++){const j=jet(0x2a6f8f,0xbff8ff,0x00ffa3,0x00ffa3);j.scale.setScalar(.75);j.position.set(-16,top+.6,-50+i*14);j.rotation.y=-.6;g.add(j);}
+  // deck guns (decor, friendly)
+  f.tur=[];f.dr=[];
+  for(const [x,z] of[[16,-80],[-17,-86],[16,70],[-17,78]]){const t=new THREE.Group();const b=mesh(G.cyl,M(0x2b3550),0,.8,0);b.scale.set(1.6,1.6,1.6);t.add(b);
+    const tu=new THREE.Group();tu.position.y=2;const hd=mesh(G.orb,M(0x2a6f8f));hd.scale.set(1.4,.9,1.4);tu.add(hd);
+    for(const s of[-1,1]){const br=mesh(G.cyl,M(0xbff8ff),s*.45,.1,-1.5);br.scale.set(.15,2.4,.15);br.rotation.x=Math.PI/2;tu.add(br);}
+    const l=mesh(G.orb,B(0x00ffa3),0,.8,0);l.scale.setScalar(.3);tu.add(l);t.add(tu);t.position.set(x,top,z);g.add(shadowAll(t));f.tur.push({o:tu,b:rnd(0,6),s:rnd(.25,.5)*(Math.random()<.5?-1:1)});}
+  for(let i=0;i<2;i++){const d=new THREE.Group();const c=mesh(G.box,M(0x2a6f8f));c.scale.set(1.4,.5,1.4);d.add(c);
+    for(const a of[0,1,2,3]){const an=a*Math.PI/2+Math.PI/4,r=mesh(G.cyl,B(0xbff8ff),Math.cos(an)*1.2,.3,Math.sin(an)*1.2);r.scale.set(.6,.06,.6);d.add(r);}
+    g.add(shadowAll(d));f.dr.push({o:d,cz:-40+i*80,r:34+i*4,h:17+i*2,a:i*2.6,w:.35+i*.07});}
+  g.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});
+  scene.add(g); f.base=g;
+}
 function updateChunks(){
   const cur=Math.floor(-P.pos.z/CH+.5);
   for(const f of AF){if(!f.base&&f.z0>P.pos.z-560&&f.z0<P.pos.z+400)buildAirbase(f);if(f.base&&f.z0>P.pos.z+700){scene.remove(f.base);f.base=null;f.done=1;}}
@@ -767,15 +805,16 @@ const BOSSES=[
   {name:'Hive',kind:'Missile base',goal:'Bomb the weak points. Shoot down incoming missiles'},
   {name:'Starbreaker',kind:'Interplanetary laser',goal:'Bomb the weak points. Dodge the beam'},
   {name:'Juggernaut',kind:'Giant tank',goal:'Bomb the weak points. It moves, so lead your bombs'},
-  {name:'Leviathan',kind:'Warship fortress',goal:'Bomb the weak points on its hull. It steams across the bay, so lead your bombs',sea:1}];
-const BORD=[0,4,1,2,3];   // stage order: Bastion, Leviathan (naval stage), Hive, Starbreaker, Juggernaut
+  {name:'Leviathan',kind:'Warship fortress',goal:'Bomb the weak points on its hull. It steams across the bay, so lead your bombs',sea:1},
+  {name:'Ironclaw',kind:'Crab tank carrier',goal:'Bomb the weak points. It scuttles sideways and launches drones, fighters and missiles'}];
+const BORD=[0,4,5,1,2,3];   // stage order: Bastion, Leviathan (naval stage), Ironclaw, Hive, Starbreaker, Juggernaut
 const MIS=[null];
 function desc(m){while(MIS.length<=m){const k=MIS.length;let d;
   if(k<=TRN)d={t:'train',i:k,s:0};
   else{const st=k-TRN;d={t:'stage',s:st,b:BORD[(st-1)%BORD.length],lap:Math.floor((st-1)/BORD.length)};}
   MIS.push(d);}return MIS[m];}
 const SEG=[]; let nextM=1;
-function pushMission(){const m=nextM++,d=desc(m);let a=SEG.length?SEG[SEG.length-1].b:2;if(SEG.length)AF.push({z0:-(a-.5)*CH,X:null});
+function pushMission(){const m=nextM++,d=desc(m);let a=SEG.length?SEG[SEG.length-1].b:2;if(SEG.length)AF.push({z0:-(a-.5)*CH,X:null,m});
   const ks=d.t==='train'?[['run','air','ground'][d.i-1]]:['run','combat','boss'];
   for(const k of ks){const len=k==='boss'?1e9:k==='run'&&d.t==='stage'?SEC-Math.min(3,Math.floor((d.s-1)/2)):SEC;SEG.push({k,a,b:a+len,m});a+=len;}}
 function segOf(n){if(n<2)return {k:'run',m:M0,a:0,b:SEG.length?SEG[0].b:2+SEC};
@@ -900,6 +939,26 @@ function bossBody(b){const g=new THREE.Group(),col=[];
     tu.add(mesh(G.orb,B(0xff3df0),0,2.2,0));
     for(const sx of[-1.3,1.3]){const br=mesh(G.cyl,M(0xffd23f),sx,.6,8);br.scale.set(.7,14,.7);br.rotation.x=Math.PI/2;tu.add(br);}
     const mz=mesh(G.box,B(0xffd23f),0,.6,15.2);mz.scale.set(4.2,.5,.5);tu.add(mz);
+  }else if(b===5){ // Ironclaw: giant crab tank; six walking legs, two claws, a launch deck on its back
+    const sh=mesh(G.canopy,M(0xff4f5e),0,3,0);sh.scale.set(28,9,21);g.add(sh);col.push([0,0,13,10,6.5]);
+    const bl=mesh(HEX,M(0x3a2790),0,1.2,0);bl.scale.set(15,3,11);g.add(bl);
+    const rim=mesh(TOR,B(0xff2bd6),0,3.2,0);rim.scale.set(14,10.5,14);rim.rotation.x=Math.PI/2;rim.scale.set(14,10.5,1);g.add(rim);
+    const dk=mesh(G.box,M(0x3a2790),0,7.4,-3);dk.scale.set(10,.6,9);g.add(dk);col.push([0,-3,5,4.5,7.8]);
+    for(const s of[-1,1]){const l=mesh(G.box,B(0xffd23f),s*4.6,7.75,-3);l.scale.set(.3,.15,9);g.add(l);}
+    const hatch=mesh(G.box,B(0x00e5ff),0,7.75,-3);hatch.scale.set(6,.1,5);g.add(hatch);g.userData.hatch=hatch;
+    const legs=[];for(const s of[-1,1])for(let i=0;i<3;i++){const lg=new THREE.Group();lg.position.set(s*11,2,-6+i*6);
+      const up=mesh(G.box,M(0x7a2cff),s*4,2,0);up.scale.set(9,1.4,1.4);up.rotation.z=s*.45;lg.add(up);
+      const lo=mesh(G.box,M(0x3a2790),s*8.6,-.6,0);lo.scale.set(1.2,7,1.2);lo.rotation.z=-s*.25;lg.add(lo);
+      const ft=mesh(G.orb,B(0xffb020),s*9.4,-3.8,0);ft.scale.setScalar(.9);lg.add(ft);
+      g.add(lg);legs.push({o:lg,s,ph:i*2.1+(s>0?1:0)});}
+    g.userData.legs=legs;
+    const claws=[];for(const s of[-1,1]){const c=new THREE.Group();c.position.set(s*9,3,11);
+      const arm=mesh(G.box,M(0x7a2cff),0,0,2.5);arm.scale.set(2.4,2.4,6);c.add(arm);
+      const j1=mesh(G.box,M(0xff2bd6),s*-1,0,7.5);j1.scale.set(1.6,2.2,6);j1.rotation.y=s*-.3;c.add(j1);
+      const j2=mesh(G.box,M(0xff2bd6),s*1.4,0,7);j2.scale.set(1.4,2,5);j2.rotation.y=s*.3;c.add(j2);
+      g.add(c);claws.push({o:c,j:j2,s});col.push([s*9,15,2.5,6,5.5]);}
+    g.userData.claws=claws;
+    for(const s of[-1,1]){const st=mesh(G.cyl,M(0x3a2790),s*3,8,8);st.scale.set(.4,4,.4);g.add(st);g.add(mesh(G.orb,B(0x00ffa3),s*3,10.4,8));}
   }else if(b===4){ // Leviathan: battleship fortress lying across the bay; weak points along both sides of the hull
     const hl=mesh(G.box,M(0x2a1d6e),0,0,0);hl.scale.set(64,6,19);g.add(hl);col.push([0,0,40,9.5,3]);
     for(const s of[-1,1]){const bw=mesh(G.box,M(0x2a1d6e),s*32,0,0);bw.scale.set(13.4,6,13.4);bw.rotation.y=Math.PI/4;g.add(bw);
@@ -925,8 +984,8 @@ function bossBody(b){const g=new THREE.Group(),col=[];
     const bar=mesh(G.box,M(0x00e5ff),0,8,7);bar.scale.set(1.6,1.6,14);g.add(bar);
   }
   g.userData.col=col; return shadowAll(g);}
-function critSpots(b,N){const Z=b===1?12:b===0?13:b===3?20.5:b===4?10.5:11,XS=[0,0,-12,12,-6,6],r=[];
-  for(let i=0;i<N;i++){const face=i%2?1:-1;r.push({face,x:b===4?[-24,24,-4,4,-16,16][i]:XS[i],y:b===2?3:3.2,z:face<0?-Z:Z});}return r;}
+function critSpots(b,N){const Z=b===1?12:b===0?13:b===3?20.5:b===4?10.5:b===5?11.5:11,XS=[0,0,-12,12,-6,6],r=[];
+  for(let i=0;i<N;i++){const face=i%2?1:-1;r.push({face,x:b===4?[-24,24,-4,4,-16,16][i]:b===5?[0,0,-6,6,-11,11][i]:XS[i],y:b===2?3:b===5?4.5:3.2,z:face<0?-Z:Z});}return r;}
 function wpM(face){const g=critM(face<0?0xffb020:0xff2bd6);const sh=mesh(G.box,new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:.35}),0,1.5,face*-3.4);sh.scale.set(6,4,.3);g.add(sh);return g;}
 /* ---------- cine: small second renderer for the boss intel feed and the game over crash shot ---------- */
 const cine={r:null,sc:null,cam:null,root:null,on:null,t:0,host:null,
@@ -1077,6 +1136,7 @@ function spawnBoss(d,sg){
   else if(d.b===1){for(const x of[-21,-14,14,21])for(const z of[-5,4])add(siloM,x,2,z,6,200,'silo',{cool:rnd(1,5)});
     add(cannonM,-8,3,5,5,150,'cannon');add(cannonM,8,3,5,5,150,'cannon');}
   else if(d.b===3){for(const x of[-9,9])for(const z of[-12,10])add(cannonM,x,4.6,z,5,150,'cannon');}
+  else if(d.b===5){add(cannonM,-9,6,17,5,150,'cannon');add(cannonM,9,6,17,5,150,'cannon');add(siloM,-7,5.5,-7,6,200,'silo',{cool:rnd(2,4)});add(siloM,7,5.5,-7,6,200,'silo',{cool:rnd(3,5)});}
   else if(d.b===4){for(const x of[-27,-12,12,27])for(const z of[-5.5,5.5])add(cannonM,x,4,z,5,150,'cannon');add(siloM,-6,3.4,-6.5,6,200,'silo',{cool:rnd(2,5)});add(siloM,6,3.4,6.5,6,200,'silo',{cool:rnd(2,5)});}
   else{for(const[x,z]of[[-14,-5],[14,-5],[-14,5],[14,5]])add(podM,x,4.5,z,7,200,'pod');}
   boss.crit=boss.crits[0]; boss.max=N;
@@ -1150,6 +1210,20 @@ function updateBoss(dt,D){
       const o={pos:new V3(g.x+Math.sin(tu.rotation.y)*15,g.y+5,g.z+2+Math.cos(tu.rotation.y)*15),air:true};
       for(const sx of[-3,3]){enemyFire(o,64+D*14,12,0xffd23f);const sh=eShots[eShots.length-1];sh.vel.x+=sx;sh.mesh.scale.setScalar(2);sh.r=1.6;}
       shake=Math.min(1.2,shake+.3);hiss(.4,.12,500);}}
+  }
+  if(b.b===5&&state==='play'){ // Ironclaw scuttles sideways across the canyon, launching drones and fighters off its back
+    const px=g.x,w=cw(g.z); g.z=b.z0+24*Math.sin(b.t*.11); b.z=g.z; g.x=cx(g.z)+Math.max(0,w-24)*.75*Math.sin(b.t*.3);
+    const v=(g.x-px)/Math.max(dt,1e-4),gait=b.t*(2+Math.abs(v)*.25); g.y=Math.max(0,height(g.x,g.z))+4.2+Math.abs(Math.sin(gait))*.35;
+    for(const l of ud.legs){l.o.rotation.x=Math.sin(gait+l.ph)*.35;l.o.rotation.z=Math.max(0,Math.sin(gait+l.ph+1.6))*.3*l.s;}
+    for(const c of ud.claws){c.j.rotation.y=c.s*(.3+Math.max(0,Math.sin(b.t*2.4+c.s))*.5);c.o.rotation.y=Math.atan2(P.pos.x-g.x,P.pos.z-g.z)*.3;}
+    if(Math.random()<Math.abs(v)*dt*.5)for(const s of[-1,1])emit(tmp.set(g.x+s*20,g.y-4,g.z+rnd(-6,6)),tmp2.set(rnd(-3,3),rnd(1,4),rnd(-3,3)),.8,1.1,0x7a2cff);
+    const hz=Math.abs(g.z-P.pos.z)<300; ud.hatch.material=B(b.lt<1?0xff2bd6:0x00e5ff);
+    b.lt=(b.lt??3)-(hz?dt:0); b.ft=(b.ft??9)-(hz?dt:0);
+    const mine=enemies.filter(e=>e.launched&&!e.dead).length;
+    if(b.lt<=0&&mine<6){b.lt=rnd(4.5,6)-D*1.5;const k=2+((b.ph||1)>1?1:0);
+      for(let i=0;i<k;i++)addEnemy('drone',g.x,g.y+6,g.z-3,{esc:true,launched:true,off:g.x-cx(g.z)+(i-(k-1)/2)*7,by:rnd(11,18),cy:g.y+6});
+      sfx.msl();popup(tmp.set(g.x,g.y+10,g.z),'Drones launched');}
+    if(b.ft<=0){b.ft=rnd(13,17)-D*3;if(!enemies.some(e=>e.type==='gunship'&&e.launched&&!e.dead)){addEnemy('gunship',g.x,g.y+8,g.z-3,{esc:true,launched:true});sfx.warn();tip('ship','Fighter launched. Keep your guns on it.');}}
   }
   if(b.b===4&&state==='play'){ // Leviathan steams back and forth across the bay, rolling in the swell
     const px=g.x,w=cw(g.z); g.z=b.z0+30*Math.sin(b.t*.09); b.z=g.z; g.x=cx(g.z)+Math.max(0,w-44)*Math.sin(b.t*.13); g.y=2.6+Math.sin(b.t*.9)*.25; b.g.rotation.z=Math.sin(b.t*.7)*.025;
