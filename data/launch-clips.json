@@ -23,7 +23,11 @@
   "camiderey/19": {
     "src": "/launch-clips/camiderey-19.mp4",
     "poster": "/launch-clips/camiderey-19.jpg",
-    "alt": "Idea Garden in use: walking from the gate into the garden and the nursery"
+    "alt": "Idea Garden in use: walking from the gate into the garden and the nursery",
+    "desktop": {
+      "src": "/launch-clips/desktop/camiderey-19.mp4",
+      "poster": "/launch-clips/desktop/camiderey-19.jpg"
+    }
   },
   "malgordon/1": {
     "src": "/launch-clips/malgordon-01.mp4",
@@ -98,27 +102,47 @@
   "malgordon/18": {
     "src": "/launch-clips/malgordon-18.mp4",
     "poster": "/launch-clips/malgordon-18.jpg",
-    "alt": "Handbrake Hero in use: the countdown, then racing down the desert stage"
+    "alt": "Handbrake Hero in use: the countdown, then racing down the desert stage",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-18.mp4",
+      "poster": "/launch-clips/desktop/malgordon-18.jpg"
+    }
   },
   "malgordon/19": {
     "src": "/launch-clips/malgordon-19.mp4",
     "poster": "/launch-clips/malgordon-19.jpg",
-    "alt": "PopCard in use: describing a card and watching the designer build it"
+    "alt": "PopCard in use: describing a card and watching the designer build it",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-19.mp4",
+      "poster": "/launch-clips/desktop/malgordon-19.jpg"
+    }
   },
   "malgordon/20": {
     "src": "/launch-clips/malgordon-20.mp4",
     "poster": "/launch-clips/malgordon-20.jpg",
-    "alt": "Doodle Duel in use: the computer sketching a drawing for you to guess"
+    "alt": "Doodle Duel in use: the computer sketching a drawing for you to guess",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-20.mp4",
+      "poster": "/launch-clips/desktop/malgordon-20.jpg"
+    }
   },
   "malgordon/21": {
     "src": "/launch-clips/malgordon-21.mp4",
     "poster": "/launch-clips/malgordon-21.jpg",
-    "alt": "Tilt Rally in use: racing the toy rally car through the course"
+    "alt": "Tilt Rally in use: racing the toy rally car through the course",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-21.mp4",
+      "poster": "/launch-clips/desktop/malgordon-21.jpg"
+    }
   },
   "malgordon/22": {
     "src": "/launch-clips/malgordon-22.mp4",
     "poster": "/launch-clips/malgordon-22.jpg",
-    "alt": "Sugar Brick Road in use: the warm-up lane, eating sugar bricks"
+    "alt": "Sugar Brick Road in use: the warm-up lane, eating sugar bricks",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-22.mp4",
+      "poster": "/launch-clips/desktop/malgordon-22.jpg"
+    }
   },
   "marcush/1": {
     "src": "/launch-clips/marcush-01.mp4",
@@ -215,22 +239,38 @@
   "marcush/19": {
     "src": "/launch-clips/marcush-19.mp4",
     "poster": "/launch-clips/marcush-19.jpg",
-    "alt": "Build Clock in use: the page and measured build times"
+    "alt": "Build Clock in use: the page and measured build times",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-19.mp4",
+      "poster": "/launch-clips/desktop/marcush-19.jpg"
+    }
   },
   "marcush/20": {
     "src": "/launch-clips/marcush-20.mp4",
     "poster": "/launch-clips/marcush-20.jpg",
-    "alt": "Seagull Strike in use: seagulls diving at Christmas lunch on the beach"
+    "alt": "Seagull Strike in use: seagulls diving at Christmas lunch on the beach",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-20.mp4",
+      "poster": "/launch-clips/desktop/marcush-20.jpg"
+    }
   },
   "marcush/21": {
     "src": "/launch-clips/marcush-21.mp4",
     "poster": "/launch-clips/marcush-21.jpg",
-    "alt": "Pointy Questions I Ask Every Startup in use: the introduction and the first question"
+    "alt": "Pointy Questions I Ask Every Startup in use: the introduction and the first question",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-21.mp4",
+      "poster": "/launch-clips/desktop/marcush-21.jpg"
+    }
   },
   "marcush/22": {
     "src": "/launch-clips/marcush-22.mp4",
     "poster": "/launch-clips/marcush-22.jpg",
-    "alt": "Unwritten Rules in use: the page and how it works"
+    "alt": "Unwritten Rules in use: the page and how it works",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-22.mp4",
+      "poster": "/launch-clips/desktop/marcush-22.jpg"
+    }
   },
   "thatmichaelguy/1": {
     "src": "/launch-clips/thatmichaelguy-01.mp4",
@@ -325,30 +365,48 @@
   "thatmichaelguy/19": {
     "src": "/launch-clips/thatmichaelguy-19.mp4",
     "poster": "/launch-clips/thatmichaelguy-19.jpg",
-    "alt": "Terminal Velocity (With Friends!) in use: a solo jump from the plane under canopy"
+    "alt": "Terminal Velocity (With Friends!) in use: a solo jump from the plane under canopy",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-19.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-19.jpg"
+    }
   },
   "thatmichaelguy/20": {
     "src": "/launch-clips/thatmichaelguy-20.mp4",
     "poster": "/launch-clips/thatmichaelguy-20.jpg",
-    "alt": "Past Midnight in use: the tutorial board with players preparing launches"
+    "alt": "Past Midnight in use: the tutorial board with players preparing launches",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-20.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-20.jpg"
+    }
   },
   "thatmichaelguy/21": {
     "src": "/launch-clips/thatmichaelguy-21.mp4",
     "poster": "/launch-clips/thatmichaelguy-21.jpg",
-    "alt": "ReadyFrame in use: scrolling to the wall frame configurator"
+    "alt": "ReadyFrame in use: scrolling to the wall frame configurator",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-21.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-21.jpg"
+    }
   },
   "malgordon/23": {
-    "src": "/launch-clips/desktop/malgordon-23.mp4",
-    "poster": "/launch-clips/desktop/malgordon-23.jpg",
+    "src": "/launch-clips/malgordon-23.mp4",
+    "poster": "/launch-clips/malgordon-23.jpg",
     "alt": "malgordon.com in use: the hero cycles through app types, then the page scrolls to a newest-first list of launched products.",
-    "wide": true,
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-23.mp4",
+      "poster": "/launch-clips/desktop/malgordon-23.jpg"
+    },
     "auto": true
   },
   "thatmichaelguy/22": {
     "src": "/launch-clips/thatmichaelguy-22.mp4",
     "poster": "/launch-clips/thatmichaelguy-22.jpg",
     "alt": "Wishlist in use: a landing page scrolls from the headline to the ways to save an item and the private list options.",
-    "wide": true,
+    "desktop": {
+      "src": "/launch-clips/thatmichaelguy-22.mp4",
+      "poster": "/launch-clips/thatmichaelguy-22.jpg"
+    },
     "auto": true
   }
 }
