@@ -1221,7 +1221,7 @@ function updateBoss(dt,D){
     b.lt=(b.lt??3)-(hz?dt:0); b.ft=(b.ft??9)-(hz?dt:0);
     const mine=enemies.filter(e=>e.launched&&!e.dead).length;
     if(b.lt<=0&&mine<6){b.lt=rnd(4.5,6)-D*1.5;const k=2+((b.ph||1)>1?1:0);
-      for(let i=0;i<k;i++)addEnemy('drone',g.x,g.y+6,g.z-3,{esc:true,launched:true,off:g.x-cx(g.z)+(i-(k-1)/2)*7,by:rnd(11,18),cy:g.y+6});
+      for(let i=0;i<k;i++)addEnemy('drone',g.x,g.y+6,g.z-3,{esc:true,launched:true,off:g.x-cx(g.z)+(i-(k-1)/2)*7,by:rnd(11,18),cy:g.y+6,vz:44*Math.sign((P.pos.z-g.z)||1)});
       sfx.msl();popup(tmp.set(g.x,g.y+10,g.z),'Drones launched');}
     if(b.ft<=0){b.ft=rnd(13,17)-D*3;if(!enemies.some(e=>e.type==='gunship'&&e.launched&&!e.dead)){addEnemy('gunship',g.x,g.y+8,g.z-3,{esc:true,launched:true});sfx.warn();tip('ship','Fighter launched. Keep your guns on it.');}}
   }
@@ -1941,15 +1941,18 @@ function updateEnemies(dt){
       e.pz=e.pos.z-e.vel.z*dt;if(dd>=3.2&&e.t>.6&&airCrash(e)){crash(e);continue;}
       if(dd<3.2&&state==='play'){e.dead=true;scene.remove(e.mesh);boom(e.pos,.8);hurt(14);}else if(e.life<=0){e.dead=true;scene.remove(e.mesh);boom(e.pos,.5,false);}continue;}
     if(e.type==='drone'&&e.orb){
-      // boss escort: circles the base, guns at you when you are in front of it
+      // boss escort: makes head-on strafing runs at you over the base, then loops round out of sight and comes again.
+      // Always flies toward you (faster than you), so it never looks like it is going backwards on screen.
       e.pz=e.pos.z;const bp=boss&&!boss.dead?boss.g.position:null;if(bp){e.cz=bp.z;e.ccx=bp.x;}
-      e.oa+=dt*e.ow;const rx=Math.min(e.or,cw(e.cz)-8);e.pos.x=(e.ccx??e.pos.x)+Math.cos(e.oa)*rx;e.pos.z=e.cz+Math.sin(e.oa)*e.or*.8;
+      const Dp=DIRf();   // e.run: the direction of this run, fixed until it has passed you
+      if(e.run==null||(e.pos.z-P.pos.z)*e.run>70||Math.abs(e.pos.z-P.pos.z)>400){e.run=Dp;e.pos.z=P.pos.z-Dp*rnd(200,280);e.lane=rnd(-1,1)*Math.max(6,cw(e.pos.z)-14);e.pos.x=cx(e.pos.z)+e.lane;e.yw=null;}
+      e.pos.z+=e.run*40*dt;
+      const tx=clamp(P.pos.x+e.lane*.35+Math.sin(e.t*1.3+e.ph)*6,cx(e.pos.z)-cw(e.pos.z)+6,cx(e.pos.z)+cw(e.pos.z)-6);e.pos.x+=(tx-e.pos.x)*Math.min(1,dt*.9);
       e.pos.y=Math.min(CEIL-1,Math.max(height(e.pos.x,e.pos.z)+5,e.by))+Math.sin(e.t*2+e.ph)*1.2;
-      {const vx=-Math.sin(e.oa)*e.ow*rx,vz=Math.cos(e.oa)*e.ow*e.or*.8,yw=Math.atan2(-vx,-vz);let dy=yw-(e.yw??yw);dy=Math.atan2(Math.sin(dy),Math.cos(dy));e.yw=yw; // nose along the direction of travel, banked into the turn
-        e.bk=(e.bk||0)+(clamp(dy/Math.max(dt,1e-4)*1.1,-.6,.6)-(e.bk||0))*Math.min(1,dt*4);e.mesh.rotation.set(0,yw,e.bk);}
+      {const vx=(e.pos.x-e.qx)/Math.max(dt,1e-4);e.bk=(e.bk||0)+(clamp(-vx*.03*e.run,-.6,.6)-(e.bk||0))*Math.min(1,dt*4);e.mesh.rotation.z=e.bk;noseFwd(e,dt);}
       const df=dz*DIRf();if(e.cool<=0&&df<-30&&df>-140&&state==='play'){e.cool=rnd(2.4,3.4)-D*1.3;enemyFire(e,75,7,0xff3df0);}
     }else if(e.type==='drone'){
-      e.pz=e.pos.z; e.pos.z+=22*dt; const w=cw(e.pos.z),c=cx(e.pos.z); e.off=clamp(e.off,-(w-8),w-8);
+      e.pz=e.pos.z; e.pos.z+=(e.vz??22)*dt; const w=cw(e.pos.z),c=cx(e.pos.z); e.off=clamp(e.off,-(w-8),w-8);
       const av=airAvoid(e); let tx=c+e.off+Math.sin(e.t*1.8+e.ph)*6+av.tx, ty=Math.max(e.by,av.ty);
       if(av.gate){tx=av.gate.gx;ty=av.gate.gy;} if(av.ty<e.by&&e.br<0)ty=av.ty;
       e.pos.x+=(clamp(tx,c-w+5,c+w-5)-e.pos.x)*Math.min(1,dt*(av.gate||av.tx?3.5:2));
