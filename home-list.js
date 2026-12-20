@@ -96,6 +96,7 @@
   // Phones: one per row, the portrait clip cropped to 4:5. Under the clip: icon badge + title + Day label, the pitch,
   // then category pills with the maker. Without a clip: the launch image, or the icon tile on a yellow field.
   var WIDE = window.HOME_LAYOUT === 'wide';
+  var ONE_DAY = +window.HOME_DAY || 0;   // set on /day/NN/ pages
   function wideSrc(u, c) { return c.wide ? u : String(u).replace(/^\/launch-clips\//, '/launch-clips/wide/'); }
   function media(e, clips, icons, href) {
     var c = pickClip(clips[e.username + '/' + e.day]), inner, cls = 'launch__media';
@@ -238,6 +239,7 @@
     }).join(' ');
   })();
   function countUp(el, to, delay) {
+    if (!el) return;
     if (REDUCE || to <= 0) { el.textContent = to; return; }
     var dur = 900 + Math.min(to, 30) * 15, start = null;
     el.textContent = 0;
@@ -336,6 +338,15 @@
   // Wide layout (preview, 20 Dec 2026): load 20 cards at a time as the reader nears the end of the list, each card
   // fades and rises in as it scrolls into view, and a Day menu jumps straight to any day (loading up to it first).
   function renderWide(order, days, today, live, icons, assigned, clips) {
+    // Day page (/day/NN/, 20 Dec 2026): only that day's launches, no jump menu.
+    var ONE = ONE_DAY;
+    if (ONE) {
+      order = order.filter(function (d) { return d === ONE; });
+      if (!order.length) {
+        box.innerHTML = '<p class="muted day-empty">' + (ONE > today ? 'Day ' + ONE + ' hasn\u2019t started yet. Check back on ' + dayLabel(ONE, 0) + '.' : 'No launches on Day ' + ONE + '.') + ' <a href="/">See every launch</a></p>';
+        return;
+      }
+    }
     var BATCH = 20, gi = 0, n = 0, total = 0;
     order.forEach(function (d) { total += days[d].length; });
     // Jump menu (20 Dec 2026): Latest and Oldest only.
@@ -345,7 +356,7 @@
     list.className = 'launches__list';
     more.className = 'launches__more';
     more.innerHTML = '<button type="button" class="l30-btn l30-btn--secondary">Show more launches</button>';
-    box.innerHTML = ''; box.classList.add('layout-b'); box.appendChild(jump); box.appendChild(list); box.appendChild(more);
+    box.innerHTML = ''; box.classList.add('layout-b'); if (!ONE) box.appendChild(jump); box.appendChild(list); box.appendChild(more);
     var reveal = ('IntersectionObserver' in window && !REDUCE) ? new IntersectionObserver(function (items) {
       items.forEach(function (it) {
         var el = it.target;
@@ -358,9 +369,9 @@
       var html = '', added = 0, start = n;
       while (gi < order.length && (added < BATCH || added === 0)) {
         var d = order[gi++];
-        html += '<div class="launches__day" id="day-' + pad(d) + '"><h2>' + esc(dayLabel(d, today)) + '</h2><ul>' +
+        html += '<div class="launches__day" id="day-' + pad(d) + '"><h2>' + (ONE_DAY ? esc(dayLabel(d, today)) : '<a class="launches__permalink" href="/day/' + pad(d) + '/" title="All launches on Day ' + d + '">' + esc(dayLabel(d, today)) + '</a>') + '</h2><ul>' +
           days[d].map(function (e) { n++; added++; return card(e, live, icons, assigned, clips); }).join('') + '</ul></div>' +
-          (gi === 1 ? '<div class="launches__digest"><ul>' + digestCard() + '</ul></div>' : '');
+          ((gi === 1 && !ONE) || (ONE && gi === order.length) ? '<div class="launches__digest"><ul>' + digestCard() + '</ul></div>' : '');
       }
       var frag = document.createElement('div'); frag.innerHTML = html;
       var groups = Array.prototype.slice.call(frag.children);

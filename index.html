@@ -349,6 +349,20 @@ gtag('config','G-FM1RLPT7RK');
     .launch--digest.launch--b .launch__main{padding:18px 16px;order:0}
     .day-jump{justify-content:flex-end}
   }
+
+  /* Day permalinks (20 Dec 2026): each date heading links to /day/NN/ */
+  .launches__permalink{color:inherit;text-decoration:none}
+  .launches__permalink:hover{color:var(--ink)}
+  .launches__permalink:hover::after{content:" \2197";}
+  .launches__permalink:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px;border-radius:4px}
+  .day-hero{margin:var(--space-5) 0 var(--space-4)}
+  .day-hero__kicker{display:inline-block;margin:0 0 var(--space-2);padding:6px 12px;font:700 12px/1 var(--font-body);letter-spacing:1.5px;text-transform:uppercase;color:#0F1B3D;background:var(--brand-launch);border:2px solid var(--outline);border-radius:var(--radius-pill);box-shadow:2px 2px 0 0 #0F1B3D}
+  .day-hero h1{margin:0 0 var(--space-2);font-size:clamp(32px,4.5vw,48px);line-height:1.05}
+  main:has(.day-hero) .launches__day>h2{display:none}
+  .day-hero .lead{margin:0 0 var(--space-3)}
+  .day-hero__nav{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);font:700 15px/1.3 var(--font-body)}
+  .day-hero__nav a{color:var(--brand-orbit)}
+  .day-empty{padding:var(--space-5) 0}
 </style>
 <link rel="stylesheet" href="/site-nav.css">
 <link rel="stylesheet" href="/christmas.css?v=20261211a">
@@ -394,7 +408,7 @@ gtag('config','G-FM1RLPT7RK');
   <div class="wrap"><img src="brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span><a href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px 6px 8px;background:#FFD21F;color:#0F1B3D;border:3px solid #0F1B3D;border-radius:999px;box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="" width="32" height="32" style="display:block"><span>Part of 30 Products 30 Days</span></a></div>
 </footer>
 <script>window.HOME_LAYOUT = 'wide';</script>
-<script src="/home-list.js?v=20261220t"></script>
+<script src="/home-list.js?v=20261220u"></script>
 <script src="/christmas.js?v=20261211a" defer></script>
 <!-- Stupidly Easy Analytics -->
 <img src="https://sea.marcusholmes.me/p/wrz5fr37.gif" referrerpolicy="no-referrer-when-downgrade" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">

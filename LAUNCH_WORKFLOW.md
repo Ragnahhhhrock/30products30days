@@ -109,3 +109,6 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 
 
 **Rule (11 Dec 2026): whenever a community member's name is inserted (home list, digest email, any page), link it to their profile page `/u/<username>/`.** Plain-text social captions can't link names, so they keep the name only.
+
+## Day pages (20 Dec 2026)
+Each date heading on the home page links to `/day/NN/`, a page listing only that day's launches. The pages are built from `index.html` by `python3 scripts/build_day_pages.py` (also updates `sitemap.xml`); re-run it after any change to `index.html`.
