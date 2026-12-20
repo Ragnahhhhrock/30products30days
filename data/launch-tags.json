@@ -1,77 +1,351 @@
 {
-  "_note": "Category tags per launch, keyed username/day. Assign tags when a launch goes live (2 or 3 from the list in data/launch-tag-list.json). Launches with no entry get automatic tags from home-list.js.",
-  "malgordon/1": ["Photos", "Christmas", "Creative tools"],
-  "malgordon/2": ["Games", "Christmas", "Mobile first"],
-  "malgordon/3": ["Video", "Photos", "Creative tools"],
-  "malgordon/4": ["Games", "Christmas"],
-  "malgordon/5": ["Video", "Productivity"],
-  "malgordon/6": ["Games", "Christmas", "Puzzles", "Mobile first"],
-  "malgordon/7": ["Community", "Web"],
-  "marcush/10": ["Games", "Web"],
-  "malgordon/8": ["Games", "Christmas"],
-  "malgordon/9": ["AI", "Photos", "Creative tools"],
-  "malgordon/10": ["Creative tools", "Web", "Games"],
-  "marcush/1": ["Productivity", "AI", "Writing"],
-  "marcush/2": ["Creative tools", "Web"],
-  "marcush/3": ["Games", "Education"],
-  "marcush/4": ["Games", "Community"],
-  "marcush/5": ["Web", "Productivity", "AI"],
-  "marcush/6": ["Finance", "Productivity", "Service"],
-  "marcush/7": ["Games", "Finance", "AI"],
-  "marcush/8": ["Games", "Puzzles", "Finance"],
-  "marcush/9": ["Games", "Christmas", "Puzzles"],
-  "thatmichaelguy/1": ["Web", "Service"],
-  "thatmichaelguy/2": ["Games", "Social", "Web"],
-  "thatmichaelguy/3": ["Web", "Creative tools", "Service"],
-  "thatmichaelguy/4": ["Productivity", "Creative tools"],
-  "thatmichaelguy/5": ["Productivity", "Web"],
-  "thatmichaelguy/6": ["Productivity", "AI", "Web"],
-  "thatmichaelguy/7": ["Web", "Health", "Service"],
-  "thatmichaelguy/8": ["Games", "Puzzles"],
-  "thatmichaelguy/9": ["Web", "Productivity", "Social"],
-  "camiderey/8": ["Health", "Creative tools", "Web"],
-  "thatmichaelguy/10": ["Games", "Creative tools"],
-  "malgordon/14": ["AI", "Health", "Writing"],
-  "malgordon/11": ["Games", "Web", "Mobile first"],
-  "marcush/11": ["Games", "Christmas"],
-  "thatmichaelguy/11": ["Games", "Creative tools"],
-  "malgordon/12": ["Games", "Music", "Mobile first"],
-  "malgordon/15": ["Games", "Puzzles", "Creative tools", "Mobile first"],
-  "marcush/12": ["Games", "Creative tools"],
-  "malgordon/16": ["Games", "Web"],
-  "thatmichaelguy/12": ["Games", "Web"],
-  "malgordon/13": ["Games", "Puzzles", "Mobile first"],
-  "malgordon/17": ["Games", "Creative tools"],
-  "marcush/13": ["Productivity", "Creative tools"],
-  "thatmichaelguy/13": ["Productivity", "Service"],
-  "marcush/14": ["Games", "Music"],
-  "thatmichaelguy/14": ["Health", "Community", "Web"],
-  "malgordon/18": ["Games", "Web"],
-  "marcush/15": ["Games", "Puzzles", "Christmas"],
-  "thatmichaelguy/15": ["Physical", "Creative tools", "Service"],
-  "malgordon/20": ["Games", "AI", "Creative tools", "Mobile first"],
-  "malgordon/19": ["Creative tools", "AI", "Service"],
-  "malgordon/22": ["Games", "Web"],
-  "malgordon/23": ["Web", "Creative tools"],
-  "malgordon/28": ["Games", "Christmas", "Mobile first"],
-  "marcush/16": ["Productivity", "Creative tools", "AI"],
-  "thatmichaelguy/16": ["Games", "Mobile first", "Web"],
-  "marcush/17": ["Web", "Community", "Service"],
-  "thatmichaelguy/17": ["Games", "Community"],
-  "malgordon/24": ["Games", "Music", "Mobile first"],
-  "malgordon/25": ["Productivity", "AI", "Mobile first"],
-  "malgordon/27": ["Productivity", "AI", "Community"],
-  "marcush/18": ["Games", "Puzzles", "Christmas"],
-  "thatmichaelguy/18": ["Games", "Community", "Web"],
-  "marcush/19": ["Productivity", "AI", "Creative tools"],
-  "thatmichaelguy/19": ["Games", "Social", "Web"],
-  "camiderey/19": ["Creative tools", "Community", "Productivity"],
-  "marcush/20": ["Games", "Christmas"],
-  "thatmichaelguy/20": ["Games", "Social", "Web"],
-  "malgordon/21": ["Games", "Mobile first"],
-  "malgordon/29": ["Games", "Mobile first"],
-  "marcush/21": ["Productivity", "Education", "Community"],
-  "thatmichaelguy/21": ["Physical", "Service"],
-  "marcush/22": ["Social", "Web", "Community"],
-  "thatmichaelguy/22": ["Productivity", "Social", "Web"]
+ "_note": "Category tags per launch, keyed username/day. Assign tags when a launch goes live (2 or 3 from the list in data/launch-tag-list.json). Launches with no entry get automatic tags from home-list.js.",
+ "malgordon/1": [
+  "Photos",
+  "Christmas",
+  "Creative tools"
+ ],
+ "malgordon/2": [
+  "Games",
+  "Christmas",
+  "Mobile first"
+ ],
+ "malgordon/3": [
+  "Video",
+  "Photos",
+  "Creative tools"
+ ],
+ "malgordon/4": [
+  "Games",
+  "Christmas"
+ ],
+ "malgordon/5": [
+  "Video",
+  "Productivity"
+ ],
+ "malgordon/6": [
+  "Games",
+  "Christmas",
+  "Puzzles",
+  "Mobile first"
+ ],
+ "malgordon/7": [
+  "Community",
+  "Web"
+ ],
+ "marcush/10": [
+  "Games",
+  "Web"
+ ],
+ "malgordon/8": [
+  "Games",
+  "Christmas"
+ ],
+ "malgordon/9": [
+  "AI",
+  "Photos",
+  "Creative tools"
+ ],
+ "malgordon/10": [
+  "Creative tools",
+  "Web",
+  "Games"
+ ],
+ "marcush/1": [
+  "Productivity",
+  "AI",
+  "Writing"
+ ],
+ "marcush/2": [
+  "Creative tools",
+  "Web"
+ ],
+ "marcush/3": [
+  "Games",
+  "Education"
+ ],
+ "marcush/4": [
+  "Games",
+  "Community"
+ ],
+ "marcush/5": [
+  "Web",
+  "Productivity",
+  "AI"
+ ],
+ "marcush/6": [
+  "Finance",
+  "Productivity",
+  "Service"
+ ],
+ "marcush/7": [
+  "Games",
+  "Finance",
+  "AI"
+ ],
+ "marcush/8": [
+  "Games",
+  "Puzzles",
+  "Finance"
+ ],
+ "marcush/9": [
+  "Games",
+  "Christmas",
+  "Puzzles"
+ ],
+ "thatmichaelguy/1": [
+  "Web",
+  "Service"
+ ],
+ "thatmichaelguy/2": [
+  "Games",
+  "Social",
+  "Web"
+ ],
+ "thatmichaelguy/3": [
+  "Web",
+  "Creative tools",
+  "Service"
+ ],
+ "thatmichaelguy/4": [
+  "Productivity",
+  "Creative tools"
+ ],
+ "thatmichaelguy/5": [
+  "Productivity",
+  "Web"
+ ],
+ "thatmichaelguy/6": [
+  "Productivity",
+  "AI",
+  "Web"
+ ],
+ "thatmichaelguy/7": [
+  "Web",
+  "Health",
+  "Service"
+ ],
+ "thatmichaelguy/8": [
+  "Games",
+  "Puzzles"
+ ],
+ "thatmichaelguy/9": [
+  "Web",
+  "Productivity",
+  "Social"
+ ],
+ "camiderey/8": [
+  "Health",
+  "Creative tools",
+  "Web"
+ ],
+ "thatmichaelguy/10": [
+  "Games",
+  "Creative tools"
+ ],
+ "malgordon/14": [
+  "AI",
+  "Health",
+  "Writing"
+ ],
+ "malgordon/11": [
+  "Games",
+  "Web",
+  "Mobile first"
+ ],
+ "marcush/11": [
+  "Games",
+  "Christmas"
+ ],
+ "thatmichaelguy/11": [
+  "Games",
+  "Creative tools"
+ ],
+ "malgordon/12": [
+  "Games",
+  "Music",
+  "Mobile first"
+ ],
+ "malgordon/15": [
+  "Games",
+  "Puzzles",
+  "Creative tools",
+  "Mobile first"
+ ],
+ "marcush/12": [
+  "Games",
+  "Creative tools"
+ ],
+ "malgordon/16": [
+  "Games",
+  "Web"
+ ],
+ "thatmichaelguy/12": [
+  "Games",
+  "Web"
+ ],
+ "malgordon/13": [
+  "Games",
+  "Puzzles",
+  "Mobile first"
+ ],
+ "malgordon/17": [
+  "Games",
+  "Creative tools"
+ ],
+ "marcush/13": [
+  "Productivity",
+  "Creative tools"
+ ],
+ "thatmichaelguy/13": [
+  "Productivity",
+  "Service"
+ ],
+ "marcush/14": [
+  "Games",
+  "Music"
+ ],
+ "thatmichaelguy/14": [
+  "Health",
+  "Community",
+  "Web"
+ ],
+ "malgordon/18": [
+  "Games",
+  "Web"
+ ],
+ "marcush/15": [
+  "Games",
+  "Puzzles",
+  "Christmas"
+ ],
+ "thatmichaelguy/15": [
+  "Physical",
+  "Creative tools",
+  "Service"
+ ],
+ "malgordon/20": [
+  "Games",
+  "AI",
+  "Creative tools",
+  "Mobile first"
+ ],
+ "malgordon/19": [
+  "Creative tools",
+  "AI",
+  "Service"
+ ],
+ "malgordon/22": [
+  "Games",
+  "Web"
+ ],
+ "malgordon/23": [
+  "Web",
+  "Creative tools"
+ ],
+ "malgordon/28": [
+  "Games",
+  "Christmas",
+  "Mobile first"
+ ],
+ "marcush/16": [
+  "Productivity",
+  "Creative tools",
+  "AI"
+ ],
+ "thatmichaelguy/16": [
+  "Games",
+  "Mobile first",
+  "Web"
+ ],
+ "marcush/17": [
+  "Web",
+  "Community",
+  "Service"
+ ],
+ "thatmichaelguy/17": [
+  "Games",
+  "Community"
+ ],
+ "malgordon/24": [
+  "Games",
+  "Music",
+  "Mobile first"
+ ],
+ "malgordon/25": [
+  "Productivity",
+  "AI",
+  "Mobile first"
+ ],
+ "malgordon/27": [
+  "Productivity",
+  "AI",
+  "Community"
+ ],
+ "marcush/18": [
+  "Games",
+  "Puzzles",
+  "Christmas"
+ ],
+ "thatmichaelguy/18": [
+  "Games",
+  "Community",
+  "Web"
+ ],
+ "marcush/19": [
+  "Productivity",
+  "AI",
+  "Creative tools"
+ ],
+ "thatmichaelguy/19": [
+  "Games",
+  "Social",
+  "Web"
+ ],
+ "camiderey/19": [
+  "Creative tools",
+  "Community",
+  "Productivity"
+ ],
+ "marcush/20": [
+  "Games",
+  "Christmas"
+ ],
+ "thatmichaelguy/20": [
+  "Games",
+  "Social",
+  "Web"
+ ],
+ "malgordon/21": [
+  "Games",
+  "Mobile first"
+ ],
+ "malgordon/29": [
+  "Games",
+  "Mobile first"
+ ],
+ "marcush/21": [
+  "Productivity",
+  "Education",
+  "Community"
+ ],
+ "thatmichaelguy/21": [
+  "Physical",
+  "Service"
+ ],
+ "marcush/22": [
+  "Social",
+  "Web",
+  "Community"
+ ],
+ "thatmichaelguy/22": [
+  "Productivity",
+  "Social",
+  "Web"
+ ],
+ "marcush/23": [
+  "Finance",
+  "Productivity",
+  "Web"
+ ]
 }

@@ -592,5 +592,15 @@
       "poster": "/launch-clips/desktop/thatmichaelguy-22.jpg"
     },
     "auto": true
+  },
+  "marcush/23": {
+    "src": "/launch-clips/marcush-23.mp4",
+    "poster": "/launch-clips/marcush-23.jpg",
+    "alt": "Stupidly Easy Bill Splitting in use: a bill form is scrolled, Make the links is tapped, and a share page shows who has paid.",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-23.mp4",
+      "poster": "/launch-clips/desktop/marcush-23.jpg"
+    },
+    "auto": true
   }
 }
