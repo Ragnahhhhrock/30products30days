@@ -68,15 +68,32 @@ jobs:
         run: python3 scripts/make_launch_clip.py --sweep --max "${{ github.event.inputs.clip_max || '3' }}"
 
       - name: Commit and push
+        # Another run may have saved clips meanwhile: rebuild this run's changes on top of the latest main,
+        # merging the JSON data files key by key, so overlapping runs never clash (20 Dec 2026).
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add launch-icons data/launch-icons.json data/launch-tags.json launch-clips data/launch-clips.json
+          BASE=$(git rev-parse HEAD)
+          git add -A launch-icons launch-clips data/launch-icons.json data/launch-tags.json data/launch-clips.json
           [ -f data/launch-clip-skips.json ] && git add data/launch-clip-skips.json
           if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
-          git commit -m "Icon tile, tags and clip for new launch [skip ci]"
+          git diff --cached --name-only > /tmp/changed.txt
+          mkdir -p /tmp/ours
+          while read -r f; do if [ -f "$f" ]; then mkdir -p "/tmp/ours/$(dirname "$f")"; cp "$f" "/tmp/ours/$f"; fi; done < /tmp/changed.txt
           for i in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            while read -r f; do
+              case "$f" in data/*.json) continue;; esac
+              if [ -f "/tmp/ours/$f" ]; then mkdir -p "$(dirname "$f")"; cp "/tmp/ours/$f" "$f"; else rm -f "$f"; fi
+            done < /tmp/changed.txt
+            while read -r f; do
+              case "$f" in data/*.json) [ -f "/tmp/ours/$f" ] && python3 scripts/merge_json.py "$BASE" "$f" "/tmp/ours/$f";; esac
+            done < /tmp/changed.txt
+            git add -A launch-icons launch-clips data
+            git diff --cached --quiet && { echo "Already saved"; exit 0; }
+            git commit -q -m "Icon tile, tags and clip for new launch [skip ci]"
+            git push origin HEAD:main && exit 0
             sleep 5
           done
           exit 1
