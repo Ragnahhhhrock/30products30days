@@ -97,6 +97,7 @@ body.rp #gmark,body.rp #garrow{visibility:hidden}
 #pups div.new{animation:gmin .45s ease-out}
 #slowfx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 140px 30px rgba(0,229,255,.55);background:rgba(0,229,255,.06)}body.slow #slowfx{opacity:1}
 @media(max-width:600px){#pups{top:128px}}
+#ffB{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);display:none;white-space:nowrap;font:800 13px Orbitron,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#00e5ff;text-shadow:0 0 8px #00e5ff;animation:gbl .35s infinite alternate}body.ff #ffB{display:block}
 #apB{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);display:none;font:800 15px Orbitron,sans-serif;letter-spacing:.25em;color:#00ffa3;text-shadow:0 0 8px #00ffa3;border:2px solid #00ffa3;border-radius:10px;padding:5px 14px;background:rgba(6,8,26,.6);box-shadow:0 0 12px rgba(0,255,163,.6);animation:gbl .6s infinite alternate}body.ap #apB{display:block}
 .pop.bonus{font-size:24px;color:#ffd23f;text-shadow:0 0 8px #ffd23f,0 0 18px #ff7a20;animation-duration:1.4s}
 #alt small{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700}
@@ -285,7 +286,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 <img src="https://sea.marcusholmes.me/p/qz8de2tk.gif" referrerpolicy="no-referrer-when-downgrade" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 <div id="wrap">
 <canvas id="c" tabindex="-1"></canvas>
-<div id="hud"><div id="apB">AUTOPILOT</div><div id="slowfx"></div><div id="pups"></div><div id="baseP"><i class="k" id="bpK"></i><h2 id="bpH"></h2><dl id="bpT"></dl><div class="meter"><label>Fuel</label><div class="bar"><i id="rfF"></i></div></div><div class="meter"><label>Bombs</label><div class="bar"><i id="rfB" style="background:#ffb020;color:#ffb020"></i></div></div><button class="go" id="toB" type="button" disabled>Next mission</button></div><div id="gmark"></div><div id="garrow"><i></i></div>
+<div id="hud"><div id="apB">AUTOPILOT</div><div id="ffB" aria-hidden="true">▶▶ Returning to base</div><div id="slowfx"></div><div id="pups"></div><div id="baseP"><i class="k" id="bpK"></i><h2 id="bpH"></h2><dl id="bpT"></dl><div class="meter"><label>Fuel</label><div class="bar"><i id="rfF"></i></div></div><div class="meter"><label>Bombs</label><div class="bar"><i id="rfB" style="background:#ffb020;color:#ffb020"></i></div></div><button class="go" id="toB" type="button" disabled>Next mission</button></div><div id="gmark"></div><div id="garrow"><i></i></div>
   <div id="tl">
     <div class="chip stat"><b id="score">0</b><span>Score</span></div>
     <div class="chip stat"><b id="dist">0.0</b><span>km</span></div>
@@ -944,6 +945,7 @@ function bossDown(){
   showBan('clear boss','Critical hit',`${BOSSES[b.b].name} destroyed`,`+${bonus.toLocaleString()} bonus · ${b.passes+1} pass${b.passes?'es':''}`,2.6);sfx.clear();
   track('boss_down',{boss:BOSSES[b.b].name,secs:Math.round(b.t),passes:b.passes+1});
   const sg=segOf(chunkOf(b.z)); if(sg.k==='boss')sg.b=chunkOf(b.z)+3;
+  P.home=1; // autopilot + fast-forward straight to the airfield
   setTimeout(()=>addLife('boss down'),1200);
   for(let i=0;i<8;i++)setTimeout(()=>{if(boss)boom(tmp.copy(boss.g.position).add(tmp2.set(rnd(-20,20),rnd(0,6),rnd(-12,12))),2.6);},i*220);
 }
@@ -1160,7 +1162,7 @@ function reset(){
   enemies=[];eShots=[];bullets=[];bombs=[];missiles=[];
   for(const m of scorches)scene.remove(m); scorches.length=0;
   for(const n of [...chunks.keys()])dropChunk(n);
-  Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,inv:0,dist:0,pz:0,lvl:1,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,fuel:100,land:null,wingM:0});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
+  Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,inv:0,dist:0,pz:0,lvl:1,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,fuel:100,land:null,home:0,wingM:0});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
   P.pos.set(cx(0),14,0); P.yaw=0; P.turn=null; player.visible=true; camX=P.pos.x; time=0; kills=0; curSec='run'; secIdx=0; airT=3; shipT=1e9;
   SEG.length=0;nextM=1;for(const f of AF)if(f.base)scene.remove(f.base);AF.length=0;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
   updateChunks();
@@ -1386,7 +1388,7 @@ function beginLanding(done,bonus,next){
     z0=P.pos.z;xr=cx(P.pos.z-D*110);let hr=-9;for(let k=70;k<=250;k+=6)for(const dx of[-9,0,9])hr=Math.max(hr,height(xr+dx,z0-D*k));top=Math.max(hr+.3,1.2);
     if(RW)scene.remove(RW);RW=new THREE.Group();RW.position.set(xr,0,z0-D*160);const dk=mesh(G.box,M(0x1c2550),0,top-.5,0);dk.scale.set(18,1,180);RW.add(dk);scene.add(RW);}
   const zs=z0-D*205;
-  P.land={ph:'app',t:0,zs,xr,ty:top+1.4,done,bonus,next,f0:P.fuel,b0:P.bmb}; P.inv=Math.max(P.inv,1);
+  P.home=0; P.land={ph:'app',t:0,zs,xr,ty:top+1.4,done,bonus,next,f0:P.fuel,b0:P.bmb}; P.inv=Math.max(P.inv,1);
   showBan('clear',desc(done).t==='train'?'Training complete':'Stage complete','Return to base','Landing on the runway',2.4); sfx.clear();
 }
 function pct(a,b){return b?Math.round(a/b*100)+'%':'–';}
@@ -1435,6 +1437,7 @@ function updatePlayer(dt,auto){
   const cr=!auto&&state==='play'&&quiet(chunkOf(P.pos.z));
   if(cr&&!P.cr)P.cr=1; else if(!cr&&P.cr){P.cr=0;zoomTo(.74,.9);sfx.section(isCbt(curSec));airT=Math.max(airT,desc(P.lvl).t==='train'?4.5:2);}
   if(auto){ix=clamp((cx(P.pos.z-30)-P.pos.x)/10,-1,1);const ah=Math.max(height(P.pos.x,P.pos.z-30),height(P.pos.x,P.pos.z-15));iy=clamp((ah+8-P.pos.y)/6,-1,1);}
+  else if(P.home&&!P.land){if(P.yaw&&!P.turn)startTurn();const D=DIRf();ix=clamp((cx(P.pos.z-30*D)-P.pos.x)/10,-1,1)*D;const ah=Math.max(height(P.pos.x,P.pos.z-30*D),height(P.pos.x,P.pos.z-15*D));iy=clamp((ah+9-P.pos.y)/6,-1,1);P.inv=Math.max(P.inv,.3);}
   else{ix=clamp((keys.r?1:0)-(keys.l?1:0)+touch.x,-1,1)*DIRf();iy=clamp((keys.u?1:0)-(keys.d?1:0)+touch.y,-1,1);}
   if(P.turn){const T=P.turn;T.t+=dt;const k=Math.min(1,T.t/1.9),e=k*k*(3-2*k);P.yaw=T.from+(T.to-T.from)*e;
     ix=clamp((cx(P.pos.z)-P.pos.x)/12,-1,1);iy=k<.5?1:-.3;P.inv=Math.max(P.inv,.2);if(k>=1){P.yaw=T.to%(2*Math.PI);P.turn=null;}}
@@ -1443,7 +1446,7 @@ function updatePlayer(dt,auto){
   const D=DF(), sg=segOf(chunkOf(P.pos.z)), sp=sg.k==='run'&&desc(sg.m).t==='stage'?(chunkOf(P.pos.z)-sg.a)/SEC:0; let spd=P.turn?20:curSec==='boss'?30:isCbt(curSec)?32+D*18:30+D*26+Math.max(0,sp)*3;
   P.speed+=(spd-P.speed)*Math.min(1,dt*1.5);
   if(P.land&&!auto)landCtl(dt);
-  else if(!auto&&state==='play'&&fuelOn()&&!P.cr){P.fuel-=dt*(curSec==='boss'?.5:2);if(P.fuel<=0){P.fuel=0;P.inv=0;if(hurt(100)){P.fuel=60;popup(P.pos,'Out of fuel!');}}}
+  else if(!auto&&state==='play'&&fuelOn()&&!P.cr&&!P.home){P.fuel-=dt*(curSec==='boss'?.5:2);if(P.fuel<=0){P.fuel=0;P.inv=0;if(hurt(100)){P.fuel=60;popup(P.pos,'Out of fuel!');}}}
   P.pz=P.pos.z;
   P.pos.x+=P.vx*dt; P.pos.y=clamp(P.pos.y+P.vy*dt,2.5,CEIL); P.pos.z-=P.speed*dt*Math.cos(P.yaw); P.dist+=P.speed*dt;
   const hd=P.turn?0:clamp(-Math.atan2(P.vx,Math.max(20,P.speed))*.7,-.45,.45)*DIRf(); P.hd=(P.hd||0)+(hd-(P.hd||0))*Math.min(1,dt*8);
@@ -1703,7 +1706,7 @@ function updateHUD(dt){
   const w=$('warn'); let msg='';
   if(state==='play'&&!P.land){if(ah>P.pos.y-1.5&&ah<CEIL-1)msg='Climb!';else if(ah>CEIL-1)msg='Wall ahead!';else if(P.fuel<25&&fuelOn())msg='Low fuel! Fly through a ring';}
   updPUHud();
-  const ap=state==='play'&&!!P.land; if(hud.ap!==ap){hud.ap=ap;document.body.classList.toggle('ap',ap);}
+  const ap=state==='play'&&(!!P.land||!!P.home); if(hud.ap!==ap){hud.ap=ap;document.body.classList.toggle('ap',ap);}
   const fp=Math.round(P.fuel);if(hud.fu!==fp){hud.fu=fp;fuelBar.style.width=fp+'%';$('fuel').classList.toggle('low',fp<20);}
   const lowF=msg.startsWith('Low fuel');
   if(hud.warn!==msg){hud.warn=msg;w.textContent=msg;w.style.display=msg?'block':'none';w.classList.toggle('lowf',lowF);if(msg&&!lowF)sfx.warn();if(lowF)hud.lfT=0;}
@@ -1747,7 +1750,8 @@ function frame(now){
   const rdt=Math.min(.05,(now-last)/1000); last=now;
   if(P.pu&&P.pu.slow&&state==='play'){P.pu.slow-=rdt;if(P.pu.slow<=0){delete P.pu.slow;hud.pk=null;}}
   const sl=!!(P.pu&&P.pu.slow&&state==='play'); if(sl!==hud.sl){hud.sl=sl;document.body.classList.toggle('slow',sl);}
-  const dt=rdt*(sl?.45:1);
+  const ff=state==='play'&&P.home&&!P.land; if(ff!==hud.ff){hud.ff=ff;document.body.classList.toggle('ff',ff);}
+  const dt=rdt*(sl?.45:1)*(ff?2.6:1);
   cine.step(rdt); if(state==='play')updBossWarn(dt);
   if(state==='replay'){updateReplay(dt);updateParts(dt);}
   else if(state!=='pause'){
