@@ -612,5 +612,15 @@
       "poster": "/launch-clips/desktop/thatmichaelguy-23.jpg"
     },
     "auto": true
+  },
+  "malgordon/24": {
+    "src": "/launch-clips/malgordon-24.mp4",
+    "poster": "/launch-clips/malgordon-24.jpg",
+    "alt": "Tabla Hero in use: a title screen with Play and difficulty options, then notes fall toward drum pads as the player taps.",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-24.mp4",
+      "poster": "/launch-clips/desktop/malgordon-24.jpg"
+    },
+    "auto": true
   }
 }
