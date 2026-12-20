@@ -13,7 +13,11 @@
   "malgordon/8": {
     "src": "/launch-clips/santa-putt.mp4",
     "poster": "/launch-clips/santa-putt.jpg",
-    "alt": "Santa Putt gameplay: a putt across the ice rink past the spinning candy cane for a hole in one"
+    "alt": "Santa Putt gameplay: a putt across the ice rink past the spinning candy cane for a hole in one",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-08.mp4",
+      "poster": "/launch-clips/desktop/malgordon-08.jpg"
+    }
   },
   "camiderey/8": {
     "src": "/launch-clips/camiderey-08.mp4",
@@ -42,17 +46,29 @@
   "malgordon/5": {
     "src": "/launch-clips/malgordon-05.mp4",
     "poster": "/launch-clips/malgordon-05.jpg",
-    "alt": "Autocue in use: the live teleprompter demo scrolling a script"
+    "alt": "Autocue in use: the live teleprompter demo scrolling a script",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-05.mp4",
+      "poster": "/launch-clips/desktop/malgordon-05.jpg"
+    }
   },
   "malgordon/6": {
     "src": "/launch-clips/malgordon-06.mp4",
     "poster": "/launch-clips/malgordon-06.jpg",
-    "alt": "Bubble Bauble in use: firing baubles to pop matching clusters on level 1"
+    "alt": "Bubble Bauble in use: firing baubles to pop matching clusters on level 1",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-06.mp4",
+      "poster": "/launch-clips/desktop/malgordon-06.jpg"
+    }
   },
   "malgordon/7": {
     "src": "/launch-clips/malgordon-07.mp4",
     "poster": "/launch-clips/malgordon-07.jpg",
-    "alt": "30 Products 30 Days in use: scrolling the home page launch list"
+    "alt": "30 Products 30 Days in use: scrolling the home page launch list",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-07.mp4",
+      "poster": "/launch-clips/desktop/malgordon-07.jpg"
+    }
   },
   "malgordon/9": {
     "src": "/launch-clips/malgordon-09.mp4",
@@ -209,22 +225,38 @@
   "marcush/6": {
     "src": "/launch-clips/marcush-06.mp4",
     "poster": "/launch-clips/marcush-06.jpg",
-    "alt": "The Fan Plan in use: the runway planner introduction"
+    "alt": "The Fan Plan in use: the runway planner introduction",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-06.mp4",
+      "poster": "/launch-clips/desktop/marcush-06.jpg"
+    }
   },
   "marcush/7": {
     "src": "/launch-clips/marcush-07.mp4",
     "poster": "/launch-clips/marcush-07.jpg",
-    "alt": "Greater Fool in use: today's bubble: the market, the room and the tutorial"
+    "alt": "Greater Fool in use: today's bubble: the market, the room and the tutorial",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-07.mp4",
+      "poster": "/launch-clips/desktop/marcush-07.jpg"
+    }
   },
   "marcush/8": {
     "src": "/launch-clips/marcush-08.mp4",
     "poster": "/launch-clips/marcush-08.jpg",
-    "alt": "Trolley in use: planning the week's dinners on a budget"
+    "alt": "Trolley in use: planning the week's dinners on a budget",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-08.mp4",
+      "poster": "/launch-clips/desktop/marcush-08.jpg"
+    }
   },
   "marcush/9": {
     "src": "/launch-clips/marcush-09.mp4",
     "poster": "/launch-clips/marcush-09.jpg",
-    "alt": "Sleigh Drop in use: dropping presents and merging them for a combo"
+    "alt": "Sleigh Drop in use: dropping presents and merging them for a combo",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-09.mp4",
+      "poster": "/launch-clips/desktop/marcush-09.jpg"
+    }
   },
   "marcush/10": {
     "src": "/launch-clips/marcush-10.mp4",
@@ -359,22 +391,38 @@
   "thatmichaelguy/5": {
     "src": "/launch-clips/thatmichaelguy-05.mp4",
     "poster": "/launch-clips/thatmichaelguy-05.jpg",
-    "alt": "Inframan in use: scrolling the SSH workspace page"
+    "alt": "Inframan in use: scrolling the SSH workspace page",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-05.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-05.jpg"
+    }
   },
   "thatmichaelguy/6": {
     "src": "/launch-clips/thatmichaelguy-06.mp4",
     "poster": "/launch-clips/thatmichaelguy-06.jpg",
-    "alt": "WTProcess in use: the page and how it checks running processes"
+    "alt": "WTProcess in use: the page and how it checks running processes",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-06.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-06.jpg"
+    }
   },
   "thatmichaelguy/7": {
     "src": "/launch-clips/thatmichaelguy-07.mp4",
     "poster": "/launch-clips/thatmichaelguy-07.jpg",
-    "alt": "Healthy Building Solutions in use: scrolling the new website and the wall build-up"
+    "alt": "Healthy Building Solutions in use: scrolling the new website and the wall build-up",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-07.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-07.jpg"
+    }
   },
   "thatmichaelguy/8": {
     "src": "/launch-clips/thatmichaelguy-08.mp4",
     "poster": "/launch-clips/thatmichaelguy-08.jpg",
-    "alt": "The Intersection Optimisation Game in use: traffic flowing through the Fair Shares intersection"
+    "alt": "The Intersection Optimisation Game in use: traffic flowing through the Fair Shares intersection",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-08.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-08.jpg"
+    }
   },
   "thatmichaelguy/9": {
     "src": "/launch-clips/thatmichaelguy-09.mp4",
