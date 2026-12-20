@@ -77,22 +77,38 @@
   "malgordon/13": {
     "src": "/launch-clips/malgordon-13.mp4",
     "poster": "/launch-clips/malgordon-13.jpg",
-    "alt": "Shape Rush in use: drawing the falling shape cards before they land"
+    "alt": "Shape Rush in use: drawing the falling shape cards before they land",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-13.mp4",
+      "poster": "/launch-clips/desktop/malgordon-13.jpg"
+    }
   },
   "malgordon/14": {
     "src": "/launch-clips/malgordon-14.mp4",
     "poster": "/launch-clips/malgordon-14.jpg",
-    "alt": "Dream Analyser in use: the dream entry screen and how it works"
+    "alt": "Dream Analyser in use: the dream entry screen and how it works",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-14.mp4",
+      "poster": "/launch-clips/desktop/malgordon-14.jpg"
+    }
   },
   "malgordon/15": {
     "src": "/launch-clips/malgordon-15.mp4",
     "poster": "/launch-clips/malgordon-15.jpg",
-    "alt": "Shape Recall in use: memorising a shape, then drawing it from memory"
+    "alt": "Shape Recall in use: memorising a shape, then drawing it from memory",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-15.mp4",
+      "poster": "/launch-clips/desktop/malgordon-15.jpg"
+    }
   },
   "malgordon/16": {
     "src": "/launch-clips/malgordon-16.mp4",
     "poster": "/launch-clips/malgordon-16.jpg",
-    "alt": "Update Required in use: the PC boots and demands updates before you can check your balance"
+    "alt": "Update Required in use: the PC boots and demands updates before you can check your balance",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-16.mp4",
+      "poster": "/launch-clips/desktop/malgordon-16.jpg"
+    }
   },
   "malgordon/17": {
     "src": "/launch-clips/malgordon-17.mp4",
@@ -214,22 +230,38 @@
   "marcush/14": {
     "src": "/launch-clips/marcush-14.mp4",
     "poster": "/launch-clips/marcush-14.jpg",
-    "alt": "Ooh Aah in use: the fireworks show over the Swan River"
+    "alt": "Ooh Aah in use: the fireworks show over the Swan River",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-14.mp4",
+      "poster": "/launch-clips/desktop/marcush-14.jpg"
+    }
   },
   "marcush/15": {
     "src": "/launch-clips/marcush-15.mp4",
     "poster": "/launch-clips/marcush-15.jpg",
-    "alt": "Fairylit in use: dragging bulbs to untangle the fairy lights"
+    "alt": "Fairylit in use: dragging bulbs to untangle the fairy lights",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-15.mp4",
+      "poster": "/launch-clips/desktop/marcush-15.jpg"
+    }
   },
   "marcush/16": {
     "src": "/launch-clips/marcush-16.mp4",
     "poster": "/launch-clips/marcush-16.jpg",
-    "alt": "30p30d Toolkit in use: the toolkit page and how a day goes"
+    "alt": "30p30d Toolkit in use: the toolkit page and how a day goes",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-16.mp4",
+      "poster": "/launch-clips/desktop/marcush-16.jpg"
+    }
   },
   "marcush/17": {
     "src": "/launch-clips/marcush-17.mp4",
     "poster": "/launch-clips/marcush-17.jpg",
-    "alt": "Stupidly Easy Ad Exchange in use: the page and how the swap works"
+    "alt": "Stupidly Easy Ad Exchange in use: the page and how the swap works",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-17.mp4",
+      "poster": "/launch-clips/desktop/marcush-17.jpg"
+    }
   },
   "marcush/18": {
     "src": "/launch-clips/marcush-18.mp4",
@@ -340,12 +372,20 @@
   "thatmichaelguy/14": {
     "src": "/launch-clips/thatmichaelguy-14.mp4",
     "poster": "/launch-clips/thatmichaelguy-14.jpg",
-    "alt": "TPTrack in use: the toilet paper price index and cheapest rolls"
+    "alt": "TPTrack in use: the toilet paper price index and cheapest rolls",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-14.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-14.jpg"
+    }
   },
   "thatmichaelguy/15": {
     "src": "/launch-clips/thatmichaelguy-15.mp4",
     "poster": "/launch-clips/thatmichaelguy-15.jpg",
-    "alt": "Calengen in use: the calendar designer page and how it works"
+    "alt": "Calengen in use: the calendar designer page and how it works",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-15.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-15.jpg"
+    }
   },
   "thatmichaelguy/16": {
     "src": "/launch-clips/thatmichaelguy-16.mp4",
@@ -355,12 +395,20 @@
   "thatmichaelguy/17": {
     "src": "/launch-clips/thatmichaelguy-17.mp4",
     "poster": "/launch-clips/thatmichaelguy-17.jpg",
-    "alt": "Avataris in use: the home page and the character classes"
+    "alt": "Avataris in use: the home page and the character classes",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-17.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-17.jpg"
+    }
   },
   "thatmichaelguy/18": {
     "src": "/launch-clips/thatmichaelguy-18.mp4",
     "poster": "/launch-clips/thatmichaelguy-18.jpg",
-    "alt": "#Tibialike.net in use: the news feed page"
+    "alt": "#Tibialike.net in use: the news feed page",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-18.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-18.jpg"
+    }
   },
   "thatmichaelguy/19": {
     "src": "/launch-clips/thatmichaelguy-19.mp4",
