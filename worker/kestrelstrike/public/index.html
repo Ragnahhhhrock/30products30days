@@ -95,6 +95,8 @@ body.rp #gmark,body.rp #garrow{visibility:hidden}
 #pups div.new{animation:gmin .45s ease-out}
 #slowfx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 140px 30px rgba(0,229,255,.55);background:rgba(0,229,255,.06)}body.slow #slowfx{opacity:1}
 @media(max-width:600px){#pups{top:128px}}
+#apB{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);display:none;font:800 15px Orbitron,sans-serif;letter-spacing:.25em;color:#00ffa3;text-shadow:0 0 8px #00ffa3;border:2px solid #00ffa3;border-radius:10px;padding:5px 14px;background:rgba(6,8,26,.6);box-shadow:0 0 12px rgba(0,255,163,.6);animation:gbl .6s infinite alternate}body.ap #apB{display:block}
+.pop.bonus{font-size:24px;color:#ffd23f;text-shadow:0 0 8px #ffd23f,0 0 18px #ff7a20;animation-duration:1.4s}
 #alt small{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700}
 #warn{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:22px Orbitron,sans-serif;color:#fff;background:var(--coral);padding:6px 16px;border-radius:10px;display:none;box-shadow:0 0 18px var(--coral)}
 #tip{position:absolute;left:50%;top:calc(18% + 52px);transform:translateX(-50%);background:rgba(6,8,26,.55);border:2px solid var(--cyan);padding:9px 16px;border-radius:12px;font:700 14px/1.35 Orbitron,sans-serif;letter-spacing:.04em;color:#e6fcff;text-shadow:0 0 6px var(--cyan),0 0 14px rgba(0,229,255,.8);box-shadow:0 0 14px rgba(0,229,255,.6),inset 0 0 10px rgba(0,229,255,.3);max-width:90%;text-align:center;display:none;animation:tipin .35s ease-out}@keyframes tipin{from{opacity:0;transform:translateX(-50%) scale(.9)}}
@@ -254,7 +256,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 <img src="https://sea.marcusholmes.me/p/qz8de2tk.gif" referrerpolicy="no-referrer-when-downgrade" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 <div id="wrap">
 <canvas id="c" tabindex="-1"></canvas>
-<div id="hud"><div id="slowfx"></div><div id="pups"></div><div id="baseP"><i class="k" id="bpK"></i><h2 id="bpH"></h2><dl id="bpT"></dl><div class="meter"><label>Fuel</label><div class="bar"><i id="rfF"></i></div></div><div class="meter"><label>Bombs</label><div class="bar"><i id="rfB" style="background:#ffb020;color:#ffb020"></i></div></div><button class="go" id="toB" type="button" disabled>Take off</button></div><div id="gmark"></div><div id="garrow"><i></i></div>
+<div id="hud"><div id="apB">AUTOPILOT</div><div id="slowfx"></div><div id="pups"></div><div id="baseP"><i class="k" id="bpK"></i><h2 id="bpH"></h2><dl id="bpT"></dl><div class="meter"><label>Fuel</label><div class="bar"><i id="rfF"></i></div></div><div class="meter"><label>Bombs</label><div class="bar"><i id="rfB" style="background:#ffb020;color:#ffb020"></i></div></div><button class="go" id="toB" type="button" disabled>Take off</button></div><div id="gmark"></div><div id="garrow"><i></i></div>
   <div id="tl">
     <div class="chip stat"><b id="score">0</b><span>Score</span></div>
     <div class="chip stat"><b id="dist">0.0</b><span>km</span></div>
@@ -1126,7 +1128,7 @@ const fuelBar=$('fuel').querySelector('.bar i');
 const shipPips=$('lives').querySelector('.pips'); shipPips.innerHTML='<i></i>'.repeat(5);
 const hud={};
 function setText(id,v){if(hud[id]!==v){hud[id]=v;$(id).textContent=v;}}
-function popup(pos,text){tmp.copy(pos).project(camera);const d=document.createElement('div');d.className='pop';d.textContent=text;d.style.left=((tmp.x+1)/2*innerWidth)+'px';d.style.top=((1-tmp.y)/2*innerHeight)+'px';$('hud').appendChild(d);setTimeout(()=>d.remove(),950);}
+function popup(pos,text,cls){tmp.copy(pos).project(camera);const d=document.createElement('div');d.className='pop'+(cls?' '+cls:'');d.textContent=text;d.style.left=((tmp.x+1)/2*innerWidth)+'px';d.style.top=((1-tmp.y)/2*innerHeight)+'px';$('hud').appendChild(d);setTimeout(()=>d.remove(),cls?1450:950);}
 let tipT=0, banT=0;
 const TIPS_ON=['air','ground','combat','critface','critbomb'];
 function tip(key,text){if(tipShown[key]||!TIPS_ON.includes(key))return;tipShown[key]=1;$('tip').textContent=text;$('tip').style.display='block';tipT=4;}
@@ -1262,8 +1264,7 @@ function updatePlayer(dt,auto){
   let ix,iy;
   const cr=!auto&&state==='play'&&quiet(chunkOf(P.pos.z));
   if(cr&&!P.cr)P.cr=1; else if(!cr&&P.cr){P.cr=0;zoomTo(.74,.9);sfx.section(isCbt(curSec));airT=Math.max(airT,desc(P.lvl).t==='train'?4.5:2);}
-  if(cr)P.inv=Math.max(P.inv,.15);
-  if(auto||cr){ix=clamp((cx(P.pos.z-30)-P.pos.x)/10,-1,1);const ah=Math.max(height(P.pos.x,P.pos.z-30),height(P.pos.x,P.pos.z-15));iy=clamp((ah+(cr?12:8)-P.pos.y)/6,-1,1);}
+  if(auto){ix=clamp((cx(P.pos.z-30)-P.pos.x)/10,-1,1);const ah=Math.max(height(P.pos.x,P.pos.z-30),height(P.pos.x,P.pos.z-15));iy=clamp((ah+8-P.pos.y)/6,-1,1);}
   else{ix=clamp((keys.r?1:0)-(keys.l?1:0)+touch.x,-1,1)*DIRf();iy=clamp((keys.u?1:0)-(keys.d?1:0)+touch.y,-1,1);}
   if(P.turn){const T=P.turn;T.t+=dt;const k=Math.min(1,T.t/1.9),e=k*k*(3-2*k);P.yaw=T.from+(T.to-T.from)*e;
     ix=clamp((cx(P.pos.z)-P.pos.x)/12,-1,1);iy=k<.5?1:-.3;P.inv=Math.max(P.inv,.2);if(k>=1){P.yaw=T.to%(2*Math.PI);P.turn=null;}}
@@ -1314,7 +1315,7 @@ function updatePlayer(dt,auto){
     }else if(o.type==='bridge'){
       if(o.weak&&!o.broken&&o.z<P.pos.z&&o.z>P.pos.z-150)tip('weakb',curSec==='ground'?'Bomb the glowing weak points to bring the bridge down.':'Bomb or shoot the glowing weak points to bring the bridge down.');
       const onDeck=Math.abs(P.pos.y-o.y)<2.1&&Math.abs(P.pos.x-o.x)<o.hw;
-      if(!o.broken&&crossed){ST.obs++;if(!onDeck){ST.ok++;const un=P.pos.y<o.y;P.pts+=un?100:25;popup(P.pos,un?'Under the bridge! +100':'Over the top +25');sfx.pass();}}
+      if(!o.broken&&crossed){ST.obs++;if(!onDeck){ST.ok++;const un=P.pos.y<o.y;P.pts+=un?100:25;if(un){popup(P.pos,'BONUS +100 · Under the bridge!','bonus');sfx.pu();}else{popup(P.pos,'Over the top +25');sfx.pass();}}}
       if(!o.broken&&crossed&&onDeck){P.pos.y=P.pos.y>o.y?o.y+3.2:Math.max(2.5,o.y-3.2);P.vy=0;spark(P.pos);hurt(25);}
     }else if(o.type==='fuel'&&crossed&&!o.taken){
       ST.ft++; if(Math.abs(P.pos.x-o.gx)<o.gw&&Math.abs(P.pos.y-o.gy)<o.gh){o.taken=1;ST.fok++;o.mesh.visible=false;P.fuel=Math.min(100,P.fuel+35);sfx.fuel();popup(P.pos,'Fuel +35');for(let i=0;i<10;i++)emit(P.pos,tmp.set(rnd(-1,1),rnd(-1,1),rnd(-.2,.2)).multiplyScalar(18),.5,.6,0xffd23f);}
@@ -1326,7 +1327,7 @@ function updatePlayer(dt,auto){
   }
   // weapons: one fire button for the selected weapon (combat zones only)
   P.gunCd-=dt;P.bmbCd-=dt;P.mslCd-=dt;
-  if(!isCbt(curSec)||P.cr){press={};return;}
+  if(!isCbt(curSec)){press={};return;}
   const fire=keys.f||touch.f, ok=WOK[curSec]||WOK.run;
   if(fire&&!ok.includes(0))tip('nogun','Bombs only in this mission. Drop them on the ring.');
   if(press.b&&!ok.includes(2))tip('nobomb','Guns only in this mission.');
@@ -1528,6 +1529,7 @@ function updateHUD(dt){
   const w=$('warn'); let msg='';
   if(state==='play'&&!P.land){if(ah>P.pos.y-1.5&&ah<CEIL-1)msg='Climb!';else if(ah>CEIL-1)msg='Wall ahead!';else if(P.fuel<20&&fuelOn())msg='Low fuel!';}
   updPUHud();
+  const ap=state==='play'&&!!P.land; if(hud.ap!==ap){hud.ap=ap;document.body.classList.toggle('ap',ap);}
   const fp=Math.round(P.fuel);if(hud.fu!==fp){hud.fu=fp;fuelBar.style.width=fp+'%';$('fuel').classList.toggle('low',fp<20);}
   if(hud.warn!==msg){hud.warn=msg;w.textContent=msg;w.style.display=msg?'block':'none';if(msg)sfx.warn();}
   if(tipT>0){tipT-=dt;if(tipT<=0)$('tip').style.display='none';}
@@ -1582,7 +1584,7 @@ function frame(now){
     for(let i=scorches.length-1;i>=0;i--)if((scorches[i].position.z-P.pos.z)*DIRf()>80&&curSec!=='boss'){scene.remove(scorches[i]);scorches.splice(i,1);}
     camX+=(P.pos.x-camX)*Math.min(1,dt*2.5);
     shake=Math.max(0,shake-dt*2.5);
-    zoomKT-=dt; const zBase=state!=='play'?1:P.cr?1.32:hud.ba?.82:curSec==='boss'?.88:1, zT=zoomKT>0?zoomK:zBase;
+    zoomKT-=dt; const zBase=state!=='play'?1:P.land?1.32:P.cr?1.12:hud.ba?.82:curSec==='boss'?.88:1, zT=zoomKT>0?zoomK:zBase;
     zoomV+=(zT-zoomV)*Math.min(1,dt*(zoomKT>0?5:1.6)); if(Math.abs(camera.zoom-zoomV)>1e-4){camera.zoom=zoomV;camera.updateProjectionMatrix();}
     const sx=rnd(-1,1)*shake,sy=rnd(-1,1)*shake;const cy=Math.cos(P.yaw),sy_=Math.sin(P.yaw),fx=-sy_*28,fz=-cy*28;
     camera.position.set(camX+fx+150*cy+150*sy_+sx,175+sy,P.pos.z+fz-150*sy_+150*cy);
