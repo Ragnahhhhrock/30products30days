@@ -1,4 +1,4 @@
-// Launches page: every published launch as an icon tile, filterable by category pills.
+// Launches page: every published launch as an icon tile (with its preview clip when there is one), filterable by category pills.
 // Same data as the home page: participants API, /data/launch-icons.json and /data/launch-tags.json.
 (function () {
   var API = 'https://30p30d-participants.malgordonperth.workers.dev';
@@ -42,7 +42,17 @@
     var w = String(name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean);
     return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase();
   }
-  function tile(e, icons, assigned) {
+  // Preview clip (20 Dec 2026): the same muted loops as the home page, from /data/launch-clips.json.
+  // Tiles always use the wide 16:9 version: the desktop recording if there is one, else /launch-clips/wide/.
+  var REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function clipFor(c) {
+    if (!c || !c.src) return null;
+    if (c.desktop && c.desktop.src) return { src: c.desktop.src, poster: c.desktop.poster, alt: c.alt || '' };
+    if (c.wide) return { src: c.src, poster: c.poster, alt: c.alt || '' };
+    function w(u) { return u ? String(u).replace(/^\/launch-clips\//, '/launch-clips/wide/') : ''; }
+    return { src: w(c.src), poster: w(c.poster), alt: c.alt || '' };
+  }
+  function tile(e, icons, assigned, clips) {
     var href = /^https:\/\//i.test(e.product_url || '') ? e.product_url : '';
     var name = esc(e.product_name || 'Untitled');
     var src = icons[e.username + '/' + e.day];
@@ -53,13 +63,19 @@
     var icon = href
       ? '<a class="tile__icon" href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="Open ' + name + '">' + art + '</a>'
       : '<span class="tile__icon">' + art + '</span>';
+    var c = clipFor(clips[e.username + '/' + e.day]), vid = '';
+    if (c) {
+      var v = '<video class="tile__video" muted loop playsinline preload="none" width="640" height="360"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') +
+        ' aria-label="' + esc(c.alt) + '"><source src="' + esc(c.src) + '" type="video/mp4"></video>';
+      vid = '<figure class="tile__clip">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + v + '</a>' : v) + '</figure>';
+    }
     var tags = tagsFor(e, assigned);
     var tagHtml = tags.map(function (x) { return '<li><span class="cat tc-' + esc(slug(x)) + '">' + esc(x) + '</span></li>'; }).join('');
     var av = e.avatar ? '<img class="tile__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy">' : '';
     var li = document.createElement('li');
-    li.className = 'tile';
+    li.className = 'tile' + (c ? ' tile--clip' : '');
     li.setAttribute('data-tags', tags.map(slug).join(' '));
-    li.innerHTML = icon +
+    li.innerHTML = vid + icon +
       '<p class="tile__day">Day ' + pad(e.day) + '</p>' +
       '<h2 class="tile__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h2>' +
       '<p class="tile__pitch">' + esc(e.pitch || '') + '</p>' +
@@ -94,6 +110,19 @@
   }
 
   var iconsP = fetch('/data/launch-icons.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+  var clipsP = fetch('/data/launch-clips.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+  // Play clips only while on screen; under reduced motion they stay on the poster frame.
+  function bindClips() {
+    var vids = grid.querySelectorAll('.tile__video');
+    if (!vids.length || REDUCE || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        var v = it.target;
+        if (it.isIntersecting && !v.closest('[hidden]')) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+      });
+    }, { threshold: 0.4 });
+    Array.prototype.forEach.call(vids, function (v) { io.observe(v); });
+  }
   var tagsP = fetch('/data/launch-tags.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
 
   get('/api/public/participants').then(function (d) {
@@ -102,14 +131,14 @@
       return get('/api/public/u/' + encodeURIComponent(p.username)).then(function (u) {
         return (u.entries || []).map(function (e) { e.username = p.username; e.display_name = p.display_name; e.avatar = p.avatar; return e; });
       }).catch(function () { return []; });
-    })).then(function (lists) { return Promise.all([[].concat.apply([], lists), iconsP, tagsP]); });
+    })).then(function (lists) { return Promise.all([[].concat.apply([], lists), iconsP, tagsP, clipsP]); });
   }).then(function (r) {
-    var all = r[0], icons = r[1], assigned = r[2];
+    var all = r[0], icons = r[1], assigned = r[2], clips = r[3] || {};
     if (!all.length) { status.textContent = 'No launches yet. The first ones land on 28 November.'; return; }
     all.sort(function (a, b) { return (b.day - a.day) || ((b.updated_at || 0) - (a.updated_at || 0)); });
     var counts = {};
     all.forEach(function (e) {
-      var li = tile(e, icons, assigned);
+      var li = tile(e, icons, assigned, clips);
       tiles.push(li); grid.appendChild(li);
       li.getAttribute('data-tags').split(' ').forEach(function (t) { if (t) counts[t] = (counts[t] || 0) + 1; });
     });
@@ -128,5 +157,6 @@
     grid.hidden = false;
     var want = new URL(location.href).searchParams.get('category');
     apply(want && counts[want] ? want : 'all', false);
+    bindClips();
   }).catch(function () { status.textContent = 'Couldn’t load the launches. Refresh to try again.'; });
 })();

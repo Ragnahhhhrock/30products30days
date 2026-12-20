@@ -82,6 +82,12 @@ gtag('config','G-FM1RLPT7RK');
   .tile.is-revealing{animation:tile-in .42s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0) * 45ms)}
   @keyframes tile-in{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
   .tile{display:flex;flex-direction:column;gap:var(--space-2);background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-md);box-shadow:var(--shadow-hard-sm);padding:var(--space-3);height:100%}
+  /* Preview clip across the top of the tile; the icon overlaps its bottom edge */
+  .tile__clip{margin:calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0;aspect-ratio:16/9;overflow:hidden;background:#0F1B3D;border-bottom:var(--border-w) solid var(--outline);border-radius:calc(var(--radius-md) - var(--border-w)) calc(var(--radius-md) - var(--border-w)) 0 0}
+  .tile__clip a{display:block;width:100%;height:100%}
+  .tile__video{display:block;width:100%;height:100%;object-fit:cover}
+  .tile--clip .tile__icon{margin-top:-36px;position:relative;z-index:1}
+  .tile--clip .tile__art{width:64px;height:64px;border-radius:14px;box-shadow:3px 3px 0 0 #0F1B3D;font-size:26px}
   .tile__icon{display:block;align-self:flex-start;border-radius:var(--radius-md);text-decoration:none;color:inherit}
   .tile__art{display:flex;align-items:center;justify-content:center;flex:none;width:104px;height:104px;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md);box-shadow:var(--shadow-hard-sm);overflow:hidden;background:var(--brand-launch);font:800 40px/1 var(--font-display);letter-spacing:-1px;color:#0F1B3D;transition:transform .12s,box-shadow .12s}
   .tile__art img{display:block;width:100%;height:100%}
@@ -98,7 +104,7 @@ gtag('config','G-FM1RLPT7RK');
   footer{border-top:var(--border-w) solid var(--outline);background:var(--surface-card);padding:var(--space-4) 0}
   footer .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3)}
   footer .wrap>img{width:32px;height:32px}
-  @media (max-width:560px){.tile__art{width:72px;height:72px;border-radius:var(--radius-sm);box-shadow:3px 3px 0 0 #0F1B3D;font-size:28px}}
+  @media (max-width:560px){.tile:not(.tile--clip) .tile__art{width:72px;height:72px;border-radius:var(--radius-sm);box-shadow:3px 3px 0 0 #0F1B3D;font-size:28px}}
   @media (prefers-reduced-motion:reduce){.tile.is-revealing{animation:none}.tile__art,.pill{transition:none}.tile__icon:hover .tile__art,.pill:active{transform:none}}
 </style>
 </head>
@@ -106,7 +112,7 @@ gtag('config','G-FM1RLPT7RK');
 <header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/">Home</a></li><li><a class="site-nav__link" href="/launches/" aria-current="page">Launches</a></li><li><a class="site-nav__link" href="/blog/">Blog</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/skills/">Skills</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li><a class="site-nav__link" href="/about/">About</a></li><li><a class="site-nav__link" href="/contact/">Contact</a></li></ul></nav></div></header>
 <main class="wrap">
   <h1>All launches</h1>
-  <p class="lead">Every product from the challenge. Tap an icon to open the product, or pick a category.</p>
+  <p class="lead">Every product from the challenge. Watch a preview, tap an icon to open the product, or pick a category.</p>
   <div role="group" aria-label="Filter by category"><ul class="pills" id="pills"></ul></div>
   <p class="status" id="status" role="status" aria-live="polite">Loading launches</p>
   <ul class="grid" id="grid" hidden></ul>
@@ -114,7 +120,7 @@ gtag('config','G-FM1RLPT7RK');
 <footer>
   <div class="wrap"><img src="/brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span><a href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px 6px 8px;background:#FFD21F;color:#0F1B3D;border:3px solid #0F1B3D;border-radius:999px;box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="" width="32" height="32" style="display:block"><span>Part of 30 Products 30 Days</span></a></div>
 </footer>
-<script src="/launches/launches.js?v=20261211a"></script>
+<script src="/launches/launches.js?v=20261220a"></script>
 <!-- Stupidly Easy Analytics -->
 <img src="https://sea.marcusholmes.me/p/wrz5fr37.gif" referrerpolicy="no-referrer-when-downgrade" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 </body>
