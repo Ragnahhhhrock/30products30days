@@ -801,13 +801,13 @@ const SEC=8;                                     // chunks per section (8 x 160 
 const TRN=3;
 // Mission plan: T1 Navigation, T2 Air to air, T3 Bombing, then stages: canyon run, combat zone, boss.
 const BOSSES=[
-  {name:'Bastion',kind:'Cannon fortress',goal:'Bomb the weak points. Fly past and turn to reach the far side'},
+  {name:'Fortress',kind:'Cannon base',goal:'Bomb the weak points. Fly past and turn to reach the far side'},
   {name:'Hive',kind:'Missile base',goal:'Bomb the weak points. Shoot down incoming missiles'},
   {name:'Starbreaker',kind:'Interplanetary laser',goal:'Bomb the weak points. Dodge the beam'},
   {name:'Juggernaut',kind:'Giant tank',goal:'Bomb the weak points. It moves, so lead your bombs'},
   {name:'Leviathan',kind:'Warship fortress',goal:'Bomb the weak points on its hull. It steams across the bay, so lead your bombs',sea:1},
   {name:'Ironclaw',kind:'Crab tank carrier',goal:'Bomb the weak points. It scuttles sideways and launches drones, fighters and missiles'}];
-const BORD=[0,4,5,1,2,3];   // stage order: Bastion, Leviathan (naval stage), Ironclaw, Hive, Starbreaker, Juggernaut
+const BORD=[0,4,5,1,2,3];   // stage order: Fortress, Leviathan (naval stage), Ironclaw, Hive, Starbreaker, Juggernaut
 const MIS=[null];
 function desc(m){while(MIS.length<=m){const k=MIS.length;let d;
   if(k<=TRN)d={t:'train',i:k,s:0};
@@ -913,7 +913,7 @@ function podM(){const g=new THREE.Group();const b=mesh(G.cyl,M(0x00e5ff));b.scal
   for(const y of[-1.2,0,1.2]){const r=mesh(TOR,B(0x00e5ff),0,y,0);r.scale.setScalar(2);r.rotation.x=Math.PI/2;g.add(r);}return shadowAll(g);}
 // body + colliders [x,z,hx,hz,top] in local space
 function bossBody(b){const g=new THREE.Group(),col=[];
-  if(b===0){ // Bastion: armoured hex citadel bristling with cannons; reactor vent on the far side
+  if(b===0){ // Fortress: armoured hex citadel bristling with cannons; reactor vent on the far side
     const d=mesh(HEX,M(0x7a2cff),0,0,0);d.scale.set(26,5,17);g.add(d);col.push([0,0,23,14,2.5]);
     const u=mesh(HEX,M(0x3a2790),0,4.5,2);u.scale.set(13,4,9);g.add(u);col.push([0,2,11,7,6.5]);
     for(const[x,z]of[[-22,-8],[22,-8],[-22,8],[22,8]]){const t=mesh(HEX,M(0xff2bd6),x,4,z);t.scale.set(3.5,11,3.5);g.add(t);g.add(mesh(G.orb,B(0xff3df0),x,10.5,z));col.push([x,z,3,3,11.5]);}
