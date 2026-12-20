@@ -1926,13 +1926,17 @@ function airCrash(e){
   return false;
 }
 function crash(e){e.dead=true;scene.remove(e.mesh);boom(e.pos,e.type==='gunship'?2:1);scorch(tmp2.set(e.pos.x,height(e.pos.x,e.pos.z),e.pos.z));}
+// fixed-wing enemies always point their nose along their direction of travel (jets' nose is -z, gunships' +z)
+function noseFwd(e,dt){if(e.type!=='drone'&&e.type!=='gunship')return;const vx=e.pos.x-e.qx,vz=e.pos.z-e.qz;
+  if(vx*vx+vz*vz<1e-6*Math.max(dt,1e-3))return;const yw=e.type==='gunship'?Math.atan2(vx,vz):Math.atan2(-vx,-vz);
+  if(e.yw==null)e.yw=yw;else{let d=yw-e.yw;d=Math.atan2(Math.sin(d),Math.cos(d));e.yw+=d*Math.min(1,dt*8);}e.mesh.rotation.y=e.yw;}
 function updateEnemies(dt){
   const D=DF();
   for(const e of enemies){
-    if(e.dead)continue; e.t+=dt; e.cool-=dt; const dz=e.pos.z-P.pos.z;
+    if(e.dead)continue; e.t+=dt; e.cool-=dt; const dz=e.pos.z-P.pos.z; e.qx=e.pos.x; e.qz=e.pos.z;
     if(!e.seen&&Math.abs(dz)<40&&Math.abs(e.pos.x-P.pos.x)<45)e.seen=1;
     if(e.part){bossPart(e,dt,D);continue;}
-    if(e.leave&&e.air){e.pos.z-=90*dt;e.pos.y+=10*dt;if(dz<-400)e.dead=true,scene.remove(e.mesh);continue;}
+    if(e.leave&&e.air){e.pos.z-=90*dt;e.pos.y+=10*dt;noseFwd(e,dt);if(dz<-400)e.dead=true,scene.remove(e.mesh);continue;}
     if(e.type==='emsl'){e.life-=dt;tmp.subVectors(P.pos,e.pos);const dd=tmp.length();tmp.normalize().multiplyScalar(26+D*10);e.vel.lerp(tmp,Math.min(1,dt*(1.1+D)));e.pos.addScaledVector(e.vel,dt);e.mesh.lookAt(tmp2.copy(e.pos).add(e.vel));emit(e.pos,tmp2.set(rnd(-1,1),rnd(0,1),rnd(-1,1)),.6,.5,0xffb020);
       e.pz=e.pos.z-e.vel.z*dt;if(dd>=3.2&&e.t>.6&&airCrash(e)){crash(e);continue;}
       if(dd<3.2&&state==='play'){e.dead=true;scene.remove(e.mesh);boom(e.pos,.8);hurt(14);}else if(e.life<=0){e.dead=true;scene.remove(e.mesh);boom(e.pos,.5,false);}continue;}
@@ -1951,7 +1955,7 @@ function updateEnemies(dt){
       e.pos.x+=(clamp(tx,c-w+5,c+w-5)-e.pos.x)*Math.min(1,dt*(av.gate||av.tx?3.5:2));
       e.cy=e.cy??e.pos.y; e.cy+=(clamp(ty,av.g+3.5,CEIL-1)-e.cy)*Math.min(1,dt*3.5);
       e.pos.y=e.cy+Math.sin(e.t*2+e.ph)*(av.gate||e.br?.3:1.5);
-      if(airCrash(e)){crash(e);continue;} e.mesh.rotation.set(0,Math.PI,Math.cos(e.t*1.8+e.ph)*.5);
+      if(airCrash(e)){crash(e);continue;} e.mesh.rotation.z=Math.cos(e.t*1.8+e.ph)*.5; noseFwd(e,dt);
       if(e.cool<=0&&dz<-30&&dz>-140){e.cool=rnd(2.2,3.2)-D*1.3;enemyFire(e,75,7,0xff3df0);}
     }else if(e.type==='gunship'){
       e.pz=e.pos.z;
@@ -1960,7 +1964,7 @@ function updateEnemies(dt){
         if(e.cool<=0){e.cool=2.6-D*1.1;for(const s of[-6,0,6]){enemyFire(e,60,8,0xff3df0);eShots[eShots.length-1].vel.x+=s;}}}
       else{e.pos.z-=70*dt*DIRf();e.pos.y+=12*dt;}
       if(airCrash(e)){crash(e);continue;}
-      e.mesh.rotation.set(0,0,Math.sin(e.t)*.12); e.mesh.userData['r-1'].rotation.y+=dt*25; e.mesh.userData.r1.rotation.y-=dt*25;
+      e.mesh.rotation.z=Math.sin(e.t)*.12; noseFwd(e,dt); e.mesh.userData['r-1'].rotation.y+=dt*25; e.mesh.userData.r1.rotation.y-=dt*25;
     }else if(e.type==='boat'||e.type==='cargo'){
       const vx=Math.sin(e.hd),vz=Math.cos(e.hd),nx=e.pos.x+vx*e.mv*dt,nz=e.pos.z+vz*e.mv*dt,lx=e.pos.x+vx*7,lz=e.pos.z+vz*7;
       if(height(lx,lz)>-.45||Math.abs(lx-cx(lz))>cw(lz)-6||(e.esc&&boss&&Math.abs(nx-boss.g.position.x)<40&&Math.abs(nz-boss.g.position.z)<20)||(e.z0!=null&&Math.abs(nz-e.z0)>e.zr))e.hd+=Math.PI*.5+rnd(0,1.2)*(e.type==='cargo'?2:1);
