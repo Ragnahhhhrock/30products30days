@@ -338,9 +338,9 @@
   function renderWide(order, days, today, live, icons, assigned, clips) {
     var BATCH = 20, gi = 0, n = 0, total = 0;
     order.forEach(function (d) { total += days[d].length; });
-    var jump = document.createElement('nav'); jump.className = 'day-jump'; jump.setAttribute('aria-label', 'Jump to a day');
-    jump.innerHTML = '<label for="day-jump-select">Jump to</label><select id="day-jump-select"><option value="">Latest</option>' +
-      order.map(function (d) { return '<option value="' + d + '">' + esc(dayLabel(d, today)) + ' (' + days[d].length + ')</option>'; }).join('') + '</select>';
+    // Jump menu (20 Dec 2026): Latest and Oldest only.
+    var jump = document.createElement('nav'); jump.className = 'day-jump'; jump.setAttribute('aria-label', 'Jump to');
+    jump.innerHTML = '<span class="day-jump__label">Jump to</span><button type="button" data-jump="latest">Latest</button><button type="button" data-jump="oldest">Oldest</button>';
     var list = document.createElement('div'), more = document.createElement('div');
     list.className = 'launches__list';
     more.className = 'launches__more';
@@ -381,10 +381,16 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (items) { if (items[0].isIntersecting) next(); }, { rootMargin: '800px 0px' }).observe(more);
     }
-    jump.querySelector('select').addEventListener('change', function () {
-      var v = this.value, target = v ? document.getElementById('day-' + pad(+v)) : box;
-      while (v && !target && next()) target = document.getElementById('day-' + pad(+v));
-      if (target) target.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+    Array.prototype.forEach.call(jump.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () {
+        var target = box;
+        if (b.getAttribute('data-jump') === 'oldest') {
+          while (next()) {}
+          var groups = list.querySelectorAll('.launches__day');
+          target = groups[groups.length - 1] || box;
+        }
+        target.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+      });
     });
   }
 })();
