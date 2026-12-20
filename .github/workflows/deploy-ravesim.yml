@@ -1,0 +1,42 @@
+name: Deploy Rave Simulator
+
+# Only the pinned static build below is published. Update ref to release a new revision.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-ravesim.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ravesim
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out the Rave Simulator release
+        uses: actions/checkout@v4
+        with:
+          repository: Ragnahhhhrock/ravesimulator
+          ref: a9bc1982a848191cb214c03e030f87479d524935
+          persist-credentials: false
+      - name: Check the site and recordings
+        run: |
+          test -s dist/index.html
+          test -s dist/main.js
+          test -s dist/camera.js
+          test "$(find dist/audio -name '*.ogg' | wc -l)" -eq 7
+          test "$(find dist/camera -name '*.mp4' | wc -l)" -eq 83
+      - name: Publish ravesim.30products30days.com
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: deploy
