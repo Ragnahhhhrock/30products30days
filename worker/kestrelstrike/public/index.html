@@ -309,7 +309,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 <img src="https://sea.marcusholmes.me/p/qz8de2tk.gif" referrerpolicy="no-referrer-when-downgrade" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 <div id="wrap">
 <canvas id="c" tabindex="-1"></canvas>
-<div id="hud"><div id="apB">AUTOPILOT</div><div id="ffB" aria-hidden="true">▶▶ Returning to base</div><div id="slowfx"></div><div id="pups"></div><div id="baseP"><i class="k" id="bpK"></i><h2 id="bpH"></h2><dl id="bpT"></dl><div class="meter"><label>Fuel</label><div class="bar"><i id="rfF"></i></div></div><div class="meter"><label>Bombs</label><div class="bar"><i id="rfB" style="background:#ffb020;color:#ffb020"></i></div></div><div id="bpI"><div class="hd"><b>Next target</b> <span></span></div><div class="vw"></div><p></p></div><button class="go" id="toB" type="button" disabled>Next mission</button></div><div id="gmark"></div><div id="garrow"><i></i></div>
+<div id="hud"><div id="apB">AUTOPILOT</div><div id="ffB" aria-hidden="true">▶▶ Returning to base</div><div id="slowfx"></div><div id="pups"></div><div id="baseP"><i class="k" id="bpK"></i><h2 id="bpH"></h2><dl id="bpT"></dl><div class="meter" style="display:none"><label>Fuel</label><div class="bar"><i id="rfF"></i></div></div><div class="meter"><label>Bombs</label><div class="bar"><i id="rfB" style="background:#ffb020;color:#ffb020"></i></div></div><div id="bpI"><div class="hd"><b>Next target</b> <span></span></div><div class="vw"></div><p></p></div><button class="go" id="toB" type="button" disabled>Next mission</button></div><div id="gmark"></div><div id="garrow"><i></i></div>
   <div id="tl">
     <div class="chip stat"><b id="score">0</b><span>Score</span></div>
     <div class="chip stat"><b id="dist">0.0</b><span>km</span></div>
@@ -318,7 +318,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
     <div id="bl" class="chip">
       <div class="meter" id="lives"><label>Ships</label><div class="pips ships"></div></div>
       <div class="meter" id="bombs"><label>Bombs</label><div class="pips"></div></div>
-      <div class="meter" id="fuel"><label>Fuel</label><div class="bar"><i></i></div></div>
+      <div class="meter" id="fuel" style="display:none"><label>Fuel</label><div class="bar"><i></i></div></div>
     </div>
   </div>
   <div id="tr"><button class="ico" id="mute" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="ico" id="pauseB" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
@@ -643,7 +643,7 @@ function buildChunk(n){
   for(let k=0;k<24;k++){const z=zc+rnd(-CH/2,CH/2),x=cx(z)+rnd(-1,1)*cw(z)*.9;dummy.position.set(x,height(x,z),z);dummy.rotation.set(rnd(0,3),rnd(0,3),0);dummy.scale.setScalar(onRW(x,z)?0:rnd(.6,1.5));dummy.updateMatrix();rocks.setMatrixAt(k,dummy.matrix);}
   grp.add(rocks);
   if(n>=2&&!quiet(n)){const k=section(n);if(k==='run')spawnObstacles(n,zc,grp);else if(k!=='boss')spawnCombat(n,zc,grp);
-    if((k==='run'||k==='combat')&&desc(segOf(n).m).t==='stage'&&n%3===0)fuelRing(n,zc,grp);}
+    }
   scene.add(grp); chunks.set(n,grp);
 }
 // difficulty grows with chunk index: more obstacles per chunk, tighter gates, moving pylons
@@ -860,7 +860,7 @@ const FEAT=[
   {k:'KS-9 Kestrel',b:'Canyon strike fighter',p:'Built to fly low and fast through hostile neon canyons.',s:[['Length','11.2 m'],['Span','9.2 m'],['Top speed','Mach 1.4'],['Crew','1']],t:[0,0,0],az:0,el:.3,d:19,dur:6},
   {k:'Weapons',b:'Twin pulse cannons',p:'Hold Guns to shred drones and gunships in the air.',s:[['Fire rate','1,200 rpm'],['Range','240 m']],t:[0,-.15,-4.7],az:Math.PI+.75,el:.16,d:9},
   {k:'Weapons',b:'Gravity bombs',p:'Tap Bombs for tanks, flak, bridges and boss weak points.',s:[['Load','8 bombs'],['Re-arm','At the airbase']],t:[2.1,-.75,.9],az:1.25,el:-.22,d:9},
-  {k:'Powerplant',b:'Fusion turbofan',p:'Ion-boosted thrust that drinks fuel. Fly through gold rings to refuel.',s:[['Thrust','2 × 98 kN'],['Fuel burn','2% per second']],t:[0,0,3.3],az:.55,el:.22,d:9.5},
+  {k:'Powerplant',b:'Fusion turbofan',p:'Ion-boosted thrust for sprinting down the canyon at wall-skimming height.',s:[['Thrust','2 × 98 kN'],['Afterburner','Fusion-ion']],t:[0,0,3.3],az:.55,el:.22,d:9.5},
   {k:'Avionics',b:'Glass cockpit',p:'Terrain radar warns of walls ahead and guides you through gaps.',s:[['Radar ceiling','26 m'],['Guide range','300 m']],t:[0,.45,-1.6],az:Math.PI-.6,el:.75,d:8.5},
   {k:'Airframe',b:'Delta wing, twin fins',p:'Swept delta and canted fins for knife-edge canyon turns.',s:[['Wing area','38 m²'],['G limit','9.5 g']],t:[2.4,-.1,1],az:1.5,el:1.05,d:12}];
 function showModel(){const g=new THREE.Group(),j=jet(0x00e5ff,0xbff8ff,0x00e5ff,0x00e5ff);g.add(j);
@@ -1371,7 +1371,7 @@ const hud={};
 function setText(id,v){if(hud[id]!==v){hud[id]=v;$(id).textContent=v;}}
 function popup(pos,text,cls){tmp.copy(pos).project(camera);const d=document.createElement('div');d.className='pop'+(cls?' '+cls:'');d.textContent=text;d.style.left=((tmp.x+1)/2*innerWidth)+'px';d.style.top=((1-tmp.y)/2*innerHeight)+'px';$('hud').appendChild(d);setTimeout(()=>d.remove(),cls?1450:950);}
 let tipT=0, banT=0;
-const TIPS_ON=['air','ground','combat','critface','critbomb','fuelring','lowfuel'];
+const TIPS_ON=['air','ground','combat','critface','critbomb'];
 function tip(key,text){if(tipShown[key]||!TIPS_ON.includes(key))return;if(P.land){P.pendTip=[key,text];return;}tipShown[key]=1;$('tip').textContent=text;$('tip').style.display='block';tipT=4;}
 function showBan(cls,kick,title,sub,dur){
   const b=$('banner'); b.className=cls; b.querySelector('i').textContent=kick||'';
@@ -1453,7 +1453,7 @@ function updPUHud(){
 }
 /* ---------- runway landing, debrief and re-arm between missions ---------- */
 let RW=null;
-const fuelOn=()=>desc(P.lvl).t==='stage';
+const fuelOn=()=>false; // fuel removed (mal, 20 Dec): no burn, no rings, no gauge
 function beginLanding(done,bonus,next){
   for(const e of enemies)if(!e.crit&&!e.part){e.dead=true;scene.remove(e.mesh);} enemies=enemies.filter(e=>!e.dead);
   for(const o of eShots)scene.remove(o.mesh); eShots=[];
@@ -1672,6 +1672,9 @@ function updateEnemies(dt){
       if(e.type==='tank'&&e.cool<=0&&dz<-25&&dz>-110){e.cool=rnd(2.8,4)-D*1.2;enemyFire(e,55+D*15,8,0xffa62b);}
       if(e.type==='flak'&&e.cool<=0&&dz<-40&&dz>-150){e.cool=rnd(3.8,5)-D*1.6;for(const s of[-5,0,5]){enemyFire(e,62+D*15,6,0xffd23f);eShots[eShots.length-1].vel.x+=s;}}
     }
+    // mid-air collision: ramming costs a ship; a drone is destroyed, a gunship takes heavy damage
+    if((e.type==='drone'||e.type==='gunship')&&state==='play'&&!P.land&&!P.home&&Math.abs(e.pos.x-P.pos.x)<e.r+2.2&&Math.abs(e.pos.y-P.pos.y)<e.r*.6+1.4&&Math.abs(dz)<e.r+2.5){
+      if(hurt(100)){popup(P.pos,'Collision!');if(e.type==='drone')kill(e);else{e.hp-=6;boom(e.pos,1.2);if(e.hp<=0)kill(e);}if(e.dead)continue;}}
     if(dz>60||(e.air&&dz<-600)){e.dead=true;scene.remove(e.mesh);if(e.type!=='emsl'&&!e.part&&!e.crit)ST.tgt++;}
   }
   enemies=enemies.filter(e=>!e.dead);
