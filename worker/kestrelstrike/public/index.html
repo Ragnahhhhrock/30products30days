@@ -517,32 +517,48 @@ function afAt(z){for(let i=AF.length-1;i>=0;i--){const f=AF[i],d=f.z0-z;if(d>=-4
 const cx=z=>{const c=cx0(z),a=afAt(z);return a?c+(a.f.X-c)*a.k:c;};
 const onRW=(x,z)=>{const a=afAt(z);return !!a&&a.d>50&&a.d<310&&Math.abs(x-a.f.X)<36;};
 // canyon half-width follows difficulty: wide open in training, narrowing stage by stage
-const WT=m=>{const d=desc(m);return d.t==='train'?88:[80,64,52,44,38,33,29,26][Math.min(7,d.s-1)];};
+const WT=m=>{const d=desc(m);if(d.t==='stage'&&BOSSES[d.b].sea)return 92;return d.t==='train'?88:[80,64,52,44,38,33,29,26][Math.min(7,d.s-1)];};
 const wAt=n=>{const sg=segOf(n),W=WT(sg.m);if(sg.k==='run'&&sg.m>1){const pw=WT(sg.m-1),k=clamp((n-sg.a-2)/4,0,1);return pw+(W-pw)*k*k*(3-2*k);}return W;};
 const cw=z=>{const u=-z/CH,n0=Math.floor(u),f=u-n0,base=wAt(n0)+(wAt(n0+1)-wAt(n0))*f,w=base*(1+.27*Math.sin(z*.0061+.5)),a=afAt(z);return a?w+(Math.max(w,40)-w)*a.k:w;};
 const nz=(x,z)=>Math.sin(x*.09+z*.05)*Math.cos(z*.07-x*.045)+.5*Math.sin(x*.23-z*.19);
+// naval stages: the canyon floods into open sea dotted with islands (enemy bases on them, boats on the water)
+const seaM=n=>{const d=desc(segOf(n).m);return d.t==='stage'&&BOSSES[d.b].sea?1:0;};
+const seaK=z=>{const u=-z/CH,n0=Math.floor(u),a=seaM(n0),b=seaM(n0+1);return a===b?a:a+(b-a)*sm(u-n0);};
+const hs=k=>{const s=Math.sin(k*127.1+311.7)*43758.5453;return s-Math.floor(s);};
+const ISP=96;   // one island slot every 96 m of sea
+const ISC=new Map();
+function islandAt(k){if(ISC.has(k))return ISC.get(k);const I=islandAt0(k);ISC.set(k,I);return I;}
+function islandAt0(k){const cz=k*ISP+(hs(k)-.5)*30,n=chunkOf(cz);if(!seaM(n)||section(n)==='boss'||quiet(n)||hs(k+7.3)<.22)return null;
+  const a=afAt(cz);if(a&&a.d>-60&&a.d<440)return null;
+  const w=cw(cz),r=11+hs(k+3.1)*9;return{x:cx(cz)+(hs(k+1.7)*2-1)*Math.max(0,w-r-14),z:cz,r};}
+let lastI=0;
+function isl(x,z){let h=-9;const k0=Math.round(z/ISP);
+  for(let k=k0-1;k<=k0+1;k++){const I=islandAt(k);if(!I)continue;const d=Math.hypot((x-I.x)*.9,z-I.z);if(d>I.r+8)continue;
+    h=Math.max(h,-.6+(2.6+.25*nz(x*1.7,z*1.7))*sm((I.r+6-d)/8));}
+  return h;}
 const ridgeH=k=>k>=-1?0:[9,13,17,11,19][(-k)%5];
 let lastT=0;
 function height(x,z){
   const c=cx(z),w=cw(z),d=Math.abs(x-c);
   let t=clamp((d-w)/18,0,1); t=t*t*(3-2*t); t=.35*t+.65*Math.round(t*4)/4; lastT=t;
   const top=Math.max(31,35+3*nz(x*.5,z*.5)+(d>w+50?6*Math.sin(x*.05)*Math.cos(z*.04):0));
-  const af=afAt(z),fl=af?af.k:0;
-  const floor=(d<4.5?-.6:.5+.4*nz(x,z))*(1-fl)+.5*fl;
+  const af=afAt(z),fl=af?af.k:0,sk=seaK(z)*(1-fl);
+  let floor=(d<4.5?-.6:.5+.4*nz(x,z))*(1-fl)+.5*fl;
+  lastI=0;if(sk>0){floor+=(-.6-floor)*sk;if(d<w+4){const ih=isl(x,z);if(ih>floor){lastI=sk;floor+=(ih-floor)*sk;}}}
   let h=floor+(top-floor)*t;
   const k=Math.round(z/RS),rz=afAt(k*RS),rh=rz&&rz.d>-30&&rz.d<380?0:ridgeH(k);
   if(rh){const g=Math.exp(-(((z-k*RS)/13)**2));if(g>.02)h=Math.max(h,rh*g+.6*nz(x*2,z));}
   return h;
 }
-const C={water:new THREE.Color(0x06283a),grass:new THREE.Color(0x0e1636),top:new THREE.Color(0x0a0d26),bands:[0x1c1040,0x24134a,0x160c34].map(c=>new THREE.Color(c))};
+const C={sand:new THREE.Color(0x1d3a52),water:new THREE.Color(0x06283a),grass:new THREE.Color(0x0e1636),top:new THREE.Color(0x0a0d26),bands:[0x1c1040,0x24134a,0x160c34].map(c=>new THREE.Color(c))};
 const treeMat=new THREE.MeshBasicMaterial({color:new THREE.Color(1.7,1.7,1.7),wireframe:true});
 const treeCols=[0x00e5ff,0x00ffa3,0x2b8cff,0xb44bff].map(c=>new THREE.Color(c));
 const rockMat=new THREE.MeshBasicMaterial({color:new THREE.Color(0xff7a20).multiplyScalar(1.3),wireframe:true});
-const terrainMat=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true});
-terrainMat.onBeforeCompile=sh=>{
+const terrainMat=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}), uWT={value:0};
+terrainMat.onBeforeCompile=sh=>{sh.uniforms.uT=uWT;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vWP;
+varying vec3 vWP; uniform float uT;
 float grid2(vec2 p){vec2 g=abs(fract(p-.5)-.5)/fwidth(p);return 1.-smoothstep(0.,1.3,min(g.x,g.y));}
 float grid1(float p){float g=abs(fract(p-.5)-.5)/fwidth(p);return 1.-smoothstep(0.,1.3,g);}`)
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -550,7 +566,11 @@ float grid1(float p){float g=abs(fract(p-.5)-.5)/fwidth(p);return 1.-smoothstep(
   float fl=1.-smoothstep(1.6,3.,wy), tp=smoothstep(27.,30.,wy);
   totalEmissiveRadiance+=vec3(0.,1.5,2.4)*grid2(vWP.xz/8.)*fl+vec3(.5,.2,1.6)*grid2(vWP.xz/16.)*tp*.35;
   totalEmissiveRadiance+=mix(vec3(2.4,.12,1.7),vec3(2.6,.9,.1),clamp(wy/34.,0.,1.))*grid1(wy/3.5)*(1.-fl)*(1.-tp);
-  totalEmissiveRadiance+=vec3(0.,.5,.9)*(1.-smoothstep(-.6,-.2,wy));`);
+  float wv=1.-smoothstep(-.55,-.35,wy);
+  totalEmissiveRadiance*=1.-.82*wv;
+  totalEmissiveRadiance+=vec3(0.,.16,.34)*(1.-smoothstep(-.6,-.2,wy));
+  float sw=sin(vWP.x*.21+sin(vWP.z*.045+uT*.7)*2.6+uT*1.3)*sin(vWP.z*.33+sin(vWP.x*.06)*1.5-uT*2.1);
+  totalEmissiveRadiance+=vec3(.15,.9,1.6)*wv*(pow(max(sw,0.),8.)*1.1+.18*grid1(vWP.z/6.+sin(vWP.x*.05+uT)*.6));`);
 };
 
 /* ---------- obstacles ---------- */
@@ -637,7 +657,7 @@ function buildChunk(n){
   const p=g.attributes.position, col=new Float32Array(p.count*3), cc=new THREE.Color();
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),z=p.getZ(i)+zc,h=height(x,z); p.setY(i,h);
-    if(h<-.3)cc.copy(C.water); else if(lastT>.97&&h>28)cc.copy(C.top); else if(h<2.2)cc.copy(C.grass).offsetHSL(0,0,nz(x*3,z*3)*.03);
+    if(h<-.3)cc.copy(C.water); else if(lastI>.5&&h<3)cc.copy(C.sand).offsetHSL(0,0,nz(x*3,z*3)*.03); else if(lastT>.97&&h>28)cc.copy(C.top); else if(h<2.2)cc.copy(C.grass).offsetHSL(0,0,nz(x*3,z*3)*.03);
     else cc.copy(C.bands[Math.floor(h/3.5)%3]);
     cc.toArray(col,i*3);
   }
@@ -654,7 +674,7 @@ function buildChunk(n){
   }
   trees.count=ti; trees.castShadow=false; trees.receiveShadow=true; grp.add(trees);
   const rocks=new THREE.InstancedMesh(G.rock,rockMat,24);
-  for(let k=0;k<24;k++){const z=zc+rnd(-CH/2,CH/2),x=cx(z)+rnd(-1,1)*cw(z)*.9;dummy.position.set(x,height(x,z),z);dummy.rotation.set(rnd(0,3),rnd(0,3),0);dummy.scale.setScalar(onRW(x,z)?0:rnd(.6,1.5));dummy.updateMatrix();rocks.setMatrixAt(k,dummy.matrix);}
+  for(let k=0;k<24;k++){const z=zc+rnd(-CH/2,CH/2),x=cx(z)+rnd(-1,1)*cw(z)*.9;dummy.position.set(x,height(x,z),z);dummy.rotation.set(rnd(0,3),rnd(0,3),0);dummy.scale.setScalar(onRW(x,z)||height(x,z)<-.3?0:rnd(.6,1.5));dummy.updateMatrix();rocks.setMatrixAt(k,dummy.matrix);}
   grp.add(rocks);
   if(n>=2&&!quiet(n)){const k=section(n);if(k==='run')spawnObstacles(n,zc,grp);else if(k!=='boss')spawnCombat(n,zc,grp);
     }
@@ -761,11 +781,13 @@ const BOSSES=[
   {name:'Bastion',kind:'Cannon fortress',goal:'Bomb the weak points. Fly past and turn to reach the far side'},
   {name:'Hive',kind:'Missile base',goal:'Bomb the weak points. Shoot down incoming missiles'},
   {name:'Starbreaker',kind:'Interplanetary laser',goal:'Bomb the weak points. Dodge the beam'},
-  {name:'Juggernaut',kind:'Giant tank',goal:'Bomb the weak points. It moves, so lead your bombs'}];
+  {name:'Juggernaut',kind:'Giant tank',goal:'Bomb the weak points. It moves, so lead your bombs'},
+  {name:'Leviathan',kind:'Warship fortress',goal:'Bomb the weak points on its hull. It steams across the bay, so lead your bombs',sea:1}];
+const BORD=[0,4,1,2,3];   // stage order: Bastion, Leviathan (naval stage), Hive, Starbreaker, Juggernaut
 const MIS=[null];
 function desc(m){while(MIS.length<=m){const k=MIS.length;let d;
   if(k<=TRN)d={t:'train',i:k,s:0};
-  else{const st=k-TRN;d={t:'stage',s:st,b:(st-1)%BOSSES.length,lap:Math.floor((st-1)/BOSSES.length)};}
+  else{const st=k-TRN;d={t:'stage',s:st,b:BORD[(st-1)%BORD.length],lap:Math.floor((st-1)/BORD.length)};}
   MIS.push(d);}return MIS[m];}
 const SEG=[]; let nextM=1;
 function pushMission(){const m=nextM++,d=desc(m);let a=SEG.length?SEG[SEG.length-1].b:2;if(m>1)AF.push({z0:-(a-.5)*CH,X:null});
@@ -814,6 +836,26 @@ function truck(){
   const bx=mesh(G.box,M(0xff7a20),0,1.8,1);bx.scale.set(2.6,2.6,4.4);g.add(bx);
   const st=mesh(G.box,B(0xffd23f),0,3.15,1);st.scale.set(2.7,.15,4.5);g.add(st);
   for(const z of[-2.3,.2,2.2])for(const x of[-1.2,1.2]){const w=mesh(G.cyl,M(0x1c1c28),x,.45,z);w.scale.set(.45,.3,.45);w.rotation.z=Math.PI/2;g.add(w);}
+  return shadowAll(g);
+}
+function boat(){ // fast patrol boat with a deck gun that tracks you
+  const g=new THREE.Group();
+  const h=mesh(G.box,M(0xff4f5e),0,.2,0);h.scale.set(2.8,1.3,6.6);g.add(h);
+  const bw=mesh(G.box,M(0xff4f5e),0,.2,-3.3);bw.scale.set(2,1.3,2);bw.rotation.y=Math.PI/4;g.add(bw);
+  const cb=mesh(G.box,M(0xeef1f5),0,1.5,.8);cb.scale.set(2,1.3,2.4);g.add(cb);
+  const ws=mesh(G.box,B(0x00e5ff),0,1.7,-.45);ws.scale.set(1.7,.45,.1);g.add(ws);
+  const st=mesh(G.box,B(0xffd23f),0,.75,0);st.scale.set(2.9,.15,6.7);g.add(st);
+  const tur=new THREE.Group();tur.position.set(0,1.2,-2);
+  const tb=mesh(G.cyl,M(0xeef1f5));tb.scale.set(.8,.7,.8);tur.add(tb);
+  const br=mesh(G.cyl,M(0x3b3f4a),0,.1,-1.3);br.scale.set(.18,2.2,.18);br.rotation.x=Math.PI/2;tur.add(br);
+  g.add(tur);g.userData.tur=tur;return shadowAll(g);
+}
+function cargo(){ // slow supply barge stacked with containers
+  const g=new THREE.Group();
+  const h=mesh(G.box,M(0x3a2790),0,.1,0);h.scale.set(4,1.2,11);g.add(h);
+  const st=mesh(G.box,B(0x00e5ff),0,.75,0);st.scale.set(4.1,.15,11.1);g.add(st);
+  [[-1,-2.6,0xff7a20],[1,-2.6,0xffd23f],[-1,.4,0xffd23f],[1,.4,0xff2bd6],[0,.4,0xff7a20]].forEach(([x,z,c],i)=>{const b=mesh(G.box,M(c),x,i<4?1.6:2.9,z);b.scale.set(1.8,1.3,2.8);g.add(b);});
+  const br=mesh(G.box,M(0xeef1f5),0,1.9,4);br.scale.set(3,2.2,1.8);g.add(br);
   return shadowAll(g);
 }
 function depot(){
@@ -873,6 +915,23 @@ function bossBody(b){const g=new THREE.Group(),col=[];
     tu.add(mesh(G.orb,B(0xff3df0),0,2.2,0));
     for(const sx of[-1.3,1.3]){const br=mesh(G.cyl,M(0xffd23f),sx,.6,8);br.scale.set(.7,14,.7);br.rotation.x=Math.PI/2;tu.add(br);}
     const mz=mesh(G.box,B(0xffd23f),0,.6,15.2);mz.scale.set(4.2,.5,.5);tu.add(mz);
+  }else if(b===4){ // Leviathan: battleship fortress lying across the bay; weak points along both sides of the hull
+    const hl=mesh(G.box,M(0x2a1d6e),0,0,0);hl.scale.set(64,6,19);g.add(hl);col.push([0,0,40,9.5,3]);
+    for(const s of[-1,1]){const bw=mesh(G.box,M(0x2a1d6e),s*32,0,0);bw.scale.set(13.4,6,13.4);bw.rotation.y=Math.PI/4;g.add(bw);
+      const wl=mesh(G.box,B(0x00e5ff),0,-1.6,s*9.6);wl.scale.set(64,.3,.3);g.add(wl);
+      const dk=mesh(G.box,B(0xff2bd6),0,3.1,s*9.4);dk.scale.set(62,.25,.25);g.add(dk);}
+    const dk=mesh(G.box,M(0x3a2790),0,3.2,0);dk.scale.set(60,.4,17);g.add(dk);
+    const s1=mesh(G.box,M(0x7a2cff),0,5.5,0);s1.scale.set(20,5,10);g.add(s1);col.push([0,0,10,5,8]);
+    const s2=mesh(G.box,M(0x3a2790),0,9.5,0);s2.scale.set(10,3.4,7);g.add(s2);col.push([0,0,5,3.5,11.2]);
+    const br=mesh(G.box,B(0x00e5ff),0,10,-3.55);br.scale.set(8,.8,.1);g.add(br);const br2=br.clone();br2.position.z=3.55;g.add(br2);
+    const ms=mesh(G.cyl,M(0x7a2cff),0,15,0);ms.scale.set(.6,8,.6);g.add(ms);col.push([0,0,1,1,19]);
+    const rd=mesh(G.box,B(0xffd23f),0,17,0);rd.scale.set(6,.4,.6);g.add(rd);g.userData.radar=rd;g.add(mesh(G.orb,B(0xff3df0),0,19.5,0));
+    for(const x of[-6,6]){const f=mesh(G.cyl,M(0xff2bd6),x,9,0);f.scale.set(1.8,6,1.8);g.add(f);col.push([x,0,2,2,12]);
+      const fr=mesh(G.cyl,B(0xffb020),x,12.1,0);fr.scale.set(1.9,.3,1.9);g.add(fr);}
+    // big gun turrets fore and aft (the main battery) track you
+    g.userData.bat=[];for(const x of[-20,20]){const t=new THREE.Group();t.position.set(x,4.6,0);const d_=mesh(HEX,M(0xff2bd6));d_.scale.set(4.4,2.2,4.4);t.add(d_);
+      for(const sx of[-1,1]){const bb=mesh(G.cyl,M(0xffd23f),sx*1.2,.3,5);bb.scale.set(.5,8,.5);bb.rotation.x=Math.PI/2;t.add(bb);}
+      t.add(mesh(G.orb,B(0xff3df0),0,1.6,0));g.add(t);g.userData.bat.push(t);col.push([x,0,4,4,6.2]);}
   }else{ // Starbreaker: planet-killer lance on a ring frame; the lens is exposed while it charges
     const d=mesh(HEX,M(0x3a2790));d.scale.set(20,4,14);g.add(d);col.push([0,0,18,12,2]);
     const m_=mesh(G.cyl,M(0x7a2cff),0,10,0);m_.scale.set(4,18,4);g.add(m_);col.push([0,0,4,4,19]);
@@ -881,8 +940,8 @@ function bossBody(b){const g=new THREE.Group(),col=[];
     const bar=mesh(G.box,M(0x00e5ff),0,8,7);bar.scale.set(1.6,1.6,14);g.add(bar);
   }
   g.userData.col=col; return shadowAll(g);}
-function critSpots(b,N){const Z=b===1?12:b===0?13:b===3?20.5:11,XS=[0,0,-12,12,-6,6],r=[];
-  for(let i=0;i<N;i++){const face=i%2?1:-1;r.push({face,x:XS[i],y:b===2?3:3.2,z:face<0?-Z:Z});}return r;}
+function critSpots(b,N){const Z=b===1?12:b===0?13:b===3?20.5:b===4?10.5:11,XS=[0,0,-12,12,-6,6],r=[];
+  for(let i=0;i<N;i++){const face=i%2?1:-1;r.push({face,x:b===4?[-24,24,-4,4,-16,16][i]:XS[i],y:b===2?3:3.2,z:face<0?-Z:Z});}return r;}
 function wpM(face){const g=critM(face<0?0xffb020:0xff2bd6);const sh=mesh(G.box,new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:.35}),0,1.5,face*-3.4);sh.scale.set(6,4,.3);g.add(sh);return g;}
 /* ---------- cine: small second renderer for the boss intel feed and the game over crash shot ---------- */
 const cine={r:null,sc:null,cam:null,root:null,on:null,t:0,host:null,
@@ -1033,13 +1092,18 @@ function spawnBoss(d,sg){
   else if(d.b===1){for(const x of[-21,-14,14,21])for(const z of[-5,4])add(siloM,x,2,z,6,200,'silo',{cool:rnd(1,5)});
     add(cannonM,-8,3,5,5,150,'cannon');add(cannonM,8,3,5,5,150,'cannon');}
   else if(d.b===3){for(const x of[-9,9])for(const z of[-12,10])add(cannonM,x,4.6,z,5,150,'cannon');}
+  else if(d.b===4){for(const x of[-27,-12,12,27])for(const z of[-5.5,5.5])add(cannonM,x,4,z,5,150,'cannon');add(siloM,-6,3.4,-6.5,6,200,'silo',{cool:rnd(2,5)});add(siloM,6,3.4,6.5,6,200,'silo',{cool:rnd(2,5)});}
   else{for(const[x,z]of[[-14,-5],[14,-5],[-14,5],[14,5]])add(podM,x,4.5,z,7,200,'pod');}
   boss.crit=boss.crits[0]; boss.max=N;
   // escorts: moving tanks and flak around the base, drones circling it
   const bx=g.position.x,ge=(type,zA,zB,ex)=>{for(let k=0;k<12;k++){const ez=z+rnd(zA,zB),w=cw(ez),c=cx(ez),ex2=c+rnd(-1,1)*(w-9);
     if(Math.abs(ex2-bx)<32&&Math.abs(ez-z)<24)continue;if(height(ex2,ez)>3)continue;addEnemy(type,ex2,height(ex2,ez),ez,Object.assign({esc:true},ex));return;}};
+  if(BOSSES[d.b].sea){const wa=(type,ex)=>{for(let k=0;k<14;k++){const ez=z+rnd(-40,120),w=cw(ez),ex2=cx(ez)+rnd(-1,1)*(w-12);
+      if(Math.abs(ex2-bx)<44&&Math.abs(ez-z)<24)continue;if(height(ex2,ez)>-.4)continue;addEnemy(type,ex2,-.2,ez,Object.assign({esc:true},ex));return;}};
+    for(let i=0;i<4+Math.ceil(N/2);i++)wa('boat',{mv:rnd(6,10)*(1+stageD(P.lvl)*.5),hd:rnd(0,6.28),z0:z+40,zr:85});}
+  else{
   for(let i=0;i<3+Math.ceil(N/2);i++)ge('tank',-40,120,{mv:rnd(5,9)*(1+stageD(P.lvl)*.5),hd:rnd(0,6.28),z0:z+40,zr:85});
-  for(let i=0;i<2+Math.floor(N/2);i++)ge('flak',-40,120,{});
+  for(let i=0;i<2+Math.floor(N/2);i++)ge('flak',-40,120,{});}
   for(let i=0;i<2+Math.ceil(N/2);i++)addEnemy('drone',x,16,z,{esc:true,orb:true,oa:i*2.4,ow:(i%2?-1:1)*rnd(.35,.5),or:rnd(32,48),by:rnd(13,20),cz:z,ccx:x});
   $('bossName').textContent=BOSSES[d.b].name; $('bossbar').classList.add('show'); updBossBar();
 }
@@ -1069,7 +1133,7 @@ function bossDown(){
   P.pts+=bonus; $('bossbar').classList.remove('show'); shake=Math.min(2.2,shake+1.6);
   showBan('clear boss','Critical hit',`${BOSSES[b.b].name} destroyed`,`+${bonus.toLocaleString()} bonus · ${b.passes+1} pass${b.passes?'es':''}`,2.6);sfx.clear();
   track('boss_down',{boss:BOSSES[b.b].name,secs:Math.round(b.t),passes:b.passes+1});
-  const sg=segOf(chunkOf(b.z)); if(sg.k==='boss')sg.b=chunkOf(b.z)+3;
+  const sg=segOf(chunkOf(b.z)); if(sg.k==='boss')sg.b=chunkOf(b.z)+3; ISC.clear();
   P.homeT=2.6; P.inv=Math.max(P.inv,3.2);
   enemies.filter(e=>e.esc&&!e.dead).forEach((e,i)=>setTimeout(()=>{if(!e.dead&&state==='play')kill(e);},500+i*240)); // its defenders go up with it // let the collapse play, then autopilot + fast-forward straight to the airfield
   setTimeout(()=>addLife('boss down'),1200);
@@ -1099,6 +1163,18 @@ function updateBoss(dt,D){
     if(Math.abs(g.z-P.pos.z)<220&&(g.z-P.pos.z)*DIRf()<-20){b.mainT-=dt;if(b.mainT<=0){b.mainT=rnd(2.6,3.6)-D*1.2;
       const o={pos:new V3(g.x+Math.sin(tu.rotation.y)*15,g.y+5,g.z+2+Math.cos(tu.rotation.y)*15),air:true};
       for(const sx of[-3,3]){enemyFire(o,64+D*14,12,0xffd23f);const sh=eShots[eShots.length-1];sh.vel.x+=sx;sh.mesh.scale.setScalar(2);sh.r=1.6;}
+      shake=Math.min(1.2,shake+.3);hiss(.4,.12,500);}}
+  }
+  if(b.b===4&&state==='play'){ // Leviathan steams back and forth across the bay, rolling in the swell
+    const px=g.x,w=cw(g.z); g.z=b.z0+30*Math.sin(b.t*.09); b.z=g.z; g.x=cx(g.z)+Math.max(0,w-44)*Math.sin(b.t*.13); g.y=2.6+Math.sin(b.t*.9)*.25; b.g.rotation.z=Math.sin(b.t*.7)*.025;
+    const v=(g.x-px)/Math.max(dt,1e-4),sd=Math.sign(v||1);
+    if(Math.random()<dt*14)for(const s of[-1,1])emit(tmp.set(g.x-sd*40+rnd(-3,3),.2,g.z+s*rnd(6,10)),tmp2.set(-sd*rnd(2,6),rnd(1,4),s*rnd(1,4)),1.1,1.1,0xbff8ff);
+    if(Math.random()<dt*10)emit(tmp.set(g.x+sd*38,.3,g.z+rnd(-4,4)),tmp2.set(sd*rnd(2,5),rnd(4,9),rnd(-4,4)),.7,.9,0xbff8ff,20);
+    ud.radar.rotation.y+=dt*2.4;
+    for(const t of ud.bat)t.rotation.y+=(Math.atan2(P.pos.x-g.x-t.position.x,P.pos.z-g.z)-t.rotation.y)*Math.min(1,dt*1.5);
+    if(Math.abs(g.z-P.pos.z)<230&&(g.z-P.pos.z)*DIRf()<-20){b.mainT-=dt;if(b.mainT<=0){b.mainT=rnd(2.4,3.4)-D*1.2;const t=pick(ud.bat);
+      const o={pos:new V3(g.x+t.position.x+Math.sin(t.rotation.y)*9,g.y+5,g.z+Math.cos(t.rotation.y)*9),air:true};
+      for(const sx of[-3,3]){enemyFire(o,62+D*14,12,0xffd23f);const sh=eShots[eShots.length-1];sh.vel.x+=sx;sh.mesh.scale.setScalar(2);sh.r=1.6;}
       shake=Math.min(1.2,shake+.3);hiss(.4,.12,500);}}
   }
   // phases: as weak points fall the base gets angrier (faster guns, more drones, then fan barrages)
@@ -1168,8 +1244,9 @@ function shockwave(pos,size=1){const w=SW[swi];swi=(swi+1)%SW.length;w.t=0;w.s=s
 function updateSW(dt){for(const w of SW){if(!w.m.visible)continue;w.t+=dt;const k=w.t/.55;if(k>=1){w.m.visible=w.f.visible=false;continue;}const e=1-(1-k)*(1-k);
   w.m.scale.setScalar(w.s*(2+e*22));w.m.material.opacity=(1-k)*.9;w.f.scale.setScalar(w.s*(3+k*5));w.f.material.opacity=Math.max(0,.7-k*2.4);}}
 const scorches=[];
+function splash(pos){for(let i=0;i<18;i++)emit(tmp2.set(pos.x+rnd(-2,2),0,pos.z+rnd(-2,2)),tmp.set(rnd(-1,1)*5,rnd(10,22),rnd(-1,1)*5),rnd(.6,1.1),rnd(.5,.9),i%3?0xbff8ff:0x00e5ff,30);}
 const scorchMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.75,depthWrite:false});
-function scorch(pos){const m=mesh(G.scorch,scorchMat,pos.x,height(pos.x,pos.z)+.15,pos.z);m.scale.setScalar(rnd(.8,1.3));scene.add(m);scorches.push(m);}
+function scorch(pos){if(height(pos.x,pos.z)<-.3){splash(pos);return;}const m=mesh(G.scorch,scorchMat,pos.x,height(pos.x,pos.z)+.15,pos.z);m.scale.setScalar(rnd(.8,1.3));scene.add(m);scorches.push(m);}
 
 /* ---------- sound ---------- */
 let AC=null, muted=false, nbuf=null;
@@ -1317,19 +1394,20 @@ function reset(){
   for(const n of [...chunks.keys()])dropChunk(n);
   Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,inv:0,dist:0,pz:0,lvl:1,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,fuel:100,land:null,home:0,wingM:0,combo:0,comboT:0,homeT:0,skim:0,nmC:0,spent:0,up:{guns:0,bay:0},maxB:MAXB});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
   P.pos.set(cx(0),14,0); P.yaw=0; P.turn=null; player.visible=true; camX=P.pos.x; time=0; kills=0; curSec='run'; secIdx=0; airT=3; shipT=1e9;
-  SEG.length=0;nextM=1;for(const f of AF)if(f.base)scene.remove(f.base);AF.length=0;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
+  SEG.length=0;nextM=1;ISC.clear();for(const f of AF)if(f.base)scene.remove(f.base);AF.length=0;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
   updateChunks();
   for(const p of parts)p.life=0;
 }
 
 /* ---------- combat spawning ---------- */
 function addEnemy(type,x,y,z,extra){
-  const mk={emsl:()=>{const g=new THREE.Group();g.add(mesh(G.msl,M(0xffb020)));const t=mesh(G.glow,B(0xffb020),0,0,1.2);g.add(t);g.scale.setScalar(1.6);return g;},part:()=>extra.mk(),tank,flak,depot,truck,drone:()=>{const j=jet(0xff2bd6,0xff7a20,0xffd23f,0xff3df0);j.scale.setScalar(.85);return j;},gunship}[type];
+  const mk={boat,cargo,emsl:()=>{const g=new THREE.Group();g.add(mesh(G.msl,M(0xffb020)));const t=mesh(G.glow,B(0xffb020),0,0,1.2);g.add(t);g.scale.setScalar(1.6);return g;},part:()=>extra.mk(),tank,flak,depot,truck,drone:()=>{const j=jet(0xff2bd6,0xff7a20,0xffd23f,0xff3df0);j.scale.setScalar(.85);return j;},gunship}[type];
   const m=mk(); m.position.set(x,y,z); scene.add(m);
-  const D={tank:{hp:1,r:3.2,air:false,score:150,cool:rnd(1,3)},flak:{hp:1,r:3,air:false,score:250,cool:rnd(1,2)},truck:{hp:1,r:3,air:false,score:120,cool:9},depot:{hp:1,r:4.4,air:false,score:100,cool:0},
+  const D={boat:{hp:1,r:3.6,air:false,score:200,cool:rnd(1,3)},cargo:{hp:1,r:5,air:false,score:180,cool:9},tank:{hp:1,r:3.2,air:false,score:150,cool:rnd(1,3)},flak:{hp:1,r:3,air:false,score:250,cool:rnd(1,2)},truck:{hp:1,r:3,air:false,score:120,cool:9},depot:{hp:1,r:4.4,air:false,score:100,cool:0},
     drone:{hp:3,r:3.6,air:true,score:100,cool:rnd(.8,2)},emsl:{hp:1,r:2.4,air:true,score:50,cool:0},part:{hp:6,r:4,air:true,score:200,cool:rnd(1,2.5)},gunship:{hp:16,r:5.5,air:true,score:600,cool:2}}[type];
   const e=Object.assign({type,mesh:m,pos:m.position,t:0,ph:rnd(0,6)},D,extra||{});
   if(!e.air&&type!=='depot')m.rotation.y=rnd(0,6);
+  if(type==='boat'||type==='cargo'){e.hd=e.hd??rnd(0,6.28);m.rotation.y=e.hd+Math.PI;}
   enemies.push(e); return e;
 }
 // River Raid-style destructible bridge: two halves meeting mid-span, glowing weak points on the deck
@@ -1368,6 +1446,7 @@ function collapse(o){
 function spawnCombat(n,zc,grp){
   {const sg=segOf(n);if(desc(sg.m).t==='train'&&n-sg.a<3)return;}
   const kind=section(n);
+  if(seaM(n)&&kind!=='air'){spawnNaval(n,zc,grp);return;}
   if(kind!=='air'&&Math.random()<.4){const z=zc+rnd(-55,55);if(Math.abs(z-Math.round(z/RS)*RS)>40)weakBridge(n,grp,cx(z),rnd(11,14),z,cw(z));}
 
   // a few terrain hazards so combat zones still need flying
@@ -1386,6 +1465,22 @@ function spawnCombat(n,zc,grp){
     const x=c+off, r=Math.random(), type=r<.5?'tank':r<.75?'flak':'depot'; if(height(x,z)>3)continue;
     addEnemy(type,x,height(x,z),z,type==='tank'&&Math.random()<.45+sd*.4?{mv:rnd(5,8)*(1+sd*.6),hd:(Math.random()<.5?1:-1)*rnd(1.1,2),z0:z,zr:30}:null);
   }
+}
+function spawnNaval(n,zc,grp){
+  const sd=stageD(stageOf(n));
+  // island bases: flak and parked tanks dug in round a fuel depot or command post
+  for(let k=Math.round((zc+CH/2)/ISP);k>=Math.round((zc-CH/2)/ISP);k--){const I=islandAt(k);if(!I||chunkOf(I.z)!==n)continue;
+    const top=(x,z)=>height(x,z)>1.2;
+    if(top(I.x,I.z))addEnemy(Math.random()<.5?'depot':'flak',I.x,height(I.x,I.z),I.z);
+    const m=1+Math.round(sd*2+Math.random());
+    for(let i=0;i<m;i++){const a=rnd(0,6.28),rr=rnd(.35,.6)*I.r,x=I.x+Math.cos(a)*rr/.9,z=I.z+Math.sin(a)*rr;if(!top(x,z))continue;addEnemy(Math.random()<.55?'tank':'flak',x,height(x,z),z);}}
+  // a sea stack or two so you still have to fly
+  if(Math.random()<.35){const z=zc+rnd(-60,60);if(Math.abs(z-Math.round(z/RS)*RS)>34){const x=cx(z)+rnd(-1,1)*(cw(z)-10);if(height(x,z)<-.3){const m=spire();m.position.set(x,0,z);grp.add(m);obstacles.push({n,type:'spire',x,z,r:4.2});}}}
+  // boats: patrol boats weave about, supply barges chug straight down the channel
+  const cnt=2+Math.round(sd*3+Math.random()*(1+sd));
+  for(let i=0;i<cnt;i++){let x,z,ok=false;for(let t=0;t<10&&!ok;t++){z=zc+rnd(-75,75);x=cx(z)+rnd(-1,1)*(cw(z)-12);ok=height(x,z)<-.4&&isl(x,z)<-1&&clearAt(z,n)>10;}
+    if(!ok)continue;const pb=Math.random()<.7;
+    addEnemy(pb?'boat':'cargo',x,-.2,z,pb?{mv:rnd(5,9)*(1+sd*.6),hd:rnd(0,6.28)}:{mv:rnd(3,4.5),hd:Math.random()<.5?0:Math.PI});}
 }
 function spawnWave(){
   const D=DF(), k=2+Math.floor(rnd(0,1+D*4)), z0=P.pos.z-300, y=rnd(8,22), base=rnd(-1,1)*12;
@@ -1467,8 +1562,8 @@ function showBan(cls,kick,title,sub,dur){
 function banner(sec,extra){
   zoomV=.78;
   if(sec==='boss'){const d=desc(P.lvl),B_=BOSSES[d.b];showBan('stage boss',`${mName(P.lvl)} boss · ${B_.kind}`,B_.name,B_.goal,3.6);sfx.boss();return;}
-  const c=sec==='combat';
-  showBan(c?'combat':'',`${mName(P.lvl)} · ${tierOf(P.lvl)[0]}`,c?'Combat zone':'Canyon run',(extra?extra+' · ':'')+(c?'Guns up, bombs ready':'No enemies. Just fly'));
+  const c=sec==='combat',sea=seaM(chunkOf(P.pos.z));
+  showBan(c?'combat':'',`${mName(P.lvl)} · ${tierOf(P.lvl)[0]}`,c?(sea?'Island strike':'Combat zone'):(sea?'Open sea':'Canyon run'),(extra?extra+' · ':'')+(c?'Guns up, bombs ready':'No enemies. Just fly'));
   sfx.section(c);
 }
 function stageStart(m){
@@ -1477,7 +1572,7 @@ function stageStart(m){
   if(d.t==='train'){const [h,sub]=TRAIN[d.i-1];showBan('stage training',`Training mission ${d.i} of ${TRN}`,h,sub,3.4);sfx.stage();}
   else if(d.t==='boss'){const B_=BOSSES[d.b];showBan('stage boss',`Boss mission · ${B_.kind}`,B_.name,B_.goal,3.6);sfx.boss();}
   else{const pd=desc(m-1),up=pd.t==='train'?'Training complete · Easy':(pd.t==='stage'&&tierOf(m-1)[0]!==t)||(pd.t==='boss'&&tierOf(m-2)[0]!==t)?`Difficulty up: ${t}`:t;
-    showBan('stage '+k,up,mName(m),`Canyon run, combat zone, then the ${BOSSES[d.b].kind.toLowerCase()}`,3.2);sfx.stage();}
+    showBan('stage '+k,up,mName(m),BOSSES[d.b].sea?'Open sea, island strike, then the warship fortress':`Canyon run, combat zone, then the ${BOSSES[d.b].kind.toLowerCase()}`,3.2);sfx.stage();}
 }
 function stageClear(st,bonus,rep){
   const d=desc(st);
@@ -1797,6 +1892,16 @@ function updateEnemies(dt){
       else{e.pos.z-=70*dt*DIRf();e.pos.y+=12*dt;}
       if(airCrash(e)){crash(e);continue;}
       e.mesh.rotation.set(0,0,Math.sin(e.t)*.12); e.mesh.userData['r-1'].rotation.y+=dt*25; e.mesh.userData.r1.rotation.y-=dt*25;
+    }else if(e.type==='boat'||e.type==='cargo'){
+      const vx=Math.sin(e.hd),vz=Math.cos(e.hd),nx=e.pos.x+vx*e.mv*dt,nz=e.pos.z+vz*e.mv*dt,lx=e.pos.x+vx*7,lz=e.pos.z+vz*7;
+      if(height(lx,lz)>-.45||Math.abs(lx-cx(lz))>cw(lz)-6||(e.esc&&boss&&Math.abs(nx-boss.g.position.x)<40&&Math.abs(nz-boss.g.position.z)<20)||(e.z0!=null&&Math.abs(nz-e.z0)>e.zr))e.hd+=Math.PI*.5+rnd(0,1.2)*(e.type==='cargo'?2:1);
+      else{e.pos.x=nx;e.pos.z=nz;}
+      if(e.type==='boat')e.hd+=Math.sin(e.t*.7+e.ph)*dt*.5;
+      e.pos.y=-.2+Math.sin(e.t*2.2+e.ph)*.12;
+      let a=e.hd+Math.PI-e.mesh.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));e.mesh.rotation.y+=a*Math.min(1,dt*3);e.mesh.rotation.z=Math.sin(e.t*1.7+e.ph)*.05;
+      if(Math.random()<dt*6)emit(tmp.set(e.pos.x-vx*(e.r+.5),-.1,e.pos.z-vz*(e.r+.5)),tmp2.set(rnd(-1.5,1.5),rnd(.5,1.5),rnd(-1.5,1.5)),.9,.7,0xbff8ff);
+      if(e.type==='boat'){const dzf=dz*DIRf();e.mesh.userData.tur.rotation.y=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z))-e.mesh.rotation.y;
+        if(e.cool<=0&&dzf<-25&&dzf>-120){e.cool=rnd(2.6,3.8)-D*1.2;enemyFire(e,58+D*15,7,0xffa62b);}}
     }else if(e.type==='truck'){
       e.pos.x+=e.bd*e.mv*dt; if(e.bd>0&&e.pos.x>e.bx1)e.pos.x=e.bx0; else if(e.bd<0&&e.pos.x<e.bx0)e.pos.x=e.bx1;
       e.mesh.position.y=e.onBr.y+1.1+Math.abs(Math.sin(e.t*9+e.ph))*.06;
@@ -1984,7 +2089,7 @@ function frame(now){
   cine.step(rdt); lgSpk.step(rdt); if(state==='play')updBossWarn(dt);
   if(state==='replay'){updateReplay(dt);updateParts(dt);}
   else if(state!=='pause'){
-    clock+=dt;
+    clock+=dt; uWT.value=clock;
     if(state==='play')updatePlayer(dt,false);
     else if(state==='title')updatePlayer(dt,true);
     else P.pos.z-=P.speed*dt*.3*Math.cos(P.yaw);
