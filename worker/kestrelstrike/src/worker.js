@@ -5,7 +5,11 @@
 const ORIGINS = ["https://kestrelstrike.30products30days.com"];
 const TOP = 10;
 const MAX_MPS = 75;        // top speed is 72 m/s
-const MAX_PTS_PS = 220;    // generous ceiling on kill and bridge points per second
+// Ceiling on non-distance points (kills, combos, bridges, bosses, medals). Late stages pay far
+// more per second than early ones (boss weak points x combo, lap multipliers), so the allowance
+// grows with time and with the level reached; a strong Stage 4 run already scores ~400 pts/s.
+const MAX_PTS_PS = 900;
+const PTS_PER_LEVEL = 25000;
 const BAD = /(fuck|shit|cunt|nigg|fag|bitch|dick|cock|pussy|rape|nazi|hitler|whore|slut|twat|wank)/i;
 
 const json = (data, status = 200) =>
@@ -85,7 +89,7 @@ async function api(req, env, url) {
     const s = await env.DB.prepare("SELECT started, used, ip FROM sessions WHERE id = ?").bind(token).first();
     if (!s || s.used || s.ip !== ip) return json({ error: "That flight has already been logged." }, 409);
     const secs = (now - s.started) / 1000;
-    if (metres > secs * MAX_MPS + 50 || score - metres > secs * MAX_PTS_PS + 1000) return json({ error: "Score rejected." }, 422);
+    if (metres > secs * MAX_MPS + 50 || level > secs / 30 + 4 || score - metres > secs * MAX_PTS_PS + level * PTS_PER_LEVEL + 5000) return json({ error: "Score rejected." }, 422);
     const upd = await env.DB.prepare("UPDATE sessions SET used = 1 WHERE id = ? AND used = 0").bind(token).run();
     if (!upd.meta.changes) return json({ error: "That flight has already been logged." }, 409);
 
