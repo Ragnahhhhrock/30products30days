@@ -114,6 +114,8 @@ body.rp #gmark,body.rp #garrow{visibility:hidden}
 #medal ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font:700 14px Inter,sans-serif}#medal li.y{color:#00ffa3}#medal li.n{opacity:.5}#medal b{display:block;font:800 15px Orbitron,sans-serif;color:var(--amber);width:100%}
 #shop{margin:2px 0 8px}#shop .hd{display:flex;justify-content:space-between;font:700 13px Orbitron,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}#shop .hd b{color:#00ffa3;letter-spacing:0}
 #shop .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}#shop button{font:700 13px/1.2 Inter,sans-serif;text-align:left;background:rgba(0,229,255,.06);color:#e6fcff;border:2px solid rgba(0,229,255,.6);border-radius:10px;padding:6px 9px;cursor:pointer;min-height:44px}
+#shop em{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}#shop em i{width:9px;height:9px;border:1.5px solid var(--cyan);border-radius:2px}#shop em i.on{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+#baseP{max-height:calc(100% - 164px);overflow-y:auto;scrollbar-width:thin}#baseP .go{position:sticky;bottom:0;background:rgba(6,8,26,.95)}#baseP .go:hover{background:var(--cyan)}
 #shop button b{display:block;font:800 12px Orbitron,sans-serif;color:var(--cyan)}#shop button span{font:700 12px Orbitron,sans-serif;color:var(--amber)}#shop button:disabled{opacity:.38;cursor:default}#shop button:not(:disabled):hover{background:rgba(0,229,255,.2)}#shop button.got{animation:gmin .35s ease-out}
 .pop.bonus{font-size:24px;color:#ffd23f;text-shadow:0 0 8px #ffd23f,0 0 18px #ff7a20;animation-duration:1.4s}
 #alt small{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700}
@@ -1570,7 +1572,7 @@ const SHOP=[{k:'guns',n:'Rapid guns',d:'+15% fire rate',max:3,c:[3000,6000,10000
 const credits=()=>Math.max(0,P.pts-P.spent);
 function shopDraw(){const cd=credits();$('cred').textContent=cd.toLocaleString()+' credits';
   $('shop').querySelector('.g').innerHTML=SHOP.map((u,i)=>{const lv=u.max?P.up[u.k]:0,mx=u.max&&lv>=u.max,cost=u.c[Math.min(lv,u.c.length-1)],can=!mx&&(!u.ok||u.ok())&&cd>=cost;
-    return `<button type="button" data-i="${i}" ${can?'':'disabled'}><b>${u.n}${u.max?' '+'▮'.repeat(lv)+'▯'.repeat(u.max-lv):''}</b>${u.d} · <span>${mx?'Max':(!u.ok||u.ok())?cost.toLocaleString():'—'}</span></button>`;}).join('');}
+    return `<button type="button" data-i="${i}" ${can?'':'disabled'}><b>${u.n}${u.max?' <em>'+'<i class=on></i>'.repeat(lv)+'<i></i>'.repeat(u.max-lv)+'</em>':''}</b>${u.d} · <span>${mx?'Max':(!u.ok||u.ok())?cost.toLocaleString():'—'}</span></button>`;}).join('');}
 $('shop').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||bt.disabled||!P.land)return;const u=SHOP[+bt.dataset.i],lv=u.max?P.up[u.k]:0,cost=u.c[Math.min(lv,u.c.length-1)];
   if(credits()<cost)return;P.spent+=cost;u.buy();sfx.pu();P.land.t=Math.min(P.land.t,2.3);track('upgrade',{item:u.k,level:lv+1});shopDraw();const nb=$('shop').querySelector(`[data-i="${bt.dataset.i}"]`);if(nb)nb.classList.add('got');});
 function takeOff(){const L=P.land;if(!L||L.ph!=='park')return;if(!L.ready){L.want=1;return;}L.ph='to';cine.stop();$('bpI').classList.remove('on');L.t=0;$('baseP').classList.remove('show');$('medal').className='';ST=newST();sfx.takeoff();stageStart(L.next);}
