@@ -602,5 +602,15 @@
       "poster": "/launch-clips/desktop/marcush-23.jpg"
     },
     "auto": true
+  },
+  "thatmichaelguy/23": {
+    "src": "/launch-clips/thatmichaelguy-23.mp4",
+    "poster": "/launch-clips/thatmichaelguy-23.jpg",
+    "alt": "Out of Office in use: the home page offers Work out my week and Plan my retirement, then shows Age Pension rates and questions.",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-23.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-23.jpg"
+    },
+    "auto": true
   }
 }
