@@ -3,12 +3,20 @@
   "malgordon/2": {
     "src": "/launch-clips/bauble-smash.mp4",
     "poster": "/launch-clips/bauble-smash.jpg",
-    "alt": "Bauble Smash gameplay: golden baubles smashed on the tree as the game reaches level 3"
+    "alt": "Bauble Smash gameplay: golden baubles smashed on the tree as the game reaches level 3",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-02.mp4",
+      "poster": "/launch-clips/desktop/malgordon-02.jpg"
+    }
   },
   "malgordon/4": {
     "src": "/launch-clips/jingle-flip.mp4",
     "poster": "/launch-clips/jingle-flip.jpg",
-    "alt": "Jingle Flip gameplay: a flipper shot up the table completes the Wrap the Presents mission for 100,000"
+    "alt": "Jingle Flip gameplay: a flipper shot up the table completes the Wrap the Presents mission for 100,000",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-04.mp4",
+      "poster": "/launch-clips/desktop/malgordon-04.jpg"
+    }
   },
   "malgordon/8": {
     "src": "/launch-clips/santa-putt.mp4",
@@ -36,12 +44,20 @@
   "malgordon/1": {
     "src": "/launch-clips/malgordon-01.mp4",
     "poster": "/launch-clips/malgordon-01.jpg",
-    "alt": "Advent calendar creator in use: opening advent calendar doors to reveal decorated photos"
+    "alt": "Advent calendar creator in use: opening advent calendar doors to reveal decorated photos",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-01.mp4",
+      "poster": "/launch-clips/desktop/malgordon-01.jpg"
+    }
   },
   "malgordon/3": {
     "src": "/launch-clips/malgordon-03.mp4",
     "poster": "/launch-clips/malgordon-03.jpg",
-    "alt": "My Birthday Video in use: typing a name and age, then the confetti birthday video plays"
+    "alt": "My Birthday Video in use: typing a name and age, then the confetti birthday video plays",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-03.mp4",
+      "poster": "/launch-clips/desktop/malgordon-03.jpg"
+    }
   },
   "malgordon/5": {
     "src": "/launch-clips/malgordon-05.mp4",
@@ -199,17 +215,29 @@
   "marcush/1": {
     "src": "/launch-clips/marcush-01.mp4",
     "poster": "/launch-clips/marcush-01.jpg",
-    "alt": "Spec Sergeant in use: the page and the start of the interrogation"
+    "alt": "Spec Sergeant in use: the page and the start of the interrogation",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-01.mp4",
+      "poster": "/launch-clips/desktop/marcush-01.jpg"
+    }
   },
   "marcush/2": {
     "src": "/launch-clips/marcush-02.mp4",
     "poster": "/launch-clips/marcush-02.jpg",
-    "alt": "Snaidhm in use: a Celtic knot and the pattern, shape and style controls"
+    "alt": "Snaidhm in use: a Celtic knot and the pattern, shape and style controls",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-02.mp4",
+      "poster": "/launch-clips/desktop/marcush-02.jpg"
+    }
   },
   "marcush/3": {
     "src": "/launch-clips/marcush-03.mp4",
     "poster": "/launch-clips/marcush-03.jpg",
-    "alt": "The Anglo-Saxon Chronicle in use: starting a new chronicle in Britain, around the year 430"
+    "alt": "The Anglo-Saxon Chronicle in use: starting a new chronicle in Britain, around the year 430",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-03.mp4",
+      "poster": "/launch-clips/desktop/marcush-03.jpg"
+    }
   },
   "marcush/4": {
     "src": "/launch-clips/marcush-04.mp4",
@@ -371,17 +399,29 @@
   "thatmichaelguy/1": {
     "src": "/launch-clips/thatmichaelguy-01.mp4",
     "poster": "/launch-clips/thatmichaelguy-01.jpg",
-    "alt": "ISMART Building Group in use: scrolling the new company website"
+    "alt": "ISMART Building Group in use: scrolling the new company website",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-01.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-01.jpg"
+    }
   },
   "thatmichaelguy/2": {
     "src": "/launch-clips/thatmichaelguy-02.mp4",
     "poster": "/launch-clips/thatmichaelguy-02.jpg",
-    "alt": "Scrabfast in use: the live shared Scrabble board and your tile rack"
+    "alt": "Scrabfast in use: the live shared Scrabble board and your tile rack",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-02.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-02.jpg"
+    }
   },
   "thatmichaelguy/3": {
     "src": "/launch-clips/thatmichaelguy-03.mp4",
     "poster": "/launch-clips/thatmichaelguy-03.jpg",
-    "alt": "MTR//MAP in use: a sample trace running and mapping the route on the globe"
+    "alt": "MTR//MAP in use: a sample trace running and mapping the route on the globe",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-03.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-03.jpg"
+    }
   },
   "thatmichaelguy/4": {
     "src": "/launch-clips/thatmichaelguy-04.mp4",
