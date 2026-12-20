@@ -859,13 +859,16 @@ const cine={r:null,sc:null,cam:null,root:null,on:null,t:0,host:null,
 const FEAT=[
   {k:'KS-9 Kestrel',b:'Canyon strike fighter',p:'Built to fly low and fast through hostile neon canyons.',s:[['Length','11.2 m'],['Span','9.2 m'],['Top speed','Mach 1.4'],['Crew','1']],t:[0,0,0],az:0,el:.3,d:19,dur:6},
   {k:'Weapons',b:'Twin pulse cannons',p:'Hold Guns to shred drones and gunships in the air.',s:[['Fire rate','1,200 rpm'],['Range','240 m']],t:[0,-.15,-4.7],az:Math.PI+.75,el:.16,d:9},
-  {k:'Weapons',b:'Gravity bombs',p:'Tap Bombs for tanks, flak, bridges and boss weak points.',s:[['Load','8 bombs'],['Re-arm','At the airbase']],t:[2.1,-.75,.9],az:1.25,el:-.22,d:9},
+  {k:'Weapons',b:'Gravity bombs',p:'Tap Bombs for tanks, flak, bridges and boss weak points.',s:[['Load','8 bombs'],['Re-arm','At the airbase']],t:[2.3,-.5,1.5],az:.75,el:-.5,d:8.5},
   {k:'Powerplant',b:'Fusion turbofan',p:'Ion-boosted thrust for sprinting down the canyon at wall-skimming height.',s:[['Thrust','2 × 98 kN'],['Afterburner','Fusion-ion']],t:[0,0,3.3],az:.55,el:.22,d:9.5},
   {k:'Avionics',b:'Glass cockpit',p:'Terrain radar warns of walls ahead and guides you through gaps.',s:[['Radar ceiling','26 m'],['Guide range','300 m']],t:[0,.45,-1.6],az:Math.PI-.6,el:.75,d:8.5},
   {k:'Airframe',b:'Delta wing, twin fins',p:'Swept delta and canted fins for knife-edge canyon turns.',s:[['Wing area','38 m²'],['G limit','9.5 g']],t:[2.4,-.1,1],az:1.5,el:1.05,d:12}];
 function showModel(){const g=new THREE.Group(),j=jet(0x00e5ff,0xbff8ff,0x00e5ff,0x00e5ff);g.add(j);
   for(const s of[-1,1]){const c=mesh(G.msl,M(0xffd23f),s*.42,-.2,-4.1);c.scale.set(.6,.6,1);j.add(shadowAll(c));const mz=mesh(G.orb,B(0xffd23f),s*.42,-.2,-5.25);mz.scale.setScalar(.14);j.add(mz);
-    const py=mesh(G.box,M(0x7a2cff),s*2.1,-.45,.9);py.scale.set(.14,.4,.9);j.add(shadowAll(py));const bm=mesh(G.bomb,M(0xffb020),s*2.1,-.78,.9);j.add(shadowAll(bm));
+    for(const x of[1.25,1.95,2.65,3.35]){const z=.15+x*.6;const py=mesh(G.box,M(0x7a2cff),s*x,-.27,z);py.scale.set(.07,.16,.5);j.add(shadowAll(py));
+      const b=new THREE.Group();b.position.set(s*x,-.52,z);const bd=mesh(G.bomb,M(0xffb020));bd.scale.setScalar(.42);b.add(bd);
+      for(const r of[0,Math.PI/2]){const f=mesh(G.box,M(0xff7a00),0,0,.5);f.scale.set(.03,.5,.26);f.rotation.z=Math.PI/4+r;b.add(f);}
+      const rg=mesh(G.cyl,M(0xff7a00),0,0,.6);rg.scale.set(.2,.05,.2);rg.rotation.x=Math.PI/2;b.add(rg);j.add(shadowAll(b));}
     const it=mesh(G.box,M(0x00e5ff),s*.72,-.25,-1.1);it.scale.set(.32,.4,1.4);j.add(shadowAll(it));}
   const grid=new THREE.GridHelper(80,40,0xff2bd6,0x3a1a80);grid.position.y=-3.2;g.add(grid);
   const sp=[];for(let i=0;i<40;i++){const m=mesh(G.box,B(0xffd23f),0,-9,0);m.scale.setScalar(.05);m.userData={l:-rnd(0,1),v:new V3()};g.add(m);sp.push(m);}
