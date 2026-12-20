@@ -1280,13 +1280,18 @@ function weakBridge(n,grp,c,y,z,w){
   });
   grp.add(g);
   const o={n,type:'bridge',weak:true,x:c,z,y,hw:L,g,halves,kps,ft:0};
-  obstacles.push(o); return o;
+  obstacles.push(o);
+  // tanks parked on, or patrolling back and forth across, some bridges
+  if(Math.random()<.55){const k=Math.random()<.35?2:1,lim=w-5;for(let i=0;i<k;i++){const bx=c+(k===1?rnd(-.5,.5)*lim:(i?1:-1)*rnd(.3,.7)*lim),bd=Math.random()<.5?1:-1;
+    const e=addEnemy('tank',bx,y+1.1,z,{onBr:o,bx0:c-lim,bx1:c+lim,bd,mv:Math.random()<.75?rnd(5,8):0});e.mesh.rotation.y=-bd*Math.PI/2;}}
+  return o;
 }
 function collapse(o){
   if(o.broken)return; o.broken=true; o.ft=0;
   for(const k of o.kps){k.m.visible=false;k.ring.visible=false;boom(tmp.set(k.x,o.y+1,o.z),1.6);}
   boom(tmp.set(o.x,o.y,o.z),2);
   P.pts+=500; popup(tmp.set(o.x,o.y+4,o.z),'Bridge down! +500'); kills++; zoomTo(1.12,.6);
+  for(const e of enemies)if(e.onBr===o&&!e.dead)kill(e);
 }
 function spawnCombat(n,zc,grp){
   {const sg=segOf(n);if(desc(sg.m).t==='train'&&n-sg.a<3)return;}
@@ -1684,7 +1689,9 @@ function updateEnemies(dt){
       if(airCrash(e)){crash(e);continue;}
       e.mesh.rotation.set(0,0,Math.sin(e.t)*.12); e.mesh.userData['r-1'].rotation.y+=dt*25; e.mesh.userData.r1.rotation.y-=dt*25;
     }else if(e.type==='tank'||e.type==='flak'){
-      if(e.type==='tank'&&e.mv){const vx=Math.sin(e.hd),vz=Math.cos(e.hd),nx=e.pos.x+vx*e.mv*dt,nz=e.pos.z+vz*e.mv*dt,c=cx(nz),w=cw(nz);
+      if(e.onBr){if(e.mv){let a=-e.bd*Math.PI/2-e.mesh.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));e.mesh.rotation.y+=a*Math.min(1,dt*3.5);
+          if(Math.abs(a)<.35)e.pos.x+=e.bd*e.mv*dt;if((e.bd>0&&e.pos.x>e.bx1)||(e.bd<0&&e.pos.x<e.bx0))e.bd*=-1;}}
+      else if(e.type==='tank'&&e.mv){const vx=Math.sin(e.hd),vz=Math.cos(e.hd),nx=e.pos.x+vx*e.mv*dt,nz=e.pos.z+vz*e.mv*dt,c=cx(nz),w=cw(nz);
         if(Math.abs(nx-c)>w-8||height(nx,nz)>3||(e.esc&&boss&&Math.abs(nx-boss.g.position.x)<30&&Math.abs(nz-boss.g.position.z)<22)||(e.z0!=null&&Math.abs(nz-e.z0)>e.zr)){e.hd=(Math.abs(nz-(e.z0??nz))>(e.zr||1e9)?Math.PI-e.hd:-e.hd)+rnd(-.3,.3);}
         else{e.pos.x=nx;e.pos.z=nz;e.pos.y=height(nx,nz);}
         let a=Math.atan2(-Math.sin(e.hd),-Math.cos(e.hd))-e.mesh.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));e.mesh.rotation.y+=a*Math.min(1,dt*5);}
@@ -1747,6 +1754,7 @@ function updateWeapons(dt){
     for(const o of obstacles){if(!o.weak||o.broken||b.dead)continue;const top=o.y+1.1;
       if(py>=top&&p.y<top&&Math.abs(p.z-o.z)<4.5&&Math.abs(p.x-o.x)<o.hw){
         b.dead=true;scene.remove(b.mesh);
+        for(const e of enemies)if(e.onBr===o&&!e.dead&&Math.hypot(e.pos.x-p.x,e.pos.z-p.z)<e.r+5){boom(p,1);dmg(e,9,b.dir,'b');}
         if(o.kps.some(k=>Math.abs(p.x-k.x)<5))collapse(o);
         else{boom(p,.8);tip('weakmiss','Close! Hit a glowing weak point to drop the bridge.');}}}
     if(b.dead)continue;
