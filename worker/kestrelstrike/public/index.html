@@ -681,7 +681,7 @@ function dropChunk(n){
   grp.children[0].geometry.dispose();
   chunks.delete(n); obstacles=obstacles.filter(o=>o.n!==n);
 }
-// airbase on each airfield plain: runway (z0-70 .. z0-250), control tower, hangars, fuel tanks, apron lights.
+// airbase on each airfield plain: runway (z0-70 .. z0-250), control tower, hangars, defences, apron lights.
 // Built as soon as it comes within chunk range so the pilot sees it on the way in.
 function buildAirbase(f){
   if(f.X==null)f.X=cx0(f.z0-180);
@@ -706,8 +706,6 @@ function buildAirbase(f){
     const rf=mesh(G.cyl,M(0x2a3470),0,7,0);rf.scale.set(6,w,3);rf.rotation.x=Math.PI/2;h.add(rf);
     const dr=mesh(G.box,B(0xff2bd6),6.05,3,0);dr.scale.set(.2,5.5,w*.8);h.add(dr);
     add(shadowAll(h),-25,z,6.5,w/2+.5,9);}
-  // fuel tanks
-  for(const z of[60,70]){const t=mesh(G.cyl,M(0xffb020),0,2.5,0);t.scale.set(3,5,3);const tg=new THREE.Group();tg.add(t);const rg=mesh(G.cyl,B(0xffd23f),0,5.1,0);rg.scale.set(3.1,.2,3.1);tg.add(rg);add(shadowAll(tg),22,z,3,3,5.3);}
   // radar dish on a mast
   const rd=new THREE.Group();const ms=mesh(G.cyl,M(0x2a3470),0,3,0);ms.scale.set(.5,6,.5);rd.add(ms);const dish=mesh(G.cyl,B(0x00ffa3),0,6.5,0);dish.scale.set(2.6,.3,2.6);dish.rotation.z=.6;rd.add(dish);f.dish=rd;add(rd,-24,-60,2.5,2.5,8);
   // friendly defences (decor only: never fire, not targets). Teal hulls with green friendly lights.
@@ -722,7 +720,7 @@ function buildAirbase(f){
   const ftur=()=>{const t=new THREE.Group();const b=mesh(G.cyl,M(0x2b3550),0,1.5,0);b.scale.set(1.6,3,1.6);t.add(b);
     const tu=new THREE.Group();tu.position.y=3.4;const hd=mesh(G.orb,M(FH));hd.scale.set(1.5,1,1.5);tu.add(hd);
     for(const s of[-1,1]){const br=mesh(G.cyl,M(0xbff8ff),s*.45,.1,-1.6);br.scale.set(.16,2.6,.16);br.rotation.x=Math.PI/2;tu.add(br);}fl(tu,0,.9,0,.35);t.add(tu);return [t,tu];};
-  for(const [mk,x,z,ry] of[[ftank,15,-78,2.6],[ftank,-15,-82,-2.6],[ftank,15,12,1.6],[ftank,-15,48,-1.4],
+  for(const [mk,x,z,ry] of[[ftank,15,-78,2.6],[ftank,-15,-82,-2.6],[ftank,15,12,1.6],[ftank,-15,48,-1.4],[ftank,24,58,.5],[ftank,22,72,-.3],
     [faa,31,-76,.4],[faa,-34,-38,-.5],[faa,33,36,.8],[faa,-33,72,-.9],
     [ftur,13,-50,0],[ftur,-13,-24,0],[ftur,13,44,0],[ftur,-13,82,0]]){const [m,tu]=mk();m.position.set(x,top,z);m.rotation.y=ry;g.add(shadowAll(m));
     f.tur.push({o:tu,b:rnd(0,6),s:rnd(.25,.5)*(Math.random()<.5?-1:1)});}
