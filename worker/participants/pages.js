@@ -145,11 +145,21 @@ async function loadClips(c) {
   } catch (e) { return {}; }
 }
 function clipHtml(c, clip, name, href) {
-  if (!clip || !clip.src || !/^\/launch-clips\/[a-z0-9._/-]+\.mp4$/i.test(clip.src)) return "";
-  const abs = (u) => (u && /^\/launch-clips\/[a-z0-9._/-]+$/i.test(u) ? c.site + u : "");
-  const w = clip.wide ? 640 : 300, h = clip.wide ? 360 : 533;
-  const v = `<video src="${esc(abs(clip.src))}"${clip.poster ? ` poster="${esc(abs(clip.poster))}"` : ""} width="${w}" height="${h}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(clip.alt || name + " in use")}" style="display:block;width:100%;max-width:${clip.wide ? "100%" : "300px"};height:auto;aspect-ratio:${clip.wide ? "16/9" : "9/16"};margin:0 auto;border:var(--border-w,3px) solid var(--outline,#0F1B3D);border-radius:var(--radius-sm,12px);box-shadow:var(--shadow-hard-sm,4px 4px 0 0 #0F1B3D);background:#0F1B3D"></video>`;
-  return `<figure class="launch-clip" style="margin:var(--space-3) 0 var(--space-4);padding:var(--space-4) var(--space-3);background:var(--brand-launch,#FFD21F);border:var(--border-w,3px) solid var(--outline,#0F1B3D);border-radius:var(--radius-md,20px);box-shadow:var(--shadow-hard-sm,4px 4px 0 0 #0F1B3D)">${href ? `<a href="${esc(href)}" rel="noopener nofollow ugc" style="display:block">${v}</a>` : v}<figcaption style="margin-top:var(--space-2);text-align:center;font:700 14px/1.3 var(--font-body,sans-serif);color:#0F1B3D">${esc(name)} in action</figcaption></figure>`;
+  // Two versions (20 Dec 2026): wide desktop recording by default (most visitors), portrait phone recording on
+  // screens up to 760px wide, swapped in by the inline script before the video starts loading.
+  if (!clip || !clip.src) return "";
+  const ok = (u) => (u && /^\/launch-clips\/[a-z0-9._/-]+$/i.test(u) ? c.site + u : "");
+  const portrait = clip.wide ? null : { src: ok(clip.src), poster: ok(clip.poster) };
+  const wide = clip.desktop ? { src: ok(clip.desktop.src), poster: ok(clip.desktop.poster) } : (clip.wide ? { src: ok(clip.src), poster: ok(clip.poster) } : null);
+  const first = wide || portrait;
+  if (!first || !first.src) return "";
+  const id = "lc" + Math.random().toString(36).slice(2, 8);
+  const vstyle = (w) => `display:block;width:100%;max-width:${w ? "100%" : "300px"};height:auto;aspect-ratio:${w ? "16/9" : "9/16"};margin:0 auto;border:var(--border-w,3px) solid var(--outline,#0F1B3D);border-radius:var(--radius-sm,12px);box-shadow:var(--shadow-hard-sm,4px 4px 0 0 #0F1B3D);background:#0F1B3D`;
+  const v = `<video id="${id}" src="${esc(first.src)}"${first.poster ? ` poster="${esc(first.poster)}"` : ""} autoplay muted loop playsinline preload="metadata" aria-label="${esc(clip.alt || name + " in use")}" style="${vstyle(!!wide)}"></video>`;
+  const swap = wide && portrait && portrait.src
+    ? `<script>(function(){var v=document.getElementById(${JSON.stringify(id)});if(v&&window.matchMedia&&matchMedia("(max-width: 760px)").matches){v.setAttribute("style",${JSON.stringify(vstyle(false))});v.poster=${JSON.stringify(portrait.poster)};v.src=${JSON.stringify(portrait.src)};}})();</script>`
+    : "";
+  return `<figure class="launch-clip" style="margin:var(--space-3) 0 var(--space-4);padding:var(--space-4) var(--space-3);background:var(--brand-launch,#FFD21F);border:var(--border-w,3px) solid var(--outline,#0F1B3D);border-radius:var(--radius-md,20px);box-shadow:var(--shadow-hard-sm,4px 4px 0 0 #0F1B3D)">${href ? `<a href="${esc(href)}" rel="noopener nofollow ugc" style="display:block">${v}</a>` : v}${swap}<figcaption style="margin-top:var(--space-2);text-align:center;font:700 14px/1.3 var(--font-body,sans-serif);color:#0F1B3D">${esc(name)} in action</figcaption></figure>`;
 }
 
 async function loadPerson(c, env, user) {

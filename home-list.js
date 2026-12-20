@@ -61,10 +61,21 @@
     var bg = TILES[e.day % 3];
     return open + '<div class="launch__icon launch__icon--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '">' + esc(initials(e.product_name)) + '</div>' + close;
   }
+  // Two versions of each clip (20 Dec 2026): a portrait phone recording for mobile screens and a wide desktop
+  // recording for desktop. Entry: {src, poster} = portrait (or the wide one when "wide": true), desktop = {src, poster}.
+  var MOBILE = !!(window.matchMedia && matchMedia('(max-width: 760px)').matches);
+  function pickClip(c) {
+    if (!c || !c.src) return null;
+    var p = c.wide ? null : { src: c.src, poster: c.poster, wide: false };
+    var d = c.desktop ? { src: c.desktop.src, poster: c.desktop.poster, wide: true } : (c.wide ? { src: c.src, poster: c.poster, wide: true } : null);
+    var v = MOBILE ? (p || d) : (d || p);
+    v.alt = c.alt || '';
+    return v;
+  }
   // Gameplay clip (19 Dec 2026): a short muted loop recorded from the real game, for launches listed in /data/launch-clips.json.
   function clip(e, clips, href) {
-    var c = clips[e.username + '/' + e.day];
-    if (!c || !c.src) return '';
+    var c = pickClip(clips[e.username + '/' + e.day]);
+    if (!c) return '';
     var v = '<video class="launch__video" muted loop playsinline preload="none" width="' + (c.wide ? 320 : 180) + '" height="' + (c.wide ? 180 : 320) + '"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') +
       ' aria-label="' + esc(c.alt || '') + '"><source src="' + esc(c.src) + '" type="video/mp4"></video>';
     return '<figure class="launch__clip' + (c.wide ? ' launch__clip--wide' : '') + '">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(e.product_name || '') + '">' + v + '</a>' : v) + '</figure>';
@@ -87,10 +98,15 @@
   var WIDE = window.HOME_LAYOUT === 'wide';
   function wideSrc(u, c) { return c.wide ? u : String(u).replace(/^\/launch-clips\//, '/launch-clips/wide/'); }
   function media(e, clips, icons, href) {
-    var c = clips[e.username + '/' + e.day], inner;
-    if (c && c.src) {
+    var c = pickClip(clips[e.username + '/' + e.day]), inner;
+    if (c && MOBILE && !c.wide) {
+      // Phones get the portrait recording, shown upright on a launch-yellow band.
+      inner = '<span class="launch__portrait"><video class="launch__video" muted loop playsinline preload="none" width="360" height="640"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') +
+        ' aria-label="' + esc(c.alt) + '"><source src="' + esc(c.src) + '" type="video/mp4"></video></span>';
+    } else if (c) {
+      // Desktop gets the wide recording; until one exists, the portrait clip framed 16:9 (/launch-clips/wide/).
       inner = '<video class="launch__video" muted loop playsinline preload="none" width="320" height="180"' + (c.poster ? ' poster="' + esc(wideSrc(c.poster, c)) + '"' : '') +
-        ' aria-label="' + esc(c.alt || '') + '"><source src="' + esc(wideSrc(c.src, c)) + '" type="video/mp4"></video>';
+        ' aria-label="' + esc(c.alt) + '"><source src="' + esc(wideSrc(c.src, c)) + '" type="video/mp4"></video>';
     } else if (e.image) {
       inner = '<img class="launch__poster" src="' + esc(/^https?:/i.test(e.image) ? e.image : API + e.image) + '" alt="" width="320" height="180" loading="lazy">';
     } else {

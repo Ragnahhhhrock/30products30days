@@ -337,6 +337,18 @@
     "poster": "/launch-clips/thatmichaelguy-21.jpg",
     "alt": "ReadyFrame in use: scrolling to the wall frame configurator"
   },
-  "malgordon/23": {"src": "/launch-clips/malgordon-23.mp4", "poster": "/launch-clips/malgordon-23.jpg", "alt": "malgordon.com in use: the hero cycles through app types, then the page scrolls to a newest-first list of launched products.", "wide": true, "auto": true},
-  "thatmichaelguy/22": {"src": "/launch-clips/thatmichaelguy-22.mp4", "poster": "/launch-clips/thatmichaelguy-22.jpg", "alt": "Wishlist in use: a landing page scrolls from the headline to the ways to save an item and the private list options.", "wide": true, "auto": true}
+  "malgordon/23": {
+    "src": "/launch-clips/desktop/malgordon-23.mp4",
+    "poster": "/launch-clips/desktop/malgordon-23.jpg",
+    "alt": "malgordon.com in use: the hero cycles through app types, then the page scrolls to a newest-first list of launched products.",
+    "wide": true,
+    "auto": true
+  },
+  "thatmichaelguy/22": {
+    "src": "/launch-clips/thatmichaelguy-22.mp4",
+    "poster": "/launch-clips/thatmichaelguy-22.jpg",
+    "alt": "Wishlist in use: a landing page scrolls from the headline to the ways to save an item and the private list options.",
+    "wide": true,
+    "auto": true
+  }
 }

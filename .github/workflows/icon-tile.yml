@@ -1,6 +1,6 @@
 name: Icon tile for new launch
 
-# Also (rule 20 Dec 2026) records the launch clip: opens the product URL, screen-records it being used, picks the
+# Also (rules 20 Dec 2026) records the launch clips, a portrait phone version and a wide desktop version: opens the product URL, screen-records it being used, picks the
 # most engaging 6.5 s and adds it to data/launch-clips.json, which feeds the home page card and the launch post.
 
 # Every launch gets a custom icon tile (and category tags) the moment it goes live.
@@ -15,6 +15,7 @@ on:
       name:     { description: 'Product name', required: false }
       pitch:    { description: 'One-line summary', required: false }
       type:     { description: 'Digital, Physical or Service', required: false }
+      clip_max: { description: 'Launches to record clips for this run (each gets a phone and a desktop version)', required: false, default: '3' }
   schedule:
     - cron: '17 * * * *'
 
@@ -28,7 +29,7 @@ permissions:
 jobs:
   tile:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 
@@ -64,7 +65,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CHROME: /usr/bin/google-chrome
-        run: python3 scripts/make_launch_clip.py --sweep --max 3
+        run: python3 scripts/make_launch_clip.py --sweep --max "${{ github.event.inputs.clip_max || '3' }}"
 
       - name: Commit and push
         run: |
