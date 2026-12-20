@@ -319,12 +319,23 @@
     } else {
       Array.prototype.forEach.call(cards, function (el) { el.classList.add('in'); });
     }
+    observeDays(box);
     bindDigest();
     bindBurst();
     bindClips();
     setStats(today, total);
   }).catch(fail);
 
+  // Launch dates animate in (20 Dec 2026): each day heading slides in with a yellow bar the first time it scrolls into view.
+  var dayIO = null;
+  function observeDays(root) {
+    var hs = root.querySelectorAll('.launches__day:not(.dated)');
+    if (REDUCE || !('IntersectionObserver' in window)) { Array.prototype.forEach.call(hs, function (d) { d.classList.add('dated'); }); return; }
+    dayIO = dayIO || new IntersectionObserver(function (items) {
+      items.forEach(function (it) { if (it.isIntersecting) { it.target.classList.add('dated'); dayIO.unobserve(it.target); } });
+    }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+    Array.prototype.forEach.call(hs, function (d) { dayIO.observe(d); });
+  }
   // Wide layout (preview, 20 Dec 2026): load 20 cards at a time as the reader nears the end of the list, each card
   // fades and rises in as it scrolls into view, and a Day menu jumps straight to any day (loading up to it first).
   function renderWide(order, days, today, live, icons, assigned, clips) {
@@ -362,6 +373,7 @@
         });
         bindClips(g);
       });
+      observeDays(list);
       if (start === 0) bindDigest();
       if (gi >= order.length) more.hidden = true;
       return true;
