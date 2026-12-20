@@ -57,22 +57,38 @@
   "malgordon/9": {
     "src": "/launch-clips/malgordon-09.mp4",
     "poster": "/launch-clips/malgordon-09.jpg",
-    "alt": "Read My Spread in use: the home page, demo video and how it works"
+    "alt": "Read My Spread in use: the home page, demo video and how it works",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-09.mp4",
+      "poster": "/launch-clips/desktop/malgordon-09.jpg"
+    }
   },
   "malgordon/10": {
     "src": "/launch-clips/malgordon-10.mp4",
     "poster": "/launch-clips/malgordon-10.jpg",
-    "alt": "Freoport in use: the 3D night view of Fremantle Port"
+    "alt": "Freoport in use: the 3D night view of Fremantle Port",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-10.mp4",
+      "poster": "/launch-clips/desktop/malgordon-10.jpg"
+    }
   },
   "malgordon/11": {
     "src": "/launch-clips/malgordon-11.mp4",
     "poster": "/launch-clips/malgordon-11.jpg",
-    "alt": "Kickflip City in use: skating the streets, landing tricks for cash, then a bail"
+    "alt": "Kickflip City in use: skating the streets, landing tricks for cash, then a bail",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-11.mp4",
+      "poster": "/launch-clips/desktop/malgordon-11.jpg"
+    }
   },
   "malgordon/12": {
     "src": "/launch-clips/malgordon-12.mp4",
     "poster": "/launch-clips/malgordon-12.jpg",
-    "alt": "Breakdance Hero in use: hitting arrows to the beat as the b-boy dances"
+    "alt": "Breakdance Hero in use: hitting arrows to the beat as the b-boy dances",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-12.mp4",
+      "poster": "/launch-clips/desktop/malgordon-12.jpg"
+    }
   },
   "malgordon/13": {
     "src": "/launch-clips/malgordon-13.mp4",
@@ -213,7 +229,11 @@
   "marcush/10": {
     "src": "/launch-clips/marcush-10.mp4",
     "poster": "/launch-clips/marcush-10.jpg",
-    "alt": "Scrap Crew in use: the crew fighting in the strip mall and the scrap crate"
+    "alt": "Scrap Crew in use: the crew fighting in the strip mall and the scrap crate",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-10.mp4",
+      "poster": "/launch-clips/desktop/marcush-10.jpg"
+    }
   },
   "marcush/11": {
     "src": "/launch-clips/marcush-11.mp4",
@@ -224,12 +244,20 @@
   "marcush/12": {
     "src": "/launch-clips/marcush-12.mp4",
     "poster": "/launch-clips/marcush-12.jpg",
-    "alt": "Verge Run in use: the ute driving the verge street in Perth"
+    "alt": "Verge Run in use: the ute driving the verge street in Perth",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-12.mp4",
+      "poster": "/launch-clips/desktop/marcush-12.jpg"
+    }
   },
   "marcush/13": {
     "src": "/launch-clips/marcush-13.mp4",
     "poster": "/launch-clips/marcush-13.jpg",
-    "alt": "Talk to Time in use: the page and a sample talk playing"
+    "alt": "Talk to Time in use: the page and a sample talk playing",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-13.mp4",
+      "poster": "/launch-clips/desktop/marcush-13.jpg"
+    }
   },
   "marcush/14": {
     "src": "/launch-clips/marcush-14.mp4",
@@ -351,22 +379,38 @@
   "thatmichaelguy/9": {
     "src": "/launch-clips/thatmichaelguy-09.mp4",
     "poster": "/launch-clips/thatmichaelguy-09.jpg",
-    "alt": "Professional Profile in use: scrolling the profile page"
+    "alt": "Professional Profile in use: scrolling the profile page",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-09.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-09.jpg"
+    }
   },
   "thatmichaelguy/10": {
     "src": "/launch-clips/thatmichaelguy-10.mp4",
     "poster": "/launch-clips/thatmichaelguy-10.jpg",
-    "alt": "Critical Reactor in use: launching and flying the ship near a planet"
+    "alt": "Critical Reactor in use: launching and flying the ship near a planet",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-10.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-10.jpg"
+    }
   },
   "thatmichaelguy/11": {
     "src": "/launch-clips/thatmichaelguy-11.mp4",
     "poster": "/launch-clips/thatmichaelguy-11.jpg",
-    "alt": "Terminal Velocity in use: jumping, falling and pulling the ripcord"
+    "alt": "Terminal Velocity in use: jumping, falling and pulling the ripcord",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-11.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-11.jpg"
+    }
   },
   "thatmichaelguy/12": {
     "src": "/launch-clips/thatmichaelguy-12.mp4",
     "poster": "/launch-clips/thatmichaelguy-12.jpg",
-    "alt": "Split The G! in use: drinking the pint down to the bar of the G"
+    "alt": "Split The G! in use: drinking the pint down to the bar of the G",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-12.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-12.jpg"
+    }
   },
   "thatmichaelguy/13": {
     "src": "/launch-clips/thatmichaelguy-13.mp4",
