@@ -286,6 +286,66 @@ gtag('config','G-FM1RLPT7RK');
     .launch.in .launch__meta .label,.launch.in .launch__day{animation:day-in .45s cubic-bezier(.2,.9,.3,1.4) forwards;animation-delay:calc(var(--n,0)*90ms + 360ms)}
     @keyframes day-in{to{opacity:1;transform:none}}
   }
+
+  /* ===== Layout B (20 Dec 2026): gallery cards. Desktop 2 per row with the wide clip on top; phones 1 per row, portrait clip cropped 4:5 ===== */
+  .layout-b .launches__list{display:flex;flex-direction:column;gap:var(--space-6,48px)}
+  .layout-b .launches__day{scroll-margin-top:72px}
+  .layout-b .launches__day>ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);align-items:stretch}
+  .layout-b .launches__day>ul>li{display:flex;min-width:0}
+  .layout-b .launches__wide-item{grid-column:1 / -1}
+  .layout-b .launches__digest>ul{list-style:none;margin:0;padding:0;display:flex}
+  @media (min-width:1100px){.layout-b .launches__day>ul{grid-template-columns:repeat(3,minmax(0,1fr))}.launch--b .launch__title{font-size:20px}}
+  .launch.launch--b{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;width:100%;overflow:hidden}
+  .launch--b .launch__media{margin:0;border-bottom:var(--border-w) solid var(--outline);background:#0F1B3D}
+  .launch--b .launch__media a{display:block}
+  .launch--b .launch__media video,.launch--b .launch__media .launch__poster{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:0;box-sizing:border-box}
+  .launch--b .launch__media--portrait video{aspect-ratio:4/5;object-position:center 40%}
+  .launch--b .launch__poster--tile{display:flex;align-items:center;justify-content:center;background:var(--brand-launch)}
+  .launch--b .launch__poster--tile img{width:96px;height:96px;border:var(--border-w) solid var(--outline);border-radius:var(--radius-md);box-shadow:var(--shadow-hard-sm)}
+  .launch--b .launch__poster--tile b{font:800 48px/1 var(--font-display);color:#0F1B3D}
+  .launch--b .launch__body{flex:1;display:flex;flex-direction:column;gap:10px;padding:0 20px 20px}
+  .launch--b .launch__head{display:flex;align-items:flex-end;gap:12px;min-width:0}
+  .launch__badge-link{flex:none;display:block;border-radius:14px;text-decoration:none}
+  .launch--b .launch__badge{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin-top:-26px;border:var(--border-w) solid var(--outline);border-radius:14px;box-shadow:3px 3px 0 0 #0F1B3D;background:#fff;object-fit:cover;box-sizing:border-box;position:relative;z-index:1}
+  .launch--b .launch__badge--tile{font:800 18px/1 var(--font-display);color:#0F1B3D}
+  .launch--b .launch__title{flex:1 1 auto;min-width:0;margin:0;font-size:22px;line-height:1.15;padding-top:12px}
+  .launch__mediawrap{position:relative}
+  .launch--b .launch__day{position:absolute;top:12px;left:12px;z-index:2;margin:0;padding:6px 12px;font:700 12px/1 var(--font-body);letter-spacing:1.5px;text-transform:uppercase;color:#0F1B3D;background:var(--brand-launch);border:2px solid var(--outline);border-radius:var(--radius-pill);box-shadow:2px 2px 0 0 #0F1B3D;pointer-events:none}
+  .launch--b .launch__title{overflow-wrap:anywhere}
+  .launch--b .launch__pitch{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .launch--b .launch__foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:4px}
+  .launch--b .launch__tags{margin:0!important}
+  .launch--b .launch__by{margin:0 0 0 auto}
+  .launch--b .launch__xmas{height:30px;width:auto;align-self:flex-start}
+  .launch--b .launch__media a:hover video,.launch--b .launch__media a:hover .launch__poster{filter:brightness(1.05)}
+  .launch__badge-link:hover .launch__badge{transform:translate(-2px,-2px);box-shadow:5px 5px 0 0 #0F1B3D}
+  .launch--b .launch__badge{transition:transform .12s,box-shadow .12s}
+  /* Digest card spans the row: form on the left, envelope on the right */
+  .launch--digest.launch--b{flex-direction:row;align-items:center}
+  .launch--digest.launch--b .launch__main{flex:1;padding:20px 24px}
+  .launch--digest.launch--b .launch__media--digest{flex:none;width:260px;align-self:stretch;border-bottom:0;border-left:var(--border-w) solid var(--outline)}
+  .launch--digest.launch--b .launch__media--digest .launch__poster{height:100%;aspect-ratio:auto}
+  /* Day menu, load more */
+  .day-jump{position:sticky;top:var(--space-2);z-index:5;display:flex;align-items:center;gap:var(--space-2);justify-content:flex-end;margin:0 0 var(--space-2)}
+  .day-jump label{font:700 14px/1 var(--font-body);color:var(--ink)}
+  .day-jump select{font:700 15px/1.2 var(--font-body);color:#0F1B3D;background:var(--brand-launch);border:2px solid var(--outline);border-radius:var(--radius-pill);box-shadow:2px 2px 0 0 #0F1B3D;padding:8px 14px;cursor:pointer}
+  .launches__more{display:flex;justify-content:center;margin:var(--space-4) 0}
+  @media (prefers-reduced-motion:no-preference){
+    .launch.launch--b{opacity:0;transform:translateY(32px) scale(.98);transition:opacity .5s ease-out,transform .55s cubic-bezier(.2,.9,.3,1.15);transition-delay:calc(var(--n,0)*70ms)}
+    .launch.launch--b.seen{opacity:1;transform:none}
+    .launch--b .launch__badge{opacity:0;transform:scale(.6) rotate(-8deg)}
+    .launch--b.in .launch__badge{animation:icon-pop .5s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:calc(var(--n,0)*90ms + 150ms)}
+  }
+  @media (max-width:760px){
+    .layout-b .launches__day>ul{grid-template-columns:1fr;gap:var(--space-4)}
+    .launch.launch--b{display:flex}
+    .launch--b .launch__body{padding:0 16px 18px}
+    .launch--b .launch__title{font-size:21px}
+    .launch--digest.launch--b{flex-direction:column}
+    .launch--digest.launch--b .launch__media--digest{display:none}
+    .launch--digest.launch--b .launch__main{padding:18px 16px;order:0}
+    .day-jump{justify-content:stretch}.day-jump select{flex:1}
+  }
 </style>
 <link rel="stylesheet" href="/site-nav.css">
 <link rel="stylesheet" href="/christmas.css?v=20261211a">
@@ -330,7 +390,8 @@ gtag('config','G-FM1RLPT7RK');
 <footer>
   <div class="wrap"><img src="brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span><a href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px 6px 8px;background:#FFD21F;color:#0F1B3D;border:3px solid #0F1B3D;border-radius:999px;box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="" width="32" height="32" style="display:block"><span>Part of 30 Products 30 Days</span></a></div>
 </footer>
-<script src="/home-list.js?v=20261220r"></script>
+<script>window.HOME_LAYOUT = 'wide';</script>
+<script src="/home-list.js?v=20261220s"></script>
 <script src="/christmas.js?v=20261211a" defer></script>
 <!-- Stupidly Easy Analytics -->
 <img src="https://sea.marcusholmes.me/p/wrz5fr37.gif" referrerpolicy="no-referrer-when-downgrade" width="1" height="1" alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">

@@ -92,50 +92,47 @@
     }, { threshold: 0.4 });
     Array.prototype.forEach.call(vids, function (v) { io.observe(v); });
   }
-  // Wide layout (preview, 19 Dec 2026): every card has the same shape. Text on the left with a small icon badge by
-  // the title; a fixed 16:9 media box on the right holding the clip (portrait clips framed in /launch-clips/wide/),
-  // or the launch image, or the icon tile on a yellow field when there is no clip yet.
+  // Layout B (20 Dec 2026): gallery cards. Desktop: two per row, the wide desktop clip across the top of the card.
+  // Phones: one per row, the portrait clip cropped to 4:5. Under the clip: icon badge + title + Day label, the pitch,
+  // then category pills with the maker. Without a clip: the launch image, or the icon tile on a yellow field.
   var WIDE = window.HOME_LAYOUT === 'wide';
   function wideSrc(u, c) { return c.wide ? u : String(u).replace(/^\/launch-clips\//, '/launch-clips/wide/'); }
   function media(e, clips, icons, href) {
-    var c = pickClip(clips[e.username + '/' + e.day]), inner;
-    if (c && MOBILE && !c.wide) {
-      // Phones get the portrait recording, shown upright on a launch-yellow band.
-      inner = '<span class="launch__portrait"><video class="launch__video" muted loop playsinline preload="none" width="360" height="640"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') +
-        ' aria-label="' + esc(c.alt) + '"><source src="' + esc(c.src) + '" type="video/mp4"></video></span>';
-    } else if (c) {
-      // Desktop gets the wide recording; until one exists, the portrait clip framed 16:9 (/launch-clips/wide/).
-      inner = '<video class="launch__video" muted loop playsinline preload="none" width="320" height="180"' + (c.poster ? ' poster="' + esc(wideSrc(c.poster, c)) + '"' : '') +
-        ' aria-label="' + esc(c.alt) + '"><source src="' + esc(wideSrc(c.src, c)) + '" type="video/mp4"></video>';
+    var c = pickClip(clips[e.username + '/' + e.day]), inner, cls = 'launch__media';
+    if (c) {
+      var portrait = MOBILE && !c.wide;
+      var src = portrait ? c.src : wideSrc(c.src, c), poster = c.poster ? (portrait ? c.poster : wideSrc(c.poster, c)) : '';
+      cls += portrait ? ' launch__media--portrait' : '';
+      inner = '<video class="launch__video" muted loop playsinline preload="none" width="' + (portrait ? 360 : 640) + '" height="' + (portrait ? 450 : 360) + '"' +
+        (poster ? ' poster="' + esc(poster) + '"' : '') + ' aria-label="' + esc(c.alt) + '"><source src="' + esc(src) + '" type="video/mp4"></video>';
     } else if (e.image) {
-      inner = '<img class="launch__poster" src="' + esc(/^https?:/i.test(e.image) ? e.image : API + e.image) + '" alt="" width="320" height="180" loading="lazy">';
+      inner = '<img class="launch__poster" src="' + esc(/^https?:/i.test(e.image) ? e.image : API + e.image) + '" alt="" width="640" height="360" loading="lazy">';
     } else {
-      var src = icons[e.username + '/' + e.day];
-      inner = '<span class="launch__poster launch__poster--tile">' + (src ? '<img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy">' : '<b>' + esc(initials(e.product_name)) + '</b>') + '</span>';
+      var t = icons[e.username + '/' + e.day];
+      inner = '<span class="launch__poster launch__poster--tile">' + (t ? '<img src="' + esc(t) + '" alt="" width="104" height="104" loading="lazy">' : '<b>' + esc(initials(e.product_name)) + '</b>') + '</span>';
     }
-    return '<figure class="launch__media">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + inner + '</a>' : inner) + '</figure>';
+    return '<figure class="' + cls + '">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + inner + '</a>' : inner) + '</figure>';
   }
-  function badge(e, icons) {
-    var src = icons[e.username + '/' + e.day];
-    if (src) return '<img class="launch__badge" src="' + esc(src) + '" alt="" width="40" height="40" loading="lazy">';
-    var bg = TILES[e.day % 3];
-    return '<span class="launch__badge launch__badge--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '" aria-hidden="true">' + esc(initials(e.product_name)) + '</span>';
+  function badge(e, icons, href) {
+    var src = icons[e.username + '/' + e.day], bg = TILES[e.day % 3];
+    var b = src ? '<img class="launch__badge" src="' + esc(src) + '" alt="" width="52" height="52" loading="lazy">'
+      : '<span class="launch__badge launch__badge--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '" aria-hidden="true">' + esc(initials(e.product_name)) + '</span>';
+    return href ? '<a class="launch__badge-link" href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + b + '</a>' : b;
   }
   function wideCard(e, live, icons, assigned, clips) {
     var t = pad(e.day), name = esc(e.product_name || 'Untitled');
+    // Rule (10 Dec 2026): clip, icon and title link to the product itself, never to the launch blog post.
     var href = /^https?:\/\//i.test(e.product_url || '') ? e.product_url : '';
     var av = e.avatar ? '<a class="launch__av-link" href="/u/' + encodeURIComponent(e.username) + '/" tabindex="-1" aria-hidden="true"><img class="launch__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy"></a>' : '';
     var tags = tagsFor(e, assigned).map(function (x) { return '<li><a class="cat tc-' + esc(String(x).toLowerCase().replace(/ /g, '-')) + '" href="/blog/?tag=' + encodeURIComponent(String(x).toLowerCase().replace(/ /g, '-')) + '">' + esc(x) + '</a></li>'; }).join('');
-    return '<li><article class="launch launch--wide">' +
-      '<div class="launch__main"><div class="launch__head">' + badge(e, icons) +
-      '<h3 class="launch__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h3>' +
-      '<span class="label launch__day">Day ' + t + '</span></div>' +
+    return '<li><article class="launch launch--b"><div class="launch__mediawrap">' + media(e, clips || {}, icons, href) + '<span class="launch__day">Day ' + t + '</span></div>' +
+      '<div class="launch__body"><div class="launch__head">' + badge(e, icons, href) +
+      '<h3 class="launch__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h3></div>' +
       '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' +
-      '<ul class="launch__tags" aria-label="Categories">' + tags + '</ul>' +
-      '<p class="launch__by">' + av + '<span>by <a href="/u/' + encodeURIComponent(e.username) + '/">' + esc(e.display_name || e.username) + '</a></span>' +
-      (e.day === 28 ? '<img class="launch__xmas" src="/brand/badges/christmas-day.svg" alt="Launched on Christmas Day, 25 December" width="120" height="41" loading="lazy">' : '') + '</p></div>' +
-      media(e, clips || {}, icons, href) +
-      '</article></li>';
+      '<div class="launch__foot"><ul class="launch__tags" aria-label="Categories">' + tags + '</ul>' +
+      '<p class="launch__by">' + av + '<span>by <a href="/u/' + encodeURIComponent(e.username) + '/">' + esc(e.display_name || e.username) + '</a></span></p></div>' +
+      (e.day === 28 ? '<img class="launch__xmas" src="/brand/badges/christmas-day.svg" alt="Launched on Christmas Day, 25 December" width="120" height="41" loading="lazy">' : '') +
+      '</div></article></li>';
   }
   function card(e, live, icons, assigned, clips) {
     if (WIDE) return wideCard(e, live, icons, assigned, clips);
@@ -158,7 +155,7 @@
   // Daily digest signup card: sits between the 2nd and 3rd launch and is built like a launch card.
   var SIGNUP = 'https://30p30d-signup.malgordonperth.workers.dev';
   function digestCard() {
-    return '<li><article class="launch launch--digest' + (WIDE ? ' launch--wide' : '') + '">' +
+    return '<li class="launches__wide-item"><article class="launch launch--digest' + (WIDE ? ' launch--b' : '') + '">' +
       (WIDE ? '' : '<div class="launch__icon"><img src="/launch-icons/digest.svg" alt="" width="104" height="104" loading="lazy"></div>') +
       '<div class="launch__main"><h3 class="launch__title">Get the daily launch digest</h3>' +
       '<p class="launch__pitch digest__status" id="digest-status" role="status" aria-live="polite">Every launch from the last day, in your inbox each midnight. Unsubscribe any time.</p>' +
@@ -167,7 +164,7 @@
       '<label class="sr-only" for="digest-email">Email address</label><input class="digest__in" id="digest-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="200" required>' +
       '<div class="hp" aria-hidden="true"><label>Leave blank <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>' +
       '<button class="l30-btn l30-btn--primary" type="submit" id="digest-go">Subscribe</button></form></div>' +
-      (WIDE ? '<figure class="launch__media"><span class="launch__poster launch__poster--tile"><img src="/launch-icons/digest.svg" alt="" width="104" height="104" loading="lazy"></span></figure>'
+      (WIDE ? '<figure class="launch__media launch__media--digest"><span class="launch__poster launch__poster--tile"><img src="/launch-icons/digest.svg" alt="" width="104" height="104" loading="lazy"></span></figure>'
             : '<div class="launch__meta"><span class="label">Midnight Perth</span></div>') +
       '</article></li>';
   }
@@ -348,7 +345,7 @@
     list.className = 'launches__list';
     more.className = 'launches__more';
     more.innerHTML = '<button type="button" class="l30-btn l30-btn--secondary">Show more launches</button>';
-    box.innerHTML = ''; box.appendChild(jump); box.appendChild(list); box.appendChild(more);
+    box.innerHTML = ''; box.classList.add('layout-b'); box.appendChild(jump); box.appendChild(list); box.appendChild(more);
     var reveal = ('IntersectionObserver' in window && !REDUCE) ? new IntersectionObserver(function (items) {
       items.forEach(function (it) {
         var el = it.target;
@@ -362,7 +359,8 @@
       while (gi < order.length && (added < BATCH || added === 0)) {
         var d = order[gi++];
         html += '<div class="launches__day" id="day-' + pad(d) + '"><h2>' + esc(dayLabel(d, today)) + '</h2><ul>' +
-          days[d].map(function (e) { n++; added++; return card(e, live, icons, assigned, clips) + (n === 2 || (total < 2 && n === total) ? digestCard() : ''); }).join('') + '</ul></div>';
+          days[d].map(function (e) { n++; added++; return card(e, live, icons, assigned, clips); }).join('') + '</ul></div>' +
+          (gi === 1 ? '<div class="launches__digest"><ul>' + digestCard() + '</ul></div>' : '');
       }
       var frag = document.createElement('div'); frag.innerHTML = html;
       var groups = Array.prototype.slice.call(frag.children);
