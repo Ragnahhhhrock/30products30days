@@ -30,7 +30,8 @@ CLIPS_JSON, SKIPS_JSON = ROOT / "data/launch-clips.json", ROOT / "data/launch-cl
 API, SITE = "https://30p30d-participants.malgordonperth.workers.dev", "https://30products30days.com"
 MODEL = os.environ.get("CLIP_MODEL", "claude-sonnet-5-5")
 REC = Path(os.environ.get("CLIP_REC", "/tmp/clip-rec"))
-WIN = 6.5            # clip length in seconds
+WIN = 6.5            # clip length in seconds (of page time)
+SLOW = int(os.environ.get("CLIP_SLOW", "6"))   # slow-motion capture factor: page clocks run at 1/SLOW, the cut speeds it back up
 MAX_KB = 900
 
 
@@ -71,7 +72,7 @@ def scores(d, kind="desktop"):
 def candidates(t, mot, blank, n=3):
     """Start times of the n busiest non-overlapping WIN-second windows, skipping blank-heavy ones."""
     t0, end = t[0], t[-1]
-    win = min(WIN, max(3.0, end - t0 - 0.5))
+    win = min(WIN * SLOW, max(3.0 * SLOW, end - t0 - 0.5))
     starts, s = [], 0.0
     while s + win <= end - t0 + 1e-6:
         starts.append(s); s += 0.25
@@ -147,8 +148,8 @@ VP = {"mobile": {"vp": "mobile", "label": "a phone"}, "desktop": {"vp": "desktop
 def record(key, url, kind):
     REC.mkdir(parents=True, exist_ok=True)
     lst = REC / "list.json"; lst.write_text(json.dumps([[key, url]]))
-    env = dict(os.environ, CLIP_OUT=str(REC), CLIP_VP=VP[kind]["vp"])
-    subprocess.run(["node", str(ROOT / "scripts/clips/tour.js"), str(lst)], env=env, timeout=150, check=False)
+    env = dict(os.environ, CLIP_OUT=str(REC), CLIP_VP=VP[kind]["vp"], CLIP_SLOW=str(SLOW))
+    subprocess.run(["node", str(ROOT / "scripts/clips/tour.js"), str(lst)], env=env, timeout=150 * SLOW, check=False)
     d = REC / key.replace("/", "-")
     return d if (d / "times.json").exists() else None
 
@@ -170,7 +171,7 @@ def make_version(user, day, name, pitch, url, kind):
     if not d:
         raise RuntimeError(f"{kind} recording failed")
     t, files, mot, blank = scores(d, kind)
-    if len(t) < 20 or t[-1] - t[0] < 3:
+    if len(t) < 20 or t[-1] - t[0] < 3 * SLOW:
         raise RuntimeError(f"{kind} recording too short ({len(t)} frames)")
     cands, win = candidates(t, mot, blank)
     if not cands:
@@ -181,7 +182,7 @@ def make_version(user, day, name, pitch, url, kind):
     env = dict(os.environ, CLIP_DEST=str(dest))
     if kind == "desktop":
         env.update(WIDE="1", CLIP_W="960")
-    subprocess.run(["python3", str(ROOT / "scripts/clips/cut.py"), str(d), f"{start:.2f}", f"{start + win:.2f}", cname],
+    subprocess.run(["python3", str(ROOT / "scripts/clips/cut.py"), str(d), f"{start:.2f}", f"{start + win:.2f}", cname, str(SLOW)],
                    env=env, check=True, cwd=str(REC))
     mp4 = dest / f"{cname}.mp4"
     if mp4.stat().st_size > MAX_KB * 1024:   # busy footage: trade a little quality for size

@@ -27,7 +27,7 @@ async function record(page, dir, fn) {
     fs.writeFileSync(`${dir}/${String(frames.length).padStart(5, '0')}.jpg`, Buffer.from(f.data, 'base64'));
     cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1, maxWidth: 2000, maxHeight: 2000 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 85, everyNthFrame: 1, maxWidth: 2000, maxHeight: 2000 });
   await fn();
   await cdp.send('Page.stopScreencast');
   fs.writeFileSync(`${dir}/times.json`, JSON.stringify(frames));
