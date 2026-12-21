@@ -693,16 +693,16 @@ function buildChunk(n){
 // difficulty grows with chunk index: more obstacles per chunk, tighter gates, moving pylons
 function spawnObstacles(n,zc,grp){
   if(cityM(n)){cityObs(n,zc,grp);return;}
-  const d=stageD(stageOf(n));                 // 0 on stage 1 → 1 on stage 8
+  const d=rampD(n);                           // 0 at the start of stage 1 → 1 on the last stage
   const nearRidge=z=>Math.abs(z-Math.round(z/RS)*RS)<34;
-  let cnt=1+(Math.random()<.15+d*.6?1:0)+(Math.random()<d*.6-.2?1:0);
+  let cnt=1+(Math.random()<.05+d*.85?1:0)+(Math.random()<d*.7-.2?1:0);
   const slots=[-53,0,53].sort(()=>Math.random()-.5).slice(0,cnt);
   for(const s of slots){
     const z=zc+s+rnd(-7,7); if(nearRidge(z))continue;
     const w=cw(z),c=cx(z),r=Math.random();
     const type=n<4?pick(['spire','gate']):r<.34?'gate':r<.56?'spire':r<.56+.24*Math.min(1,d*2)?'pylon':'bridge';
     if(type==='gate'){
-      const gw=16-4*d+rnd(-1,1), gh=9.5-2.5*d;
+      const gw=16-6*d+rnd(-1,1), gh=9.5-3.5*d;
       const gx=c+rnd(-1,1)*(w-gw-3)*.7, gy=(4+gh+CEIL-1.5-gh)/2+rnd(-1,1)*Math.max(0,(CEIL-5.5-2*gh)/2)*.6;
       const gg=gate(c,z,gx,gy,gw,gh,pick(GATEC)); grp.add(gg);
       obstacles.push({n,type,z,gx,gy,gw,gh,arrows:gg.userData.arrows});
@@ -884,7 +884,7 @@ function addTower(n,grp,x,z,hx,hz){
 }
 // city run: towers standing in the street (fly round them), sky bridges (under or over) and the odd energy gate
 function cityObs(n,zc,grp){
-  const d=stageD(stageOf(n)),cnt=1+(Math.random()<.4+d*.5?1:0);
+  const d=rampD(n),cnt=1+(Math.random()<.4+d*.5?1:0);
   for(const sl of[-48,26].sort(()=>Math.random()-.5).slice(0,cnt)){
     const z=zc+sl+rnd(-8,8),w=cw(z),c=cx(z),r=Math.random();
     if(r<.6){const hx=rnd(5,7.5),hz=rnd(5,8);
@@ -892,7 +892,7 @@ function cityObs(n,zc,grp){
         addTower(n,grp,c+sh-gap/2-hx,z,hx,hz);addTower(n,grp,c+sh+gap/2+hx,z+rnd(-4,4),hx,hz);}
       else addTower(n,grp,c+rnd(-1,1)*Math.max(0,w-hx-18),z,hx,hz);}
     else if(r<.85){const y=rnd(11,15),m=bridge(w);m.position.set(c,y,z);grp.add(m);obstacles.push({n,type:'bridge',x:c,z,y,hw:w+20});}
-    else{const gw=16-4*d+rnd(-1,1),gh=9.5-2.5*d,gx=c+rnd(-1,1)*(w-gw-3)*.7,gy=(4+gh+CEIL-1.5-gh)/2;
+    else{const gw=16-6*d+rnd(-1,1),gh=9.5-3.5*d,gx=c+rnd(-1,1)*(w-gw-3)*.7,gy=(4+gh+CEIL-1.5-gh)/2;
       const gg=gate(c,z,gx,gy,gw,gh,pick(GATEC));grp.add(gg);obstacles.push({n,type:'gate',z,gx,gy,gw,gh,arrows:gg.userData.arrows});}}
 }
 /* ---------- rail boss: three tracks down the canyon; the main line switches between them ---------- */
@@ -949,12 +949,20 @@ const SECN={run:'Canyon run',combat:'Combat zone',air:'Air to air',ground:'Bombi
 const WOK={run:[0,2],combat:[0,2],air:[0],ground:[2],boss:[0,2]};
 const chunkOf=z=>Math.floor(-z/CH+.5);
 const stageOf=n=>segOf(n).m;
-const stageD=m=>{const d=desc(m);return d.t==='train'?0:Math.min(1,(d.s-1)/7+(d.lap||0)*.15);};
+// Difficulty curve: 0 (easy, stage 1) to 1 (expert, last stage). One value per stage in BORD; every later lap stays at 1.
+const CURVE=[0,.1,.24,.4,.56,.72,.87,1];
+const stageD=m=>{const d=desc(m);return d.t==='train'?0:d.s>=BORD.length?1:CURVE[d.s-1];};
+// within a stage it keeps climbing through the canyon run and combat zone, reaching 60% of the way to the next stage at the boss
+function rampD(n,m){const sg=segOf(n);m=m||sg.m;const a=stageD(m);if(desc(m).t==='train'||sg.m!==m)return a;
+  let k=1;if(sg.k!=='boss'){const len=SEC*2-Math.min(3,Math.floor((desc(m).s-1)/2)),off=sg.k==='run'?0:len-SEC;k=n<2?0:clamp((n-sg.a+off)/len,0,1);}
+  return a+(stageD(m+1)-a)*.6*k;}
+// how hard enemies press: fire rate, shot speed, how well they lead a moving target, and toughness
+const fireK=D=>.65+.6*D, shotK=D=>.82+.36*D, leadK=D=>.25+.75*D, droneHp=D=>Math.round(2+3*D), shipHp=D=>Math.round(10+16*D);
 const TRAIN=[['Navigation','No enemies. Just fly'],['Air to air','Guns vs aircraft'],['Bombing run','Bombs vs ground targets']];
 const mName=m=>{const d=desc(m);return d.t==='train'?`Training ${d.i}`:d.t==='stage'?`Stage ${d.s}`:BOSSES[d.b].name;};
 const TIERS=[['Easy','easy'],['Normal','normal'],['Hard','hard'],['Expert','expert']];
 const tierOf=m=>{const d=desc(m);return d.t==='train'?['Training','training']:TIERS[Math.min(3,Math.floor((d.s-1)/2))];};
-const DF=()=>stageD(P.lvl);
+const DF=()=>rampD(chunkOf(P.pos.z),P.lvl);
 
 /* ---------- enemy models ---------- */
 function tank(){
@@ -1309,7 +1317,7 @@ function gameOverSeq(after){const el=$('goS');$('bwarn').classList.remove('on');
   setTimeout(()=>{if(state!=='over')return;cine.move($('overP').querySelector('.crash'));el.classList.remove('on','go','flash');after();},(CR_HIT+3.6)*1000);}
 function goReset(){$('goS').classList.remove('on','go');$('bwarn').classList.remove('on');bw.t=-1;cine.stop();music.duck(1);}
 function spawnBoss(d,sg){
-  const hpM=1+.4*(d.lap||0)+stageD(P.lvl)*.5, g=bossBody(d.b), z=-(sg.a+2)*CH, x=d.b===7?railX(z):cx(z);
+  const hpM=.8+.4*(d.lap||0)+stageD(P.lvl)*.8, g=bossBody(d.b), z=-(sg.a+2)*CH, x=d.b===7?railX(z):cx(z);
   g.position.set(x,d.b===7?3.6:Math.max(0,height(x,z))+3,z); scene.add(g);
   boss={g,d,b:d.b,z,z0:z,t:0,mainT:3,parts:[],crit:null,beam:null,beamT:5,hatchT:4,dead:false,passes:0,near:false};
   const add=(mk,x,y,z,hp,score,role,extra)=>{const e=addEnemy('part',g.position.x+x,g.position.y+y,g.position.z+z,Object.assign({mk,part:true,lx:x,ly:y,lz:z,hp:Math.round(hp*hpM),score,role,r:3.6},extra||{}));boss.parts.push(e);return e;};
@@ -1324,7 +1332,7 @@ function spawnBoss(d,sg){
   else if(d.b===5){add(cannonM,-9,6,17,5,150,'cannon');add(cannonM,9,6,17,5,150,'cannon');add(siloM,-7,5.5,-7,6,200,'silo',{cool:rnd(2,4)});add(siloM,7,5.5,-7,6,200,'silo',{cool:rnd(3,5)});}
   else if(d.b===6){for(const x of[-7,7])for(const z of[-11,9])add(cannonM,x,4.2,z,5,150,'cannon');}
   else if(d.b===7){for(const i of[0,2,4,6])add(cannonM,0,6.4,i*20.5+(i?-6:-2),5,150,'cannon');for(const i of[3,5])add(siloM,0,5.2,i*20.5+6,6,200,'silo',{cool:rnd(2,5)});}
-  else if(d.b===4){for(const x of[-27,-12,12,27])for(const z of[-5.5,5.5])add(cannonM,x,4,z,5,150,'cannon');add(siloM,-6,3.4,-6.5,6,200,'silo',{cool:rnd(2,5)});add(siloM,6,3.4,6.5,6,200,'silo',{cool:rnd(2,5)});}
+  else if(d.b===4){const easy=stageD(P.lvl)<.5;for(const x of easy?[-27,27]:[-27,-12,12,27])for(const z of[-5.5,5.5])add(cannonM,x,4,z,5,150,'cannon');if(!easy)add(siloM,-6,3.4,-6.5,6,200,'silo',{cool:rnd(2,5)});add(siloM,6,3.4,6.5,6,200,'silo',{cool:rnd(2,5)});}
   else{for(const[x,z]of[[-14,-5],[14,-5],[-14,5],[14,5]])add(podM,x,4.5,z,7,200,'pod');}
   boss.crit=boss.crits[0]; boss.max=N;
   // escorts: moving tanks and flak around the base, drones circling it
@@ -1332,8 +1340,8 @@ function spawnBoss(d,sg){
     if(Math.abs(ex2-bx)<32&&Math.abs(ez-z)<24)continue;if(height(ex2,ez)>3)continue;addEnemy(type,ex2,height(ex2,ez),ez,Object.assign({esc:true},ex));return;}};
   if(BOSSES[d.b].sea){const wa=(type,ex)=>{for(let k=0;k<14;k++){const ez=z+rnd(-40,120),w=cw(ez),ex2=cx(ez)+rnd(-1,1)*(w-12);
       if(Math.abs(ex2-bx)<44&&Math.abs(ez-z)<24)continue;if(height(ex2,ez)>-.4)continue;addEnemy(type,ex2,-.2,ez,Object.assign({esc:true},ex));return;}};
-    for(let i=0;i<4+Math.ceil(N/2);i++)wa('boat',{mv:rnd(6,10)*(1+stageD(P.lvl)*.5),hd:rnd(0,6.28),z0:z+40,zr:85});
-    for(let i=0;i<2;i++)wa('sub',{});}
+    for(let i=0;i<1+Math.round(stageD(P.lvl)*3)+Math.ceil(N/2);i++)wa('boat',{mv:rnd(6,10)*(1+stageD(P.lvl)*.5),hd:rnd(0,6.28),z0:z+40,zr:85});
+    for(let i=0;i<(stageD(P.lvl)<.5?1:2);i++)wa('sub',{});}
   else if(d.b===7){for(let i=0;i<2;i++)addEnemy('drone',x,16,z,{esc:true,orb:true,oa:i*3.1+1,ow:(i%2?-1:1)*rnd(.35,.5),or:rnd(32,48),by:rnd(13,20),cz:z,ccx:x});}
   else{
   for(let i=0;i<3+Math.ceil(N/2);i++)ge('tank',-40,120,{mv:rnd(5,9)*(1+stageD(P.lvl)*.5),hd:rnd(0,6.28),z0:z+40,zr:85});
@@ -1402,7 +1410,7 @@ function updMauler(b,dt,D,g,ud){
   if(b.tf!=null&&b.tf<1&&Math.random()<dt*30)emit(tmp.set(g.x+rnd(-14,14),g.y+L*rnd(0,1),g.z+rnd(-14,14)),tmp2.set(rnd(-4,4),rnd(4,10),rnd(-4,4)),.8,1.2,pick([0xbff8ff,0xffb020,0x7a2cff]),6);
   ud.col=ud.col0.map(c=>[c[0],c[1]*zk,c[2],c[3]*zk,c[4]+L]);
   for(const e of b.parts){if(e.ly0==null){e.ly0=e.ly;e.lz0=e.lz;}e.ly=e.ly0+L;e.lz=e.lz0*zk;}
-  if(Math.abs(g.z-P.pos.z)<220&&(g.z-P.pos.z)*DIRf()<-20){b.mainT-=dt;if(b.mainT<=0){
+  if(Math.abs(g.z-P.pos.z)<220&&(g.z-P.pos.z)*DIRf()<-20){b.mainT-=dt*fireK(D);if(b.mainT<=0){
     if(!rob){b.mainT=rnd(2.6,3.6)-D*1.2;const o={pos:new V3(g.x+Math.sin(tu.rotation.y)*12,g.y+5,g.z-3+Math.cos(tu.rotation.y)*12),air:true};
       for(const sx of[-3,3]){enemyFire(o,64+D*14,12,0xffd23f);const sh=eShots[eShots.length-1];sh.vel.x+=sx;sh.mesh.scale.setScalar(2);sh.r=1.6;}}
     else if(b.tf>=1){b.mainT=rnd(1.7,2.4)-D*.7;for(const a of ud.arms){const o={pos:new V3(g.x+a.o.position.x,g.y+L+a.o.position.y,g.z+(a.o.position.z+24)*zk),air:true};
@@ -1444,7 +1452,7 @@ function updateBoss(dt,D){
     const v=(g.z-pz)/Math.max(dt,1e-4); for(const c of ud.treads)c.position.z=((c.position.z+20+v*dt*.6)%43.2+43.2)%43.2-20;
     if(Math.random()<Math.abs(v)*dt*.8)for(const sx of[-16,16])emit(tmp.set(g.x+sx,g.y-2,g.z-Math.sign(v||1)*21),tmp2.set(rnd(-2,2),rnd(1,4),-Math.sign(v||1)*rnd(2,6)),.8,1.2,0x7a2cff);
     const tu=ud.turret; tu.rotation.y+=(Math.atan2(P.pos.x-g.x,P.pos.z-g.z+2)-tu.rotation.y)*Math.min(1,dt*1.5);
-    if(Math.abs(g.z-P.pos.z)<220&&(g.z-P.pos.z)*DIRf()<-20){b.mainT-=dt;if(b.mainT<=0){b.mainT=rnd(2.6,3.6)-D*1.2;
+    if(Math.abs(g.z-P.pos.z)<220&&(g.z-P.pos.z)*DIRf()<-20){b.mainT-=dt*fireK(D);if(b.mainT<=0){b.mainT=rnd(2.6,3.6)-D*1.2;
       const o={pos:new V3(g.x+Math.sin(tu.rotation.y)*15,g.y+5,g.z+2+Math.cos(tu.rotation.y)*15),air:true};
       for(const sx of[-3,3]){enemyFire(o,64+D*14,12,0xffd23f);const sh=eShots[eShots.length-1];sh.vel.x+=sx;sh.mesh.scale.setScalar(2);sh.r=1.6;}
       shake=Math.min(1.2,shake+.3);hiss(.4,.12,500);}}
@@ -1472,7 +1480,7 @@ function updateBoss(dt,D){
     if(Math.random()<dt*10)emit(tmp.set(g.x+sd*38,.3,g.z+rnd(-4,4)),tmp2.set(sd*rnd(2,5),rnd(4,9),rnd(-4,4)),.7,.9,0xbff8ff,20);
     ud.radar.rotation.y+=dt*2.4;
     for(const t of ud.bat)t.rotation.y+=(Math.atan2(P.pos.x-g.x-t.position.x,P.pos.z-g.z)-t.rotation.y)*Math.min(1,dt*1.5);
-    if(Math.abs(g.z-P.pos.z)<230&&(g.z-P.pos.z)*DIRf()<-20){b.mainT-=dt;if(b.mainT<=0){b.mainT=rnd(2.4,3.4)-D*1.2;const t=pick(ud.bat);
+    if(Math.abs(g.z-P.pos.z)<230&&(g.z-P.pos.z)*DIRf()<-20){b.mainT-=dt*fireK(D);if(b.mainT<=0){b.mainT=rnd(2.4,3.4)-D*1.2;const t=pick(ud.bat);
       const o={pos:new V3(g.x+t.position.x+Math.sin(t.rotation.y)*9,g.y+5,g.z+Math.cos(t.rotation.y)*9),air:true};
       for(const sx of[-3,3]){enemyFire(o,62+D*14,12,0xffd23f);const sh=eShots[eShots.length-1];sh.vel.x+=sx;sh.mesh.scale.setScalar(2);sh.r=1.6;}
       shake=Math.min(1.2,shake+.3);hiss(.4,.12,500);}}
@@ -1483,7 +1491,7 @@ function updateBoss(dt,D){
       if(b.b===6&&b.tf==null){b.tf=0;showBan('boss',`Phase ${ph}`,'Mauler is standing up','It walks and fires both arm cannons',2.4);zoomTo(1.15,1.2);hiss(2,.3,700);tone(60,240,1.6,'sawtooth',.07);}
       else showBan('boss',`Phase ${ph}`,ph===2?`${BOSSES[b.b].name} is calling for help`:`${BOSSES[b.b].name} is going all out`,ph===2?'More drones incoming':'Watch for fan barrages',2);
       for(let i=0;i<2;i++)addEnemy('drone',g.x,16,b.z,{esc:true,orb:true,oa:rnd(0,6),ow:(i?-1:1)*rnd(.4,.55),or:rnd(28,40),by:rnd(12,18),cz:b.z,ccx:g.x});}
-    if((b.ph||1)>=3&&Math.abs(b.z-P.pos.z)<200&&(b.z-P.pos.z)*DIRf()<-20){b.fanT-=dt;if(b.fanT<=0){b.fanT=rnd(3.6,4.6)-D;const o={pos:new V3(g.x,g.y+10,b.z),air:true};
+    if((b.ph||1)>=3&&Math.abs(b.z-P.pos.z)<200&&(b.z-P.pos.z)*DIRf()<-20){b.fanT-=dt*fireK(D);if(b.fanT<=0){b.fanT=rnd(3.6,4.6)-D;const o={pos:new V3(g.x,g.y+10,b.z),air:true};
       for(let k=-3;k<=3;k++){enemyFire(o,58+D*12,8,0xff2bd6);eShots[eShots.length-1].vel.x+=k*7;}hiss(.5,.15,1800);}}}
   const rel=(b.z-P.pos.z)*DIRf();          // >0: boss is behind us
   if(Math.abs(b.z-P.pos.z)<40)b.near=true;
@@ -1494,7 +1502,7 @@ function updateBoss(dt,D){
   if(state!=='play')return;
   // Hive: hatch cycles open/closed
   // Starbreaker: lens charges (exposed) then fires a beam down the lane you were in
-  if(b.b===2&&Math.abs(b.z-P.pos.z)<260){b.beamT-=dt;const c=b.crit;
+  if(b.b===2&&Math.abs(b.z-P.pos.z)<260){b.beamT-=dt*fireK(D);const c=b.crit;
     if(!b.beam&&b.beamT<=0){const m=mesh(G.box,B(0xff2bd6));scene.add(m);b.beam={x:P.pos.x,m,t:2,fire:false};sfx.warn();tip('lens','Beam charging. Get out of the pink line!');}
     if(b.beam){const bm=b.beam;bm.t-=dt;const ly=b.g.position.y+8,lz=b.z+7*DIRf()*-1,zc=(lz+P.pos.z)/2-DIRf()*60,L=Math.abs(lz-P.pos.z)+140;bm.m.position.set(bm.x,ly-2,zc);
       if(!bm.fire){bm.m.scale.set(.4+Math.abs(Math.sin(b.t*30))*.4,.4,L);if(bm.t<=0){bm.fire=true;bm.t=.8;bm.m.material=B(0xffffff);shake=Math.min(1.6,shake+.5);hiss(.9,.25,3000);}}
@@ -1591,7 +1599,7 @@ bubble.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.Icosahed
 bubble.visible=false;player.add(bubble);
 function maybeDrop(e){
   if(state!=='play'||e.crit||e.part||e.type==='emsl')return;
-  const ch=e.type==='gunship'?1:e.type==='depot'?.35:.14; if(Math.random()>ch)return;
+  const ch=e.type==='gunship'?1:e.type==='depot'?.4-.15*DF():.2-.1*DF(); if(Math.random()>ch)return;
   const ok=WOK[wSec()]||WOK.run, pool=[];
   for(const t in PU){let w=PU[t].w;
     if(t==='wing'){if(P.wingM===P.lvl||(P.wing&&P.wing.every(x=>x)))w=0;else if(e.type==='gunship')w=60;}
@@ -1715,7 +1723,7 @@ function addEnemy(type,x,y,z,extra){
   const mk={boat,cargo,sub,train:()=>trainCar(extra&&extra.loco),emsl:()=>{const g=new THREE.Group();g.add(mesh(G.msl,M(0xffb020)));const t=mesh(G.glow,B(0xffb020),0,0,1.2);g.add(t);g.scale.setScalar(1.6);return g;},part:()=>extra.mk(),tank,flak,depot,truck,drone:()=>{const j=jet(0xff2bd6,0xff7a20,0xffd23f,0xff3df0);j.scale.setScalar(.85);return j;},gunship}[type];
   const m=mk(); m.position.set(x,y,z); scene.add(m);
   const D={boat:{hp:1,r:3.6,air:false,score:200,cool:rnd(1,3)},cargo:{hp:1,r:5,air:false,score:180,cool:9},tank:{hp:1,r:3.2,air:false,score:150,cool:rnd(1,3)},sub:{hp:1,r:5,air:false,score:400,cool:1},train:{hp:1,r:4.4,air:false,score:250,cool:9},flak:{hp:1,r:3,air:false,score:250,cool:rnd(1,2)},truck:{hp:1,r:3,air:false,score:120,cool:9},depot:{hp:1,r:4.4,air:false,score:100,cool:0},
-    drone:{hp:3,r:3.6,air:true,score:100,cool:rnd(.8,2)},emsl:{hp:1,r:2.4,air:true,score:50,cool:0},part:{hp:6,r:4,air:true,score:200,cool:rnd(1,2.5)},gunship:{hp:16,r:5.5,air:true,score:600,cool:2}}[type];
+    drone:{hp:droneHp(DF()),r:3.6,air:true,score:100,cool:rnd(.8,2)},emsl:{hp:1,r:2.4,air:true,score:50,cool:0},part:{hp:6,r:4,air:true,score:200,cool:rnd(1,2.5)},gunship:{hp:shipHp(DF()),r:5.5,air:true,score:600,cool:2}}[type];
   const e=Object.assign({type,mesh:m,pos:m.position,t:0,ph:rnd(0,6)},D,extra||{});
   if(!e.air&&type!=='depot')m.rotation.y=rnd(0,6);
   if(type==='boat'||type==='cargo'){e.hd=e.hd??rnd(0,6.28);m.rotation.y=e.hd+Math.PI;}
@@ -1793,7 +1801,7 @@ function spawnCombat(n,zc,grp){
     }
   }
   if(kind==='air')return;
-  const sd=stageD(stageOf(n)), cnt=(kind==='ground'?1:2)+Math.round(sd*4+Math.random()*(1+sd));
+  const sd=rampD(n), cnt=(kind==='ground'?1:2)+Math.round(sd*4+Math.random()*(1+sd));
   for(let i=0;i<cnt;i++){
     let z=zc+rnd(-75,75),tries=0; while(clearAt(z,n)<14&&tries++<8)z=zc+rnd(-75,75); if(clearAt(z,n)<14)continue;
     const w=cw(z),c=cx(z);let off=rnd(-1,1)*Math.max(7,w-11); if(Math.abs(off)<6)off=Math.sign(off||1)*7;
@@ -1802,19 +1810,19 @@ function spawnCombat(n,zc,grp){
   }
 }
 function spawnNaval(n,zc,grp){
-  const sd=stageD(stageOf(n));
+  const sd=rampD(n);
   // island bases: flak and parked tanks dug in round a fuel depot or command post
   for(let k=Math.round((zc+CH/2)/ISP);k>=Math.round((zc-CH/2)/ISP);k--){const I=islandAt(k);if(!I||chunkOf(I.z)!==n)continue;
     const top=(x,z)=>height(x,z)>1.2;
     if(top(I.x,I.z))addEnemy(Math.random()<.5?'depot':'flak',I.x,height(I.x,I.z),I.z);
-    const m=1+Math.round(sd*2+Math.random());
+    const m=Math.round(sd*3+Math.random());
     for(let i=0;i<m;i++){const a=rnd(0,6.28),rr=rnd(.35,.6)*I.r,x=I.x+Math.cos(a)*rr/.9,z=I.z+Math.sin(a)*rr;if(!top(x,z))continue;addEnemy(Math.random()<.55?'tank':'flak',x,height(x,z),z);}}
   // a sea stack or two so you still have to fly
   if(Math.random()<.35){const z=zc+rnd(-60,60);if(Math.abs(z-Math.round(z/RS)*RS)>34){const x=cx(z)+rnd(-1,1)*(cw(z)-10);if(height(x,z)<-.3){const m=spire();m.position.set(x,0,z);grp.add(m);obstacles.push({n,type:'spire',x,z,r:4.2});}}}
   // attack subs lurk under the waves: they surface ahead of you, shoot, then dive unless bombed quickly
-  if(desc(stageOf(n)).t==='stage'&&Math.random()<.55+sd*.3){for(let t=0;t<10;t++){const z=zc+rnd(-70,70),x=cx(z)+rnd(-1,1)*(cw(z)-14);if(height(x,z)<-.4&&isl(x,z)<-1&&clearAt(z,n)>12){addEnemy('sub',x,-6,z);break;}}}
+  if(desc(stageOf(n)).t==='stage'&&Math.random()<.25+sd*.6){for(let t=0;t<10;t++){const z=zc+rnd(-70,70),x=cx(z)+rnd(-1,1)*(cw(z)-14);if(height(x,z)<-.4&&isl(x,z)<-1&&clearAt(z,n)>12){addEnemy('sub',x,-6,z);break;}}}
   // boats: patrol boats weave about, supply barges chug straight down the channel
-  const cnt=2+Math.round(sd*3+Math.random()*(1+sd));
+  const cnt=1+Math.round(sd*4+Math.random()*(1+sd));
   for(let i=0;i<cnt;i++){let x,z,ok=false;for(let t=0;t<10&&!ok;t++){z=zc+rnd(-75,75);x=cx(z)+rnd(-1,1)*(cw(z)-12);ok=height(x,z)<-.4&&isl(x,z)<-1&&clearAt(z,n)>10;}
     if(!ok)continue;const pb=Math.random()<.7;
     addEnemy(pb?'boat':'cargo',x,-.2,z,pb?{mv:rnd(5,9)*(1+sd*.6),hd:rnd(0,6.28)}:{mv:rnd(3,4.5),hd:Math.random()<.5?0:Math.PI});}
@@ -1975,7 +1983,7 @@ function hurt(n){
   else{ // lose a ship: respawn mid-canyon at a safe height with a short shield
     track('life_lost',{lives:P.lives,level:P.lvl});
     const c=cx(P.pos.z); P.pos.x=c; P.vx=0; P.vy=0; P.pos.y=clamp(Math.max(height(c,P.pos.z),height(c,P.pos.z-30*DIRf()))+8,8,CEIL-2);
-    P.inv=2.5; popup(P.pos,P.lives===1?'Last ship!':`${P.lives} ships left`);}
+    P.inv=3.2-1.2*DF(); popup(P.pos,P.lives===1?'Last ship!':`${P.lives} ships left`);}
   return true;
 }
 function vuln(e,dir,w){return !e.crit||((!e.face||dir===e.face)&&(!w||w==='b'));}
@@ -2097,7 +2105,7 @@ function updatePlayer(dt,auto){
   else if(!auto&&P.yaw&&!(boss&&!boss.dead))startTurn();
   P.vx+=(ix*44-P.vx)*Math.min(1,dt*6); P.vy+=(iy*22-P.vy)*Math.min(1,dt*6);
   if(P.turn){const T=P.turn,ty=clamp(T.y0+6*Math.sin(Math.PI*T.u),3,CEIL-.5);P.vx=-Math.sin(P.yaw)*P.speed;P.vy=clamp((ty-P.pos.y)/Math.max(dt,1e-3),-20,20);}
-  const D=DF(), sg=segOf(chunkOf(P.pos.z)), sp=sg.k==='run'&&desc(sg.m).t==='stage'?(chunkOf(P.pos.z)-sg.a)/SEC:0; let spd=P.turn?P.turn.sp:curSec==='boss'?30:isCbt(curSec)?32+D*18:30+D*26+Math.max(0,sp)*3;
+  const D=DF(), sg=segOf(chunkOf(P.pos.z)), sp=sg.k==='run'&&desc(sg.m).t==='stage'?(chunkOf(P.pos.z)-sg.a)/SEC:0; let spd=P.turn?P.turn.sp:curSec==='boss'?30:isCbt(curSec)?32+D*20:30+D*30+Math.max(0,sp)*3;
   P.speed+=(spd-P.speed)*Math.min(1,dt*1.5);
   if(P.land&&!auto)landCtl(dt);
   P.pz=P.pos.z;
@@ -2117,7 +2125,7 @@ function updatePlayer(dt,auto){
     track('stage_clear',{stage:done,name:mName(done),tier:tierOf(done)[0]});
     beginLanding(done,bonus,lv);
     if(P.amb>0)endAmb();
-    {const d_=desc(lv);P.ambAt=d_.t==='stage'&&d_.s>=2&&Math.random()<.65?cn+3+Math.floor(Math.random()*2):-1;}
+    {const d_=desc(lv);P.ambAt=d_.t==='stage'&&d_.s>=2&&Math.random()<.35+.6*stageD(lv)?cn+3+Math.floor(Math.random()*2):-1;}
     enterSec(sec,true);
   }else if(sec!==curSec){
     if(P.amb>0)endAmb();
@@ -2205,8 +2213,8 @@ function updateObstacles(dt,t){
   for(const o of obstacles)if(o.type==='pylon'){o.x=o.c+Math.sin(t*o.f+o.ph)*o.amp; o.mesh.position.x=o.x; o.mesh.userData.orb.rotation.y+=dt*2;}
 }
 function enemyFire(e,spd,dmg,col){
-  const d=e.pos.distanceTo(P.pos)/spd;
-  tmp.set(P.pos.x+P.vx*d*.7,P.pos.y,P.pos.z-P.speed*d*DIRf()).sub(e.pos).normalize().multiplyScalar(spd);
+  const D=DF(); spd*=shotK(D); const d=e.pos.distanceTo(P.pos)/spd;
+  tmp.set(P.pos.x+P.vx*d*leadK(D),P.pos.y,P.pos.z-P.speed*d*DIRf()).sub(e.pos).normalize().multiplyScalar(spd);
   const m=mesh(G.shot,B(col),e.pos.x,e.pos.y+(e.air?0:2.5),e.pos.z);
   scene.add(m); eShots.push({mesh:m,vel:tmp.clone(),life:3,dmg,r:.8});
 }
@@ -2241,7 +2249,7 @@ function noseFwd(e,dt){if(e.type!=='drone'&&e.type!=='gunship')return;const vx=e
 function updateEnemies(dt){
   const D=DF();
   for(const e of enemies){
-    if(e.dead)continue; e.t+=dt; e.cool-=dt; const dz=e.pos.z-P.pos.z; e.qx=e.pos.x; e.qz=e.pos.z;
+    if(e.dead)continue; e.t+=dt; e.cool-=dt*fireK(D); const dz=e.pos.z-P.pos.z; e.qx=e.pos.x; e.qz=e.pos.z;
     if(!e.seen&&Math.abs(dz)<40&&Math.abs(e.pos.x-P.pos.x)<45)e.seen=1;
     if(e.part){bossPart(e,dt,D);continue;}
     if(e.leave&&e.air){e.pos.z-=90*dt;e.pos.y+=10*dt;noseFwd(e,dt);if(dz<-400)e.dead=true,scene.remove(e.mesh);continue;}
@@ -2293,7 +2301,7 @@ function updateEnemies(dt){
       else if(e.st==='rise'){e.k+=dt/1.1;if(e.k>=1){e.st='fire';e.k=0;e.cool=.3;}}
       else if(e.st==='fire'){e.k+=dt;
         if(e.cool<=0&&state==='play'){e.cool=1.1-D*.3;for(const s_ of[-3,3]){enemyFire(e,60+D*14,8,0xff3df0);eShots[eShots.length-1].vel.x+=s_;}
-          if(!e.ms&&D>.15){e.ms=1;addEnemy('emsl',e.pos.x,e.pos.y+4,e.pos.z,{vel:new V3(0,16,0),life:5});sfx.msl();}}
+          if(!e.ms&&D>.2){e.ms=1;addEnemy('emsl',e.pos.x,e.pos.y+4,e.pos.z,{vel:new V3(0,16,0),life:5});sfx.msl();}}
         if(e.k>3.6-D*.8){e.st='dive';e.k=0;}}
       else if(e.st==='dive'){e.k+=dt/1.2;if(e.k>=1){e.st='gone';e.k=0;if(e.seen)popup(tmp.set(e.pos.x,2,e.pos.z),'Sub dived','miss');}}
       else if(e.esc){e.k+=dt;if(e.k>6){e.st='deep';e.ms=0;}}
@@ -2326,7 +2334,7 @@ function updateEnemies(dt){
   if(boss)updateBoss(dt,D);
   if(state==='play'&&P.amb>2&&curSec==='run'){airT-=dt;if(airT<=0){spawnWave(true);airT=rnd(3.2,4.2);}}
   if(state==='play'&&!P.cr&&(curSec==='combat'||curSec==='air')&&section(chunkOf(P.pos.z-300))===curSec){
-    airT-=dt;if(airT<=0){spawnWave();airT=rnd(3.8,5.2)-D*2.4;}
+    airT-=dt;if(airT<=0){spawnWave();airT=rnd(5.2,6.6)-D*3.9;}
     shipT-=dt;if(shipT<=0){shipT=D>=.85?rnd(14,18):1e9;const z=P.pos.z-320;addEnemy('gunship',cx(z),20,z);tip('ship','Heavy gunship. Keep your guns on it.');}
   }
 }
