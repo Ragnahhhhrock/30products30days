@@ -622,5 +622,15 @@
       "poster": "/launch-clips/desktop/malgordon-24.jpg"
     },
     "auto": true
+  },
+  "marcush/24": {
+    "src": "/launch-clips/marcush-24.mp4",
+    "poster": "/launch-clips/marcush-24.jpg",
+    "alt": "Bootstrapped in use: At a farmers' market stall selling hot sauce, customers walk past and look, and speech bubbles comment on the sauce.",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-24.mp4",
+      "poster": "/launch-clips/desktop/marcush-24.jpg"
+    },
+    "auto": true
   }
 }
