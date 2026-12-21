@@ -85,3 +85,9 @@ Under the score line: "Stage N of 8" left, percent right (Orbitron, cyan), a 14p
 - Sub carrier: on lap 1 the carrier after the sea stage is a friendly submarine carrier that surfaces as you fly in, then you land on it to re-arm. Later laps alternate with the surface carrier.
 - Mauler (city boss): crawls the street as a tank; at phase 2 it stands up on two legs as a robot, treads become arm cannons, it walks toward you with stomp shockwaves.
 - Ironhorse (rail boss): armoured train of a locomotive and 6 cars on a three-track line; the main line switches tracks. It waits at the start, then races along pacing you, so you bomb the weak points on the car roofs from any direction.
+
+## Special weapons (22 Dec)
+- **Cluster bombs** (amber, 3 drops): a crate from destroyed supply targets (trucks, depots, trains, supply barges) from stage 2, one a stage at most, thrown up ahead of the jet so it can be caught. They share the Bombs button, which changes icon and shows the drops left; the reticle gains a wide ring the size of the spread. Bomblets cannot hurt boss weak points or break bridges, so the button drops a normal bomb whenever the reticle is over one.
+- **Nuke** (`--sun` yellow trefoil, one at most, X key or its own touch button, shown only when armed): earned from stage 4 by a 30 combo (once a stage) or a gold medal on stage 3 or later. Losing a ship loses it. 1.9 s fuse, then a shock front clears enemies, shots and bridges for half points with no combo. Below the yellow band on the altitude meter you are caught in it and lose a ship. Bosses lose about a fifth of their weak points, never the last one.
+- **Supply camps:** a depot ringed with armour, stage 2 onward and more common late, so tight groups exist to use cluster bombs on.
+- Tuning constants sit together at the top of the "special weapons" block in `index.html`. Reduced motion softens the nuke flash.
