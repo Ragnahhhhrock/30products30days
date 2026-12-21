@@ -15,3 +15,10 @@ module.exports={
  async s5run(S){await S.play(8);await S.ff(14);await S.rec(6);await until(S,`curSec==='combat'`);await S.ff(6);await S.rec(9);},
  async s5boss(S){await S.play(8);await until(S,`curSec==='boss'`);await S.ff(1);await S.rec(6);await bossEnd(S);},
 };
+const SP=`window.spawnPU=(t,dz)=>{const D=DIRf();const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:PUT[t],transparent:true,depthWrite:false}));sp.position.set(P.pos.x,P.pos.y,P.pos.z-dz*D);sp.scale.setScalar(7);scene.add(sp);pickups.push({t,m:sp,ph:0});P.pu.mag=999;}`;
+Object.assign(module.exports,{
+ async pu(S){await S.play(6);await S.ff(200,`curSec==='combat'`);await S.ff(3);await S.E(SP);
+   await S.E(`spawnPU('wing',60)`);await S.rec(5);await S.E(`spawnPU('shield',60)`);await S.rec(4);await S.E(`spawnPU('spread',60)`);await S.rec(4);},
+ async shop(S){await S.play(4);await S.ff(300,`!!P.land&&P.land.ph==='park'`);await S.E(`P.wal=60000;shopDraw()`);await S.rec(1.5);
+   for(const i of [0,1,0,2,3,1,0]){await S.E(`(()=>{const b=$('shop').querySelector('[data-i="${i}"]');if(b&&!b.disabled)b.click();})()`);await S.rec(.6);}},
+});
