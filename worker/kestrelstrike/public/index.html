@@ -158,6 +158,7 @@ body.rp #touch,body.rp #hud>#tl,body.rp #bossbar,body.rp #tr,body.rp #alt,body.r
 @keyframes goGl{0%,100%{transform:none}92%{transform:translate(4px,-2px) skewX(-8deg);text-shadow:-4px 0 #00e5ff,4px 0 #ff2bd6}95%{transform:translate(-3px,1px)}}
 @keyframes goFade{to{opacity:1}}
 #overP .crash{height:150px;margin:-24px -26px 14px;border-radius:16px 16px 0 0;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 70%,#2a0a26,#07040f 75%);border-bottom:1px solid rgba(255,43,214,.6)}
+#overP .go.cont{color:var(--amber);border-color:var(--amber);background:rgba(255,184,0,.1);box-shadow:0 0 18px rgba(255,184,0,.6),inset 0 0 12px rgba(255,184,0,.25);text-shadow:0 0 8px var(--amber);animation:contP 1.1s ease-in-out infinite alternate}#overP .go.cont small{display:block;font:700 11px Orbitron,sans-serif;letter-spacing:.06em;opacity:.8;margin-top:2px}#overP .go.cont[hidden]{display:none}@keyframes contP{to{box-shadow:0 0 30px rgba(255,184,0,.9),inset 0 0 16px rgba(255,184,0,.35)}}
 #overP .crash::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
 @media(max-width:600px){#overP .crash{height:110px}}@media(min-width:760px) and (min-height:641px){#overP .crash{height:220px}}
 #bossAlert{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 40px #ff2b4a;background:rgba(255,30,60,.22)}#bossAlert.on{animation:balert .7s ease-in-out infinite}@keyframes balert{50%{opacity:1}}
@@ -392,7 +393,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div class="cols"><div>
     <form class="submit" id="subF" autocomplete="off"><label class="sr" for="pName">Pilot name</label><input id="pName" maxlength="12" placeholder="Pilot name" enterkeyhint="send"><button id="subB" type="submit">Log score</button></form>
     <p id="subMsg" role="status"></p>
-    <div class="actions"><button class="go" id="again">Fly again</button><button class="menu" id="menuB" type="button">Main menu</button><a class="coffee" id="coffee2" href="https://buy.stripe.com/cNi00bfGFe8tdRu7iAaAw0p" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
+    <div class="actions"><button class="go cont" id="contB" type="button" hidden>Continue<small id="contN"></small></button><button class="go" id="again">Fly again</button><button class="menu" id="menuB" type="button">Main menu</button><a class="coffee" id="coffee2" href="https://buy.stripe.com/cNi00bfGFe8tdRu7iAaAw0p" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
   </div>
   <section class="board" aria-labelledby="topT2"><h3 id="topT2">Top pilots</h3><ol id="topList2"></ol><p class="empty" id="topEmpty2"></p></section>
   </div>
@@ -1466,7 +1467,7 @@ function reset(){
   enemies=[];eShots=[];bullets=[];bombs=[];missiles=[];LT=[];
   for(const m of scorches)scene.remove(m); scorches.length=0;
   for(const n of [...chunks.keys()])dropChunk(n);
-  Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,lk:0,inv:0,dist:0,pz:0,lvl:M0,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,land:null,home:0,wingM:0,combo:0,comboT:0,homeT:0,earn:0,amb:0,ambAt:-1,skim:0,nmC:0,wal:0,m0:0,up:{guns:0,bay:0},maxB:MAXB});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
+  Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,lk:0,inv:0,dist:0,pz:0,lvl:M0,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,land:null,home:0,wingM:0,combo:0,comboT:0,homeT:0,earn:0,amb:0,ambAt:-1,skim:0,nmC:0,wal:0,m0:0,up:{guns:0,bay:0},maxB:MAXB,cont:CONTS});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
   P.pos.set(cx(0),14,0); P.yaw=0; P.turn=null; player.visible=true; camX=P.pos.x; time=0; kills=0; curSec='run'; preSec=null; secIdx=0; airT=3; shipT=1e9;
   SEG.length=0;nextM=M0;ISC.clear();for(const f of AF)if(f.base)scene.remove(f.base);AF.length=0;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
   updateChunks();
@@ -1584,7 +1585,7 @@ const MAP={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'u',ArrowUp:'u',K
 let press={};
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
-  if(!e.repeat&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')&&(state==='title'||(state==='over'&&e.code!=='Space'&&overReady()))){e.preventDefault();start();return;}
+  if(!e.repeat&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')&&(state==='title'||(state==='over'&&e.code!=='Space'&&overReady()))){e.preventDefault();if(state==='over'&&canCont())doContinue();else start();return;}
   if(state==='over'&&MAP[e.code]){e.preventDefault();return;}
   const a=MAP[e.code]; if(a){if(!keys[a])press[a]=true;keys[a]=true;e.preventDefault();}
   if((e.code==='Space'||e.code==='Enter')&&P.land&&P.land.ph==='park')takeOff();
@@ -1632,7 +1633,7 @@ const voice={buf:{},
 function toggleMute(){muted=!muted;$('mute').innerHTML=muted?ICO.off:ICO.on;$('mute').setAttribute('aria-label',muted?'Sound off':'Sound on');$('mute').classList.toggle('off',muted);music.mute(muted);}
 function trainUI(){$('trainB').hidden=!trained;}trainUI();
 function toMenu(){trainUI();$('overP').classList.remove('show');goReset();setTimeout(()=>hero.start(),50);reset();state='title';$('titleP').classList.add('show');board.load();track('main_menu',{});}
-$('menuB').onclick=toMenu;
+$('menuB').onclick=toMenu;$('contB').onclick=doContinue;
 $('quitB').onclick=()=>{if(state!=='pause')return;$('pauseP').classList.remove('show');$('pauseB').innerHTML=ICO.pause;$('pauseB').setAttribute('aria-label','Pause');try{AC&&AC.suspend();}catch(e){}track('quit_to_menu',{});toMenu();};
 $('start').onclick=()=>start();$('again').onclick=()=>start();$('trainB').onclick=()=>start(true);$('resume').onclick=togglePause;$('pauseB').onclick=togglePause;$('mute').onclick=()=>{audio();music.start();toggleMute();};
 
@@ -1692,6 +1693,20 @@ let hstop=0; function hitStop(t,sh){hstop=Math.max(hstop,t);shake=Math.min(2.2,s
 function nearMiss(label,pts){if(P.inv>0||state!=='play'||P.land||P.home)return;pts*=Math.max(1,Math.min(4,P.combo));P.pts+=pts;ST.nm++;popup(tmp2.copy(P.pos).setY(P.pos.y+3),`${label} +${pts}`,'nm');sfx.pass();
   if(P.combo>0)P.comboT=Math.max(P.comboT,1.6);const f=$('nmf');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0;});}
 const MAXL=5;
+// continues: 2 per run, each one puts you back where you went down with 3 fresh ships and your score intact.
+// Training missions don't use one up. Logging your score ends the flight, so no continue after that.
+const CONTS=2,CONT_SHIPS=3;
+const canCont=()=>state==='over'&&(P.cont>0||desc(P.lvl).t==='train')&&!board.isLogged();
+function contUI(){const b=$('contB'),ok=canCont();b.hidden=!ok;if(!ok)return;
+  setText('contN',desc(P.lvl).t==='train'?'Free in training':P.cont===1?'Last one':`${P.cont} left`);}
+function doContinue(){if(!canCont()||!overReady())return;
+  const free=desc(P.lvl).t==='train';if(!free)P.cont--;
+  track('continue',{left:P.cont,level:P.lvl,score:score()});
+  $('overP').classList.remove('show');goReset();audio();music.start();
+  state='play';P.lives=CONT_SHIPS;P.combo=0;P.comboT=0;updCombo();P.turn=null;
+  const c=cx(P.pos.z);P.pos.x=c;P.vx=0;P.vy=0;P.pos.y=clamp(Math.max(height(c,P.pos.z),height(c,P.pos.z-30*DIRf()))+8,8,CEIL-2);
+  P.inv=3.5;player.visible=true;ret.visible=true;last=performance.now();canvas.focus();
+  popup(P.pos,free?'Back in the fight':P.cont===0?'Final continue':`Continue · ${P.cont} left`);sfx.pass();}
 function addLife(why){if(P.lives>=MAXL)return;P.lives++;popup(P.pos,why?`+1 ship · ${why}`:'+1 ship');sfx.pass();track('extra_life',{why:why||'',lives:P.lives});}
 function hurt(n){
   if(P.inv>0||state!=='play')return false;
@@ -1704,7 +1719,7 @@ function hurt(n){
     const s=score();best=Math.max(best,s);try{localStorage.setItem('kestrel-dodge-best2',best);}catch(e){}
     track('game_over',{score:s,km:+(P.dist/1000).toFixed(1),level:P.lvl,kills});
     board.over(s);
-    setTimeout(()=>{if(state!=='over')return;gameOverSeq(()=>{overAt=performance.now();$('overTxt').textContent=`Score ${s.toLocaleString()} · ${(P.dist/1000).toFixed(1)} km · ${mName(P.lvl)}${desc(P.lvl).t!=='train'?' ('+tierOf(P.lvl)[0]+')':''} · ${kills} enemies destroyed. Best ${best.toLocaleString()}.`;$('overP').classList.add('show');
+    setTimeout(()=>{if(state!=='over')return;gameOverSeq(()=>{overAt=performance.now();$('overTxt').textContent=`Score ${s.toLocaleString()} · ${(P.dist/1000).toFixed(1)} km · ${mName(P.lvl)}${desc(P.lvl).t!=='train'?' ('+tierOf(P.lvl)[0]+')':''} · ${kills} enemies destroyed. Best ${best.toLocaleString()}.`;$('overP').classList.add('show');contUI();
       setTimeout(()=>{try{if(AC&&state==='over'){music.duck(1);AC.suspend();}}catch(e){}},600);});},900);}
   else{ // lose a ship: respawn mid-canyon at a safe height with a short shield
     track('life_lost',{lives:P.lives,level:P.lvl});
@@ -2273,15 +2288,16 @@ const board=(()=>{
     }
   }
   function load(){fetch('/api/scores?n=10').then(r=>r.json()).then(d=>render(d.scores||[])).catch(()=>{$('topEmpty').textContent='High scores are offline right now.';});}
+  function isLogged(){return logged;}
   function begin(){token=null;run=null;logged=false;mine=null;
     fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(r=>r.json()).then(d=>{token=d.token||null;}).catch(()=>{});}
   function over(s){
     run={score:s,metres:Math.floor(P.dist),level:P.lvl,kills};
     const ok=s>0&&!!token; $('subF').style.display=ok?'flex':'none';
-    $('subB').disabled=false; $('subMsg').textContent=ok?'Log your score on the global board.':(s>0?'High scores are offline right now.':'');
+    $('subB').disabled=false; $('subMsg').textContent=ok?'Log your score on the global board.'+(canCont()?' Logging ends this flight.':''):(s>0?'High scores are offline right now.':'');
     try{$('pName').value=localStorage.getItem('kestrel-pilot')||'';}catch(e){}
     load();
-    setTimeout(()=>{if(ok&&$('overP').classList.contains('show'))$('pName').focus();},1300);
+    setTimeout(()=>{if(ok&&$('overP').classList.contains('show')&&!canCont())$('pName').focus();},1300);
   }
   $('subF').addEventListener('submit',e=>{
     e.preventDefault(); if(logged||!run||!token)return;
@@ -2292,14 +2308,14 @@ const board=(()=>{
       .then(r=>r.json().then(d=>({ok:r.ok,d})))
       .then(({ok,d})=>{
         if(!ok){$('subMsg').textContent=d.error||'Could not log that score.';$('subB').disabled=!!(d.error&&/already/.test(d.error));return;}
-        logged=true; mine=d.rank; $('subF').style.display='none';
+        logged=true; mine=d.rank; $('subF').style.display='none'; contUI();
         $('subMsg').textContent=`Logged as ${d.name}. You're number ${d.rank.toLocaleString()} on the board.`;
         track('score_submit',{score:run.score,rank:d.rank}); render(d.scores||[]);
       }).catch(()=>{$('subMsg').textContent='Could not reach the scoreboard. Try again.';$('subB').disabled=false;});
   });
   for(const id of ['coffee','coffee2'])$(id).addEventListener('click',()=>track('coffee_click',{location:id==='coffee'?'title':'game_over'}));
   load();
-  return {begin,over,load};
+  return {begin,over,load,isLogged};
 })();
 
 reset();
