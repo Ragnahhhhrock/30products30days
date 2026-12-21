@@ -1162,7 +1162,7 @@ function bossTop(x,z){if(!boss||boss.dead)return -99;const g=boss.g.position;let
 // 180: a banked wingover. The jet rolls into a steep bank, climbs, arcs round through space toward the open side of
 // the canyon and rolls out level on the reverse heading (instead of pivoting on the spot).
 function startTurn(){if(P.turn)return;const c=cx(P.pos.z),sx=Math.sign(c-P.pos.x)||1,room=cw(P.pos.z)-6+Math.abs(P.pos.x-c),r=clamp(room/2,11,20),sp=26;
-  P.turn={t:0,from:P.yaw,to:P.yaw?0:Math.PI,k:-sx*(Math.cos(P.yaw)>=0?1:-1),T:Math.max(1.4,r*Math.PI/sp),y0:P.pos.y,sp};popup(P.pos,P.yaw?'Turning back':'Turning for another pass');sfx.sw();}
+  P.turn={t:0,from:P.yaw,to:P.yaw?0:Math.PI,k:-sx*(Math.cos(P.yaw)>=0?1:-1),T:Math.max(1.4,r*Math.PI/sp),y0:P.pos.y,sp,u:0};popup(P.pos,P.yaw?'Turning back':'Turning for another pass');sfx.sw();}
 function bossPart(e,dt,D){
   if(!boss){e.dead=true;scene.remove(e.mesh);return;}
   e.cool-=dt*((boss.ph||1)-1)*.4; // later phases fire faster
@@ -1850,7 +1850,7 @@ function updatePlayer(dt,auto){
   P.speed+=(spd-P.speed)*Math.min(1,dt*1.5);
   if(P.land&&!auto)landCtl(dt);
   P.pz=P.pos.z;
-  P.pos.x+=P.vx*dt; if(P.turn){const c=cx(P.pos.z),w=cw(P.pos.z)-5;P.pos.x=clamp(P.pos.x,c-w,c+w);} P.pos.y=clamp(P.pos.y+P.vy*dt,2.5,CEIL); P.pos.z-=P.speed*dt*Math.cos(P.yaw); P.dist+=P.speed*dt;
+  P.pos.x+=P.vx*dt; if(P.turn){const c=cx(P.pos.z),w=cw(P.pos.z)-5;P.pos.x=clamp(P.pos.x,c-w,c+w);} P.pos.y=clamp(P.pos.y+P.vy*dt,2.5,CEIL); if(!isFinite(P.pos.y)){P.pos.y=Math.min(CEIL,Math.max(8,height(P.pos.x,P.pos.z)+6));P.vy=0;} // never let a bad value make the jet vanish P.pos.z-=P.speed*dt*Math.cos(P.yaw); P.dist+=P.speed*dt;
   const hd=P.turn?0:clamp(-Math.atan2(P.vx,Math.max(20,P.speed))*.7,-.45,.45)*DIRf(); P.hd=(P.hd||0)+(hd-(P.hd||0))*Math.min(1,dt*8);
   player.rotation.set(P.turn?P.vy*.02+.25*Math.sin(Math.PI*P.turn.u):P.vy*.013,P.yaw+P.hd,P.turn?P.turn.k*1.25*Math.sin(Math.PI*P.turn.u):-P.vx*.018*DIRf());
   player.userData.glow.scale.set(1,1,1+.6+P.speed/60*Math.random());
