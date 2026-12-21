@@ -1355,7 +1355,7 @@ bubble.visible=false;player.add(bubble);
 function maybeDrop(e){
   if(state!=='play'||e.crit||e.part||e.type==='emsl')return;
   const ch=e.type==='gunship'?1:e.type==='depot'?.35:.14; if(Math.random()>ch)return;
-  const ok=WOK[curSec]||WOK.run, pool=[];
+  const ok=WOK[wSec()]||WOK.run, pool=[];
   for(const t in PU){let w=PU[t].w;
     if(t==='wing'){if(P.wingM===P.lvl||(P.wing&&P.wing.every(x=>x)))w=0;else if(e.type==='gunship')w=60;}
     if(t==='clus'&&!ok.includes(2))w=0;
@@ -1451,9 +1451,11 @@ let ST={}; const newST=()=>({tgt:0,kd:0,obs:0,ok:0,ft:0,fok:0,lost:0,nm:0,mc:0,t
 const MAXB=8, MAXM=4, WPN=['Guns','Missiles','Bombs'];
 const lockRing=new THREE.Mesh(new THREE.RingGeometry(3.2,3.9,4),new THREE.MeshBasicMaterial({color:new THREE.Color(0xff2bd6).multiplyScalar(2),depthTest:false,transparent:true,side:THREE.DoubleSide}));
 lockRing.renderOrder=10; scene.add(lockRing); let lock=null;
-function setWpn(i){const ok=WOK[curSec]||WOK.run;i=(i+3)%3;for(let k=0;k<3&&!ok.includes(i);k++)i=(i+1)%3;P.wpn=i;sfx.sw&&sfx.sw();}
+function setWpn(i){const ok=WOK[wSec()]||WOK.run;i=(i+3)%3;for(let k=0;k<3&&!ok.includes(i);k++)i=(i+1)%3;P.wpn=i;sfx.sw&&sfx.sw();}
 let enemies=[], eShots=[], bullets=[], bombs=[], missiles=[];
 const touchUI0=matchMedia('(pointer:coarse)').matches;
+let preSec=null; const ARM=230;   // weapons arm this far before a combat zone, ahead of its first visible enemy or shot
+const wSec=()=>preSec||curSec;
 let plays=0, state='title', tipShown={}, best=0, time=0, kills=0, curSec='run', secIdx=0, airT=3, shipT=1e9, camX=0;
 try{best=+localStorage.getItem('kestrel-dodge-best2')||0;}catch(e){}
 let trained=false;try{trained=localStorage.getItem('kestrel-trained')==='1';}catch(e){}
@@ -1465,7 +1467,7 @@ function reset(){
   for(const m of scorches)scene.remove(m); scorches.length=0;
   for(const n of [...chunks.keys()])dropChunk(n);
   Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,lk:0,inv:0,dist:0,pz:0,lvl:M0,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,land:null,home:0,wingM:0,combo:0,comboT:0,homeT:0,earn:0,amb:0,ambAt:-1,skim:0,nmC:0,wal:0,m0:0,up:{guns:0,bay:0},maxB:MAXB});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
-  P.pos.set(cx(0),14,0); P.yaw=0; P.turn=null; player.visible=true; camX=P.pos.x; time=0; kills=0; curSec='run'; secIdx=0; airT=3; shipT=1e9;
+  P.pos.set(cx(0),14,0); P.yaw=0; P.turn=null; player.visible=true; camX=P.pos.x; time=0; kills=0; curSec='run'; preSec=null; secIdx=0; airT=3; shipT=1e9;
   SEG.length=0;nextM=M0;ISC.clear();for(const f of AF)if(f.base)scene.remove(f.base);AF.length=0;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
   updateChunks();
   for(const p of parts)p.life=0;
@@ -1845,7 +1847,7 @@ function updatePlayer(dt,auto){
   const cn=chunkOf(P.pos.z), sec=section(cn), lv=stageOf(cn);
   if(lv>P.lvl){
     const done=P.lvl, bonus=500*Math.min(done,12), rep=0;
-    P.lvl=lv; P.pts+=bonus; curSec=sec; secIdx++;
+    P.lvl=lv; P.pts+=bonus; curSec=sec; preSec=null; secIdx++;
     track('stage_clear',{stage:done,name:mName(done),tier:tierOf(done)[0]});
     beginLanding(done,bonus,lv);
     if(P.amb>0)endAmb();
@@ -1853,10 +1855,13 @@ function updatePlayer(dt,auto){
     enterSec(sec,true);
   }else if(sec!==curSec){
     if(P.amb>0)endAmb();
+    const pre=preSec===sec; preSec=null;
     curSec=sec; secIdx++; track('section_clear',{section_index:secIdx,level:P.lvl});
-    banner(sec,'');
+    if(!pre)banner(sec,'');
     enterSec(sec,false);
   }
+  // arm weapons before the combat zone's enemies come on screen or can shoot
+  if(curSec==='run'&&!preSec&&!P.land&&!P.home&&!P.cr){const ac=chunkOf(P.pos.z-ARM*DIRf()),as=section(ac);if(isCbt(as)&&stageOf(ac)===P.lvl){preSec=as;hud.sc=null;banner(as,'');}}
   if(curSec==='run'&&P.ambAt>=0&&cn>=P.ambAt&&!P.cr&&!P.land&&!P.home){P.ambAt=-1;P.amb=10;airT=.4;hud.sc=null;showBan('combat',`${mName(P.lvl)} · Ambush`,'Drones inbound','',2.2);sfx.warn();setTimeout(()=>sfx.warn(),160);zoomTo(.86,.8);}
   if(P.amb>0){P.amb-=dt;if(P.amb<=0)endAmb();}
   // wall skim / low flying near misses
@@ -1893,9 +1898,9 @@ function updatePlayer(dt,auto){
   }
   // weapons: one fire button for the selected weapon (combat zones only)
   P.gunCd-=dt;P.bmbCd-=dt;P.mslCd-=dt;
-  const amb=P.amb>0&&curSec==='run';
-  if(!isCbt(curSec)&&!amb){press={};return;}
-  const fire=keys.f||touch.f, ok=amb?[0]:WOK[curSec]||WOK.run;
+  const ws=wSec(), amb=P.amb>0&&ws==='run';
+  if(!isCbt(ws)&&!amb){press={};return;}
+  const fire=keys.f||touch.f, ok=amb?[0]:WOK[ws]||WOK.run;
   if(fire&&!ok.includes(0))tip('nogun','Bombs only in this mission. Drop them on the ring.');
   if(press.b&&!ok.includes(2))tip('nobomb','Guns only in this mission.');
   if(ok.includes(0)&&fire&&P.gunCd<=0){P.gunCd=.075*(1-.15*P.up.guns);sfx.gun();
@@ -2095,12 +2100,12 @@ function updateWeapons(dt){
   bombs=bombs.filter(b=>!b.dead);
 }
 function updateReticle(){
-  const cbt=state==='play'&&isCbt(curSec);
+  const cbt=state==='play'&&isCbt(wSec());
   let bestS=1e9;lock=null;
   if(false)for(const e of enemies){if(!e.air||e.dead)continue;const dz=(e.pos.z-P.pos.z)*DIRf(),dx=Math.abs(e.pos.x-P.pos.x);if(dz>-8||dz<-240||dx>-dz*.6+10)continue;const sc=dx*2-dz*.3;if(sc<bestS){bestS=sc;lock=e;}}
   lockRing.visible=!!lock&&P.msl>0;
   if(lock){lockRing.position.copy(lock.pos);lockRing.quaternion.copy(camera.quaternion);lockRing.rotateZ(performance.now()*.003);lockRing.scale.setScalar(lock.r/3.6);}
-  ret.visible=cbt&&(WOK[curSec]||WOK.run).includes(2);
+  ret.visible=cbt&&(WOK[wSec()]||WOK.run).includes(2);
   if(!ret.visible)return;
   const p=tmp.set(P.pos.x,P.pos.y-.8,P.pos.z), v=tmp2.set(P.vx*.6,-2,-P.speed*.95*DIRf()); let h=0;
   let br=null;
@@ -2114,9 +2119,9 @@ function updateReticle(){
 function updateHUD(dt){
   const sc=state==='title'?0:score();
   setText('score',sc.toLocaleString()); setText('dist',(P.dist/1000).toFixed(1)); setText('best',Math.max(best,sc).toLocaleString());
-  setText('sec',SECN[curSec]);
+  setText('sec',SECN[wSec()]);
   const n=chunkOf(P.pos.z), sg=segOf(n), left=sg.b-n, dt_=desc(P.lvl); setText('secSub',`${mName(P.lvl)}${dt_.t!=='train'?' · '+tierOf(P.lvl)[0]:''}${n<2||sg.k==='boss'||left>SEC?'':' · '+left+' to go'}`);
-  const scK=curSec+(P.amb>0?'+a':'');if(hud.sc!==scK){hud.sc=scK;const ab=P.amb>0&&curSec==='run';$('secChip').classList.toggle('combat',isCbt(curSec)||ab);$('touch').classList.toggle('combat',isCbt(curSec)||ab);const ok=ab?[0]:isCbt(curSec)?(WOK[curSec]||WOK.run):[];for(const[id,i]of[['tGun',0],['tBomb',2]]){const b=$(id),was=b.classList.contains('na'),on=ok.includes(i);b.classList.toggle('na',!on);if(on&&was){b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');}}}
+  const ws=wSec(),scK=ws+(P.amb>0?'+a':'');if(hud.sc!==scK){hud.sc=scK;const ab=P.amb>0&&ws==='run';$('secChip').classList.toggle('combat',isCbt(ws)||ab);$('touch').classList.toggle('combat',isCbt(ws)||ab);const ok=ab?[0]:isCbt(ws)?(WOK[ws]||WOK.run):[];for(const[id,i]of[['tGun',0],['tBomb',2]]){const b=$(id),was=b.classList.contains('na'),on=ok.includes(i);b.classList.toggle('na',!on);if(on&&was){b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');}}}
   if(state==='play'&&score()>=P.nextL){const at=P.nextL;P.lk++;P.nextL+=10000*(P.lk+1);addLife(kfmt(at)+' pts');}
   {const t=P.lives>=MAXL?'Max ships':'Next '+kfmt(P.nextL);setText('nextS',t);}
   if(hud.lv!==P.lives){hud.lv=P.lives;[...shipPips.children].forEach((x,i)=>{x.className=i<P.lives?'on':i<3?'':'x';});}
