@@ -632,5 +632,15 @@
       "poster": "/launch-clips/desktop/marcush-24.jpg"
     },
     "auto": true
+  },
+  "thatmichaelguy/24": {
+    "src": "/launch-clips/thatmichaelguy-24.mp4",
+    "poster": "/launch-clips/thatmichaelguy-24.jpg",
+    "alt": "Independent Finance in use: a phone form where two people enter take-home pay, own costs, and shared bills by frequency.",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-24.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-24.jpg"
+    },
+    "auto": true
   }
 }
