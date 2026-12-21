@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-21",
+  "day": 24,
+  "reviewed_at": "2026-12-22T07:44+08:00",
+  "items": [
+    {
+      "maker": "Malcolm Gordon",
+      "name": "Tabla Hero",
+      "url": "https://tablahero.com/",
+      "own": false,
+      "image": "/api/img/1/24-xPqIUAAVE9wjKR-1.png",
+      "user": "malgordon"
+    },
+    {
+      "maker": "The Gentleman Technologist",
+      "name": "Bootstrapped",
+      "url": "https://bootstrapped.marcusholmes.me/",
+      "own": false,
+      "image": "/api/img/3/24-r8MFtf8V5tLQzZjV.jpg",
+      "user": "marcush"
+    },
+    {
+      "maker": "Michael Williams",
+      "name": "Independent Finance",
+      "url": "https://indfi.buildiy.com.au",
+      "own": false,
+      "image": null,
+      "user": "thatmichaelguy"
+    }
+  ],
+  "captions": {
+    "instagram": "Yesterday's launches: Day 24 of 30 (Mon 21 Dec). 3 new products launched yesterday.\n• Tabla Hero, by Malcolm Gordon. tablahero.com/\n• Bootstrapped, by The Gentleman Technologist. bootstrapped.marcusholmes.me/\n• Independent Finance, by Michael Williams. indfi.buildiy.com.au\nEveryone taking part: 30products30days.com/community/\n24 of 30 shipped.\n#30products30days",
+    "facebook": "Yesterday's launches: Day 24 of 30 (Mon 21 Dec). 3 new products launched yesterday.\n• Tabla Hero, by Malcolm Gordon. https://tablahero.com/\n• Bootstrapped, by The Gentleman Technologist. https://bootstrapped.marcusholmes.me/\n• Independent Finance, by Michael Williams. https://indfi.buildiy.com.au\nEveryone taking part: https://30products30days.com/community/\n24 of 30 shipped.\n#30products30days",
+    "linkedin": "Yesterday's launches: Day 24 of 30 (Mon 21 Dec). 3 new products launched yesterday.\n• Tabla Hero, by Malcolm Gordon. https://tablahero.com/\n• Bootstrapped, by The Gentleman Technologist. https://bootstrapped.marcusholmes.me/\n• Independent Finance, by Michael Williams. https://indfi.buildiy.com.au\nEveryone taking part: https://30products30days.com/community/\n24 of 30 shipped.\n#30products30days\n\n30 Products 30 Days is a West Tech Fest satellite event.\nhttps://www.linkedin.com/company/west-tech-fest/ https://www.linkedin.com/company/30-products-30-days/"
+  },
+  "alt": "Card for Day 24 of 30 listing 3 products launched yesterday, with its icon tile: Tabla Hero by Malcolm Gordon; Bootstrapped by The Gentleman Technologist; Independent Finance by Michael Williams. Progress bar showing 24 of 30 shipped."
+}
