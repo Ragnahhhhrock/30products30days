@@ -72,3 +72,10 @@ A pink ring and dark ground shadow sit directly under the jet on the terrain (or
 - Fourth boss, Juggernaut (giant tank): crawls up and down the canyon and weaves side to side, tracks animate, main turret tracks the player and fires twin heavy shells, 4 deck cannons; weak points on its front and rear plates. Boss rotation is now Bastion, Hive, Starbreaker, Juggernaut.
 - Lives replace the hull meter: 3 ships, one hit or collision loses a ship, respawn mid-canyon at a safe height with 2.5 s blinking shield. Extra ship every 10,000 points and per boss kill, max 5. Header shows cyan ship icons.
 - High score table shows the level reached (Training N or Stage N) next to each score.
+- Stage order (21 Dec): Fortress, Leviathan (sea), Mauler (city), Ironclaw, Ironhorse (rail), Hive, Starbreaker, Juggernaut.
+- City stage: the canyon becomes a street lined with neon skyscrapers (instanced boxes, window and edge glow in the shader). Camera-side buildings stay low so they never hide the jet. Towers stand in the street (fly round them), sky bridges, energy gates. Combat zone is "Street fight".
+- Trains: in stage combat zones half the destructible bridges are rail bridges with a 3 to 4 car train running across. Every car is a bomb target; dropping the bridge takes the train with it.
+- Submarines (sea stages): lurk under water, surface ahead of you, fire, then dive and escape. Only bombable while surfaced.
+- Sub carrier: on lap 1 the carrier after the sea stage is a friendly submarine carrier that surfaces as you fly in, then you land on it to re-arm. Later laps alternate with the surface carrier.
+- Mauler (city boss): crawls the street as a tank; at phase 2 it stands up on two legs as a robot, treads become arm cannons, it walks toward you with stomp shockwaves.
+- Ironhorse (rail boss): armoured train of a locomotive and 6 cars on a three-track line; the main line switches tracks. It waits at the start, then races along pacing you, so you bomb the weak points on the car roofs from any direction.
