@@ -117,6 +117,7 @@ body.rp #gmark,body.rp #garrow{visibility:hidden}
 #shop em{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}#shop em i{width:9px;height:9px;border:1.5px solid var(--cyan);border-radius:2px}#shop em i.on{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
 #baseP{max-height:calc(100% - 164px);overflow-y:auto;scrollbar-width:thin}#baseP .go{position:sticky;bottom:0;background:rgba(6,8,26,.95)}#baseP .go:hover{background:var(--cyan)}
 #shop button b{display:block;font:800 12px Orbitron,sans-serif;color:var(--cyan)}#shop button span{font:700 12px Orbitron,sans-serif;color:var(--amber)}#shop button:disabled{opacity:.38;cursor:default}#shop button:not(:disabled):hover{background:rgba(0,229,255,.2)}#shop button.got{animation:gmin .35s ease-out}
+.pop.miss{font-size:20px;color:#ffd23f;text-shadow:0 0 8px #ff7a20,0 0 16px #ff2bd6}
 .pop.bonus{font-size:24px;color:#ffd23f;text-shadow:0 0 8px #ffd23f,0 0 18px #ff7a20;animation-duration:1.4s}
 #alt small{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700}
 #warn.lowf{background:#ff2b4a;box-shadow:0 0 26px #ff2b4a,0 0 60px rgba(255,43,74,.6)}#warn{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:22px Orbitron,sans-serif;color:#fff;background:var(--coral);padding:6px 16px;border-radius:10px;display:none;box-shadow:0 0 18px var(--coral)}
@@ -1433,7 +1434,13 @@ function updateTargets(t){
     g.position.set(e.pos.x,e.pos.y+(e.crit?11:13)+Math.sin(ph)*1.4,e.pos.z); g.quaternion.copy(camera.quaternion);
     const sc=(e.crit?1.25:1)*(1+.18*Math.sin(t*8+e.ph)); g.scale.setScalar(sc); g.userData.d.rotation.z=t*1.5;
     const m=e.crit&&!ex?tgtMat2:tgtMat; g.userData.d.material=g.userData.a.material=m; m.opacity=e.crit&&!ex?.45:.95;}
+  let lb=0;
+  if(show)for(const o of obstacles){if(!o.weak||o.broken)continue;const dz=(o.z-P.pos.z)*DIRf();if(dz>20||dz<-260)continue;
+    for(const kp of o.kps){const g=tgtMark(k++),ph=t*3+kp.x;g.visible=true;g.position.set(kp.x,o.y+12+Math.sin(ph)*1.4,o.z);g.quaternion.copy(camera.quaternion);
+      g.scale.setScalar(1.15*(1+.18*Math.sin(t*8+kp.x)));g.userData.d.rotation.z=t*1.5;g.userData.d.material=g.userData.a.material=tgtMat;tgtMat.opacity=.95;
+      if(!brDown){const l=bhLabel(lb++);l.visible=true;l.position.set(kp.x,o.y+20.5+Math.sin(ph)*1.4,o.z);}}}
   for(;k<TGT.length;k++)TGT[k].visible=false;
+  for(;lb<BH.length;lb++)BH[lb].visible=false;
 }
 const ret=new THREE.Group();
 const retRing=new THREE.Mesh(new THREE.RingGeometry(2.6,3.4,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(0x00e5ff).multiplyScalar(2),depthTest:false,transparent:true,opacity:.9}));
@@ -1477,6 +1484,17 @@ function addEnemy(type,x,y,z,extra){
   if(type==='boat'||type==='cargo'){e.hd=e.hd??rnd(0,6.28);m.rotation.y=e.hd+Math.PI;}
   enemies.push(e); return e;
 }
+const WPG={pad:new THREE.RingGeometry(4.1,5,32).rotateX(-Math.PI/2),fill:new THREE.CircleGeometry(4.1,32).rotateX(-Math.PI/2),
+  beam:new THREE.CylinderGeometry(.9,.9,8,10,1,true),
+  mat:new THREE.MeshBasicMaterial({color:new THREE.Color(0xffb020).multiplyScalar(2.4),transparent:true,depthWrite:false,side:THREE.DoubleSide}),
+  mat2:new THREE.MeshBasicMaterial({color:new THREE.Color(0xffb020).multiplyScalar(1.4),transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}),
+  bmat:new THREE.MeshBasicMaterial({color:new THREE.Color(0xffb020).multiplyScalar(1.6),transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide})};
+// "BOMB HERE" label over bridge weak points, shown until the player has dropped a bridge once
+let brDown=false;try{brDown=localStorage.getItem('kestrel-brdown')==='1';}catch(e){}
+const bhTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='900 34px Orbitron, sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.shadowColor='#ffb020';x.shadowBlur=12;x.fillStyle='#ffe9a8';x.fillText('BOMB HERE',128,34);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const bhMat=new THREE.SpriteMaterial({map:bhTex,depthTest:false,transparent:true}), BH=[];
+function bhLabel(i){if(!BH[i]){const s=new THREE.Sprite(bhMat);s.scale.set(22,5.5,1);s.renderOrder=12;scene.add(s);BH.push(s);}return BH[i];}
 // River Raid-style destructible bridge: two halves meeting mid-span, glowing weak points on the deck
 function weakBridge(n,grp,c,y,z,w){
   const L=w+20, g=new THREE.Group(); g.position.set(c,y,z);
@@ -1487,10 +1505,15 @@ function weakBridge(n,grp,c,y,z,w){
     for(let i=1;i<=3;i++){const a=mesh(G.box,M(0xffffff),-s*i*w/3.5,-1.4,0);a.scale.set(.6,1,5.6);h.add(a);}
     shadowAll(h); g.add(h); return h;
   });
+  // weak points: the deck is cracked open there, a glowing pad the exact size of the bomb hit zone, and a beacon beam
   const kps=[-1,1].map(s=>{
     const kx=s*w*.45, m=mesh(G.orb,B(0xffd23f),kx,2.6,0); m.scale.set(1.3,1.8,1.3); g.add(m);
-    const ring=mesh(G.cyl,B(0xff2bd6),kx,1.25,0); ring.scale.set(2.6,.15,2.6); g.add(ring);
-    return {x:c+kx,hp:8,m,ring};
+    const ring=new THREE.Group(); ring.position.set(kx,1.2,0); g.add(ring);
+    const pad=new THREE.Mesh(WPG.pad,WPG.mat); pad.renderOrder=9; ring.add(pad);
+    const fill=new THREE.Mesh(WPG.fill,WPG.mat2); fill.renderOrder=9; ring.add(fill);
+    for(const [dx,ry,len] of [[-1.6,.5,3.4],[.2,-.6,3],[1.7,.4,3.2]]){const c2=mesh(G.box,B(0xff7a20),dx,0,0);c2.scale.set(.35,.5,len);c2.rotation.y=ry;ring.add(c2);}
+    const beam=new THREE.Mesh(WPG.beam,WPG.bmat); beam.position.y=4; beam.renderOrder=8; ring.add(beam);
+    return {x:c+kx,hp:8,m,ring,pad,beam};
   });
   grp.add(g);
   const o={n,type:'bridge',weak:true,x:c,z,y,hw:L,g,halves,kps,ft:0};
@@ -1506,6 +1529,7 @@ function weakBridge(n,grp,c,y,z,w){
 function collapse(o){
   if(o.broken)return; o.broken=true; o.ft=0;
   for(const k of o.kps){k.m.visible=false;k.ring.visible=false;boom(tmp.set(k.x,o.y+1,o.z),1.6);}
+  if(!brDown){brDown=true;try{localStorage.setItem('kestrel-brdown','1');}catch(e){}}
   boom(tmp.set(o.x,o.y,o.z),2);
   P.pts+=500; popup(tmp.set(o.x,o.y+4,o.z),'Bridge down! +500'); kills++; zoomTo(1.12,.6); hitStop(.12,.8);
   for(const e of enemies)if(e.onBr===o&&!e.dead)kill(e);
@@ -1620,7 +1644,7 @@ const kfmt=n=>n>=1e6?(n/1e6).toFixed(n%1e6?1:0)+'M':Math.round(n/1000)+'k';
 function setText(id,v){if(hud[id]!==v){hud[id]=v;$(id).textContent=v;}}
 function popup(pos,text,cls){tmp.copy(pos).project(camera);const d=document.createElement('div');d.className='pop'+(cls?' '+cls:'');d.textContent=text;d.style.left=((tmp.x+1)/2*innerWidth)+'px';d.style.top=((1-tmp.y)/2*innerHeight)+'px';$('hud').appendChild(d);setTimeout(()=>d.remove(),cls?1450:950);}
 let tipT=0, banT=0;
-const TIPS_ON=['air','ground','combat','critface','critbomb'];
+const TIPS_ON=['air','ground','combat','critface','critbomb','weakb'];
 function tip(key,text){if(tipShown[key]||!TIPS_ON.includes(key))return;if(P.land){P.pendTip=[key,text];return;}tipShown[key]=1;$('tip').textContent=text;$('tip').style.display='block';tipT=4;}
 function showBan(cls,kick,title,sub,dur){
   const b=$('banner'); b.className=cls; b.querySelector('i').textContent=kick||'';
@@ -1862,7 +1886,7 @@ function updatePlayer(dt,auto){
       if(Math.hypot(dx,P.pos.z-o.z)<o.r+1.6){if(hurt(25)){o.hit=1;P.vx=Math.sign(dx||1)*30;spark(P.pos);}}
       else if(crossed&&!o.done){o.done=1;if(Math.abs(dx)<o.r+5)nearMiss('Near miss',100);}
     }else if(o.type==='bridge'){
-      if(o.weak&&!o.broken&&o.z<P.pos.z&&o.z>P.pos.z-150)tip('weakb',curSec==='ground'?'Bomb the glowing weak points to bring the bridge down.':'Bomb or shoot the glowing weak points to bring the bridge down.');
+      if(o.weak&&!o.broken&&o.z<P.pos.z&&o.z>P.pos.z-150)tip('weakb','Bridges can be destroyed. Bomb a ◆ weak point. Anywhere else is armoured.');
       const onDeck=Math.abs(P.pos.y-o.y)<2.1&&Math.abs(P.pos.x-o.x)<o.hw;
       if(!o.broken&&crossed){ST.obs++;if(!onDeck){ST.ok++;const un=P.pos.y<o.y;if(Math.abs(P.pos.y-o.y)<4.6&&Math.abs(P.pos.x-o.x)<o.hw)nearMiss(un?'Scraped the deck':'Skimmed the deck',100);const bp=chain(un?100:25);P.pts+=bp;if(un){popup(P.pos,`BONUS +${bp} · Under the bridge!`,'bonus');sfx.pu();}else{popup(P.pos,`Over the top +${bp}`);sfx.pass();}}}
       if(!o.broken&&crossed&&onDeck){P.pos.y=P.pos.y>o.y?o.y+3.2:Math.max(2.5,o.y-3.2);P.vy=0;spark(P.pos);hurt(25);}
@@ -1898,7 +1922,8 @@ function updateObstacles(dt,t){
   const pulse=1.6*(.5+.5*Math.sin(t*7));
   for(const o of obstacles)if(o.arrows)for(const a of o.arrows)a.m.position.set(a.bx-a.dx*pulse,a.by-a.dy*pulse,1.4);
   for(const o of obstacles)if(o.weak){
-    if(!o.broken){for(const k of o.kps){k.m.rotation.y+=dt*3;const q=1.3+.25*Math.sin(t*6);k.m.scale.set(q,q*1.4,q);}continue;}
+    if(!o.broken){o.fl=Math.max(0,(o.fl||0)-dt);for(const k of o.kps){k.m.rotation.y+=dt*3;const f=o.fl>0?1+.6*Math.abs(Math.sin(o.fl*14)):1,q=(1.3+.25*Math.sin(t*6))*f;k.m.scale.set(q,q*1.4,q);
+      k.ring.scale.setScalar(o.fl>0?f:1+.06*Math.sin(t*6));k.pad.rotation.y+=dt*.8;}continue;}
     if(!o.g.visible)continue;
     o.ft+=dt; const a=Math.min(1.35,o.ft*o.ft*1.6);
     o.halves[0].rotation.z=-a; o.halves[1].rotation.z=a; o.g.position.y=o.y-Math.max(0,o.ft-.5)**2*14;
@@ -2060,7 +2085,7 @@ function updateWeapons(dt){
         b.dead=true;scene.remove(b.mesh);shockwave(tmp2.set(p.x,o.y+1.1,o.z),.8);
         for(const e of enemies)if(e.onBr===o&&!e.dead&&Math.hypot(e.pos.x-p.x,e.pos.z-p.z)<e.r+5){boom(p,1);dmg(e,9,b.dir,'b');}
         if(o.kps.some(k=>Math.abs(p.x-k.x)<5))collapse(o);
-        else{boom(p,.8);tip('weakmiss','Close! Hit a glowing weak point to drop the bridge.');}}}
+        else{spark(tmp2.set(p.x,top,p.z),0xffffff);spark(tmp2,0xffd23f);sfx.pass();o.fl=1.1;popup(tmp2.set(p.x,top+3,p.z),'ARMOURED · hit ◆','miss');}}}
     if(b.dead)continue;
     for(const e of enemies){if(!e.part||e.dead)continue;if(p.distanceTo(e.pos)<e.r+2.5){b.dead=true;scene.remove(b.mesh);boom(p,1.1);dmg(e,9,b.dir,'b');break;}}
     if(b.dead)continue;
@@ -2083,9 +2108,12 @@ function updateReticle(){
   ret.visible=cbt&&(WOK[wSec()]||WOK.run).includes(2);
   if(!ret.visible)return;
   const p=tmp.set(P.pos.x,P.pos.y-.8,P.pos.z), v=tmp2.set(P.vx*.6,-2,-P.speed*.95*DIRf()); let h=0;
-  for(let i=0;i<120;i++){v.y-=40*.03;p.addScaledVector(v,.03);h=Math.max(height(p.x,p.z),bossTop(p.x,p.z));if(p.y<=h)break;}
+  let br=null;
+  for(let i=0;i<120;i++){const py=p.y,pz=p.z;v.y-=40*.03;p.addScaledVector(v,.03);
+    for(const o of obstacles){if(!o.weak||o.broken)continue;const top=o.y+1.1;if(py>=top&&p.y<top&&Math.abs(p.z-o.z)<4.5+Math.abs(p.z-pz)&&Math.abs(p.x-o.x)<o.hw){br=o;h=top;break;}}
+    if(br)break;h=Math.max(height(p.x,p.z),bossTop(p.x,p.z));if(p.y<=h)break;}
   ret.position.set(p.x,h+.3,p.z);
-  let on=false;for(const e of enemies)if((!e.air||(e.crit&&vuln(e,DIRf(),'b')))&&!e.dead&&(e.pos.x-p.x)**2+(e.pos.z-p.z)**2<(e.r+6)**2)on=true;
+  let on=!!br&&br.kps.some(k=>Math.abs(p.x-k.x)<5);for(const e of enemies)if((!e.air||(e.crit&&vuln(e,DIRf(),'b')))&&!e.dead&&(e.pos.x-p.x)**2+(e.pos.z-p.z)**2<(e.r+6)**2)on=true;
   retRing.material.color.set(on?0xff2bd6:0x00e5ff).multiplyScalar(2.2); ret.scale.setScalar(on?1.25:1);
 }
 function updateHUD(dt){
