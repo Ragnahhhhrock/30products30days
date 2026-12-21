@@ -1856,7 +1856,7 @@ function updatePlayer(dt,auto){
   P.speed+=(spd-P.speed)*Math.min(1,dt*1.5);
   if(P.land&&!auto)landCtl(dt);
   P.pz=P.pos.z;
-  P.pos.x+=P.vx*dt; if(P.turn){const c=cx(P.pos.z),w=cw(P.pos.z)-5;P.pos.x=clamp(P.pos.x,c-w,c+w);} P.pos.y=clamp(P.pos.y+P.vy*dt,2.5,CEIL); if(!isFinite(P.pos.y)){P.pos.y=Math.min(CEIL,Math.max(8,height(P.pos.x,P.pos.z)+6));P.vy=0;} // never let a bad value make the jet vanish P.pos.z-=P.speed*dt*Math.cos(P.yaw); P.dist+=P.speed*dt;
+  P.pos.x+=P.vx*dt; if(P.turn){const c=cx(P.pos.z),w=cw(P.pos.z)-5;P.pos.x=clamp(P.pos.x,c-w,c+w);} P.pos.y=clamp(P.pos.y+P.vy*dt,2.5,CEIL); if(!isFinite(P.pos.y)){P.pos.y=Math.min(CEIL,Math.max(8,height(P.pos.x,P.pos.z)+6));P.vy=0;} /* never let a bad value make the jet vanish */ P.pos.z-=P.speed*dt*Math.cos(P.yaw); P.dist+=P.speed*dt;
   const hd=P.turn?0:clamp(-Math.atan2(P.vx,Math.max(20,P.speed))*.7,-.45,.45)*DIRf(); P.hd=(P.hd||0)+(hd-(P.hd||0))*Math.min(1,dt*8);
   player.rotation.set(P.turn?P.vy*.02+.25*Math.sin(Math.PI*P.turn.u):P.vy*.013,P.yaw+P.hd,P.turn?P.turn.k*1.25*Math.sin(Math.PI*P.turn.u):-P.vx*.018*DIRf());
   player.userData.glow.scale.set(1,1,1+.6+P.speed/60*Math.random());
