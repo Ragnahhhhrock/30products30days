@@ -534,13 +534,16 @@ const cx0=z=>52*Math.sin(z*.0042)+22*Math.sin(z*.0125+1.3);
 // airfield at the start of every mission after the first: from z0 the canyon eases (60 m) into a straight,
 // level, ridge-free plain 240 m long for the runway, then eases back to its normal course
 const AF=[], sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
-function afAt(z){for(let i=AF.length-1;i>=0;i--){const f=AF[i],d=f.z0-z;if(d>=-40&&d<=400){if(f.X==null)f.X=cx0(f.z0-180);return{f,d,k:d<60?sm(d/60):sm((360-d)/60)};}}return null;}
+// EB: enemy airbases, one per stage inside the combat zone. They use the same level plain as the friendly airfields
+const EB=[];
+const afAt=z=>afIn(AF,z)||afIn(EB,z);
+function afIn(A,z){for(let i=A.length-1;i>=0;i--){const f=A[i],d=f.z0-z;if(d>=-40&&d<=400){if(f.X==null)f.X=cx0(f.z0-180);return{f,d,k:d<60?sm(d/60):sm((360-d)/60)};}}return null;}
 const cx=z=>{const c=cx0(z),a=afAt(z);return a?c+(a.f.X-c)*a.k:c;};
 const onRW=(x,z)=>{const a=afAt(z);return !!a&&a.d>50&&a.d<310&&Math.abs(x-a.f.X)<36;};
 // canyon half-width follows difficulty: wide open in training, narrowing stage by stage
 const WT=m=>{const d=desc(m);if(d.t==='stage'&&BOSSES[d.b].sea)return 92;if(d.t==='stage'&&BOSSES[d.b].city)return 60;return d.t==='train'?88:[80,64,52,44,38,33,29,26][Math.min(7,d.s-1)];};
 const wAt=n=>{const sg=segOf(n),W=WT(sg.m);if(sg.k==='run'&&sg.m>1){const pw=WT(sg.m-1),k=clamp((n-sg.a-2)/4,0,1);return pw+(W-pw)*k*k*(3-2*k);}return W;};
-const cw=z=>{const u=-z/CH,n0=Math.floor(u),f=u-n0,base=wAt(n0)+(wAt(n0+1)-wAt(n0))*f,w=base*(1+.27*Math.sin(z*.0061+.5)),a=afAt(z);return a?w+(Math.max(w,40)-w)*a.k:w;};
+const cw=z=>{const u=-z/CH,n0=Math.floor(u),f=u-n0,base=wAt(n0)+(wAt(n0+1)-wAt(n0))*f,w=base*(1+.27*Math.sin(z*.0061+.5)),a=afAt(z);return a?w+(Math.max(w,a.f.n?52:40)-w)*a.k:w;};   // enemy airbases (f.n) get more room, so the near wall never hides what is parked there
 const nz=(x,z)=>Math.sin(x*.09+z*.05)*Math.cos(z*.07-x*.045)+.5*Math.sin(x*.23-z*.19);
 // naval stages: the canyon floods into open sea dotted with islands (enemy bases on them, boats on the water)
 const isSea=m=>{const d=m>0&&desc(m);return !!d&&d.t==='stage'&&!!BOSSES[d.b].sea;};
@@ -1075,7 +1078,9 @@ function desc(m){while(MIS.length<=m){const k=MIS.length;let d;
 const SEG=[]; let nextM=1;
 function pushMission(){const m=nextM++,d=desc(m);let a=SEG.length?SEG[SEG.length-1].b:2;if(SEG.length)AF.push({z0:-(a-.5)*CH,X:null,m});
   const ks=d.t==='train'?[['run','air','ground'][d.i-1]]:['run','combat','boss'];
-  for(const k of ks){const len=k==='boss'?1e9:k==='run'&&d.t==='stage'?SEC-Math.min(3,Math.floor((d.s-1)/2)):SEC;SEG.push({k,a,b:a+len,m});a+=len;}}
+  for(const k of ks){const len=k==='boss'?1e9:k==='run'&&d.t==='stage'?SEC-Math.min(3,Math.floor((d.s-1)/2)):SEC;SEG.push({k,a,b:a+len,m});
+    if(k==='combat'&&!BOSSES[d.b].city)EB.push({z0:-(a+4.5)*CH,X:null,m,n:a+6,kind:isSea(m)?'island':'land'});   // chunks 5 and 6 of the zone. The city street has no room: armoured trains are its set piece
+    a+=len;}}
 function segOf(n){if(n<2)return {k:'run',m:M0,a:0,b:SEG.length?SEG[0].b:2+SEC};
   while(!SEG.length||SEG[SEG.length-1].b<=n)pushMission();
   for(let i=SEG.length-1;i>=0;i--)if(SEG[i].a<=n)return SEG[i];return SEG[0];}
@@ -1934,8 +1939,8 @@ function updateTargets(t){
   if(show)for(const e of enemies){if(e.dead||(e.air&&!e.crit)||(e.type==='sub'&&e.pos.y<-1.6)||(e.kit&&(!e.mesh.visible||e.kit==='box'||e.kit==='loco')))continue;
     const dz=(e.pos.z-P.pos.z)*DIRf(); if(dz>20||dz<-230)continue;
     const g=tgtMark(k++),ph=t*3+e.ph, ex=e.crit&&vuln(e,DIRf(),'b'); g.visible=true;
-    g.position.set(e.pos.x,e.pos.y+(e.crit?11:13)+Math.sin(ph)*1.4,e.pos.z); g.quaternion.copy(camera.quaternion);
-    const sc=(e.crit?1.25:e.kit?.6:1)*(1+.18*Math.sin(t*8+e.ph)); g.scale.setScalar(sc); g.userData.d.rotation.z=t*1.5;
+    g.position.set(e.pos.x,e.pos.y+(e.crit?11:13)+(e.top||0)+Math.sin(ph)*1.4,e.pos.z); g.quaternion.copy(camera.quaternion);
+    const sc=(e.crit?1.25:e.kit||e.type==='pjet'?.6:1)*(1+.18*Math.sin(t*8+e.ph)); g.scale.setScalar(sc); g.userData.d.rotation.z=t*1.5;
     const m=e.crit&&!ex?tgtMat2:tgtMat; g.userData.d.material=g.userData.a.material=m; m.opacity=e.crit&&!ex?.45:.95;}
   let lb=0;
   if(show)for(const o of obstacles){if(!o.weak||o.broken)continue;const dz=(o.z-P.pos.z)*DIRf();if(dz>20||dz<-260)continue;
@@ -1972,7 +1977,7 @@ function reset(){
   for(const n of [...chunks.keys()])dropChunk(n);
   Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,lk:0,inv:0,dist:0,pz:0,lvl:M0,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,land:null,home:0,wingM:0,combo:0,comboT:0,homeT:0,earn:0,amb:0,ambAt:-1,skim:0,nmC:0,wal:0,m0:0,up:{guns:0,bay:0},maxB:MAXB,cont:CONTS});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
   P.pos.set(cx(0),14,0); P.yaw=0; P.turn=null; player.visible=true; camX=P.pos.x; time=0; kills=0; curSec='run'; preSec=null; secIdx=0; airT=3; shipT=haloT=1e9;
-  SEG.length=0;nextM=M0;ISC.clear();for(const f of AF)if(f.base)scene.remove(f.base);AF.length=0;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
+  SEG.length=0;nextM=M0;ISC.clear();for(const f of AF)if(f.base)scene.remove(f.base);AF.length=EB.length=0;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
   updateChunks();
   for(const p of parts)p.life=0;
 }
@@ -2072,7 +2077,8 @@ function collapse(o,nk){
 }
 function spawnCombat(n,zc,grp){
   {const sg=segOf(n);if(desc(sg.m).t==='train'&&n-sg.a<3)return;}
-  const kind=section(n);
+  const kind=section(n),eb=EB.find(f=>n===f.n||n===f.n-1);
+  if(eb){if(n===eb.n)buildEnemyBase(eb,grp);return;}
   if(seaM(n)&&kind!=='air'){spawnNaval(n,zc,grp);return;}
   const arm=armedAt(n);
   if(arm){const z=zc+rnd(-45,45);weakBridge(n,grp,cx(z),rnd(11,14),z,cw(z),'arm');}
@@ -2130,6 +2136,107 @@ function spawnNaval(n,zc,grp){
   for(let i=0;i<cnt;i++){let x,z,ok=false;for(let t=0;t<10&&!ok;t++){z=zc+rnd(-75,75);x=cx(z)+rnd(-1,1)*(cw(z)-12);ok=height(x,z)<-.4&&isl(x,z)<-1&&clearAt(z,n)>10;}
     if(!ok)continue;const pb=Math.random()<.7;
     addEnemy(pb?'boat':'cargo',x,-.2,z,pb?{mv:rnd(5,9)*(1+sd*.6),hd:rnd(0,6.28)}:{mv:rnd(3,4.5),hd:Math.random()<.5?0:Math.PI});}
+}
+/* ---------- enemy airbase: one in every stage's combat zone except the city, on an island at sea ----------
+   Hangars, a control tower and parked aircraft round a runway, guarded by flak, a missile battery and patrol drones.
+   The tower flies the drones: while it stands it launches more, and bombing it brings every one of them down. */
+const BSZ=160;                                   // the runway's middle is this far past the start of the plain
+const BSP=D=>4+Math.round(4*D), BSF=D=>2+Math.round(2*D), BSM=D=>D<.1?0:D<.6?1:2, BSH=D=>D<.35?2:3;   // parked aircraft, flak guns, missile batteries, hangars
+const BSD=D=>2+Math.round(2*D), BSL=D=>1+Math.round(3*D), BSG=D=>3.4-1.4*D;   // drones in the air at once, extra launches from the tower, seconds between them
+const BSZH=[60,2,-86];                            // hangars along the west side, spaced so one weaving pass can reach them all and the tower between the last two
+const BSB=1000, PJY=9;                           // bonus for the tower and every hangar; guns reach parked aircraft from below this height
+function hangarM(){ // arched shed, its open door (+x) facing the runway
+  const g=new THREE.Group();
+  const b=mesh(G.box,M(0x3a2790),0,2.8,0);b.scale.set(12,5.6,16);g.add(b);
+  const rf=mesh(G.cyl,M(0x7a2cff),0,5.6,0);rf.scale.set(6.2,16.4,3.4);rf.rotation.x=Math.PI/2;rf.rotation.order='YXZ';g.add(rf);
+  const dk=mesh(G.box,B(0x2a0a3a),6.05,2.5,0);dk.scale.set(.1,5,12);g.add(dk);
+  for(const s of[-1,1]){const f=mesh(G.box,B(0xff4f5e),6.15,2.6,s*6.2);f.scale.set(.3,5.2,.4);g.add(f);}
+  const tp=mesh(G.box,B(0xff4f5e),6.15,5.2,0);tp.scale.set(.3,.4,12.8);g.add(tp);
+  const ln=mesh(G.box,B(0xffb020),8.6,.06,0);ln.scale.set(5,.1,.5);g.add(ln);
+  const n=mesh(G.nose,M(0xff2bd6),6.6,1.9,0);n.rotation.y=-Math.PI/2;n.scale.setScalar(1.3);g.add(n);   // a jet's nose in the doorway
+  return shadowAll(g);
+}
+function ctowerM(){
+  const g=new THREE.Group();
+  const f=mesh(HEX,M(0x3a2790),0,1.2,0);f.scale.set(4,2.4,4);g.add(f);
+  const s=mesh(HEX,M(0x7a2cff),0,6.4,0);s.scale.set(1.7,9,1.7);g.add(s);
+  for(const y of[4.5,7,9.5]){const r=mesh(TOR,B(0xff4f5e),0,y,0);r.scale.setScalar(1.9);r.rotation.x=Math.PI/2;g.add(r);}
+  const c=mesh(HEX,B(0xff2bd6),0,12,0);c.scale.set(3.4,1.8,3.4);g.add(c);
+  for(const y of[10.9,13.2]){const r=mesh(HEX,M(0x3a2790),0,y,0);r.scale.set(4,.6,4);g.add(r);}
+  const d=new THREE.Group();d.position.y=14.8;const m=mesh(G.cyl,M(0x3a2790));m.scale.set(.3,2.6,.3);d.add(m);
+  const ds=mesh(G.box,B(0xffb020),0,1.2,0);ds.scale.set(4.2,1.3,.3);ds.rotation.x=.3;d.add(ds);g.add(d);
+  const l=mesh(G.orb,B(0xff2b4a),2.8,14.2,0);l.scale.setScalar(.6);g.add(l);
+  g.userData={dish:d,lamp:l};return shadowAll(g);
+}
+function pjetM(){const j=jet(0x7a2cff,0xff4f5e,0xffb020,0x3a2790);j.userData.glow.visible=false;j.scale.setScalar(.95);return j;}   // engines off
+function quadM(){ // patrol drone: four rotors and no nose, so it can hover and circle any way
+  const g=new THREE.Group(),rot=[];
+  const c=mesh(G.box,M(0xff2bd6));c.scale.set(1.8,.8,1.8);g.add(c);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,x=Math.cos(a)*2.1,z=Math.sin(a)*2.1;
+    const r=mesh(TOR,B(0xff4f5e),x,.3,z);r.scale.set(1.05,1.05,.8);r.rotation.x=Math.PI/2;g.add(r);
+    const b=mesh(G.box,B(0xffd23f),x,.35,z);b.scale.set(1.8,.08,.22);g.add(b);rot.push(b);}
+  const e=mesh(G.orb,B(0xffb020),0,-.6,0);e.scale.setScalar(.5);g.add(e);
+  g.userData.rot=rot;return shadowAll(g);
+}
+const BSK={hangar:{mk:hangarM,r:7,score:400,top:5,opt:1},ctower:{mk:ctowerM,r:4.5,score:500,top:12,opt:1},pjet:{mk:pjetM,r:4,score:120,opt:1},quad:{mk:quadM,r:3.4,score:100,air:true}};   // opt: missing it does not count against the marksman medal
+const BSO={hangar:[6.4,8.4,8.6],ctower:[3.4,3.4,15.5]};   // solid half-width, half-length and height
+function addBase(f,type,x,y,z,extra){
+  const {mk,...k}=BSK[type],m=mk();m.position.set(x,y,z);scene.add(m);
+  const e=Object.assign({type,mesh:m,pos:m.position,t:0,ph:rnd(0,6),hp:1,air:false,cool:rnd(.6,2),base:f},k,extra||{});
+  const o=BSO[type];if(o){e.ob={n:f.n,type:'tower',x,z,hx:o[0],hz:o[1],h:y+o[2],done:1};obstacles.push(e.ob);}   // done: no obstacle score for passing it
+  enemies.push(e);return e;
+}
+function buildEnemyBase(f,grp){
+  if(f.X==null)f.X=cx0(f.z0-180);
+  const X=f.X,Z=f.z0-BSZ,D=rampD(f.n),T=.8,g=new THREE.Group();g.position.set(X,0,Z);
+  const slab=(x,z,w,l,c,y=T)=>{const m=mesh(G.box,M(c),x,y-.5,z);m.scale.set(w,1,l);m.receiveShadow=true;g.add(m);};
+  slab(0,0,15,190,0x24134a);slab(22,49,23,72,0x1c1040,T-.05);for(const z of BSZH.slice(0,BSH(D)))slab(-14,z,14,15,0x1c1040,T-.05);slab(16,-44,20,8,0x1c1040,T-.05);
+  // painted lines and lights, one draw call per colour
+  const q={};const put=(c,x,z,w,l,y=T+.05,h=.15)=>(q[c]=q[c]||[]).push([x,y,z,w,h,l]);
+  for(const s of[-1,1]){put(0xff4f5e,s*7.5,0,.45,190);for(let k=-94;k<=94;k+=17)put(0xffb020,s*8.8,k,.8,.8,T+.4,.8);for(let i=-2;i<=2;i++)put(0xffffff,i*2.4,s*88,1.2,7);}
+  for(let k=-72;k<=72;k+=16)put(0xffffff,0,k,.6,7);
+  put(0xff2bd6,22,13.2,23,.35);put(0xff2bd6,22,84.8,23,.35);put(0xff2bd6,33.4,49,.35,72);
+  for(const c in q){const im=new THREE.InstancedMesh(G.box,B(+c),q[c].length);q[c].forEach(([x,y,z,w,h,l],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,0,0);dummy.scale.set(w,h,l);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);});im.frustumCulled=false;g.add(im);}
+  grp.add(g);
+  f.left=0;f.alert=f.wiped=0;f.lc=1.5;f.ln=BSL(D);
+  for(const z of BSZH.slice(0,BSH(D))){addBase(f,'hangar',X-26,T-.3,Z+z);f.left++;}
+  f.tw=addBase(f,'ctower',X+25,T-.3,Z-44,{upd(e,dt){e.mesh.userData.dish.rotation.y+=dt*1.6;e.mesh.userData.lamp.visible=Math.sin(e.t*5)>0;}});f.left++;
+  for(let i=0;i<BSP(D);i++){const e=addBase(f,'pjet',X+(i%2?28:17),T+.75,Z+76-Math.floor(i/2)*17);e.mesh.rotation.y=.6;}
+  for(const[x,z]of[[-26,32],[27,-4],[-26,-40],[27,-66]].slice(0,BSF(D)))addEnemy('flak',X+x,T-.3,Z+z);
+  for(const[x,z]of[[22,-88],[-26,88]].slice(0,BSM(D)))addEnemy('sam',X+x,T-.3,Z+z);
+  for(let i=0;i<BSD(D);i++)addQuad(f,D,null,i);
+}
+function addQuad(f,D,from,i){
+  const Z=f.z0-BSZ,q={a:rnd(0,6.28),w:rnd(.5,.8)*(i%2?-1:1),or:rnd(11,17),cz:Z+[50,-30,10,-65][i%4],by:rnd(13,18)};
+  const x=f.X-3+Math.cos(q.a)*q.or,z=q.cz+Math.sin(q.a)*q.or*1.3;
+  return addBase(f,'quad',from?from.x:x,from?from.y+17:q.by,from?from.z:z,Object.assign(q,{hp:droneHp(D),upd:updQuad}));
+}
+function updQuad(e,dt,dz,D){
+  e.a+=e.w*dt;const k=Math.min(1,dt*2.2),x=e.pos.x,z=e.pos.z;
+  e.pos.x+=(e.base.X-3+Math.cos(e.a)*e.or-x)*k;e.pos.z+=(e.cz+Math.sin(e.a)*e.or*1.3-z)*k;e.pos.y+=(e.by+Math.sin(e.t*2+e.ph)-e.pos.y)*k;
+  const v=Math.max(dt,1e-3)*60;e.mesh.rotation.z=clamp(-(e.pos.x-x)/v,-.35,.35);e.mesh.rotation.x=clamp((e.pos.z-z)/v,-.35,.35);
+  for(const r of e.mesh.userData.rot)r.rotation.y+=dt*28;
+  if(state!=='play'||P.land||P.home)return;
+  if(e.cool<=0&&dz<-35&&dz>-140){e.cool=rnd(2.6,3.8)-D*1.2;enemyFire(e,62+D*12,7,0xff3df0);}
+  if(Math.hypot(e.pos.x-P.pos.x,dz)<e.r+2.2&&Math.abs(e.pos.y-P.pos.y)<3&&hurt(100)){popup(P.pos,'Collision!');kill(e);}
+}
+function updateEnemyBase(dt,D){
+  if(state!=='play'||P.land||P.home)return;
+  for(const f of EB){if(!f.tw)continue;const d=(P.pos.z-(f.z0-BSZ))*DIRf();   // metres to the middle of the base
+    if(!f.alert&&d<300&&d>0){f.alert=1;showBan('combat',mName(P.lvl),'Enemy airbase','',2);for(const t of[0,.75])later(t,()=>{tone(380,760,.4,'sawtooth',.035);later(.38,()=>tone(760,380,.34,'sawtooth',.03));});
+      later(2.1,()=>{if(!f.tw.dead)tip('base','Bomb the control tower to bring down its drones.');});}
+    if(f.tw.dead||f.ln<=0||d>210||d<10)continue;
+    f.lc-=dt;if(f.lc<=0&&enemies.reduce((n,e)=>n+(e.type==='quad'&&!e.dead?1:0),0)<BSD(D)){f.lc=BSG(D);f.ln--;addQuad(f,D,f.tw.pos,f.ln);tone(500,1100,.22,'triangle',.04);}}
+}
+function baseKill(e,nk){
+  const f=e.base;if(e.ob)obstacles=obstacles.filter(o=>o!==e.ob);
+  if(e.type!=='hangar'&&e.type!=='ctower')return;
+  const p=e.pos.clone(),big=e.type==='hangar';boom(tmp2.copy(p).setY(p.y+(big?4:11)),2.4,false);
+  for(let i=0;i<3;i++)later(.14+i*.17,()=>boom(new V3(p.x+rnd(-5,5),p.y+(big?rnd(1,5):9-i*4),p.z+rnd(-6,6)),1.3,i===1));   // fuel and ammunition cook off
+  if(!big&&!nk){let i=0;for(const q of enemies)if(q.type==='quad'&&!q.dead&&q.base===f)later(.35+.22*i++,()=>{if(!q.dead&&state==='play')kill(q);});}
+  if(--f.left>0||f.wiped)return;
+  f.wiped=1;const b=nk?BSB/2:BSB;P.pts+=b;if(nk)NK.pts+=b;else later(.5,()=>{popup(tmp2.copy(P.pos).setY(P.pos.y+6),`Airbase destroyed! +${b.toLocaleString()}`,'bonus');sfx.fanfare('silver');});
+  track('airbase_destroyed',{level:P.lvl});
 }
 function spawnWave(amb){
   const D=DF(), k=2+Math.floor(rnd(0,1+D*4)), z0=P.pos.z-300, y=rnd(8,22), base=rnd(-1,1)*12;
@@ -2206,6 +2313,7 @@ function setText(id,v){if(hud[id]!==v){hud[id]=v;$(id).textContent=v;}}
 function popup(pos,text,cls){tmp.copy(pos).project(camera);const d=document.createElement('div');d.className='pop'+(cls?' '+cls:'');d.textContent=text;d.style.left=((tmp.x+1)/2*innerWidth)+'px';d.style.top=((1-tmp.y)/2*innerHeight)+'px';$('hud').appendChild(d);setTimeout(()=>d.remove(),cls?1450:950);}
 let tipT=0, banT=0;
 const TIPS_ON=['air','ground','combat','critface','critbomb','weakb','sub','clus','nuke','msl','lzr'];
+TIPS_ON.push('base');
 function tip(key,text){if(tipShown[key]||!TIPS_ON.includes(key))return;if(P.land){P.pendTip=[key,text];return;}tipShown[key]=1;$('tip').textContent=text;$('tip').style.display='block';tipT=4;}
 function showBan(cls,kick,title,sub,dur){
   const b=$('banner'); b.className=cls; b.querySelector('i').textContent=kick||'';
@@ -2332,6 +2440,7 @@ function kill(e,nk){
   e.dead=true; scene.remove(e.mesh); kills++; if(e.type!=='emsl'){ST.tgt++;ST.kd++;}
   boom(e.pos,e.type==='gunship'?2.4:e.type==='halo'||e.type==='prism'?1.9:e.type==='depot'?2:e.type==='truck'||e.type==='train'?1.7:e.type==='sub'?2:e.air?1.1:1.5,!nk);
   if(!e.air)scorch(e.pos);
+  if(e.base)baseKill(e,nk);
   if(nk){const pts=Math.round(e.score/2);P.pts+=pts;NK.pts+=pts;NK.n++;return;}
   let mul=1;if(state==='play'){P.combo++;P.comboT=3.2;mul=Math.min(4,P.combo);ST.mc=Math.max(ST.mc,mul);updCombo(true);}
   if(P.combo>=NKC&&P.nkM!==P.lvl&&stageNo()>=4){P.nkM=P.lvl;giveNuke(`Combo of ${P.combo}`);}
@@ -2726,6 +2835,7 @@ function updateEnemies(dt){
     if(e.part){bossPart(e,dt,D);continue;}
     if(e.leave&&e.air){e.pos.z-=90*dt;e.pos.y+=10*dt;noseFwd(e,dt);if(dz<-400)e.dead=true,scene.remove(e.mesh);continue;}
     if(e.type==='emsl'){updMissile(e,dt,D);continue;}
+    if(e.upd){e.upd(e,dt,dz*DIRf(),D);if(e.dead)continue;}
     if(e.type==='drone'&&e.orb){
       // boss escort: makes head-on strafing runs at you over the base, then loops round out of sight and comes again.
       // Always flies toward you (faster than you), so it never looks like it is going backwards on screen.
@@ -2816,12 +2926,13 @@ function updateEnemies(dt){
     // mid-air collision: ramming costs a ship; a drone is destroyed, a gunship takes heavy damage
     if((e.type==='drone'||e.type==='gunship')&&state==='play'&&!P.land&&!P.home&&Math.abs(e.pos.x-P.pos.x)<e.r+2.2&&Math.abs(e.pos.y-P.pos.y)<e.r*.6+1.4&&Math.abs(dz)<e.r+2.5){
       if(hurt(100)){popup(P.pos,'Collision!');if(e.type==='drone')kill(e);else{e.hp-=6;boom(e.pos,1.2);if(e.hp<=0)kill(e);}if(e.dead)continue;}}
-    if(e.esc?(!boss||boss.dead)&&Math.abs(dz)>220:(dz>60||(e.air&&dz<-600))){e.dead=true;scene.remove(e.mesh);if(e.type!=='emsl'&&!e.part&&!e.crit&&e.seen)ST.tgt++;}
+    if(e.esc?(!boss||boss.dead)&&Math.abs(dz)>220:(dz>60||(e.air&&dz<-600))){e.dead=true;scene.remove(e.mesh);if(e.type!=='emsl'&&!e.part&&!e.crit&&!e.opt&&e.seen)ST.tgt++;}
   }
   enemies=enemies.filter(e=>!e.dead);
+  updateEnemyBase(dt,D);
   if(boss)updateBoss(dt,D);
   if(state==='play'&&P.amb>2&&curSec==='run'){airT-=dt;if(airT<=0){spawnWave(true);airT=rnd(3.2,4.2);}}
-  if(state==='play'&&!P.cr&&(curSec==='combat'||curSec==='air')&&section(chunkOf(P.pos.z-300))===curSec){
+  if(state==='play'&&!P.cr&&(curSec==='combat'||curSec==='air')&&section(chunkOf(P.pos.z-300))===curSec&&!EB.some(f=>Math.abs(P.pos.z-300-(f.z0-160))<130)){   // no waves out of an airbase: it has its own drones
     airT-=dt;if(airT<=0){spawnWave();airT=rnd(5.2,6.6)-D*3.9;}
     shipT-=dt;if(shipT<=0){shipT=D>=.85?rnd(14,18):1e9;const z=P.pos.z-320;addEnemy('gunship',cx(z),20,z);tip('ship','Heavy gunship. Keep your guns on it.');}
     haloT-=dt;if(haloT<=0){if(enemies.some(e=>!e.dead&&(e.type==='halo'||(e.type==='gunship'&&D<.8))))haloT=2;
@@ -2850,6 +2961,7 @@ function updateWeapons(dt){
     for(const e of enemies){if(b.dead||e.dead)break;
       if(Math.abs(p.x-e.pos.x)<e.r&&Math.abs(p.z-e.pos.z)<e.r+3){
         if(e.air&&Math.abs(p.y-e.pos.y)<(e.part?e.r+2:12)){b.dead=true;spark(p);dmg(e,1,b.dir,'g');}
+        else if(e.type==='pjet'&&p.y-e.pos.y<PJY){b.dead=true;spark(p);dmg(e,1,b.dir,'g');}
         else if(!e.air&&p.y-e.pos.y<10){b.dead=true;spark(p,0xffffff);tip('armour','Guns bounce off armour. Use bombs.');}
       }}
     if(b.dead||b.life<=0){b.dead=true;scene.remove(b.mesh);}
