@@ -155,3 +155,11 @@ Every energy gate has runway-light chevrons on its wall face: up to 4 separate c
 - **Placement:** street walls, back walls on the camera side, roofs, and all four sides of the towers in the street. Signs sit flat on a surface, so they never hide the jet or change what you can hit.
 - **Phones:** one shared texture and one extra draw call per 160 m of city. Queue a sign with `adSign`; `flushSigns` builds them all at the end of the chunk.
 - No strobing: only a few faulty tubes flicker, and only partly. Reduced motion holds everything still and lit.
+
+## Field guide (22 Dec)
+- **What:** a full-screen animated guide to every enemy, boss and power-up, opened by "Enemies and power-ups" on the title screen (beside the how-to-play dots) and on the pause screen. Five groups: Aircraft, Ground, Sea and rail, Bosses, Power-ups.
+- **Show, don't tell:** each enemy appears, attacks the way it does in the game, then the Kestrel destroys it with the right weapon and the points pop up. Bosses lose their weak points one by one. Power-ups are caught and then used. Text is a name, a weapon chip, the points and one short line.
+- **Colour:** the card takes the weapon's colour: cyan for guns, amber for bombs, magenta for bosses, the power-up's own colour for power-ups.
+- **Playing:** it runs through everything by itself, about five seconds each, with progress on the current tile. Picking a tile, swiping or an arrow stops it on that one, which then loops. Reduced motion never moves on by itself.
+- **Adding an enemy or power-up:** add one line to `TABS` in the `guide` block, with its model function, points and attack (`shot`, `fan`, `burst`, `msl`, `beam` or `seek`). Bosses come from `BORD` by themselves. When points or rules change in the game, change them here too.
+- It draws with the shared `cine` renderer and the main scene stops drawing while it is open. Any scene `cine` was showing comes back on close.
