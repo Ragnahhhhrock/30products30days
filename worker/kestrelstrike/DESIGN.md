@@ -106,6 +106,15 @@ Every energy gate has runway-light chevrons on its wall face: up to 4 separate c
 - **Tuning:** `MSN` (most in the air: 1 on stage 1, 4 on stage 8), `MSG` (gap between launches), `MSV` (speed), `MST` (turn rate) and `MSB` (distance where the lock breaks) all follow the difficulty curve.
 - **Reuse:** `samTick(e,dt,D,up)` runs the whole battery cycle for any enemy with `pos`, `cool` and `mesh.userData.lamp`; `fireMissile(e,D,x,y,z,vel)` launches one directly (check `canMsl(D)` first).
 
+## Air burst flak (22 Dec)
+- **Who fires:** every second flak gun in a stage, boss escorts included. It has one long amber-ringed barrel on a violet base; the twin-barrelled gun still fires its three-shot fan. Stages only, never in training.
+- **Shell:** arcs up to a coral ring that shrinks until the shell explodes there, about 9 m in front of where you will be if you hold your course. Later stages fire up to three in a row, the extra ones scattered.
+- **Burst:** small fireball, dark violet smoke and amber fragments flying out in all directions for 0.6 s. A fragment, or the heart of the burst, costs a ship. Guns hold fire if a ridge is in the way or you are too close.
+- **Fair by design:** keep turning until the fragments fade. In bot runs a dodging pilot was hit by 0 to 14% of bursts depending on the stage, one that ignored the rings by 11 to 32%.
+- **Sound (`sfx.flak`):** sharp crack, deep thump, rolling tail and a tinkle of shrapnel, louder the closer it bursts. `sfx.flakShot` is the thud of the gun.
+- **Tuning:** `ABN` (shells per salvo), `ABG` (gap between salvos, all guns), `ABF` (fragments), `ABV` (fragment speed) and `ABL` (how long they fly).
+- **Smoke:** `puff` with a negative size draws dark flak smoke instead of white vapour.
+
 ## Armored trains (22 Dec)
 - **Where:** city stage combat zone, on every second chunk's bridge (three a stage), so there is room to line up between them. Each waits until the jet is 230 m away, sounds its horn and crosses as you arrive. Other stages keep the unarmed freight train.
 - **Cars (`armorCar`):** magenta locomotive with a ram plough, amber-striped gun cars whose twin barrels track you, a coral missile battery car, and a plated wagon. Violet hull, gunmetal skirts. Five cars at first; a second battery and a third gun car join as difficulty climbs on later laps.
