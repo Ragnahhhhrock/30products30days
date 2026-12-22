@@ -23,3 +23,5 @@ Rebuild (needs `puppeteer-core`, Chrome, Python with numpy, scipy, opencv, Pillo
 `kestrel-strike-promo-portrait-v3.mp4`: 43 s, 23 MB. Slower cut with labelled chapters (your ship, terrain, enemies, power-ups, 8 bosses, nuke). One fast zoom at the start of each chapter, none elsewhere. Made as v2, but with `tools-v3/`: `CL=cl4.json node clips3.js <seed> 1.5 1 cap3`, `node hero.js 1.5 1 cap3/hero 92`, `node icons.js`, `CL=cl4.json node sfx3.js ...`, then `mix3.py` and `edit3.py` (cuts and labels in `shots3.py`; it also needs `edit.py`, `shots.py`, `lib.js`, `hook.js`, `bot.js` and `inject.js` from `tools-v2/`).
 
 `kestrel-strike-promo-portrait-v4.mp4` is v3 with a new start: it opens on the Ironclaw fight (clip `ironclaw` from the v2 clip list), so the first frame and thumbnail are in-game action.
+
+`kestrel-strike-promo-portrait-v5.mp4` (42 s) is v4 without the orbiting jet; `hero.js` is no longer needed.

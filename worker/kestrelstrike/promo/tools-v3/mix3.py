@@ -1,7 +1,7 @@
 import numpy as np,subprocess
 from scipy.signal import butter,sosfilt
-from shots3 import S,END,NB,CH
-SR=44100;B=60/174.02;D=NB*B;n=int(D*SR);A0=140.144+27*B;rng=np.random.default_rng(3)
+from shots3 import S,END,NB,CH,M0
+SR=44100;B=60/174.02;D=NB*B;n=int(D*SR);A0=140.144+(27+M0)*B;rng=np.random.default_rng(3)
 m=subprocess.run(['ffmpeg','-v','error','-ss',f'{A0:.4f}','-t',f'{D:.4f}','-i','/home/user/ragnahhhhrock/30products30days/worker/kestrelstrike/public/audio/soundtrack.mp3','-ac','2','-ar','44100','-f','f32le','-'],capture_output=True).stdout
 mu=np.frombuffer(m,np.float32).reshape(-1,2)[:n].copy();mu=np.pad(mu,((0,n-len(mu)),(0,0)));fx=np.zeros((n+SR*4,2),np.float32)
 bp=lambda x,lo,hi:sosfilt(butter(2,[lo,hi],'band',fs=SR,output='sos'),x)
