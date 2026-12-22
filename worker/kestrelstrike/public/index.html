@@ -1574,7 +1574,7 @@ function crashBoom(){const el=$('goS');el.classList.remove('flash');void el.offs
   if(state==='over'&&AC&&!muted){hiss(1.8,.6,1600);tone(140,28,1.4,'sawtooth',.12);tone(60,25,1.6,'sine',.2);setTimeout(()=>hiss(1.2,.3,500),200);}}
 function gameOverSeq(after){const el=$('goS');$('bwarn').classList.remove('on');bw.t=-1;el.classList.remove('go','flash');el.classList.add('on');
   cine.show(el.querySelector('.vw'),crashModel(),crashTick);hiss(1.4,.08,3000);tone(900,240,1.4,'sawtooth',.03);
-  setTimeout(()=>{if(state!=='over')return;el.classList.add('go');voice.play('gameover');music.duck(.15);},(CR_HIT+.7)*1000);
+  setTimeout(()=>{if(state!=='over')return;el.classList.add('go');music.duck(.15);},(CR_HIT+.7)*1000);
   setTimeout(()=>{if(state!=='over')return;cine.move($('overP').querySelector('.crash'));el.classList.remove('on','go','flash');after();},(CR_HIT+3.6)*1000);}
 function goReset(){$('goS').classList.remove('on','go');$('bwarn').classList.remove('on');bw.t=-1;cine.stop();music.duck(1);}
 function spawnBoss(d,sg){
@@ -2383,9 +2383,9 @@ const music={g:null,src:null,loading:false,
       const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.connect(this.g);s.start();this.src=s;}).catch(()=>{this.loading=false;});},
   mute(m){if(this.g)this.g.gain.setTargetAtTime(m?0:.5*(this.k||1),AC.currentTime,.05);},
   duck(k){this.k=k;if(this.g&&AC)this.g.gain.setTargetAtTime(muted?0:.5*k,AC.currentTime,.25);}};
-/* ---------- voice callouts: pre-rendered clips (audio/warning.mp3, audio/gameover.mp3) ---------- */
+/* ---------- voice callouts: pre-rendered clip (audio/warning.mp3) ---------- */
 const voice={buf:{},
-  load(){if(!AC)return;for(const k of['warning','gameover'])if(this.buf[k]===undefined){this.buf[k]=null;fetch('/audio/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(x=>{this.buf[k]=x;}).catch(()=>{});}},
+  load(){if(!AC)return;for(const k of['warning'])if(this.buf[k]===undefined){this.buf[k]=null;fetch('/audio/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(x=>{this.buf[k]=x;}).catch(()=>{});}},
   play(k){const b=this.buf[k];if(!AC||muted||!b)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.2;s.buffer=b;s.connect(g).connect(AC.destination);s.start();}};
 function toggleMute(){muted=!muted;if(muted)sfx.lzHum(false);$('mute').innerHTML=muted?ICO.off:ICO.on;$('mute').setAttribute('aria-label',muted?'Sound off':'Sound on');$('mute').classList.toggle('off',muted);music.mute(muted);}
 function trainUI(){$('trainB').hidden=!trained;}trainUI();
