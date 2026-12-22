@@ -95,7 +95,7 @@ Under the score line: "Stage N of 8" left, percent right (Orbitron, cyan), a 14p
 - Tuning constants sit together at the top of the "special weapons" block in `index.html`. Reduced motion softens the nuke flash.
 
 ## Gap chevrons (22 Dec)
-Every energy gate carries short rows of animated chevrons on its wall face, only right beside the gap (about 3 each side, fading out within 21 m) plus one above, all marching slowly towards it. Keep them subtle: they hint, they do not fill the wall. Amber (`--amber`) while the jet is off line, green (#00FFA3, same as the steer arrow) once it is lined up to pass. They sit on a soft dark lane so they read on every wall colour. Reduced motion keeps them still. They replace the three yellow block arrows.
+Every energy gate has runway-light chevrons on its wall face: up to 4 separate chevrons each side of the gap and one or two above it, with nothing drawn between them. They stay fixed in place and alternate colour with cool white, and a flash runs from the outer one in to the gap about once a second, like approach lights. Amber (`--amber`) and white while the jet is off line, green (#00FFA3) and white once it is lined up. Each has a thin dark outline so it reads on every wall colour. No strip or lane behind them, and never the full length of the wall. Reduced motion keeps them steady.
 
 ## Enemy missiles (22 Dec)
 - **Who fires:** anti-aircraft batteries (`sam`: four coral tubes on a violet hexagonal base, bombs only, 300 points), drones with missiles under their wings, and gunships from stage 3 or so. Stages only, never in training. A battery's red lamp blinks and beeps for 0.7 s before it launches, and nothing launches from off screen.
