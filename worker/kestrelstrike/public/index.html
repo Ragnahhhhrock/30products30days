@@ -623,29 +623,31 @@ function panel(grp,c,x0,x1,y0,y1){
   const m=mesh(G.box,PANEL(c),(x0+x1)/2,(y0+y1)/2,0);m.scale.set(x1-x0,y1-y0,1.2);
   m.add(new THREE.LineSegments(edges(G.box),L(c)));grp.add(m);
 }
-// animated chevrons on the gate wall: a short row (CHL long) each side of the hole, and one above it, marching towards the gap.
-// Amber while you are off line, green once you are lined up. Each row is one unit plane; the shader reads its size from the matrix.
-const chevG=new THREE.PlaneGeometry(1,1), CHT={value:0}, CHL=21;
+// runway-light chevrons on the gate wall: up to CHN separate chevrons each side of the hole (and above it), fixed in place, alternating
+// colour with white and flashing one after another towards the gap. Amber/white while you are off line, green/white once lined up.
+// Each row is one unit plane; the shader reads its size from the matrix and draws only the chevrons, nothing between them.
+const chevG=new THREE.PlaneGeometry(1,1), CHT={value:0}, CHN=4, CHP=6.6, CHS=3;   // max per row, spacing, how far the arms sweep back
 const chevMat=c=>new THREE.ShaderMaterial({uniforms:{uT:CHT,uC:{value:new THREE.Color(c)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
-  vertexShader:`varying vec2 vC;varying float vL;
-void main(){vL=length(modelMatrix[0].xyz);vC=vec2((.5-position.x)*vL,position.y*2.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform float uT;uniform vec3 uC;varying vec2 vC;varying float vL;
+  vertexShader:`varying vec2 vC;varying float vN;
+void main(){float L=length(modelMatrix[0].xyz);vN=floor((L-${CHS.toFixed(1)})/${CHP.toFixed(1)}+.01);vC=vec2((.5-position.x)*L,position.y*2.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float uT;uniform vec3 uC;varying vec2 vC;varying float vN;
 void main(){
-  float d=vC.x,v=abs(vC.y),q=(d-v*3.+uT*9.)/6.5,w=fwidth(q);
-  float e=abs(fract(q)-.5),band=1.-smoothstep(.18-w,.18+w,e);
-  float run=.7+.3*sin(d*.25+uT*3.5);
-  // dark lane behind the chevrons keeps them readable on every wall colour
-  float fade=1.-smoothstep(vL*.55,vL,d), lane=.85*fade*(1.-smoothstep(.96,1.,v));
-  band*=fade*smoothstep(0.,1.5,d)*(1.-smoothstep(.8,.86,v));
-  gl_FragColor=vec4(mix(vec3(.02,.012,.06),uC*(1.05+.7*run),band),max(lane,band));
+  float v=abs(vC.y),f=vC.x-v*${CHS.toFixed(1)},i=floor(f/${CHP.toFixed(1)}),n=floor(vN+.5);
+  if(f<0.||i>=n)discard;
+  float e=abs(f-(i+.5)*${CHP.toFixed(1)}),w=fwidth(vC.x)+.02,wv=fwidth(vC.y)+.01;
+  float lamp=(1.-smoothstep(1.15-w,1.15+w,e))*(1.-smoothstep(.8-wv,.8+wv,v));
+  float rim=(1.-smoothstep(2.25-w,2.25+w,e))*(1.-smoothstep(.97-wv,.97,v));   // thin dark outline, so it reads on every wall colour
+  float ph=fract(uT*.95+i*.2),fl=exp(-ph*4.5);   // the far lamp fires first, then the flash runs in to the gap
+  vec3 c=mod(i,2.)<.5?uC:vec3(.8,.95,1.);
+  gl_FragColor=vec4(mix(vec3(.02,.012,.06),c*(.95+1.6*fl),lamp),max(rim*.96,lamp));
 }`});
 const chevAim=chevMat(0xffb020), chevOk=chevMat(0x00ffa3);
 function gateChevrons(g,x0,x1,gx,gy,gw,gh){
   const out=[], h=Math.min(gh*1.25,9);
-  // [gap end x, gap end y, length, width, direction of travel]
-  for(const [ex,ey,room,wd,rot] of [[gx-gw-1,gy,gx-gw-1-x0,h,0],[gx+gw+1,gy,x1-gx-gw-1,h,Math.PI],[gx,gy+gh+1,TOP-gy-gh-1,h,-Math.PI/2]]){
-    const len=Math.min(room,CHL);if(len<4)continue;
-    const m=new THREE.Mesh(chevG,chevAim);m.scale.set(len,wd,1);m.rotation.z=rot;m.renderOrder=2;
+  // [gap end x, gap end y, room, width, direction of travel]
+  for(const [ex,ey,room,wd,rot] of [[gx-gw-1,gy,gx-gw-1-x0,h,0],[gx+gw+1,gy,x1-gx-gw-1,h,Math.PI],[gx,gy+gh+.6,TOP-gy-gh-.6,h,-Math.PI/2]]){
+    const n=Math.min(CHN,Math.floor((room-CHS+1.4)/CHP));if(n<1)continue;
+    const len=n*CHP+CHS, m=new THREE.Mesh(chevG,chevAim);m.scale.set(len,wd,1);m.rotation.z=rot;m.renderOrder=2;
     m.position.set(ex-Math.cos(rot)*len/2,ey-Math.sin(rot)*len/2,1);g.add(m);out.push(m);
   }
   return out;
