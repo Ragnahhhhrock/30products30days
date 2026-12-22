@@ -103,3 +103,10 @@ Every energy gate carries short rows of animated chevrons on its wall face, only
 - **Fair by design:** missiles turn slowly and stop steering just before they reach you, guns shoot them down, and a late swerve earns "Missile dodged" (+100). The warning pill reads "Missile!" while one is locked on.
 - **Tuning:** `MSN` (most in the air: 1 on stage 1, 4 on stage 8), `MSG` (gap between launches), `MSV` (speed), `MST` (turn rate) and `MSB` (distance where the lock breaks) all follow the difficulty curve.
 - **Reuse:** `samTick(e,dt,D,up)` runs the whole battery cycle for any enemy with `pos`, `cool` and `mesh.userData.lamp`; `fireMissile(e,D,x,y,z,vel)` launches one directly (check `canMsl(D)` first).
+
+## Armored trains (22 Dec)
+- **Where:** city stage combat zone, on every second chunk's bridge (three a stage), so there is room to line up between them. Each waits until the jet is 230 m away, sounds its horn and crosses as you arrive. Other stages keep the unarmed freight train.
+- **Cars (`armorCar`):** magenta locomotive with a ram plough, amber-striped gun cars whose twin barrels track you, a coral missile battery car, and a plated wagon. Violet hull, gunmetal skirts. Five cars at first; a second battery and a third gun car join as difficulty climbs on later laps.
+- **Attack:** gun cars fire tank-speed pairs from 130 m. The battery runs the shared `samTick` cycle, so it blinks before launch and counts towards the `MSN` missile cap. Nothing fires from inside the buildings.
+- **Kill it:** bomb single cars (250 to 400 points each), or bomb a bridge weak point to drop the whole train. Only gun and missile cars carry target diamonds, at a smaller size, so the train stays readable.
+- **Tuning:** `ATS` (car spacing), `ATV` (speed) and `ATGO` (start distance) in `index.html`; `armedAt` picks the bridges.
