@@ -662,5 +662,15 @@
       "poster": "/launch-clips/desktop/marcush-25.jpg"
     },
     "auto": true
+  },
+  "thatmichaelguy/25": {
+    "src": "/launch-clips/thatmichaelguy-25.mp4",
+    "poster": "/launch-clips/thatmichaelguy-25.jpg",
+    "alt": "L2Braid in use: a setup step about detangling hair is shown, then the user moves on to Gather at the nape with playback controls.",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-25.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-25.jpg"
+    },
+    "auto": true
   }
 }
