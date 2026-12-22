@@ -2313,8 +2313,8 @@ function setText(id,v){if(hud[id]!==v){hud[id]=v;$(id).textContent=v;}}
 function popup(pos,text,cls){tmp.copy(pos).project(camera);const d=document.createElement('div');d.className='pop'+(cls?' '+cls:'');d.textContent=text;d.style.left=((tmp.x+1)/2*innerWidth)+'px';d.style.top=((1-tmp.y)/2*innerHeight)+'px';$('hud').appendChild(d);setTimeout(()=>d.remove(),cls?1450:950);}
 let tipT=0, banT=0;
 const TIPS_ON=['air','ground','combat','critface','critbomb','weakb','sub','clus','nuke','msl','lzr'];
-TIPS_ON.push('base');
 function tip(key,text){if(tipShown[key]||!TIPS_ON.includes(key))return;if(P.land){P.pendTip=[key,text];return;}tipShown[key]=1;$('tip').textContent=text;$('tip').style.display='block';tipT=4;}
+TIPS_ON.push('base');
 function showBan(cls,kick,title,sub,dur){
   const b=$('banner'); b.className=cls; b.querySelector('i').textContent=kick||'';
   b.querySelector('b').textContent=title; b.querySelector('span').textContent=/clear/.test(cls)?(sub||''):'';
