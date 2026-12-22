@@ -15,3 +15,5 @@ Rebuild (needs `puppeteer-core`, Chrome, Python with numpy, scipy, opencv, Pillo
 1. `node simp.js <seed> 90000` for seeds 11 to 14 flies the whole game and logs its sound. The flights only repeat exactly on the same game code (main at 166040f); on newer code choose new moments in `cliplist.json`.
 2. `node clips2.js <seed> 1.5 1 cap2` draws the clips at 1080x1920 with a closer camera; `node sfx.js simp/<seed>.audio.json 1 x <seed>` renders the game sounds for them.
 3. `python3 mix.py` makes the sound; `python3 edit.py part <k> <n> out.mp4` draws the picture in slices to join with ffmpeg. Cuts and captions are in `shots.py`.
+
+`kestrel-strike-promo-portrait-v2-small.mp4` is the same video at 23 MB (two-pass, 6.9 Mbps) for uploads with a size limit.
