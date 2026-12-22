@@ -722,7 +722,7 @@ function buildChunk(n){
   if(section(n)==='boss'&&isRail(segOf(n).m))railTrack(zc,grp);
   if(n>=2&&!quiet(n)){const k=section(n);if(k==='run')spawnObstacles(n,zc,grp);else if(k!=='boss'){spawnCombat(n,zc,grp);spawnCamp(n,zc);}
     }
-  scene.add(grp); chunks.set(n,grp);
+  flushSigns(grp); scene.add(grp); chunks.set(n,grp);
 }
 // difficulty grows with chunk index: more obstacles per chunk, tighter gates, moving pylons
 function spawnObstacles(n,zc,grp){
@@ -869,41 +869,140 @@ function buildSubCarrier(f,g,top,len){
   g.position.y=-17; f.rise=0; scene.add(g); f.base=g;
 }
 /* ---------- city: neon skyscrapers line the street; towers stand in it ---------- */
+const BLDC=[0x00e5ff,0xff2bd6,0x7a5cff,0x00ffa3,0xffb020,0x2b8cff].map(c=>new THREE.Color(c));
+// CTT: city clock shared by buildings and signs. CTC: 1 = reduced motion, everything holds still and stays lit.
+const CTT={value:0}, CTC={value:0}, CPAL={value:BLDC};
 const bldMat=new THREE.MeshLambertMaterial({color:0x1a2048});
 bldMat.onBeforeCompile=sh=>{
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBW,vBL,vBS;varying float vBId;')
-    .replace('#include <project_vertex>','#include <project_vertex>\nvBL=position;vBS=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vBW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;vBId=float(gl_InstanceID);');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBW,vBL,vBS;varying float vBId;\nfloat bh(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}')
+  Object.assign(sh.uniforms,{uCT:CTT,uCalm:CTC,uPal:CPAL});
+  // per-building values are worked out once per vertex: vK = seed, height of the running neon ring, ring strength, floodlight strength
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBW,vBL,vBS;flat varying vec4 vK;uniform float uCT;uniform vec3 uPal[6];')
+    .replace('#include <project_vertex>',`#include <project_vertex>
+  vBL=position;vBS=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vBW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+  vec3 bq=fract(vec3(instanceMatrix[3].x,instanceMatrix[3].z,vBS.y)*vec3(.7131,.3719,.5377));
+  vec4 rs=fract(vec4(bq.x+bq.y,bq.y+bq.z,bq.z+bq.x,bq.x+bq.y+bq.z)*vec4(37.13,53.71,71.93,29.37));
+  float ct=uCT/(6.+rs.y*7.)+rs.x*6.,ci=floor(ct);   // two in three buildings fade to a new colour every 6 to 13 s
+  if(rs.z<.66)vColor=mix(uPal[int(mod(ci,6.))],uPal[int(mod(ci+1.,6.))],smoothstep(.75,1.,ct-ci));
+  float rt=abs(fract(uCT*(7.+rs.x*7.)/(vBS.y*2.)+rs.w)*2.-1.);   // 0..1..0: the ring climbs, then comes back down
+  vK=vec4(floor(rs.x*997.),instanceMatrix[3].y+vBS.y*(rt-.5),step(.45,rs.w),step(.6,rs.y)*(.6+.4*sin(uCT*.6+rs.z*6.3)));`);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBW,vBL,vBS;flat varying vec4 vK;uniform float uCT;\nfloat bh(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}')
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   vec3 q=abs(vBL)*2.;vec3 dd=(1.-q)*vBS*.5;float e;
   if(q.y>.999)e=min(dd.x,dd.z);else if(q.x>.999)e=min(dd.y,dd.z);else e=min(dd.x,dd.y);
-  #ifdef USE_COLOR
   vec3 nc=vColor.rgb;
-  #else
-  vec3 nc=vec3(0.,.9,1.);
-  #endif
-  totalEmissiveRadiance+=nc*1.9*(1.-smoothstep(.15,.5,e));
-  float sd=step(q.y,.999);float u=q.x>.999?vBW.z:vBW.x;
-  vec2 cl=floor(vec2(u/2.6,vBW.y/3.2)),fw=fract(vec2(u/2.6,vBW.y/3.2));
+  float sd=step(q.y,.999),ry=vBW.y-vK.y,glow=exp(-abs(ry)*.32);
+  // edge tubes, brighter where the running light passes
+  totalEmissiveRadiance+=nc*(1.55+2.2*glow*sd)*(1.-smoothstep(.15,.5,e));
+  // neon ring running up and down the walls, with a soft spill on the facade
+  totalEmissiveRadiance+=nc*vK.z*sd*(1.7*(1.-smoothstep(.18,.5,abs(ry)))+.16*glow);
+  // floodlit facades
+  totalEmissiveRadiance+=nc*vK.w*(.05+.16*sd*vBL.y+.08*sd);
+  // windows: local cells, so the pattern stays put; each room has its own switching time
+  float u=q.x>.999?vBL.z*vBS.z:vBL.x*vBS.x;
+  vec2 wc=vec2(u/2.6,vBW.y/3.2),cl=floor(wc),fw=fract(wc);
   float win=step(.22,fw.x)*step(fw.x,.78)*step(.3,fw.y)*step(fw.y,.74)*sd*step(1.6,vBW.y)*step(.6,e);
-  float lit=step(.5,bh(vec3(cl,vBId)));
-  totalEmissiveRadiance+=mix(vec3(1.,.85,.55),nc,.6)*win*(.1+lit*.85);`);
+  float h=bh(vec3(cl,vK.x+step(.999,q.x)*7.)),lit=step(.5,fract(h*17.+.618*floor(uCT*(.07+.16*h)+h*31.)));
+  totalEmissiveRadiance+=mix(vec3(1.,.85,.55),nc,.3+.5*step(.6,fract(h*7.)))*win*(.07+lit*.88);`);
 };
-const BLDC=[0x00e5ff,0xff2bd6,0x7a5cff,0x00ffa3,0xffb020,0x2b8cff].map(c=>new THREE.Color(c));
+/* neon advertising: made-up brands only. One atlas, one instanced draw call per chunk; the shader does all the animation. */
+const ADS=[['Gloopa','cola','bottle'],['Slurpo','noodles','bowl'],['Klonko','robots','robot'],['Voomli','hover cars','car'],['Blipsi','phones','phone'],['Snorbo','beds','moon'],['Frizzap','soda','bolt'],['Borgle','burgers','burger'],
+  ['Nibblo','sushi','fish'],['Zooptix','eyewear','specs'],['Sudzoo','laundry','bubbles'],['Pixloo','arcade','ghost'],['Quarkle','bank','coin'],['Chonko','gym','bell'],['Dozzle','hotel','key'],['Twangle','guitars','note']];
+const ADW=2048, adC=document.createElement('canvas'), adT=new THREE.CanvasTexture(adC); adC.width=ADW; adC.height=ADW/2; adT.anisotropy=4;
+// red = brand name, green = icon and product line. Left half: 16 wide cells (512x128). Right half: 16 tall cells (128x512), letters stacked.
+const ADI={
+  bottle:x=>{x.moveTo(-8,-44);x.lineTo(8,-44);x.lineTo(8,-22);x.quadraticCurveTo(22,-8,20,8);x.lineTo(20,44);x.lineTo(-20,44);x.lineTo(-20,8);x.quadraticCurveTo(-22,-8,-8,-22);x.closePath();x.moveTo(-20,12);x.lineTo(20,12);x.moveTo(-20,30);x.lineTo(20,30);},
+  bowl:x=>{x.moveTo(-42,2);x.lineTo(42,2);x.arc(0,2,42,0,Math.PI);x.moveTo(8,-6);x.lineTo(30,-44);x.moveTo(20,-6);x.lineTo(42,-40);x.moveTo(-26,-8);x.quadraticCurveTo(-36,-20,-24,-28);x.quadraticCurveTo(-16,-36,-24,-44);},
+  robot:x=>{x.rect(-34,-22,68,54);x.moveTo(-10,-2);x.arc(-17,-2,7,0,7);x.moveTo(24,-2);x.arc(17,-2,7,0,7);x.moveTo(-16,18);x.lineTo(16,18);x.moveTo(0,-22);x.lineTo(0,-42);},
+  car:x=>{x.moveTo(-44,14);x.lineTo(-38,-4);x.lineTo(-18,-8);x.lineTo(-6,-26);x.lineTo(18,-26);x.lineTo(30,-6);x.lineTo(44,0);x.lineTo(44,14);x.closePath();x.moveTo(-34,30);x.lineTo(-10,30);x.moveTo(12,30);x.lineTo(36,30);},
+  phone:x=>{x.rect(-22,-44,44,88);x.moveTo(-22,28);x.lineTo(22,28);x.moveTo(-8,-14);x.lineTo(8,0);x.lineTo(-8,14);},
+  moon:x=>{x.arc(-4,0,38,.9,5.4);x.quadraticCurveTo(-8,0,20,30);x.moveTo(18,-14);x.lineTo(38,-14);x.lineTo(18,8);x.lineTo(38,8);},
+  bolt:x=>{x.moveTo(10,-46);x.lineTo(-24,6);x.lineTo(-2,6);x.lineTo(-10,46);x.lineTo(26,-10);x.lineTo(4,-10);x.closePath();},
+  burger:x=>{x.moveTo(-40,-8);x.quadraticCurveTo(-36,-42,0,-42);x.quadraticCurveTo(36,-42,40,-8);x.closePath();x.moveTo(-42,8);x.lineTo(-21,2);x.lineTo(0,10);x.lineTo(21,2);x.lineTo(42,8);x.rect(-38,20,76,18);},
+  fish:x=>{x.ellipse(-8,0,32,20,0,0,7);x.moveTo(22,0);x.lineTo(44,-20);x.lineTo(44,20);x.closePath();x.moveTo(-20,-5);x.arc(-23,-5,3,0,7);},
+  specs:x=>{x.arc(-22,4,18,0,7);x.moveTo(40,4);x.arc(22,4,18,0,7);x.moveTo(-4,0);x.lineTo(4,0);x.moveTo(-40,0);x.lineTo(-44,-20);x.moveTo(40,0);x.lineTo(44,-20);},
+  bubbles:x=>{x.arc(-10,12,28,0,7);x.moveTo(38,-18);x.arc(22,-18,16,0,7);x.moveTo(-10,-34);x.arc(-18,-34,8,0,7);},
+  ghost:x=>{x.moveTo(-32,40);x.lineTo(-32,-8);x.arc(0,-8,32,Math.PI,0);x.lineTo(32,40);x.lineTo(16,26);x.lineTo(0,40);x.lineTo(-16,26);x.closePath();x.moveTo(-6,-8);x.arc(-12,-8,6,0,7);x.moveTo(18,-8);x.arc(12,-8,6,0,7);},
+  coin:x=>{x.arc(0,0,40,0,7);x.moveTo(26,0);x.arc(0,0,26,0,7);x.moveTo(6,6);x.lineTo(28,28);},
+  bell:x=>{x.rect(-44,-14,10,28);x.rect(-32,-26,12,52);x.rect(20,-26,12,52);x.rect(34,-14,10,28);x.moveTo(-20,0);x.lineTo(20,0);},
+  key:x=>{x.arc(-22,0,18,0,7);x.moveTo(-4,0);x.lineTo(42,0);x.lineTo(42,16);x.moveTo(26,0);x.lineTo(26,14);},
+  note:x=>{x.ellipse(-20,30,14,10,-.3,0,7);x.moveTo(-7,28);x.lineTo(-7,-38);x.lineTo(32,-44);x.lineTo(32,18);x.moveTo(32,20);x.ellipse(19,22,14,10,-.3,0,7);}};
+function drawAds(){
+  const x=adC.getContext('2d'),F=['800 {}px Orbitron,sans-serif','italic 700 {}px Inter,Arial,sans-serif','700 {}px Inter,Arial,sans-serif'];
+  x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,ADW,ADW/2);x.globalCompositeOperation='lighter';x.lineJoin=x.lineCap='round';x.textAlign='center';x.textBaseline='middle';
+  const icon=(k,cx_,cy,s)=>{x.save();x.translate(cx_,cy);x.scale(s,s);x.strokeStyle='#0f0';x.lineWidth=9;x.beginPath();ADI[k](x);x.stroke();x.restore();};
+  const txt=(t,f,px,cx_,cy,mw,c)=>{x.font=f.replace('{}',px);const w=x.measureText(t).width;if(w>mw)x.font=f.replace('{}',px*mw/w);x.fillStyle=c;x.fillText(t,cx_,cy);};
+  ADS.forEach(([nm,kind,ic],i)=>{const f=F[i%3],X=(i%2)*512,Y=(i>>1)*128,U=nm.toUpperCase();
+    icon(ic,X+66,Y+64,.95);txt(U,f,92,X+312,Y+50,364,'#f00');txt(kind.toUpperCase(),F[2],32,X+312,Y+103,350,'#0f0');
+    const VX=1024+(i%8)*128,VY=(i>>3)*512,n=U.length,st=Math.min(62,390/n);
+    icon(ic,VX+64,VY+58,.72);[...U].forEach((ch,j)=>txt(ch,f,st*1.02,VX+64,VY+104+st*(j+.5)+(390-st*n)/2,84,'#f00'));});
+  adT.needsUpdate=true;
+}
+drawAds(); if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 60px Orbitron','A'),document.fonts.load('700 60px Inter','A')]).then(drawAds).catch(()=>{});
+// instanceColor carries (atlas cell, seed, mode). Modes: 0 letters light up in turn, 1 colour cycle, 2 scrolling, 3 swaps between two brands, 4 a tube on its way out
+const adMat=new THREE.ShaderMaterial({uniforms:{uCT:CTT,uCalm:CTC,uPal:CPAL,uA:{value:adT},uFog:{value:scene.fog.color}},
+  vertexShader:`uniform float uCT;uniform vec3 uPal[6];varying vec2 vQ;varying float vF;flat varying vec2 vZ;flat varying vec4 vI;flat varying vec3 vC1,vC2;
+void main(){vQ=uv;vZ=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));float s=instanceColor.y;vI=vec4(floor(instanceColor.x+.5),s*60.,floor(instanceColor.z+.5),step(vZ.x,vZ.y));
+  float c=floor(s*5.99);
+  vC1=uPal[int(c)];vC2=uPal[int(mod(c+1.+floor(fract(s*41.)*4.),6.))];
+  if(vI.z==1.){float k=uCT*.3+s*6.,f=floor(k);vC1=mix(uPal[int(mod(f,6.))],uPal[int(mod(f+1.,6.))],smoothstep(.6,1.,k-f));}
+  vec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.);vF=smoothstep(320.,500.,-mv.z);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform sampler2D uA;uniform float uCT,uCalm;uniform vec3 uFog;varying vec2 vQ;varying float vF;flat varying vec2 vZ;flat varying vec4 vI;flat varying vec3 vC1,vC2;
+void main(){
+  float t=uCT+vI.y,mode=vI.z,up=vI.w,cell=vI.x,live=1.-uCalm;vec2 p=vQ;vec3 ca=vC1,cb=vC2;
+  float al=mix(p.x,1.-p.y,up),on=1.,bar=0.;                       // al: reading direction, 0 to 1
+  if(mode==0.){float k=fract(t/7.);on=mix(1.,step(al,k*3.)*step(k,.94),live);}
+  else if(mode==2.){float k=fract(t*.09)*live;if(up>.5)p.y=fract(p.y-k);else p.x=fract(p.x+k);}
+  else if(mode==3.){float k=t/6.,w=smoothstep(.86,1.,fract(k))*1.1*live,n=floor(k)*live,past=step(al,w);n=mod(n+past,2.);
+    bar=(1.-smoothstep(0.,.035,abs(al-w)))*step(.001,w);if(n>.5){cell=mod(cell+5.,16.);vec3 s=ca;ca=cb;cb=s;}}
+  else if(mode==4.)on=1.-.55*live*step(.8,fract(sin(floor(t*2.5)*12.9898)*43758.5453));
+  vec2 sc=mix(vec2(.25,.125),vec2(.0625,.5),up);
+  vec2 o=up>.5?vec2(8.+mod(cell,8.),1.-floor(cell/8.)):vec2(mod(cell,2.),7.-floor(cell/2.));
+  vec2 m=textureGrad(uA,(o+clamp(p,.01,.99))*sc,dFdx(vQ)*sc,dFdy(vQ)*sc).rg;
+  vec2 d=min(vQ,1.-vQ)*vZ;float e=min(d.x,d.y),s=(d.x<d.y?vQ.y:vQ.x+.5)*max(vZ.x,vZ.y);
+  float rim=1.-smoothstep(.12,.26,abs(e-.3)),dash=.55+.75*smoothstep(.35,.5,abs(fract(s/3.-t*.7*live)-.5));
+  vec3 c=vec3(.012,.006,.035)+ca*(.03+.05*vQ.y)*on;
+  c+=mix(ca,vec3(1.),.07)*m.r*(.06+4.2*on)+cb*m.g*(.1+3.*on)+cb*rim*dash+ca*bar*1.5;
+  gl_FragColor=vec4(mix(c,uFog,vF),1.);
+}`});
+adMat.defines={USE_INSTANCING_COLOR:''};
+const adG=new THREE.PlaneGeometry(1,1), adM=new THREE.Matrix4(), adR=new V3(), adU=new V3(), adN=new V3(), adCol=new THREE.Color(); let adQ=[];
+// face: 'e' towards +x, 'w' towards -x, 's' towards +z, 'n' towards -z, 'r' flat on a roof. w and h in metres, 4:1 or 1:4.
+const ADF={e:[[0,0,-1],[0,1,0]],w:[[0,0,1],[0,1,0]],s:[[1,0,0],[0,1,0]],n:[[-1,0,0],[0,1,0]],r:[[0,0,-1],[-1,0,0]]};
+function adSign(face,x,y,z,w,h,o){adQ.push(Object.assign({face,x,y,z,w,h,cell:Math.floor(Math.random()*16),seed:Math.random(),mode:pick([0,0,1,1,2,3,3,4])},o));}
+function flushSigns(grp){
+  if(!adQ.length)return; const im=new THREE.InstancedMesh(adG,adMat,adQ.length);
+  adQ.forEach((s,i)=>{const[r,u]=ADF[s.face];adR.fromArray(r);adU.fromArray(u);adN.crossVectors(adR,adU);adM.makeBasis(adR.multiplyScalar(s.w),adU.multiplyScalar(s.h),adN).setPosition(s.x,s.y,s.z);im.setMatrixAt(i,adM);im.setColorAt(i,adCol.setRGB(s.cell,s.seed,s.mode));});
+  im.frustumCulled=false;grp.add(im);adQ=[];
+}
+// one sign on a street wall: tall with stacked letters, or wide (sometimes two, one above the other)
+function wallSign(f,x,z,L,h){
+  const X=x+(f==='e'?.3:-.3),room=L-1.4;
+  if(Math.random()<.5){const w=Math.min(room,rnd(5.6,7),(h-5)/4);adSign(f,X,h-2.2-w*2,z,w,w*4);}
+  else{const w=Math.min(room,22),y=h-2.4-w/8;adSign(f,X,y,z,w,w/4);if(h>24&&Math.random()<.4)adSign(f,X,y-w/4-3.2,z,w,w/4);}
+}
+function roofSign(x,h,z,dx,dz){const w=Math.min(dz-1.4,(dx-2)*4,22);if(w>7)adSign('r',x,h+.25,z,w,w/4);}
 function cityBlocks(n,zc,grp){
   const N=150,im=new THREE.InstancedMesh(G.box,bldMat,N);let i=0;
   const put=(x,z,sx,sz,h)=>{if(i>=N)return;dummy.position.set(x,h/2,z);dummy.rotation.set(0,0,0);dummy.scale.set(sx,h,sz);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);im.setColorAt(i,pick(BLDC));i++;};
   for(const s of[-1,1]){let z=zc+CH/2;
     while(z>zc-CH/2+1){
-      const L=Math.min(rnd(10,17),z-(zc-CH/2)),z1=z-L,zm=z-L/2;
+      let L=Math.min(rnd(10,17),z-(zc-CH/2));
+      // on straight stretches some blocks are wider, room for a big billboard
+      if(s<0&&z-24>zc-CH/2&&Math.random()<.3&&Math.abs(cx(z)-cw(z)-cx(z-24)+cw(z-24))<4)L=rnd(20,24);
+      const z1=z-L,zm=z-L/2;
       if(cityK(zm)<.5||afAt(zm)){z=z1;continue;}
       // facade on the street-most point of the wall line, so it always hides the steep wall behind it
       let fx=s>0?1e9:-1e9;for(const q of[z,zm,z1]){const xw=cx(q)+s*cw(q);fx=s>0?Math.min(fx,xw):Math.max(fx,xw);}
       const dep=rnd(14,22),h=s>0?rnd(28,34):rnd(34,64);
       put(fx+s*dep/2,zm,dep,L-1.4,h);
       obstacles.push({n,type:'bld',x:fx+s*dep/2,z:zm,hx:dep/2,hz:L/2-.7,h,side:s});
+      if(Math.random()<(s>0?.35:L>19?1:.6))wallSign(s>0?'w':'e',fx,zm,L-1.4,h);
+      // camera side: the back walls are the ones in view, above the low blocks behind
+      if(s>0&&Math.random()<.45)wallSign('e',fx+dep,zm,L-1.4,h);
+      else if(Math.random()<.35)roofSign(fx+s*dep/2,h,zm,dep,L-1.4);
       let bx=fx+s*(dep+rnd(4,7));
-      for(let r=0;r<4;r++){const d2=rnd(12,22),h2=s>0?rnd(8,22+r*10):rnd(14,66);if(Math.random()<.85)put(bx+s*d2/2,zm+rnd(-1,1),d2,L-rnd(2,5),h2);bx+=s*(d2+rnd(5,8));}
+      for(let r=0;r<4;r++){const d2=rnd(12,22),h2=s>0?rnd(8,22+r*10):rnd(14,66);if(Math.random()<.85){const bz=zm+rnd(-1,1),bl=L-rnd(2,5);put(bx+s*d2/2,bz,d2,bl,h2);
+        if(s<0&&h2>h+9&&Math.random()<.6){const w=bl-1.6;adSign('e',bx+.3,h2-2-w/8,bz,w,w/4);}else if(s>0&&h2>13&&Math.random()<.4)wallSign('e',bx+d2,bz,bl,h2);else if(Math.random()<.25)roofSign(bx+s*d2/2,h2,bz,d2,bl);}bx+=s*(d2+rnd(5,8));}
       z=z1;}}
   if(!i){im.dispose();return;}
   im.count=i;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;im.receiveShadow=true;grp.add(im);
@@ -914,6 +1013,9 @@ function addTower(n,grp,x,z,hx,hz){
   dummy.position.set(x,h+3,z);dummy.scale.set(hx*1.2,6,hz*1.2);dummy.updateMatrix();im.setMatrixAt(1,dummy.matrix);
   im.setColorAt(0,col);im.setColorAt(1,col);im.frustumCulled=false;grp.add(im);
   const o=mesh(G.orb,B(0xff2bd6),x,h+8,z);o.scale.setScalar(1.2);grp.add(o);
+  // the same ad on all four sides, so it reads from any heading
+  if(Math.random()<.75){const w=Math.min(hx,hz)*2-3.4,y=h-2.4-w*2,o={cell:Math.floor(Math.random()*16),seed:Math.random(),mode:pick([0,1,3,3])};
+    adSign('e',x+hx+.3,y,z,w,w*4,o);adSign('w',x-hx-.3,y,z,w,w*4,o);adSign('s',x,y,z+hz+.3,w,w*4,o);adSign('n',x,y,z-hz-.3,w,w*4,o);}
   obstacles.push({n,type:'tower',x,z,hx,hz,h:h+6});
 }
 // city run: towers standing in the street (fly round them), sky bridges (under or over) and the odd energy gate
@@ -2975,7 +3077,7 @@ function frame(now){
   cine.step(rdt); lgSpk.step(rdt); if(state==='play')updBossWarn(dt);
   if(state==='replay'){updateReplay(dt);updateParts(dt);}
   else if(state!=='pause'){
-    clock+=dt; uWT.value=clock; VT.value=clock;
+    clock+=dt; uWT.value=clock; VT.value=clock; CTC.value=nkCalm?1:0; CTT.value=nkCalm?20:clock;
     if(state==='play')updatePlayer(dt,false);
     else if(state==='title')updatePlayer(dt,true);
     else P.pos.z-=P.speed*dt*.3*Math.cos(P.yaw);

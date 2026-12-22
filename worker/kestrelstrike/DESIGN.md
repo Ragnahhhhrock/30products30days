@@ -119,3 +119,10 @@ Every energy gate carries short rows of animated chevrons on its wall face, only
 - **Shared with missiles:** beams count towards the `MSN` cap, so a laser takes a missile's place instead of adding to it, and new missiles wait while a tower is about to fire (`lzHold`).
 - **Tuning:** `LZN` (beams at once: 1, then 2 from about stage 5), `LZG` (gap), `LZC` (charge), `LZF` (frozen time), `LZB` (burn) and `LZT` (swing speed) all follow the difficulty curve. `HALO1` is the first stage with halos.
 - **Reuse:** `lzTick(e,dt,D)` runs the whole cycle for any enemy with `pos`, `cool` and `mesh.userData.eye`; the state lives in `e.las` (`e.lz` is a boss part's position).
+
+## Living city (22 Dec)
+- **Buildings:** each window has its own switching time, two in three buildings fade to a new palette colour every 6 to 13 s, about half have a neon ring running up and down, and some are floodlit. All of it is in the `bldMat` shader.
+- **Signs:** 16 made-up brands (`ADS`), each a neon icon, name and product line, in wide (4:1) and tall (1:4, stacked letters) versions. Never use a real brand. Five animations: letters lighting in turn, colour cycle, scrolling, swapping between two brands, and a tube on its way out.
+- **Placement:** street walls, back walls on the camera side, roofs, and all four sides of the towers in the street. Signs sit flat on a surface, so they never hide the jet or change what you can hit.
+- **Phones:** one shared texture and one extra draw call per 160 m of city. Queue a sign with `adSign`; `flushSigns` builds them all at the end of the chunk.
+- No strobing: only a few faulty tubes flicker, and only partly. Reduced motion holds everything still and lit.
