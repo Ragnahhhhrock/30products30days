@@ -59,6 +59,8 @@ One number drives everything: `CURVE` gives each stage a value from 0 (stage 1, 
 ## Bosses
 Every stage = canyon run, combat zone, boss. Bosses rotate: Fortress (cannon base; called Bastion before 20 Dec), Hive (missile base, launches homing missiles you can shoot down), Starbreaker (interplanetary laser, pink telegraph line then a white beam down your lane). Weak points = stage number (max 6), alternating near/far side. Weak points take bombs only, and only from their exposed side (glowing ring pulses, boss bar turns amber "bomb now"); the far side needs a pass and an automatic turn (the camera swings 180°). Destroying every weak point blows the whole structure; if a bomb made the final hit, a letterboxed slow-motion "Replay" of that bomb follows it down onto the weak point, then the explosion. Touch: stick bottom right; Guns (hold) and Bombs (tap) buttons bottom left. Keyboard: Space/J guns, B/L/K/Enter bombs. Missiles removed (mal, 18 Dec).
 
+**Pass limit:** a boss must be destroyed within 4 passes (`PASSES`). A pass is one flight over it; Ironhorse paces the jet, so there a pass is one sweep along the train. The fourth pass is announced as "Last pass"; when it ends with the boss alive it is game over ("Out of passes"). Continuing any flight that ended in a boss fight restarts that fight: boss at full strength, 4 passes, 3 ships, score kept.
+
 ## Canyon width
 Half-width follows difficulty: training 88 m (reads as open ground), stage 1 80, then 64, 52, 44, 38, 33, 29 and 26 from stage 8. The new width eases in over the first chunks of each stage's canyon run; boss arenas keep the stage width.
 
@@ -71,7 +73,7 @@ Under the score line: "Stage N of 8" left, percent right (Orbitron, cyan), a 14p
 ## HUD icons, targets and pause (18 Dec)
 - Pause and sound are round neon icon buttons (42px, cyan stroke, coral when muted), bottom right above the stick on phones.
 - Stick sits in the far bottom-right corner; Guns and Bombs in the far bottom-left.
-- Keep on-screen text minimal: stage banners are centred and wrap; boss bar shows name plus one ◆ per weak point left; only key tips show.
+- Keep on-screen text minimal: stage banners are centred and wrap; boss bar shows the boss's name plus one ◆ per weak point left, a "Boss health" label over the bar, and "Pass N of 4"; only key tips show.
 - Ground targets get an amber spinning, bobbing diamond with a down arrow; shielded weak points use pink.
 - Pause screen offers Resume and Quit to main menu.
 - Enemy aircraft (drones, gunships, boss missiles) steer around terrain, spires, pylons, bridges and through gates; anything that still hits terrain or an obstacle crashes and explodes.
@@ -93,7 +95,7 @@ Under the score line: "Stage N of 8" left, percent right (Orbitron, cyan), a 14p
 - Tuning constants sit together at the top of the "special weapons" block in `index.html`. Reduced motion softens the nuke flash.
 
 ## Gap chevrons (22 Dec)
-Every energy gate carries rows of animated chevrons on its wall face: one from each side at the height of the hole and one down from the top, all marching towards the gap. Amber (`--amber`) while the jet is off line, green (#00FFA3, same as the steer arrow) once it is lined up to pass. They sit on a dark lane so they read on every wall colour, and are brightest next to the gap. Reduced motion keeps them still. They replace the three yellow block arrows.
+Every energy gate carries short rows of animated chevrons on its wall face, only right beside the gap (about 3 each side, fading out within 21 m) plus one above, all marching slowly towards it. Keep them subtle: they hint, they do not fill the wall. Amber (`--amber`) while the jet is off line, green (#00FFA3, same as the steer arrow) once it is lined up to pass. They sit on a soft dark lane so they read on every wall colour. Reduced motion keeps them still. They replace the three yellow block arrows.
 
 ## Enemy missiles (22 Dec)
 - **Who fires:** anti-aircraft batteries (`sam`: four coral tubes on a violet hexagonal base, bombs only, 300 points), drones with missiles under their wings, and gunships from stage 3 or so. Stages only, never in training. A battery's red lamp blinks and beeps for 0.7 s before it launches, and nothing launches from off screen.
