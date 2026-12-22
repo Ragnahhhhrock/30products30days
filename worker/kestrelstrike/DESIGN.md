@@ -94,3 +94,10 @@ Under the score line: "Stage N of 8" left, percent right (Orbitron, cyan), a 14p
 
 ## Gap chevrons (22 Dec)
 Every energy gate carries rows of animated chevrons on its wall face: one from each side at the height of the hole and one down from the top, all marching towards the gap. Amber (`--amber`) while the jet is off line, green (#00FFA3, same as the steer arrow) once it is lined up to pass. They sit on a dark lane so they read on every wall colour, and are brightest next to the gap. Reduced motion keeps them still. They replace the three yellow block arrows.
+
+## Enemy missiles (22 Dec)
+- **Who fires:** anti-aircraft batteries (`sam`: four coral tubes on a violet hexagonal base, bombs only, 300 points), drones with missiles under their wings, and gunships from stage 3 or so. Stages only, never in training. A battery's red lamp blinks and beeps for 0.7 s before it launches, and nothing launches from off screen.
+- **Vapour trail:** soft white puffs, orange at the nozzle, that swell, drift and fade to blue-grey over about two seconds. Every guided missile in the game leaves one, boss and submarine missiles included.
+- **Fair by design:** missiles turn slowly and stop steering just before they reach you, guns shoot them down, and a late swerve earns "Missile dodged" (+100). The warning pill reads "Missile!" while one is locked on.
+- **Tuning:** `MSN` (most in the air: 1 on stage 1, 4 on stage 8), `MSG` (gap between launches), `MSV` (speed), `MST` (turn rate) and `MSB` (distance where the lock breaks) all follow the difficulty curve.
+- **Reuse:** `samTick(e,dt,D,up)` runs the whole battery cycle for any enemy with `pos`, `cool` and `mesh.userData.lamp`; `fireMissile(e,D,x,y,z,vel)` launches one directly (check `canMsl(D)` first).
