@@ -868,7 +868,51 @@ function buildSubCarrier(f,g,top,len){
   f.bld.push({x:X,z:Z,hx:16,hz:HL/2,h:top},{x:X+12,z:Z-14,hx:3,hz:9.5,h:top+16});
   f.tur=[];f.dr=[];
   g.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});
-  g.position.y=-17; f.rise=0; scene.add(g); f.base=g;
+  // the boat moves inside a fixed group, so the foam stays on the water while the boat comes up through it
+  const sea=new THREE.Group(); sea.position.copy(g.position); g.position.set(0,-SUBD,0); sea.add(g);
+  const foam=new THREE.Mesh(new THREE.PlaneGeometry(74,HL+80),new THREE.MeshBasicMaterial({map:foamTex(),color:0xbff8ff,transparent:true,opacity:0,depthWrite:false}));
+  foam.rotation.x=-Math.PI/2; foam.position.y=.45; sea.add(foam);
+  f.sub=g; f.foam=foam; f.rise=0; f.up=0; f.HL=HL; scene.add(sea); f.base=sea;
+}
+// Surfacing is timed on the distance left to fly: it starts once the water ahead is in view and the deck levels off just before touchdown.
+const SUBD=24, SUBON=90, SUBUP=-50, SUBCAM=175, SUBAH=36;
+let foamT=null, camAh=28;   // camAh: how far ahead of the jet the camera looks
+function foamTex(){
+  if(foamT)return foamT;
+  const c=document.createElement('canvas');c.width=128;c.height=512;const x=c.getContext('2d');
+  for(let i=0;i<1500;i++){const a=Math.random()*6.283,q=Math.pow(Math.random(),.6),px=64+Math.cos(a)*56*q,py=256+Math.sin(a)*240*q;
+    x.fillStyle=`rgba(255,255,255,${(.5*(1-q)+.06).toFixed(2)})`;x.beginPath();x.arc(px,py,1.5+Math.random()*5,0,7);x.fill();}
+  return foamT=new THREE.CanvasTexture(c);
+}
+// the submarine carrier you are flying in to, or null
+const subIn=()=>{if(state!=='play'||P.yaw||P.turn||!(P.home||(P.land&&P.land.ph==='app')))return null;for(const f of AF)if(f.sub){const d=P.pos.z-f.z0;if(d<SUBCAM&&d>-215)return f;}return null;};
+function updSub(f,dt,t){
+  const parked=P.land&&P.land.ph!=='app',d=P.pos.z-f.z0,Z=f.z0-160,g=f.sub;
+  if(f.up){ // level: one last heave, water runs off the deck, foam fades
+    f.up+=dt; const u=f.up;
+    g.position.y=parked?0:1.1*Math.exp(-2.4*u)*Math.sin(3.4*u);
+    f.foam.material.opacity=.3+.5*Math.exp(-u*.7);
+    if(u<1.6)subSpill(f,Z,3);
+    return;
+  }
+  const k=P.land&&!P.land.sub?1:P.yaw||P.turn||!(P.home||P.land)?f.rise:clamp((SUBON-d)/(SUBON-SUBUP),0,1);
+  if(k<=f.rise)return;
+  const k0=f.rise; f.rise=k; if(k-k0>.5){f.up=9;g.position.y=0;g.rotation.x=0;f.foam.material.opacity=.3;return;}
+  // bow first, steep, then the stern follows and the deck slams level
+  const e=sm(k); g.position.y=-SUBD*(1-e); g.rotation.x=.12*Math.sin(Math.PI*Math.pow(k,1.15));
+  f.foam.material.opacity=.85*sm(k*2.2); f.foam.scale.set(.55+.45*sm(k*1.6),1,1);
+  if(!k0){popup(P.pos,'Sub carrier surfacing','bonus');hiss(4,.16,420);tone(48,96,3.4,'sine',.1);for(let i=0;i<3;i++)later(i*.42,()=>tone(330,520,.34,'sawtooth',.03));}
+  const past=v=>k0<v&&k>=v,bow=Z-f.HL/2;
+  if(past(.36)){shockwave(tmp2.set(f.X,0,bow+14),1.5);hiss(1.6,.3,2200);shake=Math.max(shake,nkCalm?0:.5);subJet(f.X,bow+16,46,20);}
+  if(k===1){f.up=1e-3;shockwave(tmp2.set(f.X,0,bow+6),2);shockwave(tmp2.set(f.X,0,Z+f.HL/2),1.4);hiss(2.2,.34,1600);tone(70,30,.9,'sine',.24);shake=Math.max(shake,nkCalm?0:.9);subJet(f.X,bow,44,22);}
+  // boiling water along the hull, then sheets of it off the deck edges
+  for(let i=0;i<4;i++)emit(tmp.set(f.X+rnd(-22,22),.2,Z+rnd(-f.HL/2,f.HL/2)),tmp2.set(rnd(-2,2),rnd(5,13),rnd(-2,2)),1.1,rnd(.8,1.6),0xbff8ff,18);
+  subSpill(f,Z,4);
+}
+function subJet(x,z,n,v){for(let i=0;i<n;i++)emit(tmp.set(x+rnd(-15,15),.2,z+rnd(-9,9)),tmp2.set(rnd(-9,9),rnd(v*.4,v),rnd(-8,8)),1.6,rnd(1,2.2),i%3?0xbff8ff:0x00e5ff,20);}
+function subSpill(f,Z,n){const g=f.sub;
+  for(let i=0;i<n;i++){const lz=rnd(-f.HL/2+8,f.HL/2-8),y=g.position.y+f.top*Math.cos(g.rotation.x)-lz*Math.sin(g.rotation.x);if(y<.8)continue;
+    const s=Math.random()<.5?-1:1;emit(tmp.set(f.X+s*16,y,Z+lz),tmp2.set(s*rnd(2,5),rnd(-1,2),0),1,rnd(.7,1.3),0x7fe9ff,16);}
 }
 /* ---------- city: neon skyscrapers line the street; towers stand in it ---------- */
 const BLDC=[0x00e5ff,0xff2bd6,0x7a5cff,0x00ffa3,0xffb020,0x2b8cff].map(c=>new THREE.Color(c));
@@ -2351,15 +2395,16 @@ let RW=null;
 function beginLanding(done,bonus,next){
   for(const e of enemies)if(!e.crit&&!e.part){e.dead=true;scene.remove(e.mesh);} enemies=enemies.filter(e=>!e.dead);
   for(const o of eShots)scene.remove(o.mesh); eShots=[];
-  const D=DIRf(), a=afAt(P.pos.z-D*150); let z0,xr,top;
-  if(a&&D>0){const f=a.f;if(!f.base)buildAirbase(f);z0=f.z0;xr=f.X;top=f.top;}
+  const D=DIRf(), a=afAt(P.pos.z-D*150); let z0,xr,top,sub=null;
+  if(a&&D>0){const f=a.f;if(!f.base)buildAirbase(f);z0=f.z0;xr=f.X;top=f.top;if(f.sub)sub=f;}
   else{ // fallback (flying the wrong way): plain strip under the jet
     z0=P.pos.z;xr=cx(P.pos.z-D*110);let hr=-9;for(let k=70;k<=250;k+=6)for(const dx of[-9,0,9])hr=Math.max(hr,height(xr+dx,z0-D*k));top=Math.max(hr+.3,1.2);
     if(RW)scene.remove(RW);RW=new THREE.Group();RW.position.set(xr,0,z0-D*160);const dk=mesh(G.box,M(0x1c2550),0,top-.5,0);dk.scale.set(18,1,180);RW.add(dk);scene.add(RW);}
   if(done===TRN&&!trained){trained=true;try{localStorage.setItem('kestrel-trained','1');}catch(e){}}
   const zs=z0-D*205;
-  P.home=0; P.homeT=0; P.land={ph:'app',t:0,zs,xr,ty:top+1.4,done,bonus,next,b0:P.bmb}; P.inv=Math.max(P.inv,1);
-  showBan('clear',desc(done).t==='train'?'Training complete':'Stage complete','Return to base','Landing on the runway',2.4); sfx.clear();
+  P.home=0; P.homeT=0; P.land={ph:'app',t:0,zs,xr,ty:top+1.4,done,bonus,next,b0:P.bmb,sub}; P.inv=Math.max(P.inv,1);
+  const say=()=>{showBan('clear',desc(done).t==='train'?'Training complete':'Stage complete','Return to base',sub?'Landing on the sub carrier':'Landing on the runway',2.4); sfx.clear();};
+  if(sub&&!sub.up){const L=P.land;later(1.5,()=>{if(P.land===L)say();});}else say();   // the surfacing plays out first
 }
 function pct(a,b){return b?Math.round(a/b*100)+'%':'–';}
 function showDebrief(){
@@ -2413,7 +2458,7 @@ function landCtl(dt){
   const L=P.land,D=DIRf(); L.t+=dt; P.inv=Math.max(P.inv,.5);
   if(L.ph==='app'){
     const rem=(P.pos.z-L.zs)*D; P.speed=Math.min(P.speed,Math.sqrt(Math.max(0,2*7*rem)));
-    P.vx=(L.xr-P.pos.x)*2; P.vy=clamp((L.ty-P.pos.y)*(rem<70?3:1.2),-14,8);
+    P.vx=(L.xr-P.pos.x)*2; const up=!L.sub||L.sub.up; P.vy=clamp((L.ty+(up?0:3)-P.pos.y)*(rem<70?3:L.sub?1.9:1.2),-14,8);   // hold off until the deck is up
     if(rem<.6||P.speed<.4){L.ph='park';L.t=0;P.speed=0;P.vx=P.vy=0;P.pos.y=L.ty;sfx.land();showDebrief();}
   }else if(L.ph==='park'){
     P.speed=0;P.vx=P.vy=0;P.pos.y=L.ty;
@@ -2531,9 +2576,7 @@ function updatePlayer(dt,auto){
   P.bmbR+=dt;if(P.bmbR>2.2){P.bmbR=0;P.bmb=Math.min(P.maxB,P.bmb+1);}
 }
 function updateObstacles(dt,t){
-  for(const f of AF)if(f.base&&f.subc&&f.rise<1){const dist=(P.pos.z-f.z0)*DIRf(),k=P.land?1:clamp((540-dist)/250,0,1);
-    if(k>f.rise){if(!f.rise&&k>0){popup(P.pos,'Friendly sub carrier surfacing','bonus');hiss(3,.14,500);tone(70,110,2.4,'sine',.07);}f.rise=k;f.base.position.y=-17*(1-sm(k));
-      if(k<1)for(let i=0;i<3;i++)emit(tmp.set(f.X+rnd(-18,18),.1,f.z0-160+rnd(-105,105)),tmp2.set(rnd(-3,3),rnd(6,15),rnd(-3,3)),1.2,rnd(.8,1.5),0xbff8ff,18);}}
+  for(const f of AF)if(f.base&&f.sub)updSub(f,dt,t);
   for(const f of AF)if(f.base){if(f.dish)f.dish.rotation.y+=dt*1.5;if(f.beacon)f.beacon.visible=Math.sin(t*5)>0;
     for(const u of f.tur||[])u.o.rotation.y=Math.sin(t*u.s+u.b)*1.1;
     for(const d of f.dr||[]){d.a+=dt*d.w;d.o.position.set(Math.cos(d.a)*d.r,d.h+Math.sin(t*1.3+d.a)*.8,d.cz+Math.sin(d.a)*d.r*.8);d.o.rotation.y=-d.a;}}
@@ -3070,7 +3113,7 @@ function frame(now){
   const rdt=Math.min(.05,(now-last)/1000); last=now;
   if(P.pu&&P.pu.slow&&state==='play'){P.pu.slow-=rdt;if(P.pu.slow<=0){delete P.pu.slow;hud.pk=null;}}
   const sl=!!(P.pu&&P.pu.slow&&state==='play'); if(sl!==hud.sl){hud.sl=sl;document.body.classList.toggle('slow',sl);}
-  const ff=state==='play'&&P.home&&!P.land; if(ff!==hud.ff){hud.ff=ff;document.body.classList.toggle('ff',ff);}
+  const ff=state==='play'&&P.home&&!P.land&&!subIn(); if(ff!==hud.ff){hud.ff=ff;document.body.classList.toggle('ff',ff);}
   let dt=rdt*(sl?.45:1)*(ff?2.6:1);
   if(P.homeT>0&&state==='play'){P.homeT-=dt;if(P.homeT<=0&&!P.land)P.home=1;}
   if(hstop>0&&state==='play'){hstop-=rdt;dt*=.05;}
@@ -3090,9 +3133,9 @@ function frame(now){
     for(let i=scorches.length-1;i>=0;i--)if((scorches[i].position.z-P.pos.z)*DIRf()>80&&curSec!=='boss'){scene.remove(scorches[i]);scorches.splice(i,1);}
     camX+=(P.pos.x-camX)*Math.min(1,dt*2.5);
     shake=Math.max(0,shake-dt*2.5);
-    zoomKT-=dt; const zBase=state!=='play'?1:P.land?1.32:P.cr?1.12:hud.ba?.82:curSec==='boss'?.88:1, zT=zoomKT>0?zoomK:zBase;
+    zoomKT-=dt; const sb=subIn(), zBase=state!=='play'?1:sb?(sb.up>.5?.95:innerWidth>innerHeight?.62:.56):P.land?1.32:P.cr?1.12:hud.ba?.82:curSec==='boss'?.88:1, zT=zoomKT>0?zoomK:zBase;
     zoomV+=(zT-zoomV)*Math.min(1,dt*(zoomKT>0?5:1.6)); if(Math.abs(camera.zoom-zoomV)>1e-4){camera.zoom=zoomV;camera.updateProjectionMatrix();}
-    const sx=rnd(-1,1)*shake,sy=rnd(-1,1)*shake;const cy=Math.cos(P.yaw),sy_=Math.sin(P.yaw),fx=-sy_*28,fz=-cy*28;
+    const sx=rnd(-1,1)*shake,sy=rnd(-1,1)*shake;const cy=Math.cos(P.yaw),sy_=Math.sin(P.yaw);camAh+=((sb?28+(innerWidth>innerHeight?SUBAH:16):28)-camAh)*Math.min(1,dt*1.6);const fx=-sy_*camAh,fz=-cy*camAh;
     camera.position.set(camX+fx+150*cy+150*sy_+sx,175+sy,P.pos.z+fz-150*sy_+150*cy);
     camera.lookAt(camX+fx+sx,sy,P.pos.z+fz);
     sun.position.set(P.pos.x+50*cy+30*sy_,120,P.pos.z-50*sy_+30*cy); sun.target.position.set(P.pos.x-sy_*30,0,P.pos.z-cy*30);
