@@ -1258,7 +1258,7 @@ function gunship(){
 
 /* ---------- boss: giant target at the end of each stage; overfly, turn, make passes ---------- */
 let boss=null;
-const PASSES=4, PASS_END=75;   // passes allowed per boss; the last one is over once the jet is this far past it (its bombs have landed by then)
+const PASSES=10, PASS_END=75;   // passes allowed per boss; the last one is over once the jet is this far past it (its bombs have landed by then)
 const TOR=new THREE.TorusGeometry(1,.12,6,24), HEX=new THREE.CylinderGeometry(1,1,1,6);
 function cannonM(){const g=new THREE.Group();const b=mesh(HEX,M(0xff2bd6));b.scale.set(2.2,1.6,2.2);g.add(b);
   const br=mesh(G.cyl,M(0x3a2790),0,.6,2);br.scale.set(.35,3.4,.35);br.rotation.x=Math.PI/2;g.add(br);
