@@ -1258,7 +1258,7 @@ function gunship(){
 
 /* ---------- boss: giant target at the end of each stage; overfly, turn, make passes ---------- */
 let boss=null;
-const PASSES=4, PASS_END=75;   // passes allowed per boss; the last one is over once the jet is this far past it (its bombs have landed by then)
+const PASSES=10, PASS_END=75;   // passes allowed per boss; the last one is over once the jet is this far past it (its bombs have landed by then)
 const TOR=new THREE.TorusGeometry(1,.12,6,24), HEX=new THREE.CylinderGeometry(1,1,1,6);
 function cannonM(){const g=new THREE.Group();const b=mesh(HEX,M(0xff2bd6));b.scale.set(2.2,1.6,2.2);g.add(b);
   const br=mesh(G.cyl,M(0x3a2790),0,.6,2);br.scale.set(.35,3.4,.35);br.rotation.x=Math.PI/2;g.add(br);
@@ -1561,9 +1561,10 @@ function updBossBar(){if(!boss)return;const live=boss.crits.filter(c=>!c.dead),n
   const v=live.some(c=>vuln(c,DIRf(),'b')),txt=`${BOSSES[boss.b].name} ${'◆'.repeat(n)}`+(v?' · bomb':'');
   if(hud.bn!==txt){hud.bn=txt;$('bossName').textContent=txt;$('bossbar').classList.toggle('open',v);}
   const ps=Math.min(PASSES,boss.passes+1);if(hud.bp!==ps){hud.bp=ps;$('bossPass').textContent=ps===PASSES?'Last pass':`Pass ${ps} of ${PASSES}`;$('bossbar').classList.toggle('last',ps===PASSES);}}
-// a pass is used up: call out the next one, or end the flight when there are none left
+// a pass is used up: call out the next one. With none left the boss gets away and the flight goes on, except for the last boss, which has to be beaten.
+const lastBoss=b=>b===BORD[BORD.length-1];
 function passDone(){const b=boss;b.passes++;
-  if(b.passes>=PASSES){const n=BOSSES[b.b].name;track('boss_timeout',{boss:n,left:b.crits.filter(c=>!c.dead).length,level:P.lvl});
+  if(b.passes>=PASSES){if(!lastBoss(b.b)){bossEscape();return;}const n=BOSSES[b.b].name;track('boss_timeout',{boss:n,left:b.crits.filter(c=>!c.dead).length,level:P.lvl});
     P.nuke=0;hud.pk=null;shake=Math.min(2,shake+1);sfx.die();boom(P.pos,2.2);gameOver('Out of passes',`${n} survived ${PASSES} passes`);return;}
   if(b.passes===PASSES-1){showBan('boss',BOSSES[b.b].name,'Last pass','',2);sfx.warn();}else popup(P.pos,`Pass ${b.passes+1} of ${PASSES}`);}
 // Ironhorse paces the jet instead of being flown past, so each sweep along the train (it surges ahead, then drops back) is a pass.
@@ -1587,6 +1588,27 @@ function bossPart(e,dt,D){
     if(e.cool<=0&&ahead){e.cool=rnd(1.7,2.7)-D*.7;for(const sx of[-5,0,5]){enemyFire(e,56+D*14,7,0xff3df0);eShots[eShots.length-1].vel.x+=sx;}}}
   else if(e.role==='silo'){if(e.cool<=0){e.cool=rnd(4,6)-D*1.5;addEnemy('emsl',e.pos.x,e.pos.y+6,e.pos.z,{vel:new V3(rnd(-6,6),18,0),life:6});sfx.msl();}}
   else if(e.role==='pod'){if(e.cool<=0&&ahead){e.cool=rnd(2.4,3.4)-D*.8;enemyFire(e,70+D*10,6,0x00e5ff);}}
+}
+// out of passes: the boss gets away. No bonus and no extra ship, then on to the airfield as after a kill.
+// Ironhorse races off down the line; the others slip underground (or under water) behind a smokescreen.
+function bossEscape(){
+  const b=boss; b.dead=b.away=true; b.dt=3; ST.esc=1; P.esc.push(P.lvl);
+  for(const e of b.parts)if(!e.dead){e.dead=true;b.g.attach(e.mesh);}   // its guns and weak points leave with it
+  for(const e of enemies)if(e.type==='emsl'){e.dead=true;scene.remove(e.mesh);}else if(e.esc&&e.air)e.leave=true;
+  if(b.beam){scene.remove(b.beam.m);b.beam=null;}
+  const n=BOSSES[b.b].name; $('bossbar').classList.remove('show'); showBan('boss','Out of passes · No boss bonus',`${n} escaped`,'',3);
+  tone(420,110,1.1,'sawtooth',.07); hiss(1.8,.25,900);
+  track('boss_escaped',{boss:n,left:b.crits.filter(c=>c.hp>0).length,level:P.lvl});
+  const sg=segOf(chunkOf(b.z)); if(sg.k==='boss')sg.b=chunkOf(b.z)+3; ISC.clear();
+  P.homeT=2.6; P.inv=Math.max(P.inv,3.2);
+}
+function updEscape(b,dt){
+  const g=b.g.position; b.dt-=dt;
+  if(b.b===7){b.v=Math.min(130,(b.v||30)+90*dt);g.z-=b.v*dt;const cs=b.g.userData.cars,CS=b.g.userData.CS;g.x=railX(g.z);
+    cs.forEach((c,i)=>{const z=g.z+i*CS;c.position.x=railX(z)-g.x;c.rotation.y=Math.atan((railX(z-3)-railX(z+3))/6);});}
+  else{g.y-=dt*Math.min(14,(3-b.dt)*9);
+    for(let i=0;i<4;i++)emit(tmp.set(g.x+rnd(-24,24),Math.max(0,height(g.x,g.z))+rnd(0,6),g.z+rnd(-16,16)),tmp2.set(rnd(-3,3),rnd(3,9),rnd(-3,3)),rnd(.9,1.5),rnd(1.6,3),pick([0x7a2cff,0x3a2790,0xbff8ff]));}
+  if(b.dt<=0){scene.remove(b.g);boss=null;}
 }
 function bossDown(){
   const b=boss; b.dead=true; b.dt=4.2; b.sec=0; b.deb=[]; ST.bt=b.t; ST.bn=b.max; zoomV=1.35; zoomTo(1.3,1.4); const bonus=1000*b.max*(b.d.lap+1);
@@ -1651,6 +1673,7 @@ function updTrain(b,dt,D,g,ud){
 }
 function updateBoss(dt,D){
   const b=boss; b.t+=dt; const g=b.g.position;
+  if(b.away){updEscape(b,dt);return;}
   if(b.dead){b.dt-=dt;const T=4.2-b.dt;
     // secondary explosions chain across the structure, then it buckles, tilts and sinks in a final blast
     b.sec-=dt;if(b.sec<=0&&b.dt>.6){b.sec=rnd(.12,.28);const q=tmp.copy(g).add(tmp2.set(rnd(-22,22),rnd(1,9),rnd(-14,14)));boom(q,rnd(1,2.2),Math.random()<.5);
@@ -1716,6 +1739,7 @@ function updateBoss(dt,D){
   if(state==='play'){
     if(b.b===7)trainPass(b);
     else if(!P.turn&&b.passes>=PASSES-1&&rel>PASS_END)passDone();
+    if(b.dead)return;
     if(state==='play'&&!P.turn&&rel>210){startTurn(b.b!==7);if(b.b!==7)passDone();}}
   // collisions with the structure
   if(state==='play')for(const[x,z,hx,hz,top]of ud.col){if(Math.abs(P.pos.x-g.x-x)<hx+1.5&&Math.abs(P.pos.z-g.z-z)<hz+1.5&&P.pos.y<g.y+top+1){
@@ -1972,7 +1996,7 @@ function reset(){
   clearSpecials();clearVapour();mslT=1;clearLasers();
   for(const m of scorches)scene.remove(m); scorches.length=0;
   for(const n of [...chunks.keys()])dropChunk(n);
-  Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,lk:0,inv:0,dist:0,pz:0,lvl:M0,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,land:null,home:0,wingM:0,combo:0,comboT:0,homeT:0,earn:0,amb:0,ambAt:-1,skim:0,nmC:0,wal:0,m0:0,up:{guns:0,bay:0},maxB:MAXB,cont:CONTS});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
+  Object.assign(P,{vx:0,vy:0,speed:34,lives:3,nextL:10000,lk:0,inv:0,dist:0,pz:0,lvl:M0,pts:0,bmb:MAXB,bmbR:0,gunCd:0,bmbCd:0,msl:MAXM,mslR:0,mslCd:0,wpn:0,cr:0,land:null,home:0,wingM:0,combo:0,comboT:0,homeT:0,earn:0,amb:0,ambAt:-1,skim:0,nmC:0,wal:0,m0:0,up:{guns:0,bay:0},maxB:MAXB,cont:CONTS,esc:[]});clearPU();ST=newST();if(RW){scene.remove(RW);RW=null;}$('baseP').classList.remove('show');
   P.pos.set(cx(0),14,0); P.yaw=0; P.turn=null; player.visible=true; camX=P.pos.x; time=0; kills=0; curSec='run'; preSec=null; secIdx=0; airT=3; shipT=haloT=1e9;
   SEG.length=0;nextM=M0;ISC.clear();for(const f of AF)if(f.base)scene.remove(f.base);AF.length=0;if(boss){scene.remove(boss.g);boss=null;}$('bossbar').classList.remove('show');
   updateChunks();
@@ -2216,7 +2240,7 @@ function showBan(cls,kick,title,sub,dur){
 }
 function banner(sec,extra){
   zoomV=.78;
-  if(sec==='boss'){const d=desc(P.lvl),B_=BOSSES[d.b];showBan('stage boss',`${mName(P.lvl)} boss · ${PASSES} passes to destroy it`,B_.name,B_.goal,3.6);sfx.boss();return;}
+  if(sec==='boss'){const d=desc(P.lvl),B_=BOSSES[d.b];showBan('stage boss',lastBoss(d.b)?'Final boss · Must be destroyed':`${mName(P.lvl)} boss · ${PASSES} passes to destroy it`,B_.name,B_.goal,3.6);sfx.boss();return;}
   const c=sec==='combat',sea=seaM(chunkOf(P.pos.z)),city=isCity(P.lvl);
   showBan(c?'combat':'',`${mName(P.lvl)} · ${tierOf(P.lvl)[0]}`,c?(sea?'Island strike':city?'Street fight':'Combat zone'):(sea?'Open sea':city?'Skyscraper run':'Canyon run'),(extra?extra+' · ':'')+(c?'Guns up, bombs ready':'No enemies. Just fly'));
   sfx.section(c);
@@ -2265,11 +2289,11 @@ function progress(){
   if(sg.m===P.lvl){
     if(sg.k==='boss')f=boss&&!boss.dead?.7+.3*boss.crits.filter(c=>c.dead).length/boss.max:1;
     else{const own=SEG.filter(q=>q.m===P.lvl&&q.k!=='boss'),a=own[0].a,b=own[own.length-1].b;f=clamp((cn-a)/(b-a),0,1)*(tr?1:.7);}}
-  return {tr,n,i,lap:d.lap||0,boss:tr?'':BOSSES[d.b].name,pct:Math.min(99,Math.floor(100*(i+f)/n))};}
+  const at=P.lvl-i;return {tr,n,i,won:tr?0:i-P.esc.filter(m=>m>=at&&m<P.lvl).length,lap:d.lap||0,boss:tr?'':BOSSES[d.b].name,pct:Math.min(99,Math.floor(100*(i+f)/n))};}
 function showProgress(g){const el=$('prog');
   $('progL').textContent=g.tr?`Training ${g.i+1} of ${g.n}`:`Stage ${g.i+1} of ${g.n}${g.lap?` · Lap ${g.lap+1}`:''}`;
   $('progP').textContent=g.pct+'%';$('progB').setAttribute('aria-valuenow',g.pct);
-  $('progS').textContent=g.tr?`${g.n-g.i} to pass before Stage 1`:g.i===g.n-1?`Last boss: ${g.boss}`:`${g.lap?`Lap ${g.lap} done · `:''}${g.i} of ${g.n} bosses beaten · Next: ${g.boss}`;
+  $('progS').textContent=g.tr?`${g.n-g.i} to pass before Stage 1`:g.i===g.n-1?`Last boss: ${g.boss}`:`${g.lap?`Lap ${g.lap} done · `:''}${g.won} of ${g.n} bosses beaten · Next: ${g.boss}`;
   el.style.setProperty('--n',g.n);el.classList.add('zero');el.style.setProperty('--p','0%');void el.offsetWidth;el.classList.remove('zero');el.style.setProperty('--p',g.pct+'%');}
 const contAvail=()=>P.cont>0||desc(P.lvl).t==='train';
 const canCont=()=>state==='over'&&$('overP').classList.contains('offer');
@@ -2366,7 +2390,7 @@ function beginLanding(done,bonus,next){
 function pct(a,b){return b?Math.round(a/b*100)+'%':'–';}
 function showDebrief(){
   const L=P.land,d=desc(L.done),S=ST;
-  $('bpK').textContent=d.t==='train'?'Training complete':'Stage complete';
+  $('bpK').textContent=d.t==='train'?'Training complete':S.esc?`${BOSSES[d.b].name} escaped · No boss bonus`:'Stage complete';
   $('bpH').textContent=d.t==='train'?TRAIN[d.i-1][0]:mName(L.done);
   const rows=[['Targets destroyed',`${S.kd}/${S.tgt}`,pct(S.kd,S.tgt)],['Obstacles cleared',`${S.ok}/${S.obs}`,pct(S.ok,S.obs)]];
   if(S.gt)rows.push(['Wall gaps',`${S.gk}/${S.gt}`,'+'+S.gp.toLocaleString(),S.gk/S.gt*100]);
@@ -2381,7 +2405,7 @@ function showDebrief(){
       setTimeout(()=>{if(P.land!==L)return;dv.textContent=b;if(c){dp.textContent=c;dp.classList.add('in');sfx.tallyHit(q??(parseInt(c)||0));}else dp.classList.add('in');if(i===rows.length-1){L.tally=1;sfx.clear();setTimeout(()=>music.duck(1),1800);}},steps*32+120);
     },t0); t0+=560;});
   // medals: Marksman (60%+ of the targets you got near; skipped when there were none), Untouched (no ships lost), Fast (boss down quickly); gold = all met
-  const cr=S.tgt?[['Marksman',S.kd/S.tgt>=.6]]:[];cr.push(['Untouched',!S.lost]);if(S.bt!=null)cr.push(['Fast',S.bt<=30+12*(S.bn||1)]);
+  const cr=S.tgt?[['Marksman',S.kd/S.tgt>=.6]]:[];cr.push(['Untouched',!S.lost]);if(S.bt!=null)cr.push(['Fast',S.bt<=30+12*(S.bn||1)]);if(S.esc)cr.push(['Boss destroyed',false]);
   const met=cr.filter(c=>c[1]).length,miss=cr.length-met,tier=miss===0?'gold':miss===1?'silver':met?'bronze':'none',mb={gold:2000,silver:1000,bronze:500,none:0}[tier];
   P.pts+=mb;P.earn=Math.round((P.pts-P.m0)*.3/10)*10;P.wal+=P.earn;P.m0=P.pts;let best={};try{best=JSON.parse(localStorage.getItem('kestrel-medals')||'{}');}catch(e){}const rk={none:0,bronze:1,silver:2,gold:3},nb=rk[tier]>(rk[best[L.done]]||0);
   if(nb){best[L.done]=tier;try{localStorage.setItem('kestrel-medals',JSON.stringify(best));}catch(e){}}

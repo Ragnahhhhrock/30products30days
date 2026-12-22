@@ -59,7 +59,7 @@ One number drives everything: `CURVE` gives each stage a value from 0 (stage 1, 
 ## Bosses
 Every stage = canyon run, combat zone, boss. Bosses rotate: Fortress (cannon base; called Bastion before 20 Dec), Hive (missile base, launches homing missiles you can shoot down), Starbreaker (interplanetary laser, pink telegraph line then a white beam down your lane). Weak points = stage number (max 6), alternating near/far side. Weak points take bombs only, and only from their exposed side (glowing ring pulses, boss bar turns amber "bomb now"); the far side needs a pass and an automatic turn (the camera swings 180°). Destroying every weak point blows the whole structure; if a bomb made the final hit, a letterboxed slow-motion "Replay" of that bomb follows it down onto the weak point, then the explosion. Touch: stick bottom right; Guns (hold) and Bombs (tap) buttons bottom left. Keyboard: Space/J guns, B/L/K/Enter bombs. Missiles removed (mal, 18 Dec).
 
-**Pass limit:** a boss must be destroyed within 4 passes (`PASSES`). A pass is one flight over it; Ironhorse paces the jet, so there a pass is one sweep along the train. The fourth pass is announced as "Last pass"; when it ends with the boss alive it is game over ("Out of passes"). Continuing any flight that ended in a boss fight restarts that fight: boss at full strength, 4 passes, 3 ships, score kept.
+**Pass limit:** a boss must be destroyed within 10 passes (`PASSES`). A pass is one flight over it; Ironhorse paces the jet, so there a pass is one sweep along the train. The tenth pass is announced as "Last pass"; when it ends with the boss alive, the boss escapes (behind smoke; Ironhorse races away), banner "Out of passes · No boss bonus / <name> escaped". The flight goes on to the airfield and the next stage with no boss bonus, no extra ship and no gold medal. Juggernaut, the final boss, must be destroyed: surviving its tenth pass is game over ("Out of passes"). Continuing any flight that ended in a boss fight restarts that fight: boss at full strength, 10 passes, 3 ships, score kept.
 
 ## Canyon width
 Half-width follows difficulty: training 88 m (reads as open ground), stage 1 80, then 64, 52, 44, 38, 33, 29 and 26 from stage 8. The new width eases in over the first chunks of each stage's canyon run; boss arenas keep the stage width.
@@ -73,7 +73,7 @@ Under the score line: "Stage N of 8" left, percent right (Orbitron, cyan), a 14p
 ## HUD icons, targets and pause (18 Dec)
 - Pause and sound are round neon icon buttons (42px, cyan stroke, coral when muted), bottom right above the stick on phones.
 - Stick sits in the far bottom-right corner; Guns and Bombs in the far bottom-left.
-- Keep on-screen text minimal: stage banners are centred and wrap; boss bar shows the boss's name plus one ◆ per weak point left, a "Boss health" label over the bar, and "Pass N of 4"; only key tips show.
+- Keep on-screen text minimal: stage banners are centred and wrap; boss bar shows the boss's name plus one ◆ per weak point left, a "Boss health" label over the bar, and "Pass N of 10"; only key tips show.
 - Ground targets get an amber spinning, bobbing diamond with a down arrow; shielded weak points use pink.
 - Pause screen offers Resume and Quit to main menu.
 - Enemy aircraft (drones, gunships, boss missiles) steer around terrain, spires, pylons, bridges and through gates; anything that still hits terrain or an obstacle crashes and explodes.
