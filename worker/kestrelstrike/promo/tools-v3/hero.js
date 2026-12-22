@@ -1,0 +1,6 @@
+// the title screen's orbiting Kestrel, drawn full frame at portrait size. node hero.js <dsf> <every> <out> <frames>
+const {open}=require('./lib'),fs=require('fs');(async()=>{const [,,dsf,every,out,len]=process.argv;const {p,done}=await open(720,1280,5,+dsf);fs.mkdirSync(out,{recursive:true});
+await p.evaluate(()=>{__skip=false;for(let i=0;i<30;i++)tick(true);__e(`window.__hc=(t)=>{if(!cine.r)return 'nor';if(!cine.root)hero.start();const c=cine.cam;cine.r.setPixelRatio(1);cine.r.setSize(Math.round(720*devicePixelRatio),Math.round(1280*devicePixelRatio),false);c.clearViewOffset();c.aspect=720/1280;c.fov=46;c.updateProjectionMatrix();
+ heroTick(t+1,1/30,c,cine.root);c.clearViewOffset();const u=Math.min(1,t/3),az=3.55+t*.36,el=.34-.1*Math.sin(t*.7),d=14.5-2.5*u;c.position.set(d*Math.cos(el)*Math.sin(az),d*Math.sin(el),d*Math.cos(el)*Math.cos(az));c.lookAt(0,-.4,0);cine.sc.background=new THREE.Color(0x05030f);cine.sc.fog=new THREE.Fog(0x05030f,18,46);cine.r.render(cine.sc,c);return cine.r.domElement.toDataURL('image/jpeg',.95);}`);});
+for(let i=0;i<+len;i++){const g=await p.evaluate((t,w)=>{const r=__e('__hc('+t+')');return w?r:0},i/30,i%every===0);if(g){if(i===0)console.log(g.slice(0,30));fs.writeFileSync(`${out}/${String(i).padStart(4,'0')}.jpg`,Buffer.from(g.split(',')[1],'base64'));}}
+await done();})().catch(e=>{console.error(e);process.exit(1)});

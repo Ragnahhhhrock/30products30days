@@ -17,3 +17,7 @@ Rebuild (needs `puppeteer-core`, Chrome, Python with numpy, scipy, opencv, Pillo
 3. `python3 mix.py` makes the sound; `python3 edit.py part <k> <n> out.mp4` draws the picture in slices to join with ffmpeg. Cuts and captions are in `shots.py`.
 
 `kestrel-strike-promo-portrait-v2-small.mp4` is the same video at 23 MB (two-pass, 6.9 Mbps) for uploads with a size limit.
+
+## Portrait promo v3 (22 Dec 2026)
+
+`kestrel-strike-promo-portrait-v3.mp4`: 43 s, 23 MB. Slower cut with labelled chapters (your ship, terrain, enemies, power-ups, 8 bosses, nuke). One fast zoom at the start of each chapter, none elsewhere. Made as v2, but with `tools-v3/`: `CL=cl4.json node clips3.js <seed> 1.5 1 cap3`, `node hero.js 1.5 1 cap3/hero 92`, `node icons.js`, `CL=cl4.json node sfx3.js ...`, then `mix3.py` and `edit3.py` (cuts and labels in `shots3.py`; it also needs `edit.py`, `shots.py`, `lib.js`, `hook.js`, `bot.js` and `inject.js` from `tools-v2/`).
