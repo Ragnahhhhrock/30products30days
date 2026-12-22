@@ -447,7 +447,7 @@ const post=new THREE.ShaderMaterial({
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D t,bl;uniform vec2 res;uniform float focus,band,blur;varying vec2 vUv;
   void main(){
-    vec3 c=texture2D(t,vUv).rgb;
+    vec3 c=min(max(texture2D(t,vUv).rgb,0.),64.);   // drops invalid pixels before they reach the screen
     c+=texture2D(bl,vUv).rgb*1.35;
     c=1.-exp(-c*1.15);
     c=linearToOutputTexel(vec4(c,1.)).rgb;
@@ -461,7 +461,7 @@ const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),post); quad.frustumCulled
 const qVS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const bA=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType}), bB=bA.clone();
 const brightM=new THREE.ShaderMaterial({uniforms:{t:{value:rt.texture}},vertexShader:qVS,depthTest:false,depthWrite:false,
-  fragmentShader:'uniform sampler2D t;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.7,1.5,l),1.);}'});
+  fragmentShader:'uniform sampler2D t;varying vec2 vUv;void main(){vec3 c=min(max(texture2D(t,vUv).rgb,0.),64.);float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.7,1.5,l),1.);}'});
 const blurM=new THREE.ShaderMaterial({uniforms:{t:{value:null},dir:{value:new THREE.Vector2()}},vertexShader:qVS,depthTest:false,depthWrite:false,
   fragmentShader:'uniform sampler2D t;uniform vec2 dir;varying vec2 vUv;void main(){vec3 s=texture2D(t,vUv).rgb*.227;s+=(texture2D(t,vUv+dir*1.385).rgb+texture2D(t,vUv-dir*1.385).rgb)*.316;s+=(texture2D(t,vUv+dir*3.231).rgb+texture2D(t,vUv-dir*3.231).rgb)*.07;gl_FragColor=vec4(s,1.);}'});
 post.uniforms.bl.value=bA.texture;
@@ -1133,16 +1133,17 @@ function sam(){
   const lamp=mesh(G.orb,B(0xff2b4a),0,2.9,.9);lamp.scale.setScalar(.9);lamp.visible=false;tur.add(lamp);
   g.add(tur);g.userData.tur=tur;g.userData.lamp=lamp;return shadowAll(g);
 }
+const LZCOL={prism:0x39ff14,halo:0xff2bd6};   // neon laser green from towers, hot pink from halos
 // prism tower: a laser battery. A crystal eye held between two prongs on a turntable; it glows brighter as it charges
 function prism(){
   const g=new THREE.Group();
   const b=mesh(HEX,M(0x7a5cff),0,.7,0);b.scale.set(3.6,1.4,3.6);g.add(b);
   const col=mesh(HEX,M(0x3a2790),0,2.9,0);col.scale.set(1.5,3.2,1.5);g.add(col);
-  for(const y of[2,3,4]){const r=mesh(TOR,B(0xff2b4a),0,y,0);r.scale.setScalar(1.75);r.rotation.x=Math.PI/2;g.add(r);}
+  for(const y of[2,3,4]){const r=mesh(TOR,B(LZCOL.prism),0,y,0);r.scale.setScalar(1.75);r.rotation.x=Math.PI/2;g.add(r);}
   const tur=new THREE.Group();tur.position.y=7.4;
   for(const x of[-1,1]){const a=mesh(G.box,M(0xeef1f5),x*2,-.9,.2);a.scale.set(.6,3.6,1.6);a.rotation.z=-x*.3;tur.add(a);
     const h=mesh(G.box,M(0xff4f5e),x*2.1,.6,-1.2);h.scale.set(.5,.8,3.4);tur.add(h);}
-  const eye=mesh(G.orb,B(0xff2b4a));tur.add(eye);
+  const eye=mesh(G.orb,B(LZCOL.prism));tur.add(eye);
   g.add(tur);g.userData={tur,eye};return shadowAll(g);
 }
 // halo: a hovering laser drone. It has no nose, so it can drift any way without looking like it flies backwards
@@ -1152,7 +1153,7 @@ function halo(){
   rings[0].rotation.x=Math.PI/2;
   for(let i=0;i<3;i++){const a=i*2.094,f=mesh(G.box,M(0x3a2790),Math.cos(a)*4.6,0,Math.sin(a)*4.6);f.scale.set(2.4,.5,1.1);f.rotation.y=-a;g.add(f);
     const l=mesh(G.orb,B(0xffb020),Math.cos(a)*5.9,0,Math.sin(a)*5.9);l.scale.setScalar(.4);g.add(l);}
-  const eye=mesh(G.orb,B(0xff2b4a));g.add(eye);
+  const eye=mesh(G.orb,B(LZCOL.halo));g.add(eye);
   g.userData={eye,rings};return shadowAll(g);
 }
 // guided missile, nose along +z so lookAt points it down its flight path
@@ -1786,7 +1787,7 @@ void main(){float k=(uT-iA.w)/max(iB.y,.001);vK=k;vQ=position.xy;vS=iB.x;
   vec4 mv=viewMatrix*vec4(c,1.);mv.xy+=position.xy*s;gl_Position=projectionMatrix*mv;}`,
     fragmentShader:`varying vec2 vQ;varying float vK;varying float vS;
 void main(){float d=dot(vQ,vQ);if(d>1.)discard;
-  float a=(1.-d)*(1.-d)*.8*pow(1.-vK,1.3);
+  float a=(1.-d)*(1.-d)*.8*pow(max(0.,1.-vK),1.3);
   vec3 c=mix(vec3(.86,.95,1.),vec3(.42,.5,.8),smoothstep(0.,.9,vK));
   c=mix(vec3(1.9,.75,.2),c,smoothstep(.0,.06,vK));
   gl_FragColor=vec4(c,a);}`}));
@@ -2652,7 +2653,7 @@ function updMissile(e,dt,D){
    Beams and guided missiles share the MSN budget, so a laser replaces a missile instead of adding to it. */
 const HALO1=3;   // first stage with halos
 const LZN=D=>D<.5?1:2, LZG=D=>4.2-2.2*D, LZC=D=>1.35-.45*D, LZF=D=>.5-.16*D, LZB=D=>1.5+.9*D, LZT=D=>.07+.17*D;   // beams at once, gap between beams, charge time, frozen part of it, burn time, swing (rad/s)
-const LZR=2.4, LZX=250, LZNEAR=24;   // hit radius, longest beam, a beam cuts out once its source is this close ahead
+const LZR=1.9, LZX=250, LZNEAR=24;   // hit radius, longest beam, a beam cuts out once its source is this close ahead
 let lzT=2;
 const canLz=D=>lzT<=0&&canMsl(D,true)&&enemies.reduce((n,e)=>n+(e.las?1:0),0)<LZN(D);
 // length of a beam before it meets something solid
@@ -2673,73 +2674,70 @@ function lzTick(e,dt,D){
     if(e.cool>0||dz>-85||dz<-185||!canLz(D)||!onScr(e.pos))return;
     q={k:0,t:LZC(D),a:new V3(),d:new V3(),L:0,w:0,min:99};eye.getWorldPosition(q.a);q.d.subVectors(P.pos,q.a).normalize();
     if(lzReach(q.a,q.d)<q.a.distanceTo(P.pos)){e.cool=.6;return;}   // no clear shot
-    e.las=q;lzT=1;sfx.lzCharge(q.t);tip('lzr','Leave the red line, then keep moving.');}
+    e.las=q;lzT=1;sfx.lzCharge(q.t);tip('lzr','Leave the thin line, then keep moving.');}
   eye.getWorldPosition(q.a);q.t-=dt;q.w+=dt;tmp.subVectors(P.pos,q.a);const dist=tmp.length();tmp.divideScalar(dist);
   if(state!=='play'||P.land||P.home||P.turn||dz>-LZNEAR){endLaser(e,D);return;}
   if(!q.k){
     if(q.t>LZF(D))q.d.copy(tmp);
     const k=1-Math.max(0,q.t)/LZC(D);eye.scale.setScalar(1.2+1.1*k);q.L=Math.min(LZX,lzReach(q.a,q.d));
     // light streams into the eye while it charges
-    if(Math.random()<dt*55){tmp2.set(rnd(-1,1),rnd(-.6,1),rnd(-1,1)).normalize();const r=rnd(6,10);emit(tmp.copy(q.a).addScaledVector(tmp2,r),tmp2.multiplyScalar(-r*2.6),.42,.55,Math.random()<.4?0xffb020:0xff2b4a);}
+    if(Math.random()<dt*55){tmp2.set(rnd(-1,1),rnd(-.6,1),rnd(-1,1)).normalize();const r=rnd(6,10);emit(tmp.copy(q.a).addScaledVector(tmp2,r),tmp2.multiplyScalar(-r*2.6),.42,.55,Math.random()<.3?0xffffff:LZCOL[e.type]);}
     if(q.t<=0){q.k=1;q.t=LZB(D);q.w=0;shake=Math.min(1.4,shake+.35);sfx.lzFire();}
     return;}
   // burning: swing after the jet, but only so fast
   const an=q.d.angleTo(tmp),mx=LZT(D)*dt;if(dz<-45&&an>1e-4)q.d.lerp(tmp,Math.min(1,mx/an)).normalize();
   eye.scale.setScalar(2.3+.3*Math.sin(e.t*40));
   q.L=Math.min(lzReach(q.a,q.d),20+q.w*700);
-  if(q.L<LZX-1&&q.w>.25&&Math.random()<dt*50){tmp2.copy(q.a).addScaledVector(q.d,q.L-1);emit(tmp2,tmp.set(rnd(-1,1)*12,rnd(4,16),rnd(-1,1)*12),.6,rnd(.5,1),pick([0xff2b4a,0xffb020,0xffffff]),22);}
+  if(q.L<LZX-1&&q.w>.25&&Math.random()<dt*50){tmp2.copy(q.a).addScaledVector(q.d,q.L-1);emit(tmp2,tmp.set(rnd(-1,1)*12,rnd(4,16),rnd(-1,1)*12),.6,rnd(.5,1),pick([LZCOL[e.type],LZCOL[e.type],0xffffff]),22);}
   tmp.subVectors(P.pos,q.a);const al=tmp.dot(q.d),off=al>0&&al<q.L+1?tmp2.copy(q.a).addScaledVector(q.d,al).distanceTo(P.pos):99;
   q.min=Math.min(q.min,off);
   if(off<LZR&&hurt(100)){q.hit=1;q.t=Math.min(q.t,.25);}
   if(q.t<=0){if(!q.hit&&q.min<11)nearMiss('Laser dodged',100);endLaser(e,D);}
 }
 function endLaser(e,D){e.las=null;e.cool=rnd(2.6,3.8)-D*1.2;lzT=LZG(D);}
-/* beam ribbons: each faces the camera along its length, with a white-hot core, light flowing down it and two strands winding round it */
-const lzBlend={blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};   // glows, but also dims what is behind it, so red stays red over the cyan grid
+/* beam ribbons: each faces the camera along its length, a thin neon thread with a fine white core and pulses of light running down it */
+const lzBlend={blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};   // glows, but also dims what is behind it, so the neon keeps its colour over the cyan grid
 const LZM=[], LZFL=[], lzGeo=new THREE.PlaneGeometry(2,1).translate(0,.5,0), lzQuad=new THREE.PlaneGeometry(2,2);
 function lzBeam(i){if(LZM[i])return LZM[i];
-  const m=new THREE.Mesh(lzGeo,new THREE.ShaderMaterial({uniforms:{uA:{value:new V3()},uB:{value:new V3()},uV:{value:new V3()},uW:{value:1},uT:{value:0},uK:{value:0},uM:{value:0}},
+  const m=new THREE.Mesh(lzGeo,new THREE.ShaderMaterial({uniforms:{uA:{value:new V3()},uB:{value:new V3()},uV:{value:new V3()},uW:{value:1},uT:{value:0},uK:{value:0},uM:{value:0},uC:{value:new THREE.Color()}},
     transparent:true,depthWrite:false,...lzBlend,side:THREE.DoubleSide,
     vertexShader:`uniform vec3 uA,uB,uV;uniform float uW;varying float vX;varying float vD;varying float vL;
 void main(){vec3 ax=uB-uA;vL=length(ax);ax/=max(vL,.001);vec3 sd=normalize(cross(ax,uV));
   vX=position.x;vD=position.y*vL;gl_Position=projectionMatrix*viewMatrix*vec4(uA+ax*vD+sd*position.x*uW,1.);}`,
-    fragmentShader:`uniform float uT,uK,uM;varying float vX;varying float vD;varying float vL;
+    fragmentShader:`uniform vec3 uC;uniform float uT,uK,uM;varying float vX;varying float vD;varying float vL;
 float h(float n){return fract(sin(n)*43758.5453);}
 float ns(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
-void main(){float x=abs(vX);vec3 red=vec3(1.,.05,.13),hot=vec3(1.,.8,.76),amb=vec3(1.,.5,.1);vec3 c;float al=0.;
+void main(){float x=min(abs(vX),1.); // antialiased edges can overshoot 1, and pow() of a negative is NaN, which the glow blur smears into black blocks
+  vec3 hot=mix(uC,vec3(1.),.75);vec3 c;float al=0.;
   if(uM<.5){ // aiming line: dashes running from the source to you
     float dash=smoothstep(.35,.5,abs(fract(vD*.11-uT*3.)-.5)*2.);
-    c=red*(smoothstep(.34,.12,x)*(.7+1.9*dash)+.25*pow(1.-x,3.))*uK;al=smoothstep(.4,.12,x)*.6*min(1.,uK);
+    c=uC*(smoothstep(.34,.12,x)*(.7+1.9*dash)+.25*pow(1.-x,3.))*uK;al=smoothstep(.4,.12,x)*.6*min(1.,uK);
   }else{
-    float fl=ns(vD*.16-uT*20.)*.6+ns(vD*.5-uT*46.)*.4;
-    float core=smoothstep(.2,.1,x+.05*(fl-.5)),sh=smoothstep(.52,.18,x),gl=pow(1.-x,2.6);
-    c=mix(red*(sh*(1.25+1.1*fl)+gl*.35),hot*1.7,core);al=max(sh*.85,gl*.55);
-    float s1=.62*sin(vD*.3-uT*17.),s2=.62*sin(vD*.3-uT*17.+3.1416);
-    float w1=smoothstep(.075,.0,abs(vX-s1)),w2=smoothstep(.075,.0,abs(vX-s2));
-    c+=amb*(w1+w2)*(.9+1.3*ns(vD*.3-uT*30.));
-    c+=hot*step(.94,h(floor(vD*.4-uT*34.)+floor(vX*9.)*17.))*gl*1.2;
+    float fl=ns(vD*.16-uT*20.)*.5+ns(vD*.5-uT*46.)*.5,pu=smoothstep(.72,1.,ns(vD*.12-uT*14.));
+    float core=smoothstep(.24,.1,x),sh=smoothstep(.62,.2,x),gl=pow(1.-x,2.2);
+    c=mix(uC*(sh*(1.5+1.1*fl+1.6*pu)+gl*.5),hot*(1.35+.8*pu),core);al=max(sh*.9,gl*.5);
     c*=uK;al*=min(1.,uK);}
   float en=min(1.,vD*.5+.4);gl_FragColor=vec4(c*en,al*en);}`}));
   m.frustumCulled=false;m.renderOrder=7;m.visible=false;scene.add(m);return LZM[i]=m;}
 // star of light rays at the eye, and where a beam lands
 function lzFlare(i){if(LZFL[i])return LZFL[i];
-  const m=new THREE.Mesh(lzQuad,new THREE.ShaderMaterial({uniforms:{uT:{value:0},uK:{value:0}},transparent:true,depthWrite:false,depthTest:false,...lzBlend,
+  const m=new THREE.Mesh(lzQuad,new THREE.ShaderMaterial({uniforms:{uT:{value:0},uK:{value:0},uC:{value:new THREE.Color()}},transparent:true,depthWrite:false,depthTest:false,...lzBlend,
     vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`uniform float uT,uK;varying vec2 q;
+    fragmentShader:`uniform vec3 uC;uniform float uT,uK;varying vec2 q;
 void main(){float r=length(q);if(r>1.)discard;float a=atan(q.y,q.x),f=1.-r;
   float ray=pow(abs(cos(a*4.+uT*1.3)),22.)+.8*pow(abs(cos(a*3.5-uT*1.9+1.)),30.);
   float pulse=.6+.4*sin(r*22.-uT*26.);
-  float g=exp(-r*r*9.)*.55+ray*f*f*1.6*pulse;vec3 c=vec3(1.,.8,.76)*exp(-r*r*46.)*1.8+vec3(1.,.06,.15)*g;
+  float g=exp(-r*r*9.)*.55+ray*f*f*1.6*pulse;vec3 c=mix(uC,vec3(1.),.75)*exp(-r*r*60.)*1.5+uC*g*1.2;
   gl_FragColor=vec4(c*uK*f,min(.8,g)*min(1.,uK)*f);}`}));
   m.frustumCulled=false;m.renderOrder=8;m.visible=false;scene.add(m);return LZFL[i]=m;}
 function drawLasers(dt){
   lzT-=dt;lzHold-=dt;let i=0,f=0,burn=false;const tt=nkCalm?clock*.15:clock;
   for(const e of enemies){const q=e.las;if(!q)continue;
-    const m=lzBeam(i++),u=m.material.uniforms;m.visible=true;u.uM.value=q.k;u.uT.value=tt;u.uA.value.copy(q.a);u.uB.value.copy(q.a).addScaledVector(q.d,q.L);camera.getWorldDirection(u.uV.value);
-    const flare=(p,s,k)=>{const g=lzFlare(f++);g.visible=true;g.position.copy(p);g.quaternion.copy(camera.quaternion);g.scale.setScalar(s);g.material.uniforms.uT.value=tt;g.material.uniforms.uK.value=k;};
-    if(q.k){burn=true;const on=Math.min(1,q.w*9),off=Math.min(1,q.t*5+.05);u.uW.value=4.2*(.35+.65*on)*(.3+.7*off);u.uK.value=off*(q.w<.1?1.6:1);
-      flare(q.a,15*(.5+.5*off),off*1.2);if(q.L<LZX-1)flare(u.uB.value,9*off,off);}
-    else{const k=1-Math.max(0,q.t)/LZC(DF()),lock=q.t<=LZF(DF());u.uW.value=lock?1.5:1.1;u.uK.value=lock?(nkCalm?1.3:1+.7*Math.sin(clock*45)):.45+.4*k;flare(q.a,5+8*k,.35+.75*k);}}
+    const m=lzBeam(i++),u=m.material.uniforms;m.visible=true;u.uM.value=q.k;u.uC.value.set(LZCOL[e.type]);u.uT.value=tt;u.uA.value.copy(q.a);u.uB.value.copy(q.a).addScaledVector(q.d,q.L);camera.getWorldDirection(u.uV.value);
+    const flare=(p,s,k)=>{const g=lzFlare(f++);g.visible=true;g.position.copy(p);g.quaternion.copy(camera.quaternion);g.scale.setScalar(s);g.material.uniforms.uT.value=tt;g.material.uniforms.uK.value=k;g.material.uniforms.uC.value.set(LZCOL[e.type]);};
+    if(q.k){burn=true;const on=Math.min(1,q.w*9),off=Math.min(1,q.t*5+.05);u.uW.value=1.3*(.35+.65*on)*(.3+.7*off);u.uK.value=off*(q.w<.1?1.6:1);
+      flare(q.a,9*(.5+.5*off),off*1.1);if(q.L<LZX-1)flare(u.uB.value,5*off,off);}
+    else{const k=1-Math.max(0,q.t)/LZC(DF()),lock=q.t<=LZF(DF());u.uW.value=lock?.9:.7;u.uK.value=lock?(nkCalm?1.3:1+.7*Math.sin(clock*45)):.45+.4*k;flare(q.a,4+5*k,.35+.75*k);}}
   for(;i<LZM.length;i++)LZM[i].visible=false;for(;f<LZFL.length;f++)LZFL[f].visible=false;
   sfx.lzHum(burn);
 }
