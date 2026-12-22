@@ -621,16 +621,30 @@ function panel(grp,c,x0,x1,y0,y1){
   const m=mesh(G.box,PANEL(c),(x0+x1)/2,(y0+y1)/2,0);m.scale.set(x1-x0,y1-y0,1.2);
   m.add(new THREE.LineSegments(edges(G.box),L(c)));grp.add(m);
 }
-// giant glowing arrows on the gate wall pointing into the hole (top, left, right)
-const arrowG=(()=>{const sh=new THREE.Shape();sh.moveTo(-3.2,-.9);sh.lineTo(0,-.9);sh.lineTo(0,-2.4);sh.lineTo(3.4,0);sh.lineTo(0,2.4);sh.lineTo(0,.9);sh.lineTo(-3.2,.9);sh.closePath();return new THREE.ShapeGeometry(sh);})();
-const arrowM=new THREE.MeshBasicMaterial({color:new THREE.Color(0xffd23f).multiplyScalar(2.4),side:THREE.DoubleSide});
-const arrowEdge=new THREE.EdgesGeometry(arrowG);
-function gateArrows(g,gx,gy,gw,gh){
-  const out=[];
-  for(const [dx,dy,rot] of [[0,1,-Math.PI/2],[-1,0,0],[1,0,Math.PI]]){
-    const m=new THREE.Mesh(arrowG,arrowM);m.add(new THREE.LineSegments(arrowEdge,L(0xffffff)));
-    const bx=gx+dx*(gw+8.5),by=gy+dy*(gh+7.5);m.position.set(bx,by,1.4);m.rotation.z=rot;m.scale.setScalar(2.2);g.add(m);
-    out.push({m,bx,by,dx,dy});
+// animated chevrons on the gate wall: rows run along the wall face at the height of the hole (and down from the top) towards the gap.
+// Amber while you are off line, green once you are lined up. Each row is one unit plane; the shader reads its size from the matrix.
+const chevG=new THREE.PlaneGeometry(1,1), CHT={value:0};
+const chevMat=c=>new THREE.ShaderMaterial({uniforms:{uT:CHT,uC:{value:new THREE.Color(c)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+  vertexShader:`varying vec2 vC;varying float vL;
+void main(){vL=length(modelMatrix[0].xyz);vC=vec2((.5-position.x)*vL,position.y*2.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float uT;uniform vec3 uC;varying vec2 vC;varying float vL;
+void main(){
+  float d=vC.x,v=abs(vC.y),q=(d-v*4.6+uT*17.)/9.,w=fwidth(q);
+  float e=abs(fract(q)-.5),band=1.-smoothstep(.2-w,.2+w,e),core=1.-smoothstep(.07-w,.07+w,e);
+  float run=.62+.38*sin(d*.16+uT*5.);
+  // dark lane behind the chevrons keeps them readable on every wall colour
+  float fade=mix(1.,.35,smoothstep(14.,80.,d))*smoothstep(0.,3.,vL-d), lane=.9*fade*(1.-smoothstep(.96,1.,v));
+  band*=fade*smoothstep(0.,1.5,d)*(1.-smoothstep(.8,.86,v));
+  gl_FragColor=vec4(mix(vec3(.02,.012,.06),mix(uC,vec3(1.),core*.2)*(1.2+1.3*run),band),max(lane,band));
+}`});
+const chevAim=chevMat(0xffb020), chevOk=chevMat(0x00ffa3);
+function gateChevrons(g,x0,x1,gx,gy,gw,gh){
+  const out=[], h=Math.min(gh*1.7,13);
+  // [gap end x, gap end y, length, width, direction of travel]
+  for(const [ex,ey,len,wd,rot] of [[gx-gw-1,gy,gx-gw-1-x0,h,0],[gx+gw+1,gy,x1-gx-gw-1,h,Math.PI],[gx,gy+gh+1,TOP-gy-gh-1,h,-Math.PI/2]]){
+    if(len<4)continue;
+    const m=new THREE.Mesh(chevG,chevAim);m.scale.set(len,wd,1);m.rotation.z=rot;m.renderOrder=2;
+    m.position.set(ex-Math.cos(rot)*len/2,ey-Math.sin(rot)*len/2,1);g.add(m);out.push(m);
   }
   return out;
 }
@@ -639,7 +653,7 @@ function gate(x,z,gx,gy,gw,gh,c){
   const xl=x-w, xr=x+w;
   panel(g,c,xl,gx-gw,-1,TOP); panel(g,c,gx+gw,xr,-1,TOP);
   panel(g,c,gx-gw,gx+gw,-1,gy-gh); panel(g,c,gx-gw,gx+gw,gy+gh,TOP);
-  g.userData.arrows=gateArrows(g,gx,gy,gw,gh);
+  g.userData.chev=gateChevrons(g,xl,xr,gx,gy,gw,gh);
   // bright frame round the opening
   const fm=B(0xffffff);
   for(const s of[-1,1]){
@@ -723,7 +737,7 @@ function spawnObstacles(n,zc,grp){
       const gw=16-6*d+rnd(-1,1), gh=9.5-3.5*d;
       const gx=c+rnd(-1,1)*(w-gw-3)*.7, gy=(4+gh+CEIL-1.5-gh)/2+rnd(-1,1)*Math.max(0,(CEIL-5.5-2*gh)/2)*.6;
       const gg=gate(c,z,gx,gy,gw,gh,pick(GATEC)); grp.add(gg);
-      obstacles.push({n,type,z,gx,gy,gw,gh,arrows:gg.userData.arrows});
+      obstacles.push({n,type,z,gx,gy,gw,gh,chev:gg.userData.chev});
     }else if(type==='spire'){
       const x=c+rnd(-1,1)*(w-10), m=spire(); m.position.set(x,0,z); grp.add(m);
       obstacles.push({n,type,x,z,r:4.2});
@@ -911,7 +925,7 @@ function cityObs(n,zc,grp){
       else addTower(n,grp,c+rnd(-1,1)*Math.max(0,w-hx-18),z,hx,hz);}
     else if(r<.85){const y=rnd(11,15),m=bridge(w);m.position.set(c,y,z);grp.add(m);obstacles.push({n,type:'bridge',x:c,z,y,hw:w+20});}
     else{const gw=16-6*d+rnd(-1,1),gh=9.5-3.5*d,gx=c+rnd(-1,1)*(w-gw-3)*.7,gy=(4+gh+CEIL-1.5-gh)/2;
-      const gg=gate(c,z,gx,gy,gw,gh,pick(GATEC));grp.add(gg);obstacles.push({n,type:'gate',z,gx,gy,gw,gh,arrows:gg.userData.arrows});}}
+      const gg=gate(c,z,gx,gy,gw,gh,pick(GATEC));grp.add(gg);obstacles.push({n,type:'gate',z,gx,gy,gw,gh,chev:gg.userData.chev});}}
 }
 /* ---------- rail boss: three tracks down the canyon; the main line switches between them ---------- */
 const railL=z=>Math.min(14,Math.max(0,cw(z)-14));
@@ -2255,8 +2269,8 @@ function updateObstacles(dt,t){
   for(const f of AF)if(f.base){if(f.dish)f.dish.rotation.y+=dt*1.5;if(f.beacon)f.beacon.visible=Math.sin(t*5)>0;
     for(const u of f.tur||[])u.o.rotation.y=Math.sin(t*u.s+u.b)*1.1;
     for(const d of f.dr||[]){d.a+=dt*d.w;d.o.position.set(Math.cos(d.a)*d.r,d.h+Math.sin(t*1.3+d.a)*.8,d.cz+Math.sin(d.a)*d.r*.8);d.o.rotation.y=-d.a;}}
-  const pulse=1.6*(.5+.5*Math.sin(t*7));
-  for(const o of obstacles)if(o.arrows)for(const a of o.arrows)a.m.position.set(a.bx-a.dx*pulse,a.by-a.dy*pulse,1.4);
+  CHT.value=nkCalm?0:t;
+  for(const o of obstacles)if(o.chev){const ok=Math.abs(P.pos.x-o.gx)<o.gw-1.5&&Math.abs(P.pos.y-o.gy)<o.gh-.8;for(const m of o.chev)m.material=ok?chevOk:chevAim;}
   for(const o of obstacles)if(o.weak){
     if(!o.broken){o.fl=Math.max(0,(o.fl||0)-dt);for(const k of o.kps){k.m.rotation.y+=dt*3;const f=o.fl>0?1+.6*Math.abs(Math.sin(o.fl*14)):1,q=(1.3+.25*Math.sin(t*6))*f;k.m.scale.set(q,q*1.4,q);
       k.ring.scale.setScalar(o.fl>0?f:1+.06*Math.sin(t*6));k.pad.rotation.y+=dt*.8;}continue;}
