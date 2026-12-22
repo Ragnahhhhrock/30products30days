@@ -1844,6 +1844,11 @@ function puIcon(t){
 }
 const PUT={},PUURL={};for(const t in PU){const cv=puIcon(t);PUT[t]=new THREE.CanvasTexture(cv);PUT[t].colorSpace=THREE.SRGBColorSpace;PUURL[t]=cv.toDataURL();}
 let pickups=[];
+// catching one is a left/right job only: the icon rides at the jet's own height, slides toward you when close, and is caught from PUR away
+const PUR=8, PUPULL=16, PUNEAR=60, PUFAR=95, PUS=9;
+const puBeam=new THREE.BufferGeometry().setFromPoints([new V3(),new V3(0,1,0)]), puRing=new THREE.RingGeometry(3.4,4.4,28).rotateX(-Math.PI/2), PUM={};
+for(const t in PU){const color=new THREE.Color(PU[t].c).multiplyScalar(1.8);PUM[t]=[new THREE.LineBasicMaterial({color,transparent:true,opacity:.6,depthTest:false}),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85,depthWrite:false,depthTest:false})];}
+const puGround=(x,z)=>Math.max(height(x,z),bossTop(x,z)), puY=(x,z)=>clamp(P.pos.y,Math.min(puGround(x,z)+4,CEIL-2),CEIL-2);
 const bubble=new THREE.Mesh(new THREE.SphereGeometry(5.2,20,14),new THREE.MeshBasicMaterial({color:0x00ffa3,transparent:true,opacity:.16,depthWrite:false}));
 bubble.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(5.3,1)),new THREE.LineBasicMaterial({color:0x00ffa3,transparent:true,opacity:.5})));
 bubble.visible=false;player.add(bubble);
@@ -1859,13 +1864,15 @@ function maybeDrop(e){
   dropPU(t,e);
 }
 // cluster bombs come only from supply targets, from stage 2, one pick-up a stage at most
-function clusterDrop(e){if(state!=='play'||stageNo()<2||P.clM===P.lvl||P.clus||!CSRC.includes(e.type)||Math.random()>CLP)return false;P.clM=P.lvl;dropPU('clus',e);
-  // bombs land right under the jet, so the crate is thrown up ahead of you or it could never be caught
-  const k=pickups[pickups.length-1],m=k.m.position,z=P.pos.z-DIRf()*95,w=cw(z)-10,x=clamp(m.x,cx(z)-w,cx(z)+w);k.fly={t:0,x0:m.x,y0:m.y,z0:m.z,x1:x,y1:clamp(height(x,z)+9,12,CEIL-3),z1:z};return true;}
+function clusterDrop(e){if(state!=='play'||stageNo()<2||P.clM===P.lvl||P.clus||!CSRC.includes(e.type)||Math.random()>CLP)return false;P.clM=P.lvl;dropPU('clus',e);return true;}
 function dropPU(t,e){
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:PUT[t],transparent:true,depthWrite:false}));
-  sp.position.set(e.pos.x,clamp(e.pos.y+(e.air?0:7),7,CEIL-3),e.pos.z);sp.scale.setScalar(7);scene.add(sp);
-  pickups.push({t,m:sp,ph:rnd(0,6)});
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:PUT[t],transparent:true,depthWrite:false,depthTest:false}));sp.renderOrder=9;
+  sp.position.set(e.pos.x,clamp(e.pos.y+(e.air?0:7),7,CEIL-3),e.pos.z);sp.scale.setScalar(PUS);
+  const g=new THREE.Group(),ln=new THREE.Line(puBeam,PUM[t][0]);g.add(ln,new THREE.Mesh(puRing,PUM[t][1]));g.visible=false;scene.add(sp,g);
+  // anything dropped too close to reach (bombs land right under the jet) is thrown up ahead, clear of walls and buildings
+  const D=DIRf(),m=sp.position,near=(P.pos.z-m.z)*D<PUNEAR,z=near?P.pos.z-D*PUFAR:m.z,c=cx(z),w=cw(z)-10;let x=clamp(near?clamp(m.x,P.pos.x-18,P.pos.x+18):m.x,c-w,c+w);
+  for(const o of obstacles){const r=(o.hx||o.r||0)+6;if(!['bld','tower','spire','pylon'].includes(o.type)||Math.abs(o.z-z)>(o.hz||o.r||0)+6||Math.abs(o.x-x)>r)continue;x=o.x+(o.x>c?-r:r);}
+  pickups.push({t,m:sp,g,ln,ph:rnd(0,6),fly:{t:0,x0:m.x,y0:m.y,z0:m.z,x1:x,z1:z}});
 }
 function wingMesh(){const j=jet(0x00ffa3,0xbff8ff,0x00ffa3,0x00ffa3);j.scale.setScalar(.62);j.rotation.order='YXZ';scene.add(j);return j;}
 function loseWing(i){const w=P.wing&&P.wing[i];if(!w)return;boom(w.m.position,1.2);scene.remove(w.m);P.wing[i]=null;popup(w.m.position,'Wingman down');}
@@ -1877,18 +1884,21 @@ function collect(t){
   else if(t==='shield'){P.shield=1;bubble.visible=true;}
   hud.pk=null;
 }
-function clearPU(){for(const k of pickups)scene.remove(k.m);pickups=[];if(P.wing)for(const w of P.wing)if(w)scene.remove(w.m);P.wing=null;P.pu={};P.shield=0;P.clus=0;P.nuke=0;P.nkM=0;P.clM=0;bubble.visible=false;document.body.classList.remove('slow');hud.pk=null;}
+function clearPU(){for(const k of pickups)scene.remove(k.m,k.g);pickups=[];if(P.wing)for(const w of P.wing)if(w)scene.remove(w.m);P.wing=null;P.pu={};P.shield=0;P.clus=0;P.nuke=0;P.nkM=0;P.clM=0;bubble.visible=false;document.body.classList.remove('slow');hud.pk=null;}
 function updatePU(dt,t){
   const D=DIRf();
   for(const k in P.pu)if(k!=='slow'){P.pu[k]-=dt;if(P.pu[k]<=0)delete P.pu[k];}
-  for(const k of pickups){const m=k.m.position;
-    k.m.scale.setScalar(7+Math.sin(t*6+k.ph)*.7); m.y+=Math.sin(t*2+k.ph)*dt*1.5;
-    if(k.fly){const f=k.fly;f.t=Math.min(1,f.t+dt/.7);const q=sm(f.t);m.set(f.x0+(f.x1-f.x0)*q,f.y0+(f.y1-f.y0)*q+Math.sin(Math.PI*q)*6,f.z0+(f.z1-f.z0)*q);if(f.t>=1)k.fly=null;else continue;}
-    const dz=(P.pos.z-m.z)*D;
+  for(const k of pickups){const m=k.m.position,f=k.fly;
+    k.m.scale.setScalar(PUS+Math.sin(t*6+k.ph)*.8);
+    if(f){f.t=Math.min(1,f.t+dt/.7);const q=sm(f.t);m.set(f.x0+(f.x1-f.x0)*q,f.y0+(puY(f.x1,f.z1)-f.y0)*q+Math.sin(Math.PI*q)*6,f.z0+(f.z1-f.z0)*q);if(f.t>=1)k.fly=null;else continue;}
+    const dz=(P.pos.z-m.z)*D, ahead=dz>-4, dx=P.pos.x-m.x;
+    if(ahead)m.y+=(puY(m.x,m.z)-m.y)*Math.min(1,dt*10);
+    if(ahead&&dz<50&&Math.abs(dx)<PUPULL)m.x+=dx*Math.min(1,dt*3);
     if(P.pu.mag&&dz>-10&&dz<90){tmp.subVectors(P.pos,m);const d=tmp.length();if(d>.1)m.addScaledVector(tmp,Math.min(1,dt*60/d));}
-    if(state==='play'&&!P.land&&m.distanceTo(P.pos)<6){k.dead=1;collect(k.t);}
+    const g=puGround(m.x,m.z);k.g.visible=true;k.g.position.set(m.x,g+.2,m.z);k.ln.scale.y=Math.max(.01,m.y-g-PUS*.42);
+    if(state==='play'&&!P.land&&m.distanceTo(P.pos)<PUR){k.dead=1;collect(k.t);}
     else if(dz<-60)k.dead=1;
-    if(k.dead)scene.remove(k.m);}
+    if(k.dead)scene.remove(k.m,k.g);}
   pickups=pickups.filter(k=>!k.dead);
   if(!P.wing)return;
   const safe=!!P.land||!!P.cr||state!=='play';
