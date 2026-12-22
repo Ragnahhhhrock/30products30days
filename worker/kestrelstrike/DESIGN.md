@@ -84,7 +84,7 @@ Under the score line: "Stage N of 8" left, percent right (Orbitron, cyan), a 14p
 - City stage: the canyon becomes a street lined with neon skyscrapers (instanced boxes, window and edge glow in the shader). Camera-side buildings stay low so they never hide the jet. Towers stand in the street (fly round them), sky bridges, energy gates. Combat zone is "Street fight".
 - Trains: in stage combat zones half the destructible bridges are rail bridges with a 3 to 4 car train running across. Every car is a bomb target; dropping the bridge takes the train with it.
 - Submarines (sea stages): lurk under water, surface ahead of you, fire, then dive and escape. Only bombable while surfaced.
-- Sub carrier: on lap 1 the carrier after the sea stage is a friendly submarine carrier that surfaces as you fly in, then you land on it to re-arm. Later laps alternate with the surface carrier.
+- Sub carrier: on lap 1 the carrier after the sea stage is a friendly submarine carrier. The fast-forward drops out and the camera pulls back about 175 m before it, its bow breaks the water ahead of the jet, and the deck levels just before touchdown (`SUBON`, `SUBUP`, `updSub`). Timing follows distance, not a clock, so the deck is always up in time. Later laps alternate with the surface carrier.
 - Mauler (city boss): crawls the street as a tank; at phase 2 it stands up on two legs as a robot, treads become arm cannons, it walks toward you with stomp shockwaves.
 - Ironhorse (rail boss): armoured train of a locomotive and 6 cars on a three-track line; the main line switches tracks. It waits at the start, then races along pacing you, so you bomb the weak points on the car roofs from any direction.
 
