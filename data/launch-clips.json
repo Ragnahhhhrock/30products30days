@@ -652,5 +652,15 @@
       "poster": "/launch-clips/desktop/malgordon-25.jpg"
     },
     "auto": true
+  },
+  "marcush/25": {
+    "src": "/launch-clips/marcush-25.mp4",
+    "poster": "/launch-clips/marcush-25.jpg",
+    "alt": "Layout Check in use",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-25.mp4",
+      "poster": "/launch-clips/desktop/marcush-25.jpg"
+    },
+    "auto": true
   }
 }
