@@ -1582,7 +1582,7 @@ function updateParts(dt){
   pIM.instanceMatrix.needsUpdate=true;
 }
 /* vapour trails: soft puffs laid along a missile's path. The GPU swells, drifts and fades them; the CPU only writes new ones */
-const VN=1100, VT={value:0}, vA=new THREE.InstancedBufferAttribute(new Float32Array(VN*4),4), vB=new THREE.InstancedBufferAttribute(new Float32Array(VN*4),4);
+const VN=1600, VT={value:0}, vA=new THREE.InstancedBufferAttribute(new Float32Array(VN*4),4), vB=new THREE.InstancedBufferAttribute(new Float32Array(VN*4),4);
 {const g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(2,2);g.index=q.index;g.setAttribute('position',q.attributes.position);
   vA.setUsage(THREE.DynamicDrawUsage);vB.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iA',vA);g.setAttribute('iB',vB);g.instanceCount=VN;
   const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uT:VT},transparent:true,depthWrite:false,
