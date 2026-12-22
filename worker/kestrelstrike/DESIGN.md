@@ -110,3 +110,10 @@ Every energy gate carries short rows of animated chevrons on its wall face, only
 - **Attack:** gun cars fire tank-speed pairs from 130 m. The battery runs the shared `samTick` cycle, so it blinks before launch and counts towards the `MSN` missile cap. Nothing fires from inside the buildings.
 - **Kill it:** bomb single cars (250 to 400 points each), or bomb a bridge weak point to drop the whole train. Only gun and missile cars carry target diamonds, at a smaller size, so the train stays readable.
 - **Tuning:** `ATS` (car spacing), `ATV` (speed) and `ATGO` (start distance) in `index.html`; `armedAt` picks the bridges.
+
+## Living city (22 Dec)
+- **Buildings:** each window has its own switching time, two in three buildings fade to a new palette colour every 6 to 13 s, about half have a neon ring running up and down, and some are floodlit. All of it is in the `bldMat` shader.
+- **Signs:** 16 made-up brands (`ADS`), each a neon icon, name and product line, in wide (4:1) and tall (1:4, stacked letters) versions. Never use a real brand. Five animations: letters lighting in turn, colour cycle, scrolling, swapping between two brands, and a tube on its way out.
+- **Placement:** street walls, back walls on the camera side, roofs, and all four sides of the towers in the street. Signs sit flat on a surface, so they never hide the jet or change what you can hit.
+- **Phones:** one shared texture and one extra draw call per 160 m of city. Queue a sign with `adSign`; `flushSigns` builds them all at the end of the chunk.
+- No strobing: only a few faulty tubes flicker, and only partly. Reduced motion holds everything still and lit.
