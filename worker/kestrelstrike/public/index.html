@@ -447,7 +447,7 @@ const post=new THREE.ShaderMaterial({
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader:`uniform sampler2D t,bl;uniform vec2 res;uniform float focus,band,blur;varying vec2 vUv;
   void main(){
-    vec3 c=texture2D(t,vUv).rgb;
+    vec3 c=min(max(texture2D(t,vUv).rgb,0.),64.);   // drops invalid pixels before they reach the screen
     c+=texture2D(bl,vUv).rgb*1.35;
     c=1.-exp(-c*1.15);
     c=linearToOutputTexel(vec4(c,1.)).rgb;
@@ -461,7 +461,7 @@ const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),post); quad.frustumCulled
 const qVS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const bA=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType}), bB=bA.clone();
 const brightM=new THREE.ShaderMaterial({uniforms:{t:{value:rt.texture}},vertexShader:qVS,depthTest:false,depthWrite:false,
-  fragmentShader:'uniform sampler2D t;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.7,1.5,l),1.);}'});
+  fragmentShader:'uniform sampler2D t;varying vec2 vUv;void main(){vec3 c=min(max(texture2D(t,vUv).rgb,0.),64.);float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.7,1.5,l),1.);}'});
 const blurM=new THREE.ShaderMaterial({uniforms:{t:{value:null},dir:{value:new THREE.Vector2()}},vertexShader:qVS,depthTest:false,depthWrite:false,
   fragmentShader:'uniform sampler2D t;uniform vec2 dir;varying vec2 vUv;void main(){vec3 s=texture2D(t,vUv).rgb*.227;s+=(texture2D(t,vUv+dir*1.385).rgb+texture2D(t,vUv-dir*1.385).rgb)*.316;s+=(texture2D(t,vUv+dir*3.231).rgb+texture2D(t,vUv-dir*3.231).rgb)*.07;gl_FragColor=vec4(s,1.);}'});
 post.uniforms.bl.value=bA.texture;
@@ -1763,7 +1763,7 @@ void main(){float k=(uT-iA.w)/max(iB.y,.001);vK=k;vQ=position.xy;vS=iB.x;
   vec4 mv=viewMatrix*vec4(c,1.);mv.xy+=position.xy*s;gl_Position=projectionMatrix*mv;}`,
     fragmentShader:`varying vec2 vQ;varying float vK;varying float vS;
 void main(){float d=dot(vQ,vQ);if(d>1.)discard;
-  float a=(1.-d)*(1.-d)*.8*pow(1.-vK,1.3);
+  float a=(1.-d)*(1.-d)*.8*pow(max(0.,1.-vK),1.3);
   vec3 c=mix(vec3(.86,.95,1.),vec3(.42,.5,.8),smoothstep(0.,.9,vK));
   c=mix(vec3(1.9,.75,.2),c,smoothstep(.0,.06,vK));
   gl_FragColor=vec4(c,a);}`}));
@@ -2680,7 +2680,8 @@ void main(){vec3 ax=uB-uA;vL=length(ax);ax/=max(vL,.001);vec3 sd=normalize(cross
     fragmentShader:`uniform vec3 uC;uniform float uT,uK,uM;varying float vX;varying float vD;varying float vL;
 float h(float n){return fract(sin(n)*43758.5453);}
 float ns(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
-void main(){float x=abs(vX);vec3 hot=mix(uC,vec3(1.),.75);vec3 c;float al=0.;
+void main(){float x=min(abs(vX),1.); // antialiased edges can overshoot 1, and pow() of a negative is NaN, which the glow blur smears into black blocks
+  vec3 hot=mix(uC,vec3(1.),.75);vec3 c;float al=0.;
   if(uM<.5){ // aiming line: dashes running from the source to you
     float dash=smoothstep(.35,.5,abs(fract(vD*.11-uT*3.)-.5)*2.);
     c=uC*(smoothstep(.34,.12,x)*(.7+1.9*dash)+.25*pow(1.-x,3.))*uK;al=smoothstep(.4,.12,x)*.6*min(1.,uK);
