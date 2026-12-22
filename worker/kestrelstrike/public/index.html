@@ -1908,7 +1908,7 @@ const player=jet(0x00e5ff,0xbff8ff,0x00e5ff,0x00e5ff); scene.add(player);
 const P={pos:player.position,yaw:0,turn:null}; player.rotation.order='YXZ';
 /* ---------- power-ups: dropped by destroyed targets, collected by flying through the icon ---------- */
 const PU={wing:{c:'#00e5ff',n:'Wingmen',w:6},spread:{c:'#ff2bd6',n:'Spread shot',w:22,d:15},shield:{c:'#00ffa3',n:'Shield',w:18},
-  clus:{c:'#ffb020',n:'Cluster bombs',w:0},slow:{c:'#7afcff',n:'Slow-mo',w:11,d:5},mag:{c:'#b44bff',n:'Magnet',w:12,d:15},nuke:{c:'#ffd23f',n:'Nuke',w:0}};
+  clus:{c:'#ffb020',n:'Cluster bombs',w:0},slow:{c:'#7afcff',n:'Slow-mo',w:0,d:5},mag:{c:'#b44bff',n:'Magnet',w:12,d:15},nuke:{c:'#ffd23f',n:'Nuke',w:0}};
 function puIcon(t){
   const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),c=PU[t].c;
   x.lineCap=x.lineJoin='round';x.shadowColor=c;x.shadowBlur=16;x.strokeStyle=c;x.lineWidth=9;
@@ -1926,6 +1926,7 @@ function puIcon(t){
 }
 const PUT={},PUURL={};for(const t in PU){const cv=puIcon(t);PUT[t]=new THREE.CanvasTexture(cv);PUT[t].colorSpace=THREE.SRGBColorSpace;PUURL[t]=cv.toDataURL();}
 let pickups=[];
+const SLK=.45;   // game speed while slow-mo is on
 // catching one is a left/right job only: the icon rides at the jet's own height, slides toward you when close, and is caught from PUR away
 const PUR=8, PUPULL=16, PUNEAR=60, PUFAR=95, PUS=9;
 const puBeam=new THREE.BufferGeometry().setFromPoints([new V3(),new V3(0,1,0)]), puRing=new THREE.RingGeometry(3.4,4.4,28).rotateX(-Math.PI/2), PUM={};
@@ -1956,6 +1957,40 @@ function dropPU(t,e){
   for(const o of obstacles){const r=(o.hx||o.r||0)+6;if(!['bld','tower','spire','pylon'].includes(o.type)||Math.abs(o.z-z)>(o.hz||o.r||0)+6||Math.abs(o.x-x)>r)continue;x=o.x+(o.x>c?-r:r);}
   pickups.push({t,m:sp,g,ln,ph:rnd(0,6),fly:{t:0,x0:m.x,y0:m.y,z0:m.z,x1:x,z1:z}});
 }
+/* ---------- slow-mo placement: never a random drop. It lasts about two seconds of flying, so it waits just short of a hard spot:
+   a tight run of obstacles, a cluster of guns, or the run-in to an open boss weak point ---------- */
+const SLA=115, SLN=2.6, SLB=88;   // metres ahead of the jet it appears, how hard a spot must be, metres short of a boss it waits
+const SLG={flak:1,sam:1.2,prism:1.2,train:.8,boat:.5,sub:.7,tank:.4,quad:.4}, SLO={gate:1.1,pylon:1.2,tower:.9,spire:.8,bridge:.6};
+const slowLen=()=>P.speed*PU.slow.d*SLK;   // metres flown while it lasts
+// how much slow-mo would help if caught at z: obstacles met and guns bearing on you while it lasts. x: the way through the first obstacle
+function slowSpot(z){
+  const L=slowLen(),obs=[];let s=0;
+  for(const o of obstacles){const a=z-o.z,k=SLO[o.type];if(!k||o.broken||o.done)continue;
+    if(a>-10&&a<12)return {s:0};                   // too close to an obstacle to fly to safely
+    if(a>0&&a<L-10)obs.push([a,o,k]);}
+  obs.sort((p,q)=>p[0]-q[0]);let px=null,pa=0,x=null;
+  for(const[a,o,k]of obs){const c=cx(o.z),tx=o.type==='gate'?o.gx:o.type==='bridge'||o.type==='pylon'?null:o.x+(o.x>c?-1:1)*((o.r||o.hx)+9);
+    s+=k;if(tx!=null){if(px!=null&&a-pa>12)s+=Math.min(1,Math.abs(tx-px)/30);px=tx;pa=a;if(x==null)x=tx;}}   // swerving from one gap to the next is what makes a run hard
+  for(const e of enemies){const a=z-e.pos.z,k=SLG[e.type];if(k&&!e.dead&&a>30&&a<L+45&&(e.type!=='train'||(e.kit&&e.mesh.userData.tur)))s+=k;}
+  return {s,x};
+}
+function dropSlow(x,z){dropPU('slow',{pos:tmp2.set(x??clamp(P.pos.x,cx(z)-18,cx(z)+18),P.pos.y,z),air:true});}
+let slT=0;
+function placeSlow(dt){
+  if((slT-=dt)>0)return;slT=.15;
+  if(state!=='play'||desc(P.lvl).t!=='stage'||P.land||P.home||P.turn||P.cr||P.pu.slow||pickups.some(k=>k.t==='slow'))return;
+  if(boss){const b=boss,D=DIRf(),d=(P.pos.z-b.z)*D;   // metres to the boss
+    if(b.dead||b.passes<(b.slN||0)&&b.passes!==PASSES-1||b.slP===b.passes)return;
+    if(b.b===7){                                     // Ironhorse surges and drops back beside the jet: wait until a car's weak point will be at bombing distance
+      const w=t=>62*Math.sin(t*.28),mv=w(b.t)-w(b.t+SLA/P.speed+1);
+      if(!b.near||!b.crits.some(c=>{const a=P.pos.z-c.pos.z-mv;return !c.dead&&a>18&&a<55;}))return;}
+    else if(d<SLB+45||d>SLB+SLA||!b.crits.some(c=>!c.dead&&vuln(c,D,'b')))return;
+    b.slP=b.passes;b.slN=b.passes+3;dropSlow(null,b.b===7?P.pos.z-D*SLA:b.z+D*SLB);return;}
+  const z=P.pos.z-SLA,n=chunkOf(z),k=section(n);if(stageOf(n)!==P.lvl||k==='boss'||P.slM[k]===P.lvl)return;
+  const q=slowSpot(z);if(q.s<SLN)return;
+  for(let i=1;i<=6;i++)if(slowSpot(z-i*10).s>q.s)return;   // an even better spot is coming up
+  P.slM[k]=P.lvl;dropSlow(q.x,z);
+}
 function wingMesh(){const j=jet(0x00ffa3,0xbff8ff,0x00ffa3,0x00ffa3);j.scale.setScalar(.62);j.rotation.order='YXZ';scene.add(j);return j;}
 function loseWing(i){const w=P.wing&&P.wing[i];if(!w)return;boom(w.m.position,1.2);scene.remove(w.m);P.wing[i]=null;popup(w.m.position,'Wingman down');}
 function collect(t){
@@ -1966,17 +2001,19 @@ function collect(t){
   else if(t==='shield'){P.shield=1;bubble.visible=true;}
   hud.pk=null;
 }
-function clearPU(){for(const k of pickups)scene.remove(k.m,k.g);pickups=[];if(P.wing)for(const w of P.wing)if(w)scene.remove(w.m);P.wing=null;P.pu={};P.shield=0;P.clus=0;P.nuke=0;P.nkM=0;P.clM=0;bubble.visible=false;document.body.classList.remove('slow');hud.pk=null;}
+function clearPU(){for(const k of pickups)scene.remove(k.m,k.g);pickups=[];if(P.wing)for(const w of P.wing)if(w)scene.remove(w.m);P.wing=null;P.pu={};P.shield=0;P.clus=0;P.nuke=0;P.nkM=0;P.clM=0;P.slM={};bubble.visible=false;document.body.classList.remove('slow');hud.pk=null;}
 function updatePU(dt,t){
   const D=DIRf();
   for(const k in P.pu)if(k!=='slow'){P.pu[k]-=dt;if(P.pu[k]<=0)delete P.pu[k];}
+  placeSlow(dt);
   for(const k of pickups){const m=k.m.position,f=k.fly;
     k.m.scale.setScalar(PUS+Math.sin(t*6+k.ph)*.8);
     if(f){f.t=Math.min(1,f.t+dt/.7);const q=sm(f.t);m.set(f.x0+(f.x1-f.x0)*q,f.y0+(puY(f.x1,f.z1)-f.y0)*q+Math.sin(Math.PI*q)*6,f.z0+(f.z1-f.z0)*q);if(f.t>=1)k.fly=null;else continue;}
     const dz=(P.pos.z-m.z)*D, ahead=dz>-4, dx=P.pos.x-m.x;
     if(ahead)m.y+=(puY(m.x,m.z)-m.y)*Math.min(1,dt*10);
     if(ahead&&dz<50&&Math.abs(dx)<PUPULL)m.x+=dx*Math.min(1,dt*3);
-    if(P.pu.mag&&dz>-10&&dz<90){tmp.subVectors(P.pos,m);const d=tmp.length();if(d>.1)m.addScaledVector(tmp,Math.min(1,dt*60/d));}
+    if(P.pu.mag&&k.t==='slow'){if(ahead&&dz<90)m.x+=dx*Math.min(1,dt*5);}   // the magnet lines it up but never brings it early
+    else if(P.pu.mag&&dz>-10&&dz<90){tmp.subVectors(P.pos,m);const d=tmp.length();if(d>.1)m.addScaledVector(tmp,Math.min(1,dt*60/d));}
     const g=puGround(m.x,m.z);k.g.visible=true;k.g.position.set(m.x,g+.2,m.z);k.ln.scale.y=Math.max(.01,m.y-g-PUS*.42);
     if(state==='play'&&!P.land&&m.distanceTo(P.pos)<PUR){k.dead=1;collect(k.t);}
     else if(dz<-60)k.dead=1;
@@ -3316,7 +3353,7 @@ function frame(now){
   if(P.pu&&P.pu.slow&&state==='play'){P.pu.slow-=rdt;if(P.pu.slow<=0){delete P.pu.slow;hud.pk=null;}}
   const sl=!!(P.pu&&P.pu.slow&&state==='play'); if(sl!==hud.sl){hud.sl=sl;document.body.classList.toggle('slow',sl);}
   const ff=state==='play'&&P.home&&!P.land&&!subIn(); if(ff!==hud.ff){hud.ff=ff;document.body.classList.toggle('ff',ff);}
-  let dt=rdt*(sl?.45:1)*(ff?2.6:1);
+  let dt=rdt*(sl?SLK:1)*(ff?2.6:1);
   if(P.homeT>0&&state==='play'){P.homeT-=dt;if(P.homeT<=0&&!P.land)P.home=1;}
   if(hstop>0&&state==='play'){hstop-=rdt;dt*=.05;}
   if(state==='play'||state==='replay')runLater(rdt);
