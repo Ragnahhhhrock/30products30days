@@ -1950,7 +1950,9 @@ const retRing=new THREE.Mesh(new THREE.RingGeometry(2.6,3.4,28).rotateX(-Math.PI
 const retDot=new THREE.Mesh(new THREE.CircleGeometry(.6,10).rotateX(-Math.PI/2),retRing.material);
 ret.add(retRing,retDot); retRing.renderOrder=10; retDot.renderOrder=10; scene.add(ret);
 
-let ST={}; const newST=()=>({tgt:0,kd:0,obs:0,ok:0,ft:0,fok:0,lost:0,nm:0,mc:0,t0:clock});
+const GAPB=100;   // points for a wall gap before the combo multiplier
+// gt/gk/gp: walls met, gaps flown through and the points they paid, tallied at the airfield
+let ST={}; const newST=()=>({tgt:0,kd:0,obs:0,ok:0,gt:0,gk:0,gp:0,ft:0,fok:0,lost:0,nm:0,mc:0,t0:clock});
 const MAXB=8, MAXM=4, WPN=['Guns','Missiles','Bombs'];
 const lockRing=new THREE.Mesh(new THREE.RingGeometry(3.2,3.9,4),new THREE.MeshBasicMaterial({color:new THREE.Color(0xff2bd6).multiplyScalar(2),depthTest:false,transparent:true,side:THREE.DoubleSide}));
 lockRing.renderOrder=10; scene.add(lockRing); let lock=null;
@@ -2367,15 +2369,16 @@ function showDebrief(){
   $('bpK').textContent=d.t==='train'?'Training complete':'Stage complete';
   $('bpH').textContent=d.t==='train'?TRAIN[d.i-1][0]:mName(L.done);
   const rows=[['Targets destroyed',`${S.kd}/${S.tgt}`,pct(S.kd,S.tgt)],['Obstacles cleared',`${S.ok}/${S.obs}`,pct(S.ok,S.obs)]];
+  if(S.gt)rows.push(['Wall gaps',`${S.gk}/${S.gt}`,'+'+S.gp.toLocaleString(),S.gk/S.gt*100]);
   rows.push(['Ships lost',String(S.lost),''],['Stage bonus','+'+L.bonus.toLocaleString(),'']);
   $('bpT').innerHTML=rows.map(([a,b,c])=>`<dt>${a}</dt><dd></dd><dd class="p"></dd>`).join('');
   // tally: each row slides in, its number counts up with ticks, then the percentage lands with a chime
   const els=[...$('bpT').children]; L.tally=0; let t0=600; music.duck(.35);
-  rows.forEach(([a,b,c],i)=>{
+  rows.forEach(([a,b,c,q],i)=>{
     const dt=els[i*3],dv=els[i*3+1],dp=els[i*3+2],m=b.match(/^(\+?)([\d,]+)(\/\d+)?$/),n=m?+m[2].replace(/,/g,''):0;
     setTimeout(()=>{if(P.land!==L)return;dt.classList.add('in');dv.classList.add('in');sfx.row();const steps=Math.min(14,Math.max(1,n)),fmt=v=>m?m[1]+v.toLocaleString()+(m[3]||''):b;
       for(let k=1;k<=steps;k++)setTimeout(()=>{if(P.land!==L)return;dv.textContent=fmt(Math.round(n*k/steps));sfx.tick();if(k===steps)tone(600+i*120,900+i*120,.08,'square',.04);},k*32);
-      setTimeout(()=>{if(P.land!==L)return;dv.textContent=b;if(c){dp.textContent=c;dp.classList.add('in');sfx.tallyHit(parseInt(c)||0);}else dp.classList.add('in');if(i===rows.length-1){L.tally=1;sfx.clear();setTimeout(()=>music.duck(1),1800);}},steps*32+120);
+      setTimeout(()=>{if(P.land!==L)return;dv.textContent=b;if(c){dp.textContent=c;dp.classList.add('in');sfx.tallyHit(q??(parseInt(c)||0));}else dp.classList.add('in');if(i===rows.length-1){L.tally=1;sfx.clear();setTimeout(()=>music.duck(1),1800);}},steps*32+120);
     },t0); t0+=560;});
   // medals: Marksman (60%+ of the targets you got near; skipped when there were none), Untouched (no ships lost), Fast (boss down quickly); gold = all met
   const cr=S.tgt?[['Marksman',S.kd/S.tgt>=.6]]:[];cr.push(['Untouched',!S.lost]);if(S.bt!=null)cr.push(['Fast',S.bt<=30+12*(S.bn||1)]);
@@ -2504,8 +2507,8 @@ function updatePlayer(dt,auto){
       if(Math.abs(P.pos.x-o.x)<o.hx+1.3&&Math.abs(P.pos.z-o.z)<o.hz+1.3&&P.pos.y<o.h){const sx=o.side?-o.side:Math.sign(P.pos.x-o.x)||1;P.pos.x=o.x+sx*(o.hx+1.5);P.vx=sx*25;spark(P.pos,0xffb347);hurt(25);}
       else if(o.type==='tower'&&crossed&&!o.done){o.done=1;ST.obs++;ST.ok++;if(Math.abs(P.pos.x-o.x)<o.hx+5)nearMiss('Near miss',100);}
     }else if(o.type==='gate'&&crossed){
-      const ok=Math.abs(P.pos.x-o.gx)<o.gw-.4&&Math.abs(P.pos.y-o.gy)<o.gh+.3;ST.obs++;if(ok)ST.ok++;
-      if(ok){sfx.pass();const gp=chain(50);P.pts+=gp;popup(P.pos,'+'+gp,gp>50?'combo':'');if(Math.min(o.gw-.4-Math.abs(P.pos.x-o.gx),o.gh+.3-Math.abs(P.pos.y-o.gy))<1.3)nearMiss('Threaded it',75);for(let i=0;i<8;i++)emit(P.pos,tmp.set(rnd(-1,1),rnd(-1,1),rnd(-.2,.2)).multiplyScalar(18),.4,.5,0xffffff);}
+      const ok=Math.abs(P.pos.x-o.gx)<o.gw-.4&&Math.abs(P.pos.y-o.gy)<o.gh+.3;ST.obs++;ST.gt++;if(ok)ST.ok++;
+      if(ok){sfx.pu();const gp=chain(GAPB);P.pts+=gp;ST.gk++;ST.gp+=gp;popup(tmp2.copy(P.pos).setY(P.pos.y-3),`BONUS +${gp} · Gap ${ST.gk}`,'bonus');if(Math.min(o.gw-.4-Math.abs(P.pos.x-o.gx),o.gh+.3-Math.abs(P.pos.y-o.gy))<1.3)nearMiss('Threaded it',75);for(let i=0;i<8;i++)emit(P.pos,tmp.set(rnd(-1,1),rnd(-1,1),rnd(-.2,.2)).multiplyScalar(18),.4,.5,0xffffff);}
       else{spark(P.pos,0xff2bd6);hurt(25);}
     }
   }

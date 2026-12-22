@@ -97,6 +97,8 @@ Under the score line: "Stage N of 8" left, percent right (Orbitron, cyan), a 14p
 ## Gap chevrons (22 Dec)
 Every energy gate has runway-light chevrons on its wall face: up to 4 separate chevrons each side of the gap and one or two above it, with nothing drawn between them. They stay fixed in place and alternate colour with cool white, and a flash runs from the outer one in to the gap about once a second, like approach lights. Amber (`--amber`) and white while the jet is off line, green (#00FFA3) and white once it is lined up. Each has a thin dark outline so it reads on every wall colour. No strip or lane behind them, and never the full length of the wall. Reduced motion keeps them steady.
 
+**Gap bonus:** each wall gap flown through pays 100 points (`GAPB`) times the combo, with an amber "BONUS +N · Gap 3" pop that counts the gaps this mission. The airfield tally has a "Wall gaps" row: gaps made out of walls met, and the points they paid. The row is left out when the mission had no walls.
+
 ## Enemy missiles (22 Dec)
 - **Who fires:** anti-aircraft batteries (`sam`: four coral tubes on a violet hexagonal base, bombs only, 300 points), drones with missiles under their wings, and gunships from stage 3 or so. Stages only, never in training. A battery's red lamp blinks and beeps for 0.7 s before it launches, and nothing launches from off screen.
 - **Vapour trail:** soft white puffs, orange at the nozzle, that swell, drift and fade to blue-grey over about two seconds. Every guided missile in the game leaves one, boss and submarine missiles included.
