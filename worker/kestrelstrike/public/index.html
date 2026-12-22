@@ -1085,6 +1085,32 @@ function trainCar(loco){ // freight train car (or its locomotive) that runs acro
   else for(const x of[-1,1])for(const z of[-2.2,0,2.2]){const w=mesh(G.box,B(0xffd23f),x*1.32,2,z);w.scale.set(.05,.6,1.2);g.add(w);}
   return shadowAll(g);
 }
+// armored train car: 'loco', 'gun' (turret that tracks you), 'sam' (missile battery) or 'box' (plated wagon)
+function armorCar(kind){
+  const g=new THREE.Group(),sam=kind==='sam',lo=kind==='loco';
+  const b=mesh(G.box,M(0x4a3f9e),0,1.3,0);b.scale.set(2.8,1.7,8);g.add(b);
+  for(const x of[-1,1]){const sk=mesh(G.box,M(0x3b3f4a),x*1.55,1,0);sk.scale.set(.25,1.7,8.2);sk.rotation.z=x*.18;g.add(sk);
+    const st=mesh(G.box,B(lo?0xff2bd6:sam?0xff4f5e:kind==='gun'?0xffb020:0x7a2cff),x*1.62,2.05,0);st.scale.set(.1,.12,8);g.add(st);}
+  for(const z of[-2.6,2.6]){const w=mesh(G.box,M(0x1c1c28),0,.3,z);w.scale.set(2.2,.6,1.8);g.add(w);}
+  if(lo){const cb=mesh(G.box,M(0xff2bd6),0,2.9,.9);cb.scale.set(2.5,1.6,5);g.add(cb);
+    const vs=mesh(G.box,B(0x00e5ff),0,3.1,-1.65);vs.scale.set(2,.35,.12);g.add(vs);
+    const ram=mesh(G.box,M(0xff2bd6),0,1.1,-4.5);ram.scale.set(2.7,1.7,1.7);ram.rotation.x=-.6;g.add(ram);
+    const l=mesh(G.orb,B(0xfff27a),0,2.5,-3.9);l.scale.setScalar(.6);g.add(l);
+    for(const z of[1,2.6]){const c=mesh(G.cyl,M(0x3b3f4a),0,4,z);c.scale.set(.45,.9,.45);g.add(c);}}
+  else if(kind==='box'){const c=mesh(G.box,M(0x3a2790),0,2.9,0);c.scale.set(2.4,1.6,7);g.add(c);
+    for(const z of[-2.2,0,2.2]){const v=mesh(G.box,B(0xffb020),0,3.75,z);v.scale.set(1.4,.12,.5);g.add(v);}}
+  else{const tur=new THREE.Group();tur.position.y=2.5;
+    const bs=mesh(G.cyl,M(0x3b3f4a));bs.scale.set(1.5,.6,1.5);tur.add(bs);
+    if(sam){const rk=new THREE.Group();rk.position.set(0,1.2,.3);rk.rotation.x=.6;tur.add(rk);
+      const bx=mesh(G.box,M(0xff4f5e));bx.scale.set(2.8,1.7,3.4);rk.add(bx);
+      for(const x of[-.65,.65])for(const y of[-.4,.4]){const t=mesh(G.orb,B(0xff7a20),x,y,-1.75);t.scale.set(.36,.36,.6);rk.add(t);}
+      const ds=mesh(G.box,B(0x00e5ff),0,1.1,.9);ds.scale.set(1.8,.7,.15);rk.add(ds);
+      const lamp=mesh(G.orb,B(0xff2b4a),0,2.9,.9);lamp.scale.setScalar(.9);lamp.visible=false;tur.add(lamp);g.userData.lamp=lamp;}
+    else{const hd=mesh(G.box,M(0xff4f5e),0,.8,.2);hd.scale.set(2.3,1.2,2.6);tur.add(hd);
+      for(const x of[-.55,.55]){const br=mesh(G.cyl,M(0xffd23f),x,1.05,-2.3);br.scale.set(.2,3.4,.2);br.rotation.x=Math.PI/2-.2;tur.add(br);}}
+    g.add(tur);g.userData.tur=tur;}
+  return shadowAll(g);
+}
 function depot(){
   const g=new THREE.Group();
   [[-2.2,0],[2.2,0],[0,-3.2]].forEach(([x,z])=>{const t=mesh(G.cyl,M(0xffd23f),x,1.6,z);t.scale.set(1.7,3.2,1.7);g.add(t);
@@ -1760,11 +1786,11 @@ const tgtGeo=new THREE.RingGeometry(3.4,4.8,4), tgtArrow=new THREE.ConeGeometry(
 function tgtMark(i){if(!TGT[i]){const g=new THREE.Group(),d=new THREE.Mesh(tgtGeo,tgtMat),a=new THREE.Mesh(tgtArrow,tgtMat);a.position.y=-6.2;d.renderOrder=a.renderOrder=11;g.add(d,a);g.userData={d,a};scene.add(g);TGT.push(g);}return TGT[i];}
 function updateTargets(t){
   let k=0; const show=state==='play';
-  if(show)for(const e of enemies){if(e.dead||(e.air&&!e.crit)||(e.type==='sub'&&e.pos.y<-1.6))continue;
+  if(show)for(const e of enemies){if(e.dead||(e.air&&!e.crit)||(e.type==='sub'&&e.pos.y<-1.6)||(e.kit&&(!e.mesh.visible||e.kit==='box'||e.kit==='loco')))continue;
     const dz=(e.pos.z-P.pos.z)*DIRf(); if(dz>20||dz<-230)continue;
     const g=tgtMark(k++),ph=t*3+e.ph, ex=e.crit&&vuln(e,DIRf(),'b'); g.visible=true;
     g.position.set(e.pos.x,e.pos.y+(e.crit?11:13)+Math.sin(ph)*1.4,e.pos.z); g.quaternion.copy(camera.quaternion);
-    const sc=(e.crit?1.25:1)*(1+.18*Math.sin(t*8+e.ph)); g.scale.setScalar(sc); g.userData.d.rotation.z=t*1.5;
+    const sc=(e.crit?1.25:e.kit?.6:1)*(1+.18*Math.sin(t*8+e.ph)); g.scale.setScalar(sc); g.userData.d.rotation.z=t*1.5;
     const m=e.crit&&!ex?tgtMat2:tgtMat; g.userData.d.material=g.userData.a.material=m; m.opacity=e.crit&&!ex?.45:.95;}
   let lb=0;
   if(show)for(const o of obstacles){if(!o.weak||o.broken)continue;const dz=(o.z-P.pos.z)*DIRf();if(dz>20||dz<-260)continue;
@@ -1808,7 +1834,7 @@ function reset(){
 
 /* ---------- combat spawning ---------- */
 function addEnemy(type,x,y,z,extra){
-  const mk={boat,cargo,sub,train:()=>trainCar(extra&&extra.loco),emsl:mslM,sam,part:()=>extra.mk(),tank,flak,depot,truck,drone:()=>{const j=jet(0xff2bd6,0xff7a20,0xffd23f,0xff3df0);j.scale.setScalar(.85);return j;},gunship}[type];
+  const mk={boat,cargo,sub,train:()=>extra&&extra.kit?armorCar(extra.kit):trainCar(extra&&extra.loco),emsl:mslM,sam,part:()=>extra.mk(),tank,flak,depot,truck,drone:()=>{const j=jet(0xff2bd6,0xff7a20,0xffd23f,0xff3df0);j.scale.setScalar(.85);return j;},gunship}[type];
   const m=mk(); m.position.set(x,y,z); scene.add(m);
   const D={boat:{hp:1,r:3.6,air:false,score:200,cool:rnd(1,3)},cargo:{hp:1,r:5,air:false,score:180,cool:9},tank:{hp:1,r:3.2,air:false,score:150,cool:rnd(1,3)},sub:{hp:1,r:5,air:false,score:400,cool:1},train:{hp:1,r:4.4,air:false,score:250,cool:9},flak:{hp:1,r:3,air:false,score:250,cool:rnd(1,2)},sam:{hp:1,r:3.4,air:false,score:300,cool:rnd(.2,1.5)},truck:{hp:1,r:3,air:false,score:120,cool:9},depot:{hp:1,r:4.4,air:false,score:100,cool:0},
     drone:{hp:droneHp(DF()),r:3.6,air:true,score:100,cool:rnd(.8,2)},emsl:{hp:1,r:2.4,air:true,score:50,cool:0},part:{hp:6,r:4,air:true,score:200,cool:rnd(1,2.5)},gunship:{hp:shipHp(DF()),r:5.5,air:true,score:600,cool:2}}[type];
@@ -1855,6 +1881,7 @@ function weakBridge(n,grp,c,y,z,w,rail){
   const o={n,type:'bridge',weak:true,x:c,z,y,hw:L,g,halves,kps,ft:0};
   obstacles.push(o);
   // rail bridges carry a train running across: every car is a bomb target; off one end, back on at the other
+  if(rail==='arm'){armoredTrain(o,c,y,z,w,rampD(n));return o;}
   if(rail){const lim=w+18,bd=Math.random()<.5?1:-1,sp=rnd(13,18),x0=c+rnd(-.5,.5)*lim,k=3+(Math.random()<.5?1:0);
     for(let i=0;i<k;i++){const e=addEnemy('train',x0-bd*i*11,y+1.1,z,{onBr:o,truck:1,bx0:c-lim,bx1:c+lim,bd,mv:sp,loco:i===0});e.mesh.rotation.y=-bd*Math.PI/2;e.mesh.scale.setScalar(1.3);}
     return o;}
@@ -1865,6 +1892,30 @@ function weakBridge(n,grp,c,y,z,w,rail){
   if(Math.random()<.55){const k=2+(Math.random()<.4?1:0),lim=w+14,bd=Math.random()<.5?1:-1,sp=rnd(9,13),x0=c+rnd(-.6,.6)*lim,lane=(Math.random()<.5?-1:1)*1.35;
     for(let i=0;i<k;i++){const e=addEnemy('truck',x0-bd*i*9,y+1.1,z+lane,{onBr:o,truck:1,bx0:c-lim,bx1:c+lim,bd,mv:sp});e.mesh.rotation.y=-bd*Math.PI/2;e.mesh.scale.setScalar(.8);}}
   return o;
+}
+/* ---------- armored trains (city stage): run across bridges in your path with gun turrets and a missile battery ---------- */
+const ATS=14, ATV=[12,16], ATGO=230;   // car spacing, speed range (m/s), distance at which it sets off so it crosses as you arrive
+const inCity=n=>cityM(n)&&desc(stageOf(n)).t==='stage';
+// which chunks of a city combat zone carry one: every second chunk, so there is room to line up between them
+const armedAt=n=>{const sg=segOf(n);return inCity(n)&&sg.k==='combat'&&(n-sg.a)%2===1&&n<sg.b-1;};
+function armoredTrain(o,c,y,z,w,D){
+  const cars=['loco','gun','sam','box','gun'];if(D>.5)cars.push('sam');if(D>.8)cars.push('gun');
+  const lim=Math.max(w+18,cars.length*ATS/2+4),bd=Math.random()<.5?1:-1,mv=rnd(...ATV),x0=c-bd*rnd(.65,.95)*w;
+  o.arm=1;
+  cars.forEach((kit,i)=>{const x=x0-bd*i*ATS;
+    const e=addEnemy('train',x,y+1.1,z,{onBr:o,truck:1,kit,loco:kit==='loco',bx0:c-lim,bx1:c+lim,cxw:c,ww:w-3,bd,mv,score:{loco:350,gun:300,sam:400,box:250}[kit],cool:rnd(.4,1.6)});
+    e.mesh.rotation.y=-bd*Math.PI/2;e.mesh.scale.setScalar(1.6);});
+}
+function updArmor(e,dt,dz,D){
+  const d=dz*DIRf(),o=e.onBr;
+  e.mesh.visible=Math.abs(e.pos.x-e.cxw)<o.hw-6;   // cars past the end of the deck are inside the buildings
+  if(!o.go&&d>-ATGO&&state==='play'){o.go=1;tone(311,300,.8,'sawtooth',.05);tone(370,360,.8,'sawtooth',.04);}
+  const tur=e.mesh.userData.tur;if(!tur)return;
+  tur.rotation.y=Math.atan2(-(P.pos.x-e.pos.x),-(P.pos.z-e.pos.z))-e.mesh.rotation.y;
+  if(e.cool>0||state!=='play'||P.land||P.home||Math.abs(e.pos.x-e.cxw)>e.ww)return;   // holds fire inside the buildings
+  if(e.kit==='gun'&&d<-30&&d>-130){e.cool=rnd(2.6,3.8)-D*1.2;
+    for(const s of[-1.5,1.5]){enemyFire(e,56+D*15,8,0xffa62b);eShots[eShots.length-1].vel.x+=s;}}
+  else if(e.kit==='sam')samTick(e,dt,D,8);
 }
 function collapse(o,nk){
   if(o.broken)return; o.broken=true; o.ft=0;
@@ -1878,11 +1929,13 @@ function spawnCombat(n,zc,grp){
   {const sg=segOf(n);if(desc(sg.m).t==='train'&&n-sg.a<3)return;}
   const kind=section(n);
   if(seaM(n)&&kind!=='air'){spawnNaval(n,zc,grp);return;}
-  if(kind!=='air'&&Math.random()<(cityM(n)?.55:.4)){const z=zc+rnd(-55,55);if(Math.abs(z-Math.round(z/RS)*RS)>40)weakBridge(n,grp,cx(z),rnd(11,14),z,cw(z),desc(segOf(n).m).t==='stage'&&Math.random()<.5);}
+  const arm=armedAt(n);
+  if(arm){const z=zc+rnd(-45,45);weakBridge(n,grp,cx(z),rnd(11,14),z,cw(z),'arm');}
+  else if(kind!=='air'&&Math.random()<(cityM(n)?.55:.4)){const z=zc+rnd(-55,55);if(Math.abs(z-Math.round(z/RS)*RS)>40)weakBridge(n,grp,cx(z),rnd(11,14),z,cw(z),desc(segOf(n).m).t==='stage'&&Math.random()<.5);}
 
   // a few terrain hazards so combat zones still need flying
   if(Math.random()<.45){
-    const z=zc+rnd(-60,60); if(Math.abs(z-Math.round(z/RS)*RS)>34){
+    const z=zc+rnd(-60,60); if(!obstacles.some(o=>o.arm&&Math.abs(o.z-z)<26)&&Math.abs(z-Math.round(z/RS)*RS)>34){
       const w=cw(z),c=cx(z);
       if(cityM(n)&&Math.random()<.7)addTower(n,grp,c+rnd(-1,1)*Math.max(0,w-24),z,rnd(5,7),rnd(5,7));
       else if(Math.random()<.6){const x=c+rnd(-1,1)*(w-10),m=spire();m.position.set(x,0,z);grp.add(m);obstacles.push({n,type:'spire',x,z,r:4.2});}
@@ -2469,8 +2522,9 @@ function updateEnemies(dt){
       e.mesh.visible=e.pos.y>-4.6; e.mesh.rotation.x=e.st==='rise'?-.15*(1-e.k):e.st==='dive'?.15*Math.sin(Math.PI*e.k):0;
       if((e.st==='rise'&&e.k<.9||e.st==='dive'&&e.k<.6)&&Math.random()<dt*36)emit(tmp.set(e.pos.x+rnd(-2,2),0,e.pos.z+rnd(-6,6)),tmp2.set(rnd(-2,2),rnd(4,10),rnd(-2,2)),.9,rnd(.6,1),0xbff8ff,20);
     }else if(e.type==='truck'||e.type==='train'){
-      e.pos.x+=e.bd*e.mv*dt; if(e.bd>0&&e.pos.x>e.bx1)e.pos.x=e.bx0; else if(e.bd<0&&e.pos.x<e.bx0)e.pos.x=e.bx1;
+      if(!e.kit||e.onBr.go)e.pos.x+=e.bd*e.mv*dt; if(e.bd>0&&e.pos.x>e.bx1)e.pos.x=e.bx0; else if(e.bd<0&&e.pos.x<e.bx0)e.pos.x=e.bx1;
       e.mesh.position.y=e.onBr.y+1.1+Math.abs(Math.sin(e.t*9+e.ph))*.06;
+      if(e.kit)updArmor(e,dt,dz,D);
       if(e.type==='train'&&e.loco&&Math.random()<dt*8)emit(tmp.set(e.pos.x,e.pos.y+3.5,e.pos.z),tmp2.set(-e.bd*e.mv*.5,rnd(3,6),0),.8,.7,0x7a2cff);
     }else if(e.type==='tank'||e.type==='flak'||e.type==='sam'){
       if(e.truck){}
