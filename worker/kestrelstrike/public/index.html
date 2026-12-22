@@ -175,8 +175,10 @@ body.rp #touch,body.rp #hud>#tl,body.rp #bossbar,body.rp #tr,body.rp #alt,body.r
 @media(max-width:600px){#overP .crash{height:110px}}@media(min-width:760px) and (min-height:641px){#overP .crash{height:220px}}@media(max-height:520px){#overP .crash{height:70px}}
 #bossAlert{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 40px #ff2b4a;background:rgba(255,30,60,.22)}#bossAlert.on{animation:balert .7s ease-in-out infinite}@keyframes balert{50%{opacity:1}}
 #bossbar{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:min(440px,60vw);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
-#bossbar.show{opacity:1}#bossbar.open b{color:var(--amber);text-shadow:0 0 8px var(--amber)}#bossbar.open div{border-color:var(--amber);box-shadow:0 0 16px rgba(255,176,32,.8)}#bossbar b{display:block;font:700 13px Orbitron,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);text-shadow:0 0 8px var(--coral);margin-bottom:5px}
-#bossbar div{height:10px;border:1px solid var(--coral);border-radius:6px;background:rgba(6,8,26,.8);box-shadow:0 0 12px rgba(255,43,214,.5);overflow:hidden}#bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--coral),var(--amber));transition:width .2s}
+#bossbar.show{opacity:1}#bossbar.open b{color:var(--amber);text-shadow:0 0 8px var(--amber)}#bossbar.open .bar{border-color:var(--amber);box-shadow:0 0 16px rgba(255,176,32,.8)}#bossbar b{display:block;font:700 13px Orbitron,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);text-shadow:0 0 8px var(--coral);margin-bottom:5px}
+#bossbar .lb{display:flex;justify-content:space-between;gap:12px;font:700 12px Orbitron,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 6px #05030F,0 0 10px #05030F;margin-bottom:4px;white-space:nowrap}
+#bossbar.last #bossPass{color:var(--amber);animation:lastP .5s ease-in-out infinite alternate}@keyframes lastP{to{opacity:.45}}@media(prefers-reduced-motion:reduce){#bossbar.last #bossPass{animation:none}}
+#bossbar .bar{height:10px;border:1px solid var(--coral);border-radius:6px;background:rgba(6,8,26,.8);box-shadow:0 0 12px rgba(255,43,214,.5);overflow:hidden}#bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--coral),var(--amber));transition:width .2s}
 @media(max-width:600px){#bossbar{top:128px;width:70vw}}
 #banner.clear.boss b{color:var(--amber)}#banner.boss b{color:var(--coral);text-shadow:0 0 12px var(--coral),0 0 30px rgba(255,43,214,.6)}#banner.boss i{color:var(--coral)}
 #banner.easy i{color:var(--cyan)}#banner.normal i{color:var(--ink)}#banner.hard i{color:var(--amber)}#banner.expert i{color:var(--coral)}
@@ -355,7 +357,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div id="tr"><button class="ico" id="mute" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="ico" id="pauseB" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></div>
   <div id="alt" class="chip"><small>Alt</small><div class="col"><div class="gnd"></div><div class="ahd"></div><div class="ceil"></div><div class="gband"></div><div class="nband"></div><div class="me"></div></div></div>
   <div id="banner"><i></i><b></b><span></span></div>
-  <div id="bossAlert"></div><div id="bwarn" aria-live="assertive"><div class="w"><b>WARNING</b><span>Approaching <em style="font-style:normal"></em></span></div><div class="intel"><div class="hd">Intel · weak points</div><div class="vw"></div><p></p></div></div><div id="bossbar"><b id="bossName"></b><div><i id="bossFill"></i></div></div>
+  <div id="bossAlert"></div><div id="bwarn" aria-live="assertive"><div class="w"><b>WARNING</b><span>Approaching <em style="font-style:normal"></em></span></div><div class="intel"><div class="hd">Intel · weak points</div><div class="vw"></div><p></p></div></div><div id="bossbar"><b id="bossName"></b><div class="lb"><span>Boss health</span><span id="bossPass"></span></div><div class="bar"><i id="bossFill"></i></div></div>
   <div id="warn">Climb!</div>
   <div id="tip"></div>
   <div id="hit"></div>
@@ -404,8 +406,8 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <div class="foot"><a href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px 6px 8px;background:#16234F;color:#F2F5FA;border:3px solid #F2F5FA;border-radius:999px;box-shadow:4px 4px 0 0 #050A1F;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="" width="32" height="32" style="display:block"><span>Part of 30 Products 30 Days</span></a><a class="plain" href="/privacy/">Privacy</a></div>
 </div></div>
 <div class="panel" id="pauseP"><div class="card"><h2>Paused</h2><p>Press <kbd>P</kbd> or the button to carry on.</p><div class="actions"><button class="go" id="resume">Resume</button><button class="menu" id="quitB" type="button">Quit to main menu</button></div></div></div>
-<div id="goS"><div class="vw"></div><div class="t"><b>GAME OVER</b><span>Kestrel down</span></div></div>
-<div class="panel" id="overP"><div class="card wide"><div class="crash"></div><h2>Kestrel down</h2><p id="overTxt"></p>
+<div id="goS"><div class="vw"></div><div class="t"><b>GAME OVER</b><span id="goWhy">Kestrel down</span></div></div>
+<div class="panel" id="overP"><div class="card wide"><div class="crash"></div><h2 id="overH">Kestrel down</h2><p id="overTxt"></p>
   <div id="prog" style="--p:0%;--n:8"><div class="pl"><span id="progL"></span><span id="progP"></span></div><div class="pt" id="progB" role="progressbar" aria-labelledby="progL" aria-valuemin="0" aria-valuemax="100"><div class="pf"><i></i></div><svg class="pm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12L5 4L9 12L5 20Z" fill="#05030F" stroke="#FF2BD6" stroke-width="2.5" stroke-linejoin="round"/></svg></div><small id="progS"></small></div>
   <p class="contQ" id="contQ" hidden>Continue from here?</p>
   <div class="cols"><div>
@@ -1083,6 +1085,7 @@ function gunship(){
 
 /* ---------- boss: giant target at the end of each stage; overfly, turn, make passes ---------- */
 let boss=null;
+const PASSES=4, PASS_END=75;   // passes allowed per boss; the last one is over once the jet is this far past it (its bombs have landed by then)
 const TOR=new THREE.TorusGeometry(1,.12,6,24), HEX=new THREE.CylinderGeometry(1,1,1,6);
 function cannonM(){const g=new THREE.Group();const b=mesh(HEX,M(0xff2bd6));b.scale.set(2.2,1.6,2.2);g.add(b);
   const br=mesh(G.cyl,M(0x3a2790),0,.6,2);br.scale.set(.35,3.4,.35);br.rotation.x=Math.PI/2;g.add(br);
@@ -1285,7 +1288,7 @@ function intelTick(t,dt,cam,root){const a=.6+t*.55;cam.position.set(Math.sin(a)*
 const bw={t:-1,n:0,hits:[]};
 function bossWarn(){const d=desc(P.lvl);if(d.b===undefined)return;const N=Math.min(6,d.s||1),B_=BOSSES[d.b];
   const el=$('bwarn'),w=el.querySelector('.w b');el.querySelector('em').textContent=B_.name;el.classList.add('on');
-  const it=el.querySelector('.intel');it.classList.remove('on');it.querySelector('p').textContent=`${N} weak point${N>1?'s':''} ${'◆'.repeat(N)} · bomb the glowing cores`;
+  const it=el.querySelector('.intel');it.classList.remove('on');it.querySelector('p').textContent=`${N} weak point${N>1?'s':''} ${'◆'.repeat(N)} · bomb them within ${PASSES} passes`;
   bw.t=0;bw.n=N;bw.shown=false;
   // the voice clip says WARNING at 0 s and 0.67 s: punch the on-screen word on each one
   const punch=()=>{w.classList.remove('hit');void w.offsetWidth;w.classList.add('hit');};
@@ -1351,7 +1354,7 @@ function goReset(){$('goS').classList.remove('on','go');$('bwarn').classList.rem
 function spawnBoss(d,sg){
   const hpM=.8+.4*(d.lap||0)+stageD(P.lvl)*.8, g=bossBody(d.b), z=-(sg.a+2)*CH, x=d.b===7?railX(z):cx(z);
   g.position.set(x,d.b===7?3.6:Math.max(0,height(x,z))+3,z); scene.add(g);
-  boss={g,d,b:d.b,z,z0:z,t:0,mainT:3,parts:[],crit:null,beam:null,beamT:5,hatchT:4,dead:false,passes:0,near:false};
+  boss={g,d,b:d.b,z,z0:z,t:0,mainT:3,parts:[],crit:null,beam:null,beamT:5,hatchT:4,dead:false,passes:0,near:false,sg};
   const add=(mk,x,y,z,hp,score,role,extra)=>{const e=addEnemy('part',g.position.x+x,g.position.y+y,g.position.z+z,Object.assign({mk,part:true,lx:x,ly:y,lz:z,hp:Math.round(hp*hpM),score,role,r:3.6},extra||{}));boss.parts.push(e);return e;};
   // weak points: one per stage number (max 6), alternating far side (bomb flying back) and near side
   const N=Math.min(6,d.s);
@@ -1383,13 +1386,22 @@ function spawnBoss(d,sg){
 }
 function updBossBar(){if(!boss)return;const live=boss.crits.filter(c=>!c.dead),n=live.length;$('bossFill').style.width=(100*n/boss.max).toFixed(1)+'%';
   const v=live.some(c=>vuln(c,DIRf(),'b')),txt=`${BOSSES[boss.b].name} ${'◆'.repeat(n)}`+(v?' · bomb':'');
-  if(hud.bn!==txt){hud.bn=txt;$('bossName').textContent=txt;$('bossbar').classList.toggle('open',v);}}
+  if(hud.bn!==txt){hud.bn=txt;$('bossName').textContent=txt;$('bossbar').classList.toggle('open',v);}
+  const ps=Math.min(PASSES,boss.passes+1);if(hud.bp!==ps){hud.bp=ps;$('bossPass').textContent=ps===PASSES?'Last pass':`Pass ${ps} of ${PASSES}`;$('bossbar').classList.toggle('last',ps===PASSES);}}
+// a pass is used up: call out the next one, or end the flight when there are none left
+function passDone(){const b=boss;b.passes++;
+  if(b.passes>=PASSES){const n=BOSSES[b.b].name;track('boss_timeout',{boss:n,left:b.crits.filter(c=>!c.dead).length,level:P.lvl});
+    P.nuke=0;hud.pk=null;shake=Math.min(2,shake+1);sfx.die();boom(P.pos,2.2);gameOver('Out of passes',`${n} survived ${PASSES} passes`);return;}
+  if(b.passes===PASSES-1){showBan('boss',BOSSES[b.b].name,'Last pass','',2);sfx.warn();}else popup(P.pos,`Pass ${b.passes+1} of ${PASSES}`);}
+// Ironhorse paces the jet instead of being flown past, so each sweep along the train (it surges ahead, then drops back) is a pass.
+// The sweep under way when you first reach it is not counted.
+function trainPass(b){const sw=Math.floor(b.t*.28/Math.PI+.5);if(b.sw==null){if(b.near)b.sw=sw;}else if(sw>b.sw){const first=!b.swOn;b.sw=sw;b.swOn=1;if(!first)passDone();}}
 function solidTop(x,z){let t=bossTop(x,z);for(const f of AF)if(f.base&&f.bld)for(const b of f.bld)if(Math.abs(x-b.x)<b.hx+1.2&&Math.abs(z-b.z)<b.hz+1.2)t=Math.max(t,b.h);return t;}
 function bossTop(x,z){if(!boss||boss.dead)return -99;const g=boss.g.position;let t=-99;for(const[cx_,cz,hx,hz,top]of boss.g.userData.col)if(Math.abs(x-g.x-cx_)<hx&&Math.abs(z-g.z-cz)<hz)t=Math.max(t,g.y+top);return t;}
 // 180: a banked wingover. The jet rolls into a steep bank, climbs, arcs round through space toward the open side of
 // the canyon and rolls out level on the reverse heading (instead of pivoting on the spot).
-function startTurn(){if(P.turn)return;const c=cx(P.pos.z),sx=Math.sign(c-P.pos.x)||1,room=cw(P.pos.z)-6+Math.abs(P.pos.x-c),r=clamp(room/2,11,20),sp=26;
-  P.turn={t:0,from:P.yaw,to:P.yaw?0:Math.PI,k:-sx*(Math.cos(P.yaw)>=0?1:-1),T:Math.max(1.4,r*Math.PI/sp),y0:P.pos.y,sp,u:0};popup(P.pos,P.yaw?'Turning back':'Turning for another pass');sfx.sw();}
+function startTurn(quietT){if(P.turn)return;const c=cx(P.pos.z),sx=Math.sign(c-P.pos.x)||1,room=cw(P.pos.z)-6+Math.abs(P.pos.x-c),r=clamp(room/2,11,20),sp=26;
+  P.turn={t:0,from:P.yaw,to:P.yaw?0:Math.PI,k:-sx*(Math.cos(P.yaw)>=0?1:-1),T:Math.max(1.4,r*Math.PI/sp),y0:P.pos.y,sp,u:0};if(!quietT)popup(P.pos,P.yaw?'Turning back':'Turning for another pass');sfx.sw();}
 function bossPart(e,dt,D){
   if(!boss){e.dead=true;scene.remove(e.mesh);return;}
   e.cool-=dt*((boss.ph||1)-1)*.4; // later phases fire faster
@@ -1450,9 +1462,10 @@ function updMauler(b,dt,D,g,ud){
     shake=Math.min(1.2,shake+.3);hiss(.4,.12,500);}}
 }
 // Ironhorse: races down the line, switching tracks; it waits for you, then paces you so you can bomb along its length
+// (the 62 m surge has to carry the jet past the first and last weak points on every sweep, or the pass limit makes it unbeatable)
 function updTrain(b,dt,D,g,ud){
   const cars=ud.cars,CS=ud.CS,n=cars.length,mid=g.z+CS*(n-1)/2,err=P.pos.z-mid;
-  const vT=clamp(30-.4*(err-38*Math.sin(b.t*.28)),0,46); b.v=b.v||0;b.v+=clamp(vT-b.v,-9*dt,9*dt);
+  const vT=clamp(30-.4*(err-62*Math.sin(b.t*.28)),0,50); b.v=b.v||0;b.v+=clamp(vT-b.v,-9*dt,9*dt);
   if(b.v>6&&!b.horn){b.horn=1;tone(311,300,.9,'sawtooth',.05);tone(370,360,.9,'sawtooth',.04);popup(tmp.set(g.x,g.y+12,g.z),'All aboard!');}
   g.z-=b.v*dt; g.x=railX(g.z); b.z=g.z+CS*(n-1)/2;
   const col=[];
@@ -1527,7 +1540,10 @@ function updateBoss(dt,D){
       for(let k=-3;k<=3;k++){enemyFire(o,58+D*12,8,0xff2bd6);eShots[eShots.length-1].vel.x+=k*7;}hiss(.5,.15,1800);}}}
   const rel=(b.z-P.pos.z)*DIRf();          // >0: boss is behind us
   if(Math.abs(b.z-P.pos.z)<40)b.near=true;
-  if(!P.turn&&rel>210){startTurn();b.passes++;tip('pass','Past the target. Turning for another pass.');}
+  if(state==='play'){
+    if(b.b===7)trainPass(b);
+    else if(!P.turn&&b.passes>=PASSES-1&&rel>PASS_END)passDone();
+    if(state==='play'&&!P.turn&&rel>210){startTurn(b.b!==7);if(b.b!==7)passDone();}}
   // collisions with the structure
   if(state==='play')for(const[x,z,hx,hz,top]of ud.col){if(Math.abs(P.pos.x-g.x-x)<hx+1.5&&Math.abs(P.pos.z-g.z-z)<hz+1.5&&P.pos.y<g.y+top+1){
     P.pos.y=g.y+top+2;P.vy=14;spark(P.pos,0xffb347);hurt(25);break;}}
@@ -1958,7 +1974,7 @@ function showBan(cls,kick,title,sub,dur){
 }
 function banner(sec,extra){
   zoomV=.78;
-  if(sec==='boss'){const d=desc(P.lvl),B_=BOSSES[d.b];showBan('stage boss',`${mName(P.lvl)} boss · ${B_.kind}`,B_.name,B_.goal,3.6);sfx.boss();return;}
+  if(sec==='boss'){const d=desc(P.lvl),B_=BOSSES[d.b];showBan('stage boss',`${mName(P.lvl)} boss · ${PASSES} passes to destroy it`,B_.name,B_.goal,3.6);sfx.boss();return;}
   const c=sec==='combat',sea=seaM(chunkOf(P.pos.z)),city=isCity(P.lvl);
   showBan(c?'combat':'',`${mName(P.lvl)} · ${tierOf(P.lvl)[0]}`,c?(sea?'Island strike':city?'Street fight':'Combat zone'):(sea?'Open sea':city?'Skyscraper run':'Canyon run'),(extra?extra+' · ':'')+(c?'Guns up, bombs ready':'No enemies. Just fly'));
   sfx.section(c);
@@ -1997,7 +2013,7 @@ let hstop=0; function hitStop(t,sh){hstop=Math.max(hstop,t);shake=Math.min(2.2,s
 function nearMiss(label,pts){if(P.inv>0||state!=='play'||P.land||P.home)return;pts*=Math.max(1,Math.min(4,P.combo));P.pts+=pts;ST.nm++;popup(tmp2.copy(P.pos).setY(P.pos.y+3),`${label} +${pts}`,'nm');sfx.pass();
   if(P.combo>0)P.comboT=Math.max(P.comboT,1.6);const f=$('nmf');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0;});}
 const MAXL=5;
-// continues: 2 per run, each one puts you back where you went down with 3 fresh ships and your score intact.
+// continues: 2 per run, each one puts you back where you went down (or at the start of the boss fight) with 3 fresh ships and your score intact.
 // Training missions don't use one up. Logging your score ends the flight, so no continue after that.
 const CONTS=2,CONT_SHIPS=3;
 // game over first asks "Continue from here?" while one is available; score logging only shows once the player says no (or has none left)
@@ -2015,7 +2031,16 @@ function showProgress(g){const el=$('prog');
   el.style.setProperty('--n',g.n);el.classList.add('zero');el.style.setProperty('--p','0%');void el.offsetWidth;el.classList.remove('zero');el.style.setProperty('--p',g.pct+'%');}
 const contAvail=()=>P.cont>0||desc(P.lvl).t==='train';
 const canCont=()=>state==='over'&&$('overP').classList.contains('offer');
-function contOffer(){const o=$('overP'),on=contAvail()&&!board.isLogged();o.classList.toggle('offer',on);$('contQ').hidden=!on;$('endB').hidden=!on;contUI();
+// a continue during a boss fight starts that fight again: boss at full strength, all passes back
+const bossOn=()=>!!boss&&!boss.dead;
+function restartBoss(){const sg=boss.sg,d=boss.d;
+  for(const a of[enemies,eShots,bullets,bombs,missiles])for(const o of a)scene.remove(o.mesh);
+  enemies=[];eShots=[];bullets=[];bombs=[];missiles=[];LT=[];clearSpecials();
+  for(const m of scorches)scene.remove(m);scorches.length=0;
+  if(boss.beam)scene.remove(boss.beam.m);scene.remove(boss.g);boss=null;
+  P.yaw=0;P.hd=0;P.speed=30;P.pos.z=P.pz=-(sg.a-.45)*CH;P.bmb=P.maxB;P.bmbR=0;curSec='boss';camX=cx(P.pos.z);
+  updateChunks();spawnBoss(d,sg);banner('boss');}
+function contOffer(){const o=$('overP'),on=contAvail()&&!board.isLogged();o.classList.toggle('offer',on);$('contQ').hidden=!on;$('contQ').textContent=bossOn()?`Restart the ${BOSSES[boss.b].name} fight?`:'Continue from here?';$('endB').hidden=!on;contUI();
   if(!on&&$('subF').style.display!=='none')setTimeout(()=>{if(state==='over'&&o.classList.contains('show')&&!o.classList.contains('offer'))$('pName').focus();},300);}
 function endFlight(){if(!canCont())return;track('continue_declined',{left:P.cont,level:P.lvl});$('overP').classList.remove('offer');$('contQ').hidden=true;$('endB').hidden=true;contUI();
   if($('subF').style.display!=='none')$('pName').focus();else $('again').focus();}
@@ -2025,11 +2050,19 @@ function doContinue(){if(!canCont()||!overReady())return;$('overP').classList.re
   const free=desc(P.lvl).t==='train';if(!free)P.cont--;
   track('continue',{left:P.cont,level:P.lvl,score:score()});
   $('overP').classList.remove('show');goReset();audio();music.start();
-  state='play';P.lives=CONT_SHIPS;P.combo=0;P.comboT=0;updCombo();P.turn=null;
+  state='play';P.lives=CONT_SHIPS;P.combo=0;P.comboT=0;updCombo();P.turn=null;const again=bossOn();if(again)restartBoss();
   const c=cx(P.pos.z);P.pos.x=c;P.vx=0;P.vy=0;P.pos.y=clamp(Math.max(height(c,P.pos.z),height(c,P.pos.z-30*DIRf()))+8,8,CEIL-2);
   P.inv=3.5;player.visible=true;ret.visible=true;last=performance.now();canvas.focus();
-  popup(P.pos,free?'Back in the fight':P.cont===0?'Final continue':`Continue · ${P.cont} left`);sfx.pass();}
+  if(!again)popup(P.pos,free?'Back in the fight':P.cont===0?'Final continue':`Continue · ${P.cont} left`);sfx.pass();}
 function addLife(why){if(P.lives>=MAXL)return;P.lives++;popup(P.pos,why?`+1 ship · ${why}`:'+1 ship');sfx.pass();track('extra_life',{why:why||'',lives:P.lives});}
+// title and why are set when the flight ends for something other than losing the last ship
+function gameOver(title,why){P.lives=0;$('goWhy').textContent=why||'Kestrel down';$('overH').textContent=title||'Kestrel down';
+    player.visible=false;state='over';ret.visible=false;
+    const s=score(),prog=progress();best=Math.max(best,s);try{localStorage.setItem('kestrel-dodge-best2',best);}catch(e){}
+    track('game_over',{score:s,km:+(P.dist/1000).toFixed(1),level:P.lvl,kills,why:title||'ships'});
+    board.over(s);
+    setTimeout(()=>{if(state!=='over')return;gameOverSeq(()=>{overAt=performance.now();$('overTxt').textContent=`${why?why+'. ':''}Score ${s.toLocaleString()} · ${(P.dist/1000).toFixed(1)} km · ${mName(P.lvl)}${desc(P.lvl).t!=='train'?' ('+tierOf(P.lvl)[0]+')':''} · ${kills} enemies destroyed. Best ${best.toLocaleString()}.`;$('overP').classList.add('show');showProgress(prog);contOffer();
+      setTimeout(()=>{try{if(AC&&state==='over'){music.duck(1);AC.suspend();}}catch(e){}},600);});},900);}
 function hurt(n){
   if(P.inv>0||state!=='play')return false;
   if(P.combo>1)popup(tmp2.copy(P.pos).setY(P.pos.y+5),'Combo lost'); P.combo=0; P.comboT=0; updCombo();
@@ -2038,12 +2071,7 @@ function hurt(n){
   shake=Math.min(2,shake+1); sfx.die(); zoomTo(1.18,.35);
   const h=$('hit');h.style.transition='none';h.style.opacity=1;requestAnimationFrame(()=>{h.style.transition='opacity .45s';h.style.opacity=0;});
   P.lives--; ST.lost++; boom(P.pos,2.2);
-  if(P.lives<=0){P.lives=0;player.visible=false;state='over';ret.visible=false;
-    const s=score(),prog=progress();best=Math.max(best,s);try{localStorage.setItem('kestrel-dodge-best2',best);}catch(e){}
-    track('game_over',{score:s,km:+(P.dist/1000).toFixed(1),level:P.lvl,kills});
-    board.over(s);
-    setTimeout(()=>{if(state!=='over')return;gameOverSeq(()=>{overAt=performance.now();$('overTxt').textContent=`Score ${s.toLocaleString()} · ${(P.dist/1000).toFixed(1)} km · ${mName(P.lvl)}${desc(P.lvl).t!=='train'?' ('+tierOf(P.lvl)[0]+')':''} · ${kills} enemies destroyed. Best ${best.toLocaleString()}.`;$('overP').classList.add('show');showProgress(prog);contOffer();
-      setTimeout(()=>{try{if(AC&&state==='over'){music.duck(1);AC.suspend();}}catch(e){}},600);});},900);}
+  if(P.lives<=0)gameOver();
   else{ // lose a ship: respawn mid-canyon at a safe height with a short shield
     track('life_lost',{lives:P.lives,level:P.lvl});
     const c=cx(P.pos.z); P.pos.x=c; P.vx=0; P.vy=0; P.pos.y=clamp(Math.max(height(c,P.pos.z),height(c,P.pos.z-30*DIRf()))+8,8,CEIL-2);
@@ -2124,7 +2152,7 @@ function showDebrief(){
   // briefing: the next mission's boss turning on the intel feed, its weak points lit in turn
   const nd=desc(L.next),bi=$('bpI');bi.classList.toggle('on',nd.b!==undefined);
   if(nd.b!==undefined){const N=Math.min(6,nd.s||1);bi.querySelector('span').textContent=BOSSES[nd.b].name;
-    bi.querySelector('p').textContent=`${N} weak point${N>1?'s':''} ${'◆'.repeat(N)} · bomb the glowing cores`;
+    bi.querySelector('p').textContent=`${N} weak point${N>1?'s':''} ${'◆'.repeat(N)} · bomb them within ${PASSES} passes`;
     setTimeout(()=>{if(P.land===L&&L.ph==='park')cine.show(bi.querySelector('.vw'),intelModel(nd.b,N),intelTick);},60);}
   track('stage_debrief',{stage:L.done,targets_pct:S.tgt?Math.round(S.kd/S.tgt*100):-1,obstacles_pct:S.obs?Math.round(S.ok/S.obs*100):-1});
 }
