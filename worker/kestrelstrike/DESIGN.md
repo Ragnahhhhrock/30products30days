@@ -91,3 +91,6 @@ Under the score line: "Stage N of 8" left, percent right (Orbitron, cyan), a 14p
 - **Nuke** (`--sun` yellow trefoil, one at most, X key or its own touch button, shown only when armed): earned from stage 4 by a 30 combo (once a stage) or a gold medal on stage 3 or later. Losing a ship loses it. 1.9 s fuse, then a shock front clears enemies, shots and bridges for half points with no combo. Below the yellow band on the altitude meter you are caught in it and lose a ship. Bosses lose about a fifth of their weak points, never the last one.
 - **Supply camps:** a depot ringed with armour, stage 2 onward and more common late, so tight groups exist to use cluster bombs on.
 - Tuning constants sit together at the top of the "special weapons" block in `index.html`. Reduced motion softens the nuke flash.
+
+## Gap chevrons (22 Dec)
+Every energy gate carries rows of animated chevrons on its wall face: one from each side at the height of the hole and one down from the top, all marching towards the gap. Amber (`--amber`) while the jet is off line, green (#00FFA3, same as the steer arrow) once it is lined up to pass. They sit on a dark lane so they read on every wall colour, and are brightest next to the gap. Reduced motion keeps them still. They replace the three yellow block arrows.
