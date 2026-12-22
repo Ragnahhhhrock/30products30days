@@ -1,8 +1,9 @@
 # Version 3: slower, five chapters. (first beat, clip, source frame, zoom from, zoom to, centre x, centre y, label, colour, icon, callouts, zoom-in cut)
 # callouts: (kind, first s, last s, text): kind 'j' your jet, 'b' boss, or an enemy type
 S=[
-(0,'hero',0,1.0,1.06,.5,.5,'KS-9 KESTREL','C',None,[],0),
-(8,'ship1',4,1.0,1.05,.5,.5,'FLY LOW, FLY FAST','C',None,[('j',.15,1.9,'YOU')],1),
+(0,'ironclaw',8,1.0,1.04,.5,.45,'','C',None,[],0),          # opens on the fight itself: the first frame is the thumbnail
+(4,'hero',0,1.0,1.06,.5,.5,'KS-9 KESTREL','C',None,[],0),
+(9,'ship1',4,1.0,1.05,.5,.5,'FLY LOW, FLY FAST','C',None,[('j',.15,1.6,'YOU')],1),
 (14,'gates',2,1.0,1.04,.5,.5,'NEON CANYONS','C',None,[],1),
 (22,'sea',4,1.0,1.04,.5,.5,'OPEN SEA','C',None,[],0),
 (28,'cityrun',4,1.0,1.04,.5,.5,'NEON CITY','C',None,[],0),
@@ -24,4 +25,4 @@ S=[
 (102,'nuke',5,1.0,1.03,.5,.5,'DROP THE NUKE','S',('nuke',),[],1),
 ]
 END=112;NB=126
-CH=[(0,8,'YOUR SHIP','C'),(14,38,'TERRAIN','C'),(38,62,'ENEMIES','M'),(62,78,'POWER-UPS','A'),(78,102,'8 BOSSES','M')]
+CH=[(4,9,'YOUR SHIP','C'),(14,38,'TERRAIN','C'),(38,62,'ENEMIES','M'),(62,78,'POWER-UPS','A'),(78,102,'8 BOSSES','M')]

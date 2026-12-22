@@ -54,7 +54,7 @@ def frame(i):
             s=1-.5*ease(max(0,kk-d),8);a=1 if i>0 or kk else 1       # large on the chapter's first bar, then small and still
             put(im,n_,W/2,H*(.155-.02*(1-s)*2),s*(1.25-.25*e),max(.3,e))
     e=ease(max(0,k-3),6) if j else 1
-    if e>0:
+    if e>0 and lab:
         sz=fit(lab,900,130);yy=.79
         if ic:
             for q,nm in enumerate(ic):put(im,ICON(nm),W/2+(q-(len(ic)-1)/2)*250,H*.705,.6+.4*e,e)
