@@ -672,5 +672,25 @@
       "poster": "/launch-clips/desktop/thatmichaelguy-25.jpg"
     },
     "auto": true
+  },
+  "thatmichaelguy/26": {
+    "src": "/launch-clips/thatmichaelguy-26.mp4",
+    "poster": "/launch-clips/thatmichaelguy-26.jpg",
+    "alt": "WrapIt in use: scrolling past the box and wrap style choices to the length, width and height fields and a Show my cut button.",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-26.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-26.jpg"
+    },
+    "auto": true
+  },
+  "malgordon/26": {
+    "src": "/launch-clips/malgordon-26.mp4",
+    "poster": "/launch-clips/malgordon-26.jpg",
+    "alt": "Bellhop in use: a floating stone cube turns while a small character climbs its steps toward a bell under a red gate.",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-26.mp4",
+      "poster": "/launch-clips/desktop/malgordon-26.jpg"
+    },
+    "auto": true
   }
 }
