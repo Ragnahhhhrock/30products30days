@@ -134,6 +134,16 @@ Every energy gate has runway-light chevrons on its wall face: up to 4 separate c
 - **Tuning:** `LZN` (beams at once: 1, then 2 from about stage 5), `LZG` (gap), `LZC` (charge), `LZF` (frozen time), `LZB` (burn) and `LZT` (swing speed) all follow the difficulty curve. `HALO1` is the first stage with halos.
 - **Reuse:** `lzTick(e,dt,D)` runs the whole cycle for any enemy with `pos`, `cool` and `mesh.userData.eye`; the state lives in `e.las` (`e.lz` is a boss part's position).
 
+## Enemy airbase (22 Dec)
+- **Where:** one in every stage's combat zone, just before the boss, on its own level plain (an island in sea stages). The city stage has none: its street is too narrow and the armoured trains are its set piece. Never in training. A siren and the "Enemy airbase" banner announce it.
+- **Look:** violet and magenta with coral runway edges, so it never reads as the friendly cyan and green base. The canyon widens to at least 52 m each side so the near wall hides nothing.
+- **Targets:** hangars (`hangar`, 400 points), control tower (`ctower`, 500) and parked aircraft (`pjet`, 120 each). Parked aircraft never move; bombs or low strafing runs with guns destroy them. Hangars and the tower are solid, so hitting one costs a ship.
+- **Defences:** flak guns, missile batteries from stage 2 (sharing the `MSN` missile cap) and patrol drones (`quad`: four rotors and no nose, guns only). Normal drone waves pause over the base.
+- **Control tower:** launches more drones while it stands. Bomb it and every drone at the base falls, for points.
+- **Bonus:** the tower plus every hangar pays +1,000. They are spaced so one weaving pass can reach them all. Missed hangars, towers and parked aircraft do not count against the Marksman medal.
+- **Tuning:** `BSP` (parked aircraft), `BSF` (flak), `BSM` (batteries), `BSH` (hangars), `BSD` (drones at once), `BSL` and `BSG` (tower launches and their gap) all follow the difficulty curve; `BSB` is the bonus and `PJY` the strafing height.
+- **Reuse:** `EB` lists the bases and `afAt` treats them as airfields. `addBase` adds a target; give an enemy an `upd(e,dt,dz,D)` function to run its own behaviour.
+
 ## Living city (22 Dec)
 - **Buildings:** each window has its own switching time, two in three buildings fade to a new palette colour every 6 to 13 s, about half have a neon ring running up and down, and some are floodlit. All of it is in the `bldMat` shader.
 - **Signs:** 16 made-up brands (`ADS`), each a neon icon, name and product line, in wide (4:1) and tall (1:4, stacked letters) versions. Never use a real brand. Five animations: letters lighting in turn, colour cycle, scrolling, swapping between two brands, and a tube on its way out.
