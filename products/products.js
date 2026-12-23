@@ -1,4 +1,4 @@
-// Launches page: every published launch as an icon tile (with its preview clip when there is one), filterable by category pills.
+// Products page (was Launches until 23 Dec 2026): every published product as a card with its preview clip, searchable and filterable by category.
 // Same data as the home page: participants API, /data/launch-icons.json and /data/launch-tags.json.
 (function () {
   var API = 'https://30p30d-participants.malgordonperth.workers.dev';
@@ -58,7 +58,7 @@
     var src = icons[e.username + '/' + e.day];
     var bg = TILES[e.day % 3];
     var art = src
-      ? '<span class="tile__art"><img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy"></span>'
+      ? '<span class="tile__art"><img src="' + esc(src) + '" alt="" width="52" height="52" loading="lazy"></span>'
       : '<span class="tile__art" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '">' + esc(initials(e.product_name)) + '</span>';
     var icon = href
       ? '<a class="tile__icon" href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="Open ' + name + '">' + art + '</a>'
@@ -69,27 +69,35 @@
         ' aria-label="' + esc(c.alt) + '"><source src="' + esc(c.src) + '" type="video/mp4"></video>';
       vid = '<figure class="tile__clip">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + v + '</a>' : v) + '</figure>';
     }
+    if (!c) {
+      // No clip yet: the icon tile on a yellow field, as on the home page.
+      var ph = '<span class="tile__poster">' + (src ? '<img src="' + esc(src) + '" alt="" width="96" height="96" loading="lazy">' : esc(initials(e.product_name))) + '</span>';
+      vid = '<figure class="tile__clip">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + ph + '</a>' : ph) + '</figure>';
+    }
     var tags = tagsFor(e, assigned);
     var tagHtml = tags.map(function (x) { return '<li><span class="cat tc-' + esc(slug(x)) + '">' + esc(x) + '</span></li>'; }).join('');
     var av = e.avatar ? '<img class="tile__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy">' : '';
     var li = document.createElement('li');
-    li.className = 'tile' + (c ? ' tile--clip' : '');
+    li.className = 'tile';
     li.setAttribute('data-tags', tags.map(slug).join(' '));
-    li.innerHTML = vid + icon +
-      '<p class="tile__day">Day ' + pad(e.day) + '</p>' +
-      '<h2 class="tile__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h2>' +
+    li.setAttribute('data-text', [e.product_name, e.pitch, e.display_name, e.username, tags.join(' ')].join(' ').toLowerCase());
+    li.innerHTML = vid + '<p class="tile__day">Day ' + pad(e.day) + '</p>' +
+      '<div class="tile__body"><div class="tile__head">' + icon +
+      '<h2 class="tile__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h2></div>' +
       '<p class="tile__pitch">' + esc(e.pitch || '') + '</p>' +
       '<ul class="tile__tags" aria-label="Categories">' + tagHtml + '</ul>' +
-      '<p class="tile__by">' + av + '<span>by ' + esc(e.display_name || e.username) + '</span></p>';
+      '<p class="tile__by">' + av + '<span>by <a href="/u/' + encodeURIComponent(e.username) + '/">' + esc(e.display_name || e.username) + '</a></span></p></div>';
     return li;
   }
 
-  var current = 'all', tiles = [];
+  var current = 'all', query = '', tiles = [], qEl = document.getElementById('q');
   function apply(cat, push) {
     current = cat;
-    var shown = 0;
+    var shown = 0, words = query.toLowerCase().split(/\s+/).filter(Boolean);
     tiles.forEach(function (li) {
       var on = cat === 'all' || (' ' + li.getAttribute('data-tags') + ' ').indexOf(' ' + cat + ' ') >= 0;
+      var text = li.getAttribute('data-text');
+      on = on && words.every(function (w) { return text.indexOf(w) >= 0; });
       li.hidden = !on;
       li.classList.remove('is-revealing');
       if (on) { li.style.setProperty('--i', Math.min(shown, 12)); shown++; }
@@ -101,10 +109,13 @@
       b.setAttribute('aria-pressed', b.getAttribute('data-cat') === cat ? 'true' : 'false');
     });
     var label = cat === 'all' ? '' : ' in ' + (pillsEl.querySelector('[data-cat="' + cat + '"]').getAttribute('data-label'));
-    status.textContent = 'Showing ' + shown + (shown === 1 ? ' launch' : ' launches') + label;
+    var match = words.length ? ' matching \u201c' + query + '\u201d' : '';
+    status.textContent = shown ? 'Showing ' + shown + (shown === 1 ? ' product' : ' products') + label + match
+      : 'No products' + label + match + '. Try another word or pick All.';
     if (push) {
       var u = new URL(location.href);
       if (cat === 'all') u.searchParams.delete('category'); else u.searchParams.set('category', cat);
+      if (query) u.searchParams.set('q', query); else u.searchParams.delete('q');
       history.replaceState(null, '', u);
     }
   }
@@ -134,7 +145,7 @@
     })).then(function (lists) { return Promise.all([[].concat.apply([], lists), iconsP, tagsP, clipsP]); });
   }).then(function (r) {
     var all = r[0], icons = r[1], assigned = r[2], clips = r[3] || {};
-    if (!all.length) { status.textContent = 'No launches yet. The first ones land on 28 November.'; return; }
+    if (!all.length) { status.textContent = 'No products yet. The first ones land on 28 November.'; return; }
     all.sort(function (a, b) { return (b.day - a.day) || ((b.updated_at || 0) - (a.updated_at || 0)); });
     var counts = {};
     all.forEach(function (e) {
@@ -154,9 +165,19 @@
       var b = ev.target.closest('button[data-cat]');
       if (b) apply(b.getAttribute('data-cat'), true);
     });
+    document.getElementById('s-products').textContent = all.length;
+    document.getElementById('s-makers').textContent = Object.keys(all.reduce(function (m, e) { m[e.username] = 1; return m; }, {})).length;
+    document.getElementById('s-cats').textContent = cats.length;
+    var timer;
+    qEl.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { query = qEl.value.trim(); apply(current, true); }, 120);
+    });
     grid.hidden = false;
     var want = new URL(location.href).searchParams.get('category');
+    query = (qEl.value || new URL(location.href).searchParams.get('q') || '').trim();
+    qEl.value = query;
     apply(want && counts[want] ? want : 'all', false);
     bindClips();
-  }).catch(function () { status.textContent = 'Couldn’t load the launches. Refresh to try again.'; });
+  }).catch(function () { status.textContent = 'Couldn’t load the products. Refresh to try again.'; });
 })();
