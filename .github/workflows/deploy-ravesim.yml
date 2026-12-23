@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Ragnahhhhrock/ravesimulator
-          ref: bc1116a88862cd010ed19c87817ebc7a507cdc42
+          ref: c8184232d528cc4e6341fd2a4dfc53bf09ec36ca
           persist-credentials: false
       - name: Check the site and recordings
         run: |
