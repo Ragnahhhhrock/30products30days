@@ -692,5 +692,15 @@
       "poster": "/launch-clips/desktop/malgordon-26.jpg"
     },
     "auto": true
+  },
+  "marcush/26": {
+    "src": "/launch-clips/marcush-26.mp4",
+    "poster": "/launch-clips/marcush-26.jpg",
+    "alt": "Stupidly Easy Forums in use: scrolling the page past the sample board to the how-it-works steps and the board features list.",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-26.mp4",
+      "poster": "/launch-clips/desktop/marcush-26.jpg"
+    },
+    "auto": true
   }
 }
