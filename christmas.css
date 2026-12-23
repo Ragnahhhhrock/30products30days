@@ -1,4 +1,4 @@
-/* Christmas Day mode. Switched on by christmas.js on 25 Dec (Perth time). Uses the design-system tokens the page already defines. */
+/* Christmas Day mode. Switched on by christmas.js from 25 to 31 Dec (Perth time). Uses the design-system tokens the page already defines. */
 .christmas{--xm-cap:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='16' viewBox='0 0 40 16'><path d='M0 0H40V6Q30 18 20 6Q10 18 0 6Z' fill='%23FFFFFF'/><path d='M0 6Q10 18 20 6Q30 18 40 6' fill='none' stroke='%230F1B3D' stroke-width='3'/></svg>")}
 @media (prefers-color-scheme:dark){.christmas{--xm-cap:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='16' viewBox='0 0 40 16'><path d='M0 0H40V6Q30 18 20 6Q10 18 0 6Z' fill='%23FFFFFF'/><path d='M0 6Q10 18 20 6Q30 18 40 6' fill='none' stroke='%23F2F5FA' stroke-width='3'/></svg>")}}
 .christmas .home-hero,.christmas .launch{position:relative}
