@@ -10,7 +10,9 @@
 .xmas-banner p{margin:0;font-size:20px;max-width:56ch}
 .xmas-banner svg{flex:none;width:96px;height:100px}
 .xmas-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:#FFFFFF;color:#0F1B3D;border:var(--border-w) solid #0F1B3D;border-radius:var(--radius-pill);box-shadow:4px 4px 0 0 #0F1B3D;font:700 15px/1 var(--font-body);cursor:pointer}
-.xmas-btn[aria-pressed="true"]{background:var(--brand-launch)}
+.xmas-banner__acts{display:flex;flex-wrap:wrap;gap:var(--space-3,12px);margin-top:var(--space-2)}
+.xmas-btn--go,.xmas-btn--go:visited{background:#FFD21F;color:#0F1B3D;text-decoration:none}
+.xmas-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 0 #0F1B3D}
 .xmas-btn:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
 .xmas-lights{position:relative;height:0;z-index:30;pointer-events:none}
 .xmas-lights svg{position:absolute;left:0;top:0;width:100%;height:46px;overflow:visible}

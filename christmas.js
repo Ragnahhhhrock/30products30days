@@ -24,11 +24,13 @@
   /* Message banner above the hero */
   var snowOn = true;
   try { snowOn = localStorage.getItem('xmas-snow') !== 'off'; } catch (e) {}
+  function snowLabel() { return snowOn ? 'Turn snow off' : 'Turn snow on'; }
   var hero = document.querySelector('.home-hero'), main = document.querySelector('main');
   var banner = el('<section class="xmas-banner" aria-label="Christmas message">' +
     '<svg viewBox="0 0 120 124" aria-hidden="true"><use href="#xm-wreath"/></svg>' +
     '<div class="xmas-banner__txt"><span class="label">' + esc(MSG.label) + '</span><h2>' + esc(MSG.title) + '</h2><p>' + esc(MSG.body) + '</p>' +
-    (reduce ? '' : '<button class="xmas-btn" type="button" aria-pressed="' + snowOn + '">Snow</button>') + '</div>' +
+    '<div class="xmas-banner__acts"><a class="xmas-btn xmas-btn--go" href="/blog/?tag=christmas">See the Christmas launches</a>' +
+    (reduce ? '' : '<button class="xmas-btn" type="button">' + snowLabel() + '</button>') + '</div></div>' +
     '<svg viewBox="0 0 120 124" aria-hidden="true"><use href="#xm-snowman"/></svg></section>');
   if (hero && hero.parentNode) hero.parentNode.insertBefore(banner, hero); else if (main) main.insertBefore(banner, main.firstChild);
   if (hero) hero.appendChild(el('<div class="xmas-wreath" aria-hidden="true"><svg viewBox="0 0 120 124"><use href="#xm-wreath"/></svg></div>'));
@@ -72,9 +74,9 @@
   size(); if (snowOn) start();
   window.addEventListener('resize', function () { size(); if (snowOn) start(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) cancelAnimationFrame(raf); else if (snowOn) start(); });
-  var btn = banner.querySelector('.xmas-btn');
+  var btn = banner.querySelector('button.xmas-btn');
   if (btn) btn.addEventListener('click', function () {
-    snowOn = !snowOn; btn.setAttribute('aria-pressed', snowOn);
+    snowOn = !snowOn; btn.textContent = snowLabel();
     try { localStorage.setItem('xmas-snow', snowOn ? 'on' : 'off'); } catch (e) {}
     snowOn ? start() : stop();
   });
