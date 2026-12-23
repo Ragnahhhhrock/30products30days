@@ -702,5 +702,25 @@
       "poster": "/launch-clips/desktop/marcush-26.jpg"
     },
     "auto": true
+  },
+  "malgordon/27": {
+    "src": "/launch-clips/malgordon-27.mp4",
+    "poster": "/launch-clips/malgordon-27.jpg",
+    "alt": "Find Barry in use: the title screen shows high scores, then a tutorial shows Barry's yellow hat, teal jumper and moustache.",
+    "desktop": {
+      "src": "/launch-clips/desktop/malgordon-27.mp4",
+      "poster": "/launch-clips/desktop/malgordon-27.jpg"
+    },
+    "auto": true
+  },
+  "thatmichaelguy/27": {
+    "src": "/launch-clips/thatmichaelguy-27.mp4",
+    "poster": "/launch-clips/thatmichaelguy-27.jpg",
+    "alt": "DCS - Distributed Cloud Storage in use: a phone page scrolls from the headline and Download button to a file list of synced folders.",
+    "desktop": {
+      "src": "/launch-clips/desktop/thatmichaelguy-27.mp4",
+      "poster": "/launch-clips/desktop/thatmichaelguy-27.jpg"
+    },
+    "auto": true
   }
 }
