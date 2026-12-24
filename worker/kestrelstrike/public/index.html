@@ -291,7 +291,9 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 /* title in short windows: the hero gives up height so Launch stays on screen; shorter still, the button row sticks to the bottom */
 @media(min-width:760px) and (max-height:840px){#hero{height:clamp(205px,calc(100vh - 480px),360px)}}
 @media(min-width:760px) and (max-height:790px){#hero .call dl{display:none}}
-@media(max-height:690px),(max-width:759px) and (max-height:760px){#titleP .actions{position:sticky;bottom:-24px;z-index:5;margin:8px -26px -24px;padding:10px 26px 14px;background:rgba(6,8,26,.97);border-top:1px solid rgba(0,229,255,.35);box-shadow:0 -8px 16px rgba(6,8,26,.9)}#titleP .foot{margin-top:40px}#titleP .actions{gap:8px}#titleP .go{font-size:17px;padding:10px 16px}#titleP .menu,#titleP .coffee{font-size:13px;padding:8px 9px;gap:5px}}
+@media(max-height:690px),(max-width:759px) and (max-height:760px){#titleP .actions{position:sticky;bottom:-24px;z-index:5;margin:8px -26px -24px;padding:10px 26px 14px;background:rgba(6,8,26,.97);border-top:1px solid rgba(0,229,255,.35);box-shadow:0 -8px 16px rgba(6,8,26,.9)}#titleP .foot{margin-top:40px}}
+@media(max-height:840px),(max-width:600px){#titleP .actions{gap:8px}#titleP .go{font-size:17px;padding:10px 16px}#titleP .menu,#titleP .coffee{font-size:13px;padding:8px 9px;gap:5px}}
+@media(max-width:380px){#titleP .actions{gap:6px}#titleP .go{padding:10px}#titleP .menu,#titleP .coffee{padding:8px 7px}}
 @media(max-height:690px) and (min-width:760px){#hero .call p{display:none}}
 @media(max-height:420px){#hero{height:150px}#hero .call{display:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -381,8 +383,8 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 @media(max-width:700px){#gdS .top{padding-right:0;flex-wrap:wrap;justify-content:flex-end}#gdX{position:static;order:0}#gdN{order:1;flex:1 1 100%;gap:4px}#gdN button{padding:3px 2px;font-size:10.5px;overflow-wrap:normal}#gdS .top::before{content:"Know your targets";flex:1;font:800 17px Orbitron,sans-serif;color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
 #gdC{left:0;top:auto;bottom:0;translate:none;width:100%;min-height:136px;padding:12px 14px;margin-bottom:6px}#gdC h2{font-size:23px}#gdS .bot{flex-wrap:wrap}#gdT{order:-1;flex:1 1 100%}#gdT button{width:62px;height:62px}}
 @media(max-height:480px){#gdN button{font-size:12px}#gdT button{width:52px;height:52px}#gdT{padding:4px}#gdC{padding:9px 12px}#gdC h2{font-size:19px;margin-bottom:5px}#gdC p{font-size:14px;margin-top:6px}#gdW span{font-size:12px;min-height:26px;padding:1px 9px}}
-#tut .dots{align-items:center}#guideB{margin:-6px 0 -6px auto;width:auto;height:auto;min-height:44px;font-size:13px;padding:6px 14px;border:2px solid var(--coral);background:rgba(255,43,214,.15)}#guideB:hover{background:rgba(255,43,214,.35)}
-#tut .tl{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:4px}#tut .tl .dots{margin:0}@media(max-width:600px){#tut .dots{gap:0}#tut .dots button:not(#guideB){width:24px}#tut .dots button::before{width:18px}#guideB{padding:6px}}
+#tut .dots{align-items:center}#guideB{border-color:var(--coral);background:rgba(255,43,214,.15)}#guideB:hover{background:rgba(255,43,214,.35)}
+#tut .tl{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;margin-top:4px}#tut .tl .dots{margin:0}@media(max-width:600px){#tut .dots{gap:0}#tut .dots button{width:24px}#tut .dots button::before{width:18px}}
 @media(prefers-reduced-motion:reduce){#gdC.in{animation:none}}
 </style>
 </head>
@@ -444,9 +446,9 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   <g transform="translate(160 140)"><g transform="scale(0.075) translate(-256 -260)"><path d="M256 40L300 230L440 320L440 352L300 320L290 384L344 422L344 444L256 422L168 444L168 422L222 384L212 320L72 352L72 320L212 230Z" fill="#05030f" stroke="#00e5ff" stroke-width="26" stroke-linejoin="round"/><circle cx="256" cy="172" r="26" fill="#00e5ff"/></g></g></g>
 </svg></div>
   <div class="cap"><h2 id="tutH"></h2><p id="tutP"></p><div class="ctl" id="tutK" aria-hidden="true"></div></div>
-  <div class="tl"><div class="dots" role="tablist" aria-label="How to play"></div><button class="menu" id="guideB" type="button">Enemies and power-ups</button></div>
+  <div class="tl"><div class="dots" role="tablist" aria-label="How to play"></div></div>
 </section>
-  <div class="actions"><button class="go" id="start">Launch</button><button class="menu" id="trainB" type="button" hidden>Replay training</button><a class="coffee" id="coffee" href="https://buy.stripe.com/cNi00bfGFe8tdRu7iAaAw0p" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
+  <div class="actions"><button class="go" id="start">Launch</button><button class="menu" id="guideB" type="button">Enemies and power-ups</button><button class="menu" id="trainB" type="button" hidden>Replay training</button><a class="coffee" id="coffee" href="https://buy.stripe.com/cNi00bfGFe8tdRu7iAaAw0p" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">☕</span> $5</a></div>
   </div>
   <section class="board" aria-labelledby="topT"><h3 id="topT">Top pilots</h3><ol id="topList"></ol><p class="empty" id="topEmpty">Loading the high scores…</p></section>
   </div>
