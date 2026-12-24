@@ -3744,23 +3744,32 @@ const guide=(()=>{
     c.classList.remove('in');void c.offsetWidth;c.classList.add('in');c.style.setProperty('--c',e.k?PU[e.k].c:e.b!==undefined?'#ff2bd6':e.w[0]==='g'?'#00e5ff':'#ffb020');
     $('gdH').textContent=e.n;$('gdP').textContent=e.p;$('gdW').innerHTML=(e.w?wtag(e.w):'')+(e.pts?`<span class="p">+${e.pts}</span>`:'')+(e.tag?`<span class="p">${e.tag}</span>`:'');
     for(const d of vw.querySelectorAll('.gpts'))d.remove();setup();}
-  function go(k,n){if(k!==tab||!strip.children.length){tab=k;thumbs();paint();}i=n;show();}
+  function go(k,n){const moved=tab>=0&&k!==tab;if(k!==tab){tab=k;thumbs();paint();}i=n;show();if(moved)address();}
+  function address(){if(!here())return;history.replaceState(history.state,'',SLUG[tab]);name();}
   function step(d){let n=i+d,k=tab;if(n<0||n>=TABS[k][1].length){k=(k+d+TABS.length)%TABS.length;n=d>0?0:TABS[k][1].length-1;}go(k,n);}
   function setAuto(v){auto=v;const b=$('gdA');b.innerHTML=v?ICO.pause:ICO.play;b.setAttribute('aria-label',v?'Stop on this one':'Play all');}
-  function open(from){if(on)return;back=cine.on?{host:cine.host,root:cine.root,on:cine.on,hero:cine.on===heroTick}:null;
+  // the guide and each of its groups have their own address, so they can be linked to and the Back button closes the guide.
+  // The worker serves these paths: a new group needs its line in GUIDE_PAGES there too
+  const PATH='/enemies-and-power-ups', TITLE='Kestrel Strike: neon canyon shooter', SLUG=TABS.map(([n])=>PATH+'/'+n.toLowerCase().replace(/ /g,'-'));
+  const here=()=>location.pathname===PATH||SLUG.includes(location.pathname);
+  const name=()=>{document.title=`${SLUG.includes(location.pathname)?TABS[tab][0]:'Enemies and power-ups'} | Kestrel Strike`;};
+  function open(from){if(on)return;back=cine.on?{host:cine.host,root:cine.root,on:cine.on}:null;
     if(!sp)sp=build();if(!cine.show(vw,sp.g,tick))return;
-    on=true;guide.on=true;el.classList.add('on');el.dataset.from=from;setAuto(!calm);strip.innerHTML='';go(0,0);$('gdX').focus({preventScroll:true});track('guide_open',{from});}
-  function close(){if(!on)return;on=guide.on=false;el.classList.remove('on');cine.stop();cine.sc.fog=null;
-    if(back&&back.hero)hero.start();else if(back)cine.show(back.host,back.root,back.on);back=null;last=performance.now();$(el.dataset.from==='pause'?'guideB2':'guideB').focus({preventScroll:true});}
+    on=true;guide.on=true;el.classList.add('on');el.dataset.from=from;setAuto(!calm);strip.innerHTML='';tab=-1;go(Math.max(0,SLUG.indexOf(location.pathname)),0);$('gdX').focus({preventScroll:true});if(!here())history.pushState({guide:1},'',PATH);name();track('guide_open',{from});}
+  function close(){if(!on)return;on=guide.on=false;document.title=TITLE;
+    if(here()){if(history.state&&history.state.guide)history.back();else history.replaceState(null,'','/');}   // arrived by link: there is no page of ours to go back to
+    el.classList.remove('on');cine.stop();cine.sc.fog=null;
+    if(state==='title')hero.start();else if(back)cine.show(back.host,back.root,back.on);back=null;last=performance.now();$(state==='pause'?'guideB2':'guideB').focus({preventScroll:true});}
   $('gdN').innerHTML=TABS.map(([n])=>`<button type="button" role="tab">${n}</button>`).join('');
-  [...$('gdN').children].forEach((b,k)=>b.onclick=()=>go(k,0));
+  [...$('gdN').children].forEach((b,k)=>b.onclick=()=>{go(k,0);address();});
   strip.onclick=e=>{const b=e.target.closest('button');if(!b)return;setAuto(false);go(tab,+b.dataset.i);};
   $('gdL').onclick=()=>{setAuto(false);step(-1);};$('gdR').onclick=()=>{setAuto(false);step(1);};$('gdA').onclick=()=>setAuto(!auto);$('gdX').onclick=close;
   $('guideB').onclick=()=>open('title');$('guideB2').onclick=()=>open('pause');
+  addEventListener('popstate',()=>{if(!here())close();else if(on){const k=SLUG.indexOf(location.pathname);if(k>=0&&k!==tab)go(k,0);}else if(state==='title'||state==='pause')open('history');else history.replaceState(null,'','/');});
   {let x0=null;vw.addEventListener('pointerdown',e=>{x0=e.clientX;});vw.addEventListener('pointerup',e=>{const d=x0===null?0:e.clientX-x0;x0=null;if(Math.abs(d)>40){setAuto(false);step(d<0?1:-1);}});}
   // keys while it is open: arrows step, Space plays or stops, Esc closes, Tab and Enter work the buttons as usual
   function key(e){const c=e.code;if(c==='Escape'||c==='KeyP')close();else if(c==='ArrowRight'||c==='KeyD'){setAuto(false);step(1);}else if(c==='ArrowLeft'||c==='KeyA'){setAuto(false);step(-1);}else if(c==='Space')setAuto(!auto);else return;e.preventDefault();}
-  return {on:false,open,close,key,get tabs(){return TABS;},go,at(x){t=x;}};
+  return {on:false,open,close,key,here,get tabs(){return TABS;},go,at(x){t=x;}};
 })();
 /* ---------- global high score table (Cloudflare Worker + D1) ---------- */
 const board=(()=>{
@@ -3807,7 +3816,7 @@ const board=(()=>{
 
 reset();
 requestAnimationFrame(frame);
-setTimeout(()=>hero.start(),300);
+if(guide.here())guide.open('link');else setTimeout(()=>hero.start(),300);
 window.__kestrelDodge={P,get state(){return state},keys,start,get obstacles(){return obstacles},get enemies(){return enemies},get sec(){return curSec}};
 }
 </script>
