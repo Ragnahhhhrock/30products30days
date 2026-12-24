@@ -25,3 +25,7 @@ Rebuild (needs `puppeteer-core`, Chrome, Python with numpy, scipy, opencv, Pillo
 `kestrel-strike-promo-portrait-v4.mp4` is v3 with a new start: it opens on the Ironclaw fight (clip `ironclaw` from the v2 clip list), so the first frame and thumbnail are in-game action.
 
 `kestrel-strike-promo-portrait-v5.mp4` (42 s) is v4 without the orbiting jet; `hero.js` is no longer needed.
+
+## Wide v5 and thumbnails (24 Dec 2026)
+
+`kestrel-strike-promo-wide-v5.mp4` (1920x1080, 42 s, 23 MB) is the same edit and sound as portrait v5. `clipsw.js` with `clw.json` draws the same flights at 16:9 into `capw`; run `edit3.py` with `WIDE=1`. `thumb.py` makes both thumbnails from close-ups drawn with `thw.json` and `thp.json` (`PRMAX=2`, dsf 2, into `th2w` and `th2p`). Use the `edit.py` in `tools-v3/`.

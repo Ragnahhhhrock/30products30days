@@ -1,55 +1,77 @@
 # Kestrel Strike promo copy
 
-URL: https://kestrelstrike.30products30days.com
-
-## YouTube
-
-**Title (Shorts / portrait):**
-Kestrel Strike: neon canyon fighter in your browser
-
-**Title (wide):**
-Kestrel Strike | Neon canyon fighter, 6 bosses, play in your browser
-
-**Description:**
-Fly low and fast through a glowing neon canyon. Thread the gates, dodge the pylons and duck under bridges. Then the guns come out.
-
-Shoot down drones and gunships, bomb tanks and flak, and drop bridges by hitting their weak points. Every stage ends in a boss fight: a fortress, a missile hive, a laser cannon, a giant tank, a battleship and a crab-walking war machine. Take each one apart from both sides.
-
-Grab power-ups as you go. Wingmen fly on your wing and fire with you, shields soak up a hit, and spread shot, cluster bombs, slow-mo and a magnet are all up for grabs. Land at the airbase after every stage, spend your credits on upgrades (faster guns, a bigger bomb bay, more) and take off again.
-
-Plays in your browser on phone or desktop. Nothing to install.
-
-▶ Play now: https://kestrelstrike.30products30days.com
-
-#KestrelStrike #IndieGame #BrowserGame #ArcadeShooter #Synthwave
-
-## Instagram / TikTok (portrait)
-
-Fly low. Fly fast. Hit hard. ✈️⚡
-Thread neon canyons, bomb bridges and take down 6 bosses. Pick up wingmen and shields, then upgrade your jet between stages.
-Play in your browser: kestrelstrike.30products30days.com
-
-#KestrelStrike #IndieGame #BrowserGame #ArcadeShooter #Synthwave #RetroGaming #GameDev #Neon #ShootEmUp #IndieDev
-
-## Facebook
-
-Meet Kestrel Strike, a neon canyon fighter you can play right in your browser. ✈️
-
-Dodge gates and pylons, fly under bridges, shoot down drones and bomb tanks. Every stage ends with a boss fight, from a fortress to a battleship. Collect power-ups for wingmen that fly beside you and shields that take a hit for you, then land, re-arm and upgrade your jet before the next stage.
-
-Phone or desktop, nothing to install. Play now 👉 https://kestrelstrike.30products30days.com
-
-## X / Threads / Bluesky
-
-Fly low. Fly fast. Hit hard. ⚡
-Kestrel Strike: a neon canyon fighter with 6 bosses, wingmen, shields and jet upgrades. Plays in your browser.
-https://kestrelstrike.30products30days.com
-#KestrelStrike #IndieGame #BrowserGame
+Rules: no "link in bio", no engagement bait, no prices, and no mention of what the game was built with.
 
 ## LinkedIn
+Kestrel Strike is an arcade shooter that runs in the browser, on phone or desktop.
 
-I built Kestrel Strike, an arcade fighter set in a neon canyon that runs in any browser on phone or desktop.
+You fly the KS-9 Kestrel low and fast through neon canyons, over open sea and between city towers. Drone swarms, armoured trains, laser towers and homing missiles stand in the way, and eight bosses guard the route. Between stages you land, re-arm and upgrade the jet.
 
-You fly a tilt-shift canyon, fight your way through combat zones and six bosses, pick up wingmen and shields, then land between stages to spend your credits on upgrades. It's built with Three.js, with global high scores on Cloudflare Workers.
+https://kestrelstrike.30products30days.com
 
-Have a go: https://kestrelstrike.30products30days.com
+#GameDev #IndieGame #BrowserGame
+
+## X
+Kestrel Strike: a neon canyon shooter with 8 bosses, armoured trains, laser towers and a nuke for when things get crowded.
+
+Plays in your browser, phone or desktop.
+
+https://kestrelstrike.30products30days.com
+
+#IndieGame #GameDev
+
+## Threads
+Fly low, fly fast, and mind the laser towers.
+
+Kestrel Strike is a neon canyon shooter with 8 bosses, wingmen, cluster bombs and a nuke. It plays in your browser on phone or desktop.
+
+https://kestrelstrike.30products30days.com
+
+## Instagram
+Neon canyons. Eight bosses. One jet.
+
+Fly the KS-9 Kestrel through canyons, open sea and a glowing city. Blow the bridges, outrun homing missiles, pick up wingmen and shields, then drop the nuke.
+
+Kestrel Strike plays in your browser, on phone or desktop:
+kestrelstrike.30products30days.com
+
+#KestrelStrike #IndieGame #GameDev #BrowserGame #ArcadeGame #Synthwave #ShootEmUp
+
+## Facebook
+Kestrel Strike is a neon arcade shooter you can play right in your browser.
+
+Fly low through canyons, over the sea and between city towers. Bomb bridges and armoured trains, dodge lasers and homing missiles, and take on eight bosses, from the Leviathan battleship to the Juggernaut. Grab shields, wingmen and cluster bombs on the way, then land and upgrade your jet before the next stage.
+
+Phone or desktop, nothing to install.
+
+https://kestrelstrike.30products30days.com
+
+## TikTok
+Neon canyons, 8 bosses and a nuke. Kestrel Strike plays in your browser: kestrelstrike.30products30days.com
+
+#KestrelStrike #IndieGame #GameDev #BrowserGame #ArcadeGame #Synthwave
+
+## YouTube (wide)
+**Title:** Kestrel Strike | Neon canyon shooter with 8 bosses, in your browser
+
+Kestrel Strike is a neon arcade shooter that plays in your browser, on phone or desktop, with nothing to install.
+
+Play: https://kestrelstrike.30products30days.com
+
+Fly the KS-9 Kestrel low and fast through neon canyons, over open sea and between city towers. Thread the wall gaps, blow the bridges, and fight past drone swarms, gunboats, armoured trains, laser towers and homing missiles.
+
+Power-ups include shields, wingmen, spread shot, slow-mo, cluster bombs, a magnet and a nuke. Land after each stage to re-arm and upgrade your jet.
+
+Eight bosses guard the route: Fortress, Leviathan, Mauler, Ironclaw, Ironhorse, Hive, Starbreaker and Juggernaut.
+
+All footage is from the game. This video contains flashing lights.
+
+#KestrelStrike #IndieGame #BrowserGame
+
+## YouTube Shorts (portrait)
+**Title:** 8 bosses, one jet, neon everywhere | Kestrel Strike #Shorts
+
+A neon canyon shooter that plays in your browser, on phone or desktop.
+kestrelstrike.30products30days.com
+
+#KestrelStrike #IndieGame #BrowserGame

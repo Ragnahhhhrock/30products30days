@@ -4,7 +4,7 @@ const {p,done,waitAudio}=await open(720,1280,+seed,+dsf);const cp=JSON.parse(fs.
 await p.evaluate(()=>__e(`window.__cam=null;window.__pre3=()=>{const C=__cam;if(!C)return null;const s=[camera.zoom,camera.left,camera.right,camera.top,camera.bottom];
  if(state==='replay'){return s.concat([TGT.map(g=>g.visible)]);}
  const j=P.pos.clone().project(camera);let fx=j.x+(C.dx??.22)*DIRf(),fy=j.y+(C.dy??.08)*DIRf();if(C.boss&&boss){const b=boss.g.position.clone().project(camera);const k=C.boss;fx=j.x+(b.x-j.x)*k;fy=j.y+(b.y-j.y)*k;}
- fx=clamp(fx,-1,1);fy=clamp(fy,-.8,.8);if(!C.f)C.f=[fx,fy];C.f[0]+=(fx-C.f[0])*.12;C.f[1]+=(fy-C.f[1])*.12;
+ fx+=C.ox||0;fy+=C.oy||0;fx=clamp(fx,-1.4,1.4);fy=clamp(fy,-.8,.8);if(!C.f)C.f=[fx,fy];C.f[0]+=(fx-C.f[0])*.12;C.f[1]+=(fy-C.f[1])*.12;
  const hw=(camera.right-camera.left)/2/camera.zoom,hh=(camera.top-camera.bottom)/2/camera.zoom,ox=C.f[0]*hw*camera.zoom,oy=C.f[1]*hh*camera.zoom;
  const z=C.z;camera.left=camera.left/z+ox;camera.right=camera.right/z+ox;camera.top=camera.top/z+oy;camera.bottom=camera.bottom/z+oy;camera.updateProjectionMatrix();
  const pj=q=>{const w=q.clone().project(camera);return[+((w.x+1)/2).toFixed(4),+((1-w.y)/2).toFixed(4)]};window.__pp={j:pj(P.pos),b:boss&&!boss.dead?pj(boss.g.position):0,e:enemies.filter(e=>!e.dead).map((e,i)=>[e.id||(e.id=window.__eid=(window.__eid||0)+1),e.type,...pj(e.pos)]).filter(q=>q[2]>0&&q[2]<1&&q[3]>0&&q[3]<1),p:pickups.map(k=>[k.t,...pj(k.m.position)])};

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Portrait promo version 3. edit3.py still <dir> <frame>... | edit3.py part <k> <n> <out>"""
+"""Promo version 3 and later; WIDE=1 makes the 16:9 cut from its own clips. edit3.py still <dir> <frame>... | edit3.py part <k> <n> <out>"""
 import sys,os,json,math,functools,subprocess
 import numpy as np,cv2
 from PIL import Image
 import edit as E
 from edit import neon,put,warp,radial,chroma,VIG8,LOGO,COL,W,H,B,FPS
 from shots3 import S,END,NB,CH
-E.CAP='/home/user/rec/cap3/';N=round(NB*B*FPS);fr=lambda b:round(b*B*FPS)
+if E.WIDE:S=[(b,c,f,z0,z1,.5,.5,*r) if c!='jugX' else (b,c,f,1.0,1.05,.5,.5,*r) for b,c,f,z0,z1,_,_,*r in S]   # the wide clips are already framed
+WIDE=E.WIDE;E.CAP='/home/user/rec/'+('capw/' if WIDE else 'cap3/');N=round(NB*B*FPS);fr=lambda b:round(b*B*FPS)
 FR=[fr(s[0]) for s in S]+[fr(END)]
 ICON=functools.lru_cache(None)(lambda n:np.asarray(Image.open(f'/home/user/rec/icons/{n}.png').convert('RGBA').resize((230,230),Image.LANCZOS)))
 @functools.lru_cache(None)
@@ -50,25 +51,28 @@ def frame(i):
     beat=(i+.01)/FPS/B
     for c0,c1,t,c in CH:
         if c0<=beat<c1:
-            kk=i-fr(c0);e=ease(kk,6) if c0 else 1;big=fit(t,940,230);n_=neon(t,big,COL[c]);d=fr(c0+3)-fr(c0)
-            s=1-.5*ease(max(0,kk-d),8);a=1 if i>0 or kk else 1       # large on the chapter's first bar, then small and still
-            put(im,n_,W/2,H*(.155-.02*(1-s)*2),s*(1.25-.25*e),max(.3,e))
+            kk=i-fr(c0);e=ease(kk,6) if c0 else 1;big=150 if WIDE else fit(t,940,230);n_=neon(t,big,COL[c]);d=fr(c0+3)-fr(c0)
+            s=1-(.55 if WIDE else .5)*ease(max(0,kk-d),8);a=1 if i>0 or kk else 1       # large on the chapter's first bar, then small and still
+            put(im,n_,W/2,H*(.15-.09*(1-s) if WIDE else .155-.02*(1-s)*2),s*(1.25-.25*e),max(.3,e))
     e=ease(max(0,k-3),6) if j else 1
     if e>0 and lab:
-        sz=fit(lab,900,130);yy=.79
+        sz=96 if WIDE else fit(lab,900,130);yy=.865 if WIDE else .79
         if ic:
-            for q,nm in enumerate(ic):put(im,ICON(nm),W/2+(q-(len(ic)-1)/2)*250,H*.705,.6+.4*e,e)
+            for q,nm in enumerate(ic):put(im,ICON(nm),W/2+(q-(len(ic)-1)/2)*(170 if WIDE else 250),H*(.735 if WIDE else .705),(.6+.4*e)*(.62 if WIDE else 1),e)
         put(im,neon(lab,sz,COL[col]),W/2-(1-e)*160,H*yy,1,e)
     if i<4:im=cv2.addWeighted(im,1,im,0,0)
     return im
 def end(i):
     k=i-FR[-1];t=k/FPS;im=warp(E.src('cityrun',4+k*.4),1.12+t*.02,.5,.6);q=cv2.GaussianBlur(cv2.resize(im,(W//4,H//4)),(0,0),2);im=cv2.addWeighted(cv2.resize(q,(W,H)),.42,im,0,0)
-    lw=int(W*.94);lg=np.asarray(LOGO.resize((lw,int(LOGO.height*lw/LOGO.width)),Image.LANCZOS));p=max(0,1-k/7)**3
-    put(im,lg,W/2,H*.33,1+.5*p,1-.6*p)
+    lw=int(W*(.5 if WIDE else .94));lg=np.asarray(LOGO.resize((lw,int(LOGO.height*lw/LOGO.width)),Image.LANCZOS));p=max(0,1-k/7)**3
+    put(im,lg,W/2,H*(.27 if WIDE else .33),1+.5*p,1-.6*p)
     def pop(b,n,y):
         q=i-fr(END+b)
         if q>=0:e=ease(q,6);put(im,n,W/2,H*y,1.2-.2*e,e)
-    pop(2,neon('PLAY NOW',150,COL['M']),.505);pop(3,neon('kestrelstrike.',88,COL['C'],700),.605);pop(3,neon('30products30days.com',66,COL['C'],700),.652);pop(4,neon('In your browser. Phone or desktop.',38,COL['I'],700,.02),.72)
+    pop(2,neon('PLAY NOW',150,COL['M']),.54 if WIDE else .505)
+    if WIDE:pop(3,neon('kestrelstrike.30products30days.com',66,COL['C'],700),.70)
+    else:pop(3,neon('kestrelstrike.',88,COL['C'],700),.605);pop(3,neon('30products30days.com',66,COL['C'],700),.652)
+    pop(4,neon('In your browser. Phone or desktop.',38,COL['I'],700,.02),.80 if WIDE else .72)
     im=cv2.multiply(im,VIG8,scale=1/255)
     if i>N-12:im=cv2.addWeighted(im,(N-1-i)/11,im,0,0)
     return im
