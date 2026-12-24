@@ -39,14 +39,21 @@ async function ensure(env) {
     env.DB.prepare("CREATE TABLE IF NOT EXISTS digest_compiled (day INTEGER PRIMARY KEY, compiled_at TEXT NOT NULL, launches TEXT NOT NULL)"),
   ]);
 }
-const apiGet = (path) => fetch(API + path, { headers: { Origin: SITE } }).then((r) => { if (!r.ok) throw new Error(path + " " + r.status); return r.json(); });
+// Launches API. Goes through the PARTICIPANTS service binding: from 18 Dec 2026 the digest crashed on every run because its request to
+// the participants Worker's public workers.dev address failed. The public address is only a fallback for when the binding is missing.
+const apiGet = (env) => async (path) => {
+  const req = new Request(API + path, { headers: { Origin: SITE } });
+  const r = env && env.PARTICIPANTS ? await env.PARTICIPANTS.fetch(req) : await fetch(req);
+  if (!r.ok) throw new Error("launches API " + path + " " + r.status + " " + (await r.text()).slice(0, 200));
+  return r.json();
+};
 
 // Icon tile for the email (rule 7 Dec 2026). Email clients do not render SVG, so each tile has a PNG twin at
 // /launch-icons/png/<name>.png (made with rsvg-convert, see LAUNCH_WORKFLOW.md). No thumbnails or screenshots in the email.
 const iconPng = (p) => (p && /^\/launch-icons\/[\w-]+\.svg$/.test(p) ? SITE + p.replace("/launch-icons/", "/launch-icons/png/").replace(/\.svg$/, ".png") : "");
 const initials = (n) => String(n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
 
-export async function launchesFor(day, fetcher = apiGet) {
+export async function launchesFor(day, fetcher = apiGet()) {
   const d = await fetcher("/api/public/participants");
   const people = (d.participants || []).filter((p) => p.shipped > 0);
   const tags = await fetch(SITE + "/data/launch-tags.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
@@ -82,7 +89,7 @@ async function subscribers(env) {
 export async function compileDay(env, day, fetcher) {
   await ensure(env);
   if (day < 1 || day > 30) return { skipped: "outside the challenge" };
-  const launches = await launchesFor(day, fetcher);
+  const launches = await launchesFor(day, fetcher || apiGet(env));
   await env.DB.prepare("INSERT OR REPLACE INTO digest_compiled (day, compiled_at, launches) VALUES (?,?,?)").bind(day, new Date().toISOString(), JSON.stringify(launches)).run();
   return { day, compiled: launches.length };
 }
@@ -209,7 +216,8 @@ export default {
   },
   async scheduled(event, env, ctx) {
     const day = yesterdayDay(new Date(event.scheduledTime));   // both runs fall on the Perth morning after the launch day
-    const job = event.cron === CRON_COMPILE ? compileDay(env, day) : runDigest(env, day);
-    ctx.waitUntil(job.then((r) => console.log(event.cron === CRON_COMPILE ? "compile" : "digest", JSON.stringify(r))));
+    const send = event.cron === CRON_SEND;   // only the 08:00 run ever emails; any other schedule just compiles
+    const job = send ? runDigest(env, day) : compileDay(env, day);
+    ctx.waitUntil(job.then((r) => console.log(send ? "digest" : "compile", JSON.stringify(r)), (e) => { console.error((send ? "digest" : "compile") + " failed, day " + day, String((e && e.stack) || e)); throw e; }));
   },
 };
