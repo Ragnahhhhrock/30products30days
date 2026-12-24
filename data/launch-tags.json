@@ -245,8 +245,7 @@
  ],
  "malgordon/28": [
   "Games",
-  "Christmas",
-  "Mobile first"
+  "Puzzles"
  ],
  "marcush/16": [
   "Productivity",
@@ -278,9 +277,9 @@
   "Mobile first"
  ],
  "malgordon/27": [
-  "Productivity",
-  "AI",
-  "Community"
+  "Games",
+  "Puzzles",
+  "Mobile first"
  ],
  "marcush/18": [
   "Games",
@@ -376,5 +375,35 @@
   "Web",
   "Mobile first",
   "Creative tools"
+ ],
+ "thatmichaelguy/25": [
+  "Education",
+  "Creative tools",
+  "Mobile first"
+ ],
+ "thatmichaelguy/26": [
+  "Creative tools",
+  "Web",
+  "Physical"
+ ],
+ "thatmichaelguy/27": [
+  "Productivity",
+  "Service",
+  "Web"
+ ],
+ "thatmichaelguy/28": [
+  "Creative tools",
+  "Web",
+  "Productivity"
+ ],
+ "marcush/26": [
+  "Community",
+  "Web",
+  "Social"
+ ],
+ "thatmichaelguy/29": [
+  "Creative tools",
+  "Productivity",
+  "Web"
  ]
 }
