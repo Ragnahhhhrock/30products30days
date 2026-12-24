@@ -18,7 +18,7 @@ services = [{ binding = "PARTICIPANTS", service = "30p30d-participants" }]
 # Perth is UTC+8 with no daylight saving. 01:00 Perth = 17:00 UTC: compile the previous day's launches.
 # 08:00 Perth = 00:00 UTC: email them to everyone who opted in. Deploying replaces the old 23:00 Perth cron.
 [triggers]
-crons = ["0 17 * * *", "0 0 * * *", "*/2 * * * *"]   # TEMP third entry: live check, compiles only
+crons = ["0 17 * * *", "0 0 * * *"]
 
 # Subscribers are the signups rows with consent = 1 (followers, builders and digest subscribers), minus digest_unsub.
 [[d1_databases]]

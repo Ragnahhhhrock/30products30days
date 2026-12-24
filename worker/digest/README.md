@@ -6,6 +6,8 @@ Two scheduled runs each day (Perth has no daylight saving):
 
 The email is sent by this Worker through Cloudflare Email Service. No Gmail drafts are created.
 
+Launches are read through the `PARTICIPANTS` service binding to the `30p30d-participants` Worker, not its public workers.dev address (requests to that address started failing on 18 Dec 2026 and stopped the digest until 24 Dec). Only the 08:00 cron emails. Logs are on: check the Worker's Observability tab if a digest is missed.
+
 ## Deploy
 Automatic: `.github/workflows/deploy-digest-worker.yml` deploys on every push to `worker/digest/` (repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`). Worker secrets persist across deploys. Manual route, one time:
 1. `cd worker/digest`
