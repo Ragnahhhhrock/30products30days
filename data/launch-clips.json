@@ -722,5 +722,15 @@
       "poster": "/launch-clips/desktop/thatmichaelguy-27.jpg"
     },
     "auto": true
+  },
+  "marcush/27": {
+    "src": "/launch-clips/marcush-27.mp4",
+    "poster": "/launch-clips/marcush-27.jpg",
+    "alt": "Gingerbread Gauntlet in use: an elf squad grows from 5 to 28 as it passes through gates while gingerbread cookies approach.",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-27.mp4",
+      "poster": "/launch-clips/desktop/marcush-27.jpg"
+    },
+    "auto": true
   }
 }
