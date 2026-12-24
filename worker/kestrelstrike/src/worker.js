@@ -103,6 +103,37 @@ async function api(req, env, url) {
   return json({ error: "Not found" }, 404);
 }
 
+// The field guide and each of its groups have their own address. Each is the game page, opened on that part of the
+// guide, with its own title and share preview. The page works out the same paths from its group names (TABS in index.html).
+const GUIDE = "/enemies-and-power-ups";
+const GUIDE_PAGES = {
+  [GUIDE]: ["Enemies and power-ups", "Watch every enemy, boss and power-up in Kestrel Strike in action, and see which weapon beats each one.", "og-guide.jpg"],
+  [GUIDE + "/aircraft"]: ["Aircraft", "Drones, gunships, laser halos and guided missiles. See how each one attacks in Kestrel Strike and how to shoot it down.", "og-guide-aircraft.jpg"],
+  [GUIDE + "/ground"]: ["Ground", "Tanks, flak guns, missile batteries, laser towers and the enemy airbase. See how each one attacks in Kestrel Strike and how to bomb it.", "og-guide-ground.jpg"],
+  [GUIDE + "/sea-and-rail"]: ["Sea and rail", "Patrol boats, submarines and armoured trains. See how each one attacks in Kestrel Strike and how to bomb it.", "og-guide-sea-and-rail.jpg"],
+  [GUIDE + "/bosses"]: ["Bosses", "All eight Kestrel Strike bosses, from the Fortress to the Juggernaut, and the weak points that bring them down.", "og-guide-bosses.jpg"],
+  [GUIDE + "/power-ups"]: ["Power-ups", "Wingmen, spread shot, shield, magnet, slow-mo, cluster bombs and the nuke. See what each Kestrel Strike power-up does.", "og-guide-power-ups.jpg"],
+};
+
+async function guidePage(env, url) {
+  const res = await env.ASSETS.fetch(new Request(new URL("/", url)));
+  const set = (name, value) => ({ element: (e) => e.setAttribute(name, value) });
+  const [name, description, image] = GUIDE_PAGES[url.pathname];
+  const m = { title: name + " | Kestrel Strike", description, url: ORIGINS[0] + url.pathname, image: ORIGINS[0] + "/" + image };
+  const page = new HTMLRewriter()
+    .on("title", { element: (e) => e.setInnerContent(m.title) })
+    .on('link[rel="canonical"]', set("href", m.url))
+    .on('meta[property="og:url"]', set("content", m.url))
+    .on('meta[property="og:title"], meta[name="twitter:title"]', set("content", m.title))
+    .on('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]', set("content", m.description))
+    .on('meta[property="og:image"], meta[name="twitter:image"]', set("content", m.image))
+    .on('meta[property="og:image:alt"]', set("content", name + " in the Kestrel Strike guide"))
+    .transform(res);
+  const out = new Response(page.body, page);
+  out.headers.delete("etag"); // it belongs to the unchanged page at "/"
+  return out;
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -117,7 +148,12 @@ export default {
         return json({ error: "Scoreboard unavailable" }, 503);
       }
     }
-    const res = await env.ASSETS.fetch(req);
+    if (url.pathname.endsWith("/") && Object.hasOwn(GUIDE_PAGES, url.pathname.slice(0, -1))) {
+      url.pathname = url.pathname.slice(0, -1);
+      return Response.redirect(url.toString(), 301);
+    }
+    const isGuide = Object.hasOwn(GUIDE_PAGES, url.pathname) && (req.method === "GET" || req.method === "HEAD");
+    const res = isGuide ? await guidePage(env, url) : await env.ASSETS.fetch(req);
     const h = new Headers(res.headers);
     h.set("x-content-type-options", "nosniff");
     h.set("referrer-policy", "strict-origin-when-cross-origin");
