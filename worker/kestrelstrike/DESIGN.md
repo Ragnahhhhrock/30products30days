@@ -167,3 +167,9 @@ Every energy gate has runway-light chevrons on its wall face: up to 4 separate c
 - **Playing:** it runs through everything by itself, about five seconds each, with progress on the current tile. Picking a tile, swiping or an arrow stops it on that one, which then loops. Reduced motion never moves on by itself.
 - **Adding an enemy or power-up:** add one line to `TABS` in the `guide` block, with its model function, points and attack (`shot`, `fan`, `burst`, `msl`, `beam` or `seek`). Bosses come from `BORD` by themselves. When points or rules change in the game, change them here too.
 - It draws with the shared `cine` renderer and the main scene stops drawing while it is open. Any scene `cine` was showing comes back on close.
+
+## Games played and totals (24 Dec)
+- **What:** shared totals over every flight by every pilot. "Games played" is an odometer top right on the hero: cyan digits in dark cells that roll into place on page load. "All pilots so far" is a row of five tiles under the leaderboard (enemies destroyed, bombs dropped, cannon shells fired, Kestrels lost, time played) that count up when they scroll into view.
+- **Counting:** a game is one launch, training included; a continue is the same game. Cluster bombs and the nuke count as one bomb each. Shells are every round from the Kestrel and its wingmen. A Kestrel is lost each time a ship is; a hit the shield takes is not. Time is flying time: pause, menus and the field guide do not count, the airfield debrief does.
+- **Reporting:** `stats` in `index.html` sends the flight's totals so far at each airfield debrief, on game over, on quitting and when the page is hidden. The worker adds only the difference and caps it by flight time.
+- If the totals can't be loaded, both parts stay hidden. Reduced motion shows the final numbers at once.

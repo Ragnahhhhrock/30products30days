@@ -296,6 +296,24 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 @media(max-width:380px){#titleP .actions{gap:6px}#titleP .go{padding:10px}#titleP .menu,#titleP .coffee{padding:8px 7px}}
 @media(max-height:690px) and (min-width:760px){#hero .call p{display:none}}
 @media(max-height:420px){#hero{height:150px}#hero .call{display:none}}
+/* games played on the hero, and the totals of every flight under the columns */
+#games{position:absolute;right:14px;top:14px;z-index:3;text-align:right;opacity:0;transition:opacity .4s}#games.in{opacity:1}
+#games small,#rec h3{font:800 11px Orbitron,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--coral);text-shadow:0 0 8px var(--coral)}
+#games small{display:block;margin-bottom:5px}
+#games .od{display:flex;justify-content:flex-end;align-items:flex-end;gap:3px;font:800 26px/36px Orbitron,sans-serif;color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
+#games .od i{font-style:normal;width:26px;height:36px;overflow:hidden;text-align:center;border-radius:6px;background:rgba(6,8,26,.85);border:1px solid rgba(0,229,255,.55);box-shadow:0 0 10px rgba(0,229,255,.35)}
+#games .od u{display:block;text-decoration:none;white-space:pre-line;transform:translateY(calc(var(--n)*-36px))}
+#games .od.roll u{transition:transform var(--t) cubic-bezier(.15,.75,.2,1)}#games .od.roll{animation:odG .6s 1.9s ease-out}@keyframes odG{30%{filter:brightness(1.9)}}
+#rec{margin-top:18px;visibility:hidden}#rec.in{visibility:visible}
+#rec h3{font-size:16px;letter-spacing:.08em;margin:0 0 8px}
+#rec dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+#rec dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:9px 12px;border-radius:10px;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.3)}
+#rec dt{font-size:13px;line-height:1.3;opacity:.8}#rec dd{margin:0 0 2px;font:800 19px/1.25 Orbitron,sans-serif;color:var(--cyan);text-shadow:0 0 8px rgba(0,229,255,.6);white-space:nowrap}
+@media(max-width:759px){#rec dl{grid-template-columns:repeat(2,minmax(0,1fr))}#rec dl div:last-child{grid-column:1/-1}}
+@media(max-width:600px){#games{top:26px;right:10px}#games small{font-size:10px;letter-spacing:.06em}#games .od{gap:2px;font-size:17px;line-height:26px}#games .od i{width:17px;height:26px;border-radius:4px}#games .od u{transform:translateY(calc(var(--n)*-26px))}}
+@media(min-width:760px) and (max-width:900px){#rec dl div{padding:9px 8px}#rec dd{font-size:15px}}@media(max-width:600px){#rec dl div{padding:9px 10px}#rec dd{font-size:clamp(13px,4.2vw,17px)}}@media(max-width:360px){#games{top:62px}}
+@media(max-height:690px) and (min-width:760px){#titleP #rec{margin-top:40px}}@media(max-width:759px) and (max-height:760px){#titleP .board{margin-top:20px}}   /* clear of the button row, which sticks to the bottom here */
+@media(prefers-reduced-motion:reduce){#games,#games .od.roll u{transition:none}#games .od.roll{animation:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(pointer:coarse){#stick{bottom:calc(10px + env(safe-area-inset-bottom))}#tbtn{bottom:calc(4px + env(safe-area-inset-bottom))}#tr{bottom:calc(14px + env(safe-area-inset-bottom))}}
 @media(pointer:coarse) and (max-width:600px){#tr{left:auto;right:12px;transform:none;bottom:calc(150px + env(safe-area-inset-bottom))}}
@@ -416,6 +434,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
 <div class="panel show" id="titleP"><div class="card wide">
   <div id="hero"><div class="vw"></div><svg class="ld" aria-hidden="true"><line/><circle r="7"/><circle class="o" r="13"/></svg>
 <h1 class="logo"><img src="/brand/logo.png" alt="Kestrel Strike" width="1400" height="420"></h1><canvas class="spk" aria-hidden="true"></canvas>
+  <div id="games"><small>Games played</small><span class="sr" id="gamesN"></span><div class="od" aria-hidden="true"></div></div>
   <div class="call" aria-live="polite"><i></i><b></b><p></p><dl></dl></div><div class="dots" aria-hidden="true"></div></div>
   <div class="cols"><div>
   <section id="tut" aria-labelledby="tutH">
@@ -452,6 +471,7 @@ kbd{font:600 13px Inter,sans-serif;background:#121836;color:var(--ink);border-ra
   </div>
   <section class="board" aria-labelledby="topT"><h3 id="topT">Top pilots</h3><ol id="topList"></ol><p class="empty" id="topEmpty">Loading the high scores…</p></section>
   </div>
+  <section id="rec" aria-labelledby="recH"><h3 id="recH">All pilots so far</h3><dl><div><dt>Enemies destroyed</dt><dd data-k="kills">0</dd></div><div><dt>Bombs dropped</dt><dd data-k="bombs">0</dd></div><div><dt>Cannon shells fired</dt><dd data-k="shells">0</dd></div><div><dt>Kestrels lost</dt><dd data-k="lost">0</dd></div><div><dt>Time played</dt><dd data-k="secs">0</dd></div></dl></section>
   <div class="foot"><a href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px 6px 8px;background:#16234F;color:#F2F5FA;border:3px solid #F2F5FA;border-radius:999px;box-shadow:4px 4px 0 0 #050A1F;font:700 15px/1.2 'DM Sans',Arial,sans-serif;text-decoration:none"><img src="https://30products30days.com/brand/logos/launch-badge.svg" alt="" width="32" height="32" style="display:block"><span>Part of 30 Products 30 Days</span></a><a class="plain" href="/privacy/">Privacy</a></div>
 </div></div>
 <div class="panel" id="pauseP"><div class="card"><h2>Paused</h2><p>Press <kbd>P</kbd> or the button to carry on.</p><div class="actions"><button class="go" id="resume">Resume</button><button class="menu" id="guideB2" type="button">Enemies and power-ups</button><button class="menu" id="quitB" type="button">Quit to main menu</button></div></div></div>
@@ -2536,9 +2556,9 @@ const music={g:null,src:null,loading:false,
   duck(k){this.k=k;if(this.g&&AC)this.g.gain.setTargetAtTime(muted?0:.5*k,AC.currentTime,.25);}};
 function toggleMute(){muted=!muted;if(muted)sfx.lzHum(false);$('mute').innerHTML=muted?ICO.off:ICO.on;$('mute').setAttribute('aria-label',muted?'Sound off':'Sound on');$('mute').classList.toggle('off',muted);music.mute(muted);}
 function trainUI(){$('trainB').hidden=!trained;}trainUI();
-function toMenu(){trainUI();$('overP').classList.remove('show');goReset();setTimeout(()=>hero.start(),50);reset();state='title';$('titleP').classList.add('show');board.load();track('main_menu',{});}
+function toMenu(){trainUI();$('overP').classList.remove('show');goReset();setTimeout(()=>hero.start(),50);reset();state='title';$('titleP').classList.add('show');board.load();stats.load();track('main_menu',{});}
 $('menuB').onclick=toMenu;$('winGo').onclick=winDone;$('contB').onclick=doContinue;$('endB').onclick=endFlight;
-$('quitB').onclick=()=>{if(state!=='pause')return;$('pauseP').classList.remove('show');$('pauseB').innerHTML=ICO.pause;$('pauseB').setAttribute('aria-label','Pause');try{AC&&AC.suspend();}catch(e){}track('quit_to_menu',{});toMenu();};
+$('quitB').onclick=()=>{if(state!=='pause')return;$('pauseP').classList.remove('show');$('pauseB').innerHTML=ICO.pause;$('pauseB').setAttribute('aria-label','Pause');try{AC&&AC.suspend();}catch(e){}track('quit_to_menu',{});const sent=stats.send();toMenu();if(sent)sent.then(()=>stats.load());};
 $('start').onclick=()=>start();$('again').onclick=()=>start();$('trainB').onclick=()=>start(true);$('resume').onclick=togglePause;$('pauseB').onclick=togglePause;$('mute').onclick=()=>{audio();music.start();toggleMute();};
 
 /* ---------- HUD helpers ---------- */
@@ -2645,7 +2665,7 @@ function gameOver(title,why){P.lives=0;$('goWhy').textContent=why||'Kestrel down
     player.visible=false;state='over';ret.visible=false;
     const s=score(),prog=progress();best=Math.max(best,s);try{localStorage.setItem('kestrel-dodge-best2',best);}catch(e){}
     track('game_over',{score:s,km:+(P.dist/1000).toFixed(1),level:P.lvl,kills,why:title||'ships'});
-    board.over(s);
+    board.over(s);stats.send();
     setTimeout(()=>{if(state!=='over')return;gameOverSeq(()=>{overAt=performance.now();$('overTxt').textContent=`${why?why+'. ':''}Score ${s.toLocaleString()} · ${(P.dist/1000).toFixed(1)} km · ${mName(P.lvl)}${desc(P.lvl).t!=='train'?' ('+tierOf(P.lvl)[0]+')':''} · ${kills} enemies destroyed. Best ${best.toLocaleString()}.`;$('overP').classList.add('show');showProgress(prog);contOffer();
       setTimeout(()=>{try{if(AC&&state==='over'){music.duck(1);AC.suspend();}}catch(e){}},600);});},900);}
 function hurt(n){
@@ -2655,7 +2675,7 @@ function hurt(n){
   if(P.nuke){P.nuke=0;hud.pk=null;popup(tmp2.copy(P.pos).setY(P.pos.y+9),'Nuke lost','miss');}
   shake=Math.min(2,shake+1); sfx.die(); zoomTo(1.18,.35);
   const h=$('hit');h.style.transition='none';h.style.opacity=1;requestAnimationFrame(()=>{h.style.transition='opacity .45s';h.style.opacity=0;});
-  P.lives--; ST.lost++; boom(P.pos,2.2);
+  P.lives--; ST.lost++; stats.cur.lost++; boom(P.pos,2.2);
   if(P.lives<=0)gameOver();
   else{ // lose a ship: respawn mid-canyon at a safe height with a short shield
     track('life_lost',{lives:P.lives,level:P.lvl});
@@ -2710,6 +2730,7 @@ function beginLanding(done,bonus,next){
 }
 function pct(a,b){return b?Math.round(a/b*100)+'%':'–';}
 function showDebrief(){
+  stats.send();
   const L=P.land,d=desc(L.done),S=ST;
   $('bpK').textContent=d.t==='train'?'Training complete':S.esc?`${BOSSES[d.b].name} escaped · No boss bonus`:'Stage complete';
   $('bpH').textContent=d.t==='train'?TRAIN[d.i-1][0]:mName(L.done);
@@ -2865,14 +2886,14 @@ function updatePlayer(dt,auto){
   if(fire&&!ok.includes(0))tip('nogun','Bombs only in this mission. Drop them on the ring.');
   if(press.b&&!ok.includes(2))tip('nobomb','Guns only in this mission.');
   if(ok.includes(0)&&fire&&P.gunCd<=0){P.gunCd=.075*(1-.15*P.up.guns);sfx.gun();
-    const D=DIRf(),fb=(x,y,z,vx,c)=>{const m=mesh(G.bullet,B(c||0x7afcff),x,y,z-2*D);scene.add(m);bullets.push({mesh:m,vel:new V3(vx,0,(-170-P.speed)*D),life:.9,dir:D});};
+    const D=DIRf(),fb=(x,y,z,vx,c)=>{const m=mesh(G.bullet,B(c||0x7afcff),x,y,z-2*D);scene.add(m);stats.cur.shells++;bullets.push({mesh:m,vel:new V3(vx,0,(-170-P.speed)*D),life:.9,dir:D});};
     for(const s of[-1,1])fb(P.pos.x+s*1.5,P.pos.y,P.pos.z,P.vx*.5);
     if(P.pu.spread)for(const s of[-1,1])for(const a of[30,62])fb(P.pos.x+s*2,P.pos.y,P.pos.z,P.vx*.5+s*a*D,0xff7af0);
     if(P.wing)for(const w of P.wing)if(w)fb(w.m.position.x,w.m.position.y,w.m.position.z,P.vx*.5,0x7affc8);}
   if(ok.includes(2)&&press.n&&P.nuke&&!NK.on)launchNuke();
   if(ok.includes(2)&&press.b&&P.bmbCd<=0&&P.clus&&!aimHard)dropCluster();
   else if(ok.includes(2)&&press.b&&P.bmbCd<=0){
-    if(P.bmb>0){P.bmb--;P.bmbCd=.3;sfx.bomb();const m=mesh(G.bomb,M(0xffb020),P.pos.x,P.pos.y-.8,P.pos.z);m.castShadow=true;scene.add(m);
+    if(P.bmb>0){P.bmb--;P.bmbCd=.3;stats.cur.bombs++;sfx.bomb();const m=mesh(G.bomb,M(0xffb020),P.pos.x,P.pos.y-.8,P.pos.z);m.castShadow=true;scene.add(m);
       bombs.push({mesh:m,vel:new V3(P.vx*.6,-2,-P.speed*.95*DIRf()),dir:DIRf()});}
     else tip('nobmb','Out of bombs. They reload over time.');
   }
@@ -3285,7 +3306,7 @@ let aimHard=false, clus=[];
 const NK={on:0,t:0,r:0,n:0,pts:0,me:0,pos:new V3(),from:new V3(),m:null};
 const clRet=(()=>{const g=new THREE.RingGeometry(.94,1,48).rotateX(-Math.PI/2),m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffb020,depthTest:false,transparent:true,opacity:.9}));m.scale.set(CLX+5,1,CLZ+5);m.renderOrder=10;m.visible=false;scene.add(m);return m;})();
 function dropCluster(){
-  P.clus--;hud.pk=null;P.bmbCd=.45;sfx.bomb();const m=mesh(G.bomb,M(0xff7a20),P.pos.x,P.pos.y-.8,P.pos.z);m.scale.setScalar(1.5);m.castShadow=true;scene.add(m);
+  P.clus--;hud.pk=null;P.bmbCd=.45;stats.cur.bombs++;sfx.bomb();const m=mesh(G.bomb,M(0xff7a20),P.pos.x,P.pos.y-.8,P.pos.z);m.scale.setScalar(1.5);m.castShadow=true;scene.add(m);
   clus.push({mesh:m,vel:new V3(P.vx*.6,-2,-P.speed*.95*DIRf()),can:1});track('cluster_drop',{level:P.lvl});
 }
 // top of whatever a falling bomblet would land on: ground, boss deck or an intact bridge
@@ -3317,7 +3338,7 @@ nkBall.visible=nkRing.visible=false;nkRing.renderOrder=9;scene.add(nkBall,nkRing
 function endNuke(){if(NK.m)scene.remove(NK.m);NK.m=null;NK.on=0;nkBall.visible=nkRing.visible=false;$('nkF').style.opacity=0;}
 function clearSpecials(){for(const b of clus)scene.remove(b.mesh);clus=[];endNuke();}
 function launchNuke(){
-  P.nuke=0;hud.pk=null;const D=DIRf(),z=P.pos.z-D*130;
+  P.nuke=0;hud.pk=null;stats.cur.bombs++;const D=DIRf(),z=P.pos.z-D*130;
   Object.assign(NK,{on:1,t:0,r:0,n:0,pts:0,me:0});NK.from.copy(P.pos);NK.pos.set(clamp(P.pos.x,cx(z)-cw(z)*.5,cx(z)+cw(z)*.5),0,z);NK.pos.y=Math.max(0,height(NK.pos.x,z))+7;
   NK.m=mesh(G.bomb,M(0xffd23f),P.pos.x,P.pos.y,P.pos.z);NK.m.scale.setScalar(2.6);scene.add(NK.m);
   for(let i=0;i<4;i++)later(i*.45,()=>{if(NK.on===1)tone(900+i*180,900+i*180,.12,'square',.05);});sfx.bomb();track('nuke_launch',{level:P.lvl,section:curSec});
@@ -3459,7 +3480,9 @@ function endReplay(){RP=null;state='play';document.body.classList.remove('rp');$
 let last=performance.now(), clock=0;
 function frame(now){
   requestAnimationFrame(frame);
-  const rdt=Math.min(.05,(now-last)/1000); last=now;
+  const rdt=Math.min(.05,(now-last)/1000);
+  if(!guide.on&&(state==='play'||state==='replay'||state==='win'))stats.cur.secs+=clamp((now-last)/1000,0,1);   // real time, so slow devices count in full
+  last=now;
   if(guide.on){cine.step(rdt);return;}   // the field guide covers the screen and draws itself
   if(P.pu&&P.pu.slow&&state==='play'){P.pu.slow-=rdt;if(P.pu.slow<=0){delete P.pu.slow;hud.pk=null;}}
   const sl=!!(P.pu&&P.pu.slow&&state==='play'); if(sl!==hud.sl){hud.sl=sl;document.body.classList.toggle('slow',sl);}
@@ -3759,7 +3782,7 @@ const guide=(()=>{
   function close(){if(!on)return;on=guide.on=false;document.title=TITLE;
     if(here()){if(history.state&&history.state.guide)history.back();else history.replaceState(null,'','/');}   // arrived by link: there is no page of ours to go back to
     el.classList.remove('on');cine.stop();cine.sc.fog=null;
-    if(state==='title')hero.start();else if(back)cine.show(back.host,back.root,back.on);back=null;last=performance.now();$(state==='pause'?'guideB2':'guideB').focus({preventScroll:true});}
+    if(state==='title'){hero.start();stats.play();}else if(back)cine.show(back.host,back.root,back.on);back=null;last=performance.now();$(state==='pause'?'guideB2':'guideB').focus({preventScroll:true});}
   $('gdN').innerHTML=TABS.map(([n])=>`<button type="button" role="tab">${n}</button>`).join('');
   [...$('gdN').children].forEach((b,k)=>b.onclick=()=>{go(k,0);address();});
   strip.onclick=e=>{const b=e.target.closest('button');if(!b)return;setAuto(false);go(tab,+b.dataset.i);};
@@ -3771,6 +3794,42 @@ const guide=(()=>{
   function key(e){const c=e.code;if(c==='Escape'||c==='KeyP')close();else if(c==='ArrowRight'||c==='KeyD'){setAuto(false);step(1);}else if(c==='ArrowLeft'||c==='KeyA'){setAuto(false);step(-1);}else if(c==='Space')setAuto(!auto);else return;e.preventDefault();}
   return {on:false,open,close,key,here,get tabs(){return TABS;},go,at(x){t=x;}};
 })();
+/* ---------- totals over every flight by every pilot (same Worker) ---------- */
+const stats=(()=>{
+  const KEYS=['kills','bombs','shells','lost','secs'],nf=n=>n.toLocaleString('en'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur=s=>{const m=Math.floor(s/60),h=Math.floor(m/60);return h?`${nf(h)}h ${m%60}m`:m?`${m}m`:`${Math.floor(s)}s`;};
+  const STRIP='0 1 2 3 4 5 6 7 8 9 '.repeat(2).trim().split(' ').join('\n');
+  let cur=null,sent='',want=null,shown={},strip=null,seen=false,run=0;
+  /* this flight */
+  const fresh=()=>({bombs:0,shells:0,lost:0,secs:0,token:null});cur=fresh();
+  function begin(){send();cur=fresh();sent='';return cur;}
+  function send(){   // the flight's totals so far; the server adds only what is new, so sending twice does no harm
+    if(!cur.token)return;
+    const b=JSON.stringify({token:cur.token,kills,bombs:cur.bombs,shells:cur.shells,lost:cur.lost,secs:Math.floor(cur.secs)});
+    if(b===sent)return;sent=b;
+    return fetch('/api/stats',{method:'POST',headers:{'content-type':'application/json'},body:b,keepalive:true}).catch(()=>{sent='';});}
+  addEventListener('pagehide',()=>send());document.addEventListener('visibilitychange',()=>{if(document.hidden)send();});
+  /* title screen */
+  function roll(n){   // odometer: each digit rolls on from the one last shown, the right-hand ones for longest
+    if(shown.games===n)return;
+    const od=$('games').querySelector('.od'),s=nf(n),first=shown.games===undefined,old=(first?'':nf(shown.games)).padStart(s.length,'0');
+    shown.games=n;$('gamesN').textContent=s;od.classList.remove('roll');
+    od.innerHTML=[...s].map((c,i)=>{if(c===',')return '<b>,</b>';
+      const from=+old[i]||0,to=!first&&from===+c?from:10+ +c;return `<i><u data-to="${to}" style="--t:${(1+.9*(i+1)/s.length).toFixed(2)}s;--n:${from}">${STRIP}</u></i>`;}).join('');
+    $('games').classList.add('in');void od.offsetWidth;od.classList.add('roll');
+    for(const u of od.querySelectorAll('u'))u.style.setProperty('--n',u.dataset.to);}
+  function count(){   // the totals count up together once they are on screen
+    const to=want,from={...shown},t0=performance.now(),id=++run;
+    const put=k=>{for(const q of KEYS){shown[q]=Math.round((from[q]||0)+(to[q]-(from[q]||0))*k);strip.querySelector(`[data-k=${q}]`).textContent=q==='secs'?dur(shown[q]):nf(shown[q]);}};
+    if(calm)return put(1);
+    const step=()=>{if(id!==run)return;const k=clamp((performance.now()-t0)/1800,0,1);put(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(step);};put(0);requestAnimationFrame(step);}
+  function play(){if(!want||guide.on||state!=='title')return;strip.classList.add('in');roll(want.games);if(seen)count();}
+  function load(){return fetch('/api/stats').then(r=>r.ok?r.json():null).then(d=>{if(!d||!['games',...KEYS].every(k=>Number.isFinite(d[k])))return;want=d;play();}).catch(()=>{});}
+  strip=$('rec');new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;if(seen&&want&&!guide.on)count();},{threshold:.3}).observe(strip);
+  load();
+  return {begin,send,load,play,get cur(){return cur;}};
+})();
+
 /* ---------- global high score table (Cloudflare Worker + D1) ---------- */
 const board=(()=>{
   let token=null, run=null, logged=false, mine=null;
@@ -3785,8 +3844,8 @@ const board=(()=>{
   }
   function load(){fetch('/api/scores?n=10').then(r=>r.json()).then(d=>render(d.scores||[])).catch(()=>{$('topEmpty').textContent='High scores are offline right now.';});}
   function isLogged(){return logged;}
-  function begin(){token=null;run=null;logged=false;mine=null;
-    fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(r=>r.json()).then(d=>{token=d.token||null;}).catch(()=>{});}
+  function begin(){token=null;run=null;logged=false;mine=null;const fl=stats.begin();
+    fetch('/api/start',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(r=>r.json()).then(d=>{fl.token=d.token||null;if(stats.cur===fl)token=fl.token;}).catch(()=>{});}
   function over(s){
     run={score:s,metres:Math.floor(P.dist),level:P.lvl,kills};
     const ok=s>0&&!!token; $('subF').style.display=ok?'flex':'none';
