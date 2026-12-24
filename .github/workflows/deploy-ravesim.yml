@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Ragnahhhhrock/ravesimulator
-          ref: 77f9cb3de752884ac6ba7d3f5fe3e6b005c54ab8
+          ref: e59c89a447c091dc6413602e4d2e7d8cc4211060
           persist-credentials: false
       - name: Check the site and recordings
         run: |
@@ -39,4 +39,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
-          command: deploy
+          command: deploy --var GA_MEASUREMENT_ID:G-982SF5JNXX

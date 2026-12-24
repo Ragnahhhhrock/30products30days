@@ -137,6 +137,8 @@ async function readJson(request) { try { return await request.json(); } catch { 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // /launches/ was renamed /products/ on 23 Dec 2026 (keeps ?category=).
+    if (url.pathname === "/launches" || url.pathname.startsWith("/launches/")) return Response.redirect(SITE + "/products/" + url.search, 301);
     // Public HTML pages (/u/<username>/...) and their sitemap are for browsers and crawlers: no Origin check.
     if (url.pathname === "/u" || url.pathname.startsWith("/u/") || url.pathname === "/sitemap-participants.xml") {
       try { return await handlePublic(request, env, { site: SITE, api: API_ORIGIN, start: START, today: todayDay() }); }

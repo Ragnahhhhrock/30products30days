@@ -4,7 +4,7 @@
 Each date heading on the home page links to its day page, which lists only that day's launches
 (home-list.js with window.HOME_DAY = N). The page is index.html with its own title, description,
 canonical and social tags, a compact day header in place of the home hero, and links to the
-previous day, next day and all launches. Re-run after changing index.html:
+previous day, next day and all products (/products/). Re-run after changing index.html:
 
     python3 scripts/build_day_pages.py
 """
@@ -41,7 +41,7 @@ def page(src, n):
     nxt = f'<a href="/day/{n + 1:02d}/" rel="next">Day {n + 1} &rarr;</a>' if n < 30 else '<span></span>'
     hero = (f'<header class="day-hero">\n    <p class="day-hero__kicker">Day {n} of 30</p>\n    <h1>{long}</h1>\n'
             f'    <p class="lead">Every product launched on Day {n} of the challenge.</p>\n'
-            f'    <nav class="day-hero__nav" aria-label="Other days">{prev}<a href="/">All launches</a>{nxt}</nav>\n  </header>')
+            f'    <nav class="day-hero__nav" aria-label="Other days">{prev}<a href="/products/">All products</a>{nxt}</nav>\n  </header>')
     s, k = re.subn(r'<header class="home-hero">.*?</header>', hero, s, count=1, flags=re.S)
     assert k == 1, "home hero not found"
     s, k = re.subn(r'<script src="/home-list\.js', f'<script>window.HOME_DAY = {n};</script>\n<script src="/home-list.js', s, count=1)

@@ -113,3 +113,6 @@ You can post your launch entry from Claude through the 30 Products 30 Days MCP i
 
 ## Day pages (20 Dec 2026)
 Each date heading on the home page links to `/day/NN/`, a page listing only that day's launches. The pages are built from `index.html` by `python3 scripts/build_day_pages.py` (also updates `sitemap.xml`); re-run it after any change to `index.html`.
+
+## Products page (23 Dec 2026)
+The Launches page is now **Products** at `/products/` (`products/index.html`, `products/products.js`): yellow hero with counts, search, category pills, three cards per row. The header menu item is "Products" on every page (`blog/build.py`, `participants/p.js`, `worker/participants/pages.js` and the static pages). `/launches/` redirects to `/products/` (301 from the participants Worker, with `launches/index.html` as the fallback) and keeps `?category=`.
