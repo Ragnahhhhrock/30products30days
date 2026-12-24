@@ -69,6 +69,9 @@ Every stage = canyon run, combat zone, boss. Bosses rotate: Fortress (cannon bas
 
 **Pass limit:** a boss must be destroyed within 10 passes (`PASSES`). A pass is one flight over it; Ironhorse paces the jet, so there a pass is one sweep along the train. The tenth pass is announced as "Last pass"; when it ends with the boss alive, the boss escapes (behind smoke; Ironhorse races away), banner "Out of passes · No boss bonus / <name> escaped". The flight goes on to the airfield and the next stage with no boss bonus, no extra ship and no gold medal. Juggernaut, the final boss, must be destroyed: surviving its tenth pass is game over ("Out of passes"). Continuing any flight that ended in a boss fight restarts that fight: boss at full strength, 10 passes, 3 ships, score kept.
 
+## Victory
+Destroying Juggernaut, the last boss of a lap, plays a full-screen victory scene (`victory()`, state `win`) before the flight goes on. The bomb replay and the whole collapse play first (3.9 s), then: 2.5 s low beside the burning wreck as the Kestrel and two wingmen fly over it, "VICTORY" slams in over fireworks and a victory roll, score, bosses beaten and enemies destroyed count up, and "Return to base" appears. The game holds behind it, and nothing can skip it before the button shows, so a player still firing doesn't miss it. After it the flight lands as usual: debrief, upgrades, then lap 2. Bosses that escaped earlier in the lap show in "N of 8". No voice. Reduced motion: no flash, roll or camera swing, and fewer fireworks.
+
 ## Canyon width
 Half-width follows difficulty: training 88 m (reads as open ground), stage 1 80, then 64, 52, 44, 38, 33, 29 and 26 from stage 8. The new width eases in over the first chunks of each stage's canyon run; boss arenas keep the stage width.
 
