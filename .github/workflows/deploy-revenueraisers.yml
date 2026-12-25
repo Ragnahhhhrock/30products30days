@@ -1,0 +1,48 @@
+name: Deploy Revenue Raisers
+
+# Publishes the pinned revision of Ragnahhhhrock/revenue-raisers. Update ref to release a new one.
+# Live at https://revenueraisers.30products30days.com. Uses repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-revenueraisers.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-revenueraisers
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out the Revenue Raisers release
+        uses: actions/checkout@v4
+        with:
+          repository: Ragnahhhhrock/revenue-raisers
+          ref: c57d82d0518b71d1ade476db28e207e95025e99c
+          persist-credentials: false
+      - name: Test the game
+        run: npm test
+      - name: Publish revenueraisers.30products30days.com
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: deploy
+      - name: Check the live site
+        run: |
+          for attempt in $(seq 1 30); do
+            curl -fsS https://revenueraisers.30products30days.com/ | grep -q '<title>Revenue Raisers' && break
+            [ "$attempt" = 30 ] && { echo "::error::The site is not live."; exit 1; }
+            sleep 8
+          done
+          curl -fsS https://revenueraisers.30products30days.com/js/main.js -o /dev/null
+          curl -fsS https://revenueraisers.30products30days.com/share.jpg -o /dev/null
+          curl -sSI https://revenuraisers.30products30days.com/ | grep -iE '^(HTTP|location)' || true
