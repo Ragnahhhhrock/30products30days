@@ -43,6 +43,52 @@ async function top(db, n) {
   return results.map((r, i) => ({ rank: i + 1, ...r }));
 }
 
+// Running totals over every flight by every pilot, shown on the title screen. Each flight reports its own totals so
+// far, as often as it likes; `flights` remembers what it last reported, so only the difference is added.
+const STATS = ["kills", "bombs", "shells", "lost", "secs"];
+// The most one flight can report after `s` seconds. Anything above is cut down to this.
+const STAT_CAP = {
+  kills: (s) => s * 6 + 60,
+  bombs: (s) => s * 4 + 5,
+  shells: (s) => s * 220 + 50,
+  lost: (s) => s + 5,
+  secs: (s) => s + 5,
+};
+
+let statsReady = null;
+function ensureStats(db) {
+  // Totals start from the flights already on the high score table; the other counts were not kept before this.
+  statsReady ??= db
+    .batch([
+      db.prepare("CREATE TABLE IF NOT EXISTS totals (id INTEGER PRIMARY KEY CHECK (id = 1), games INTEGER NOT NULL DEFAULT 0, kills INTEGER NOT NULL DEFAULT 0, bombs INTEGER NOT NULL DEFAULT 0, shells INTEGER NOT NULL DEFAULT 0, lost INTEGER NOT NULL DEFAULT 0, secs INTEGER NOT NULL DEFAULT 0)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS flights (id TEXT PRIMARY KEY, started INTEGER NOT NULL, kills INTEGER NOT NULL DEFAULT 0, bombs INTEGER NOT NULL DEFAULT 0, shells INTEGER NOT NULL DEFAULT 0, lost INTEGER NOT NULL DEFAULT 0, secs INTEGER NOT NULL DEFAULT 0)"),
+      db.prepare("INSERT OR IGNORE INTO totals (id, games, kills) SELECT 1, COUNT(*), COALESCE(SUM(kills), 0) FROM scores"),
+    ])
+    .catch((e) => {
+      statsReady = null;
+      throw e;
+    });
+  return statsReady;
+}
+
+async function countGame(db, token, now) {
+  await ensureStats(db);
+  await db.batch([
+    db.prepare("INSERT INTO flights (id, started) VALUES (?, ?)").bind(token, now),
+    db.prepare("UPDATE totals SET games = games + 1 WHERE id = 1"),
+    db.prepare("DELETE FROM flights WHERE started < ?").bind(now - 864e5),
+  ]);
+}
+
+async function addStats(db, token, v) {
+  const vals = STATS.map((k) => v[k]);
+  await db.batch([
+    db.prepare(`UPDATE totals SET ${STATS.map((k) => `${k} = ${k} + MAX(0, ? - (SELECT f.${k} FROM flights f WHERE f.id = ?))`).join(", ")} WHERE id = 1 AND EXISTS (SELECT 1 FROM flights WHERE id = ?)`)
+      .bind(...vals.flatMap((x) => [x, token]), token),
+    db.prepare(`UPDATE flights SET ${STATS.map((k) => `${k} = MAX(${k}, ?)`).join(", ")} WHERE id = ?`).bind(...vals, token),
+  ]);
+}
+
 function sameOrigin(req, url) {
   const o = req.headers.get("origin");
   if (!o) return false;
@@ -55,6 +101,10 @@ async function api(req, env, url) {
     const n = Math.min(50, Math.max(1, parseInt(url.searchParams.get("n") || TOP, 10) || TOP));
     return json({ scores: await top(env.DB, n) });
   }
+  if (req.method === "GET" && url.pathname === "/api/stats") {
+    await ensureStats(env.DB);
+    return json(await env.DB.prepare("SELECT games, kills, bombs, shells, lost, secs FROM totals WHERE id = 1").first());
+  }
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   if (!sameOrigin(req, url)) return json({ error: "Forbidden" }, 403);
   const ip = await hashIp(req);
@@ -65,7 +115,28 @@ async function api(req, env, url) {
     const token = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO sessions (id, started, ip) VALUES (?, ?, ?)").bind(token, now, ip).run();
     await env.DB.prepare("DELETE FROM sessions WHERE started < ?").bind(now - 864e5).run();
+    try {
+      await countGame(env.DB, token, now);
+    } catch {} // the totals must never stop a flight from starting
     return json({ token });
+  }
+
+  if (url.pathname === "/api/stats") {
+    let b;
+    try {
+      const t = await req.text();
+      if (t.length > 500) throw 0;
+      b = JSON.parse(t);
+    } catch {
+      return json({ error: "Bad request" }, 400);
+    }
+    if (!b || typeof b.token !== "string" || !STATS.every((k) => Number.isInteger(b[k]) && b[k] >= 0)) return json({ error: "Bad request" }, 400);
+    const s = await env.DB.prepare("SELECT started, ip FROM sessions WHERE id = ?").bind(b.token).first();
+    if (!s || s.ip !== ip) return json({ error: "Unknown flight" }, 409);
+    const secs = (now - s.started) / 1000;
+    await ensureStats(env.DB);
+    await addStats(env.DB, b.token, Object.fromEntries(STATS.map((k) => [k, Math.min(b[k], Math.floor(STAT_CAP[k](secs)))])));
+    return json({ ok: true });
   }
 
   if (url.pathname === "/api/scores") {
