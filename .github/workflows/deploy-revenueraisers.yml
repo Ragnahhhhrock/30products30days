@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Ragnahhhhrock/revenue-raisers
-          ref: c57d82d0518b71d1ade476db28e207e95025e99c
+          ref: 6836e50ea2073f19e70bf286610c68c9e69b50f1
           persist-credentials: false
       - name: Test the game
         run: npm test
@@ -43,6 +43,8 @@ jobs:
             [ "$attempt" = 30 ] && { echo "::error::The site is not live."; exit 1; }
             sleep 8
           done
+          curl -fsS https://revenueraisers.30products30days.com/ -o /tmp/live.html
+          cmp /tmp/live.html public/index.html
           curl -fsS https://revenueraisers.30products30days.com/js/main.js -o /dev/null
           curl -fsS https://revenueraisers.30products30days.com/share.jpg -o /dev/null
           curl -sSI https://revenuraisers.30products30days.com/ | grep -iE '^(HTTP|location)' || true
