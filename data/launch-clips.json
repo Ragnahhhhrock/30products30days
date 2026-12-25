@@ -752,5 +752,11 @@
       "poster": "/launch-clips/desktop/thatmichaelguy-28.jpg"
     },
     "auto": true
+  },
+  "marcush/28": {
+    "src": "/launch-clips/marcush-28.mp4",
+    "poster": "/launch-clips/marcush-28.jpg",
+    "alt": "Arvo in use",
+    "auto": true
   }
 }
