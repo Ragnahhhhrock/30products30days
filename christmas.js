@@ -36,7 +36,7 @@
   var banner = el('<section class="xmas-banner" aria-label="Christmas message">' +
     '<svg viewBox="0 0 120 124" aria-hidden="true"><use href="#xm-wreath"/></svg>' +
     '<div class="xmas-banner__txt"><span class="label">' + esc(MSG.label) + '</span><h2>' + esc(MSG.title) + '</h2><p>' + esc(MSG.body) + '</p>' +
-    '<div class="xmas-banner__acts"><a class="xmas-btn xmas-btn--go" href="/blog/?tag=christmas">See the Christmas launches</a>' +
+    '<div class="xmas-banner__acts"><a class="xmas-btn xmas-btn--go" href="/products/?category=christmas">See the Christmas launches</a>' +
     (reduce ? '' : '<button class="xmas-btn" type="button">' + snowLabel() + '</button>') + '</div></div>' +
     '<svg viewBox="0 0 120 124" aria-hidden="true"><use href="#xm-snowman"/></svg></section>');
   if (hero && hero.parentNode) hero.parentNode.insertBefore(banner, hero); else if (main) main.insertBefore(banner, main.firstChild);
