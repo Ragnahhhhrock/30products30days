@@ -63,6 +63,7 @@ gtag('config','G-FM1RLPT7RK');
     if (r.status === 404) { setText("lead", "We couldn't find that calendar."); main.innerHTML = '<div class="nodata"><a class="l30-btn l30-btn--primary" href="/community/">See the community</a></div>'; return; }
     if (!r.ok) { setText("lead", "Couldn't load this calendar. Refresh to try again."); return; }
     var p = r.data.profile, today = r.data.today_day, byDay = {};
+    r.data.entries = r.data.entries.filter(function (e) { return !e.bonus; });
     r.data.entries.forEach(function (e) { byDay[e.day] = e; });
     document.title = p.display_name + " | 30 Products in 30 Days";
     setText("kicker", "Participant");

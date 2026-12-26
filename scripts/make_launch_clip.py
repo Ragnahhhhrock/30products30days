@@ -241,6 +241,8 @@ def sweep(limit):
     for p in api("/api/public/participants")["participants"]:
         u = p["username"]
         for e in api(f"/api/public/u/{u}").get("entries", []):
+            if e.get("bonus"):
+                continue   # bonus launches get their clip by hand, under their own key
             key, url = f"{u}/{e['day']}", e.get("product_url") or ""
             portrait, wide = versions(clips.get(key))
             need = ([] if portrait else ["mobile"]) + ([] if wide else ["desktop"])

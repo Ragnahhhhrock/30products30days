@@ -81,6 +81,12 @@ Pushing the blog post to `main` also runs `.github/workflows/sync-participant.ym
 ## 6. Commit and push
 Commit the post and its image, and push to `main` on this repo. Pushing does not post to social: the daily digest picks launches up at 00:00 Perth, so push before midnight Perth.
 
+## Bonus launches (26 Dec 2026)
+The site holds one launch per member per day. An extra launch on the same day is a bonus launch:
+- Add it to `worker/participants/bonus.js` with a `key` such as `30-bonus` and an `opens` time, then bump the comment in `.github/workflows/deploy-participants-workers.yml` so the Worker deploys. The MCP tools do not list or edit bonus launches.
+- Icon tile, tags and clip use the key in place of the day number (`"malgordon/30-bonus"`) and are made by hand: the automatic sweeps skip bonus launches.
+- From `opens` it shows on the home page, Products, the blog, the member's page (`/u/<username>/day-30-bonus/`), the digest email and the social digest. It does not count towards "N of 30 shipped" or badges.
+
 ## Posting via the MCP (for other builders, e.g. Marcus)
 You can post your launch entry from Claude through the 30 Products 30 Days MCP instead of the website.
 - Connect it once: in Claude, open Settings > Connectors, add the 30 Products 30 Days MCP, sign in with your challenge account, and enable it for the chat. It does not appear in a chat until it is enabled there.

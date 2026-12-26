@@ -59,7 +59,7 @@ export async function launchesFor(day, fetcher = apiGet()) {
   const tags = await fetch(SITE + "/data/launch-tags.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const icons = await fetch(SITE + "/data/launch-icons.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const lists = await Promise.all(people.map((p) => fetcher("/api/public/u/" + encodeURIComponent(p.username)).then((u) =>
-    (u.entries || []).filter((e) => e.day === day).map((e) => ({ ...e, username: p.username, by: p.display_name || p.username, tags: tags[p.username + "/" + e.day] || [], icon: iconPng(icons[p.username + "/" + e.day]) }))).catch(() => [])));
+    (u.entries || []).filter((e) => e.day === day).map((e) => ({ ...e, username: p.username, by: p.display_name || p.username, tags: tags[p.username + "/" + (e.key || e.day)] || [], icon: iconPng(icons[p.username + "/" + (e.key || e.day)]) }))).catch(() => [])));
   const all = [].concat(...lists).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
   // Each launch appears once: the organiser and the community member Mal Gordon are the same person, so keep one entry per
   // product (newest wins). Key on the launch post URL and on the normalised product name.
@@ -104,7 +104,7 @@ async function compiledFor(env, day, fetcher) {
 }
 
 // ---------- email ----------
-const postUrl = (e) => `${SITE}/u/${encodeURIComponent(e.username)}/day-${pad(e.day)}/`;   // dedupe key only, never linked
+const postUrl = (e) => `${SITE}/u/${encodeURIComponent(e.username)}/day-${e.key || pad(e.day)}/`;   // dedupe key only, never linked
 // Rule (10 Dec 2026): entries link to the product, not the launch blog post.
 const productUrl = (e) => (/^https?:\/\//i.test(e.product_url || "") ? e.product_url : "");
 export function subjectFor(day, n) { return `Day ${pad(day)}: ${n} launch${n === 1 ? "" : "es"} from yesterday`; }

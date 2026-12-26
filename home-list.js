@@ -33,7 +33,7 @@
     return hits.slice(0, 3);
   }
   function tagsFor(e, assigned) {
-    var raw = assigned[e.username + '/' + e.day] || autoTags(e), mf = raw.indexOf('Mobile first') >= 0; // Mobile first sits outside the 3-tag cap
+    var raw = assigned[e.username + '/' + (e.key || e.day)] || autoTags(e), mf = raw.indexOf('Mobile first') >= 0; // Mobile first sits outside the 3-tag cap
     var t = raw.filter(function (x) { return x !== 'Mobile first'; }).slice(0, 3);
     if (e.type && e.type !== 'Digital' && t.indexOf(e.type) < 0) t.unshift(e.type);
     if (!t.length) t = [e.type || 'Digital'];
@@ -54,7 +54,7 @@
     return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[1].charAt(0) : '')).toUpperCase();
   }
   function icon(e, icons, href) {
-    var src = icons[e.username + '/' + e.day];
+    var src = icons[e.username + '/' + (e.key || e.day)];
     var open = href ? '<a class="launch__icon-link" href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' : '<span class="launch__icon-link">';
     var close = href ? '</a>' : '</span>';
     if (src) return open + '<div class="launch__icon"><img src="' + esc(src) + '" alt="" width="104" height="104" loading="lazy"></div>' + close;
@@ -74,7 +74,7 @@
   }
   // Gameplay clip (19 Dec 2026): a short muted loop recorded from the real game, for launches listed in /data/launch-clips.json.
   function clip(e, clips, href) {
-    var c = pickClip(clips[e.username + '/' + e.day]);
+    var c = pickClip(clips[e.username + '/' + (e.key || e.day)]);
     if (!c) return '';
     var v = '<video class="launch__video" muted loop playsinline preload="none" width="' + (c.wide ? 320 : 180) + '" height="' + (c.wide ? 180 : 320) + '"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') +
       ' aria-label="' + esc(c.alt || '') + '"><source src="' + esc(c.src) + '" type="video/mp4"></video>';
@@ -99,7 +99,7 @@
   var ONE_DAY = +window.HOME_DAY || 0;   // set on /day/NN/ pages
   function wideSrc(u, c) { return c.wide ? u : String(u).replace(/^\/launch-clips\//, '/launch-clips/wide/'); }
   function media(e, clips, icons, href) {
-    var c = pickClip(clips[e.username + '/' + e.day]), inner, cls = 'launch__media';
+    var c = pickClip(clips[e.username + '/' + (e.key || e.day)]), inner, cls = 'launch__media';
     if (c) {
       var portrait = MOBILE && !c.wide;
       var src = portrait ? c.src : wideSrc(c.src, c), poster = c.poster ? (portrait ? c.poster : wideSrc(c.poster, c)) : '';
@@ -109,13 +109,13 @@
     } else if (e.image) {
       inner = '<img class="launch__poster" src="' + esc(/^https?:/i.test(e.image) ? e.image : API + e.image) + '" alt="" width="640" height="360" loading="lazy">';
     } else {
-      var t = icons[e.username + '/' + e.day];
+      var t = icons[e.username + '/' + (e.key || e.day)];
       inner = '<span class="launch__poster launch__poster--tile">' + (t ? '<img src="' + esc(t) + '" alt="" width="104" height="104" loading="lazy">' : '<b>' + esc(initials(e.product_name)) + '</b>') + '</span>';
     }
     return '<figure class="' + cls + '">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + inner + '</a>' : inner) + '</figure>';
   }
   function badge(e, icons, href) {
-    var src = icons[e.username + '/' + e.day], bg = TILES[e.day % 3];
+    var src = icons[e.username + '/' + (e.key || e.day)], bg = TILES[e.day % 3];
     var b = src ? '<img class="launch__badge" src="' + esc(src) + '" alt="" width="52" height="52" loading="lazy">'
       : '<span class="launch__badge launch__badge--tile" style="background:' + bg + (bg === '#4B5BFF' ? ';color:#FFFFFF' : '') + '" aria-hidden="true">' + esc(initials(e.product_name)) + '</span>';
     return href ? '<a class="launch__badge-link" href="' + esc(href) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + b + '</a>' : b;
@@ -126,7 +126,7 @@
     var href = /^https?:\/\//i.test(e.product_url || '') ? e.product_url : '';
     var av = e.avatar ? '<a class="launch__av-link" href="/u/' + encodeURIComponent(e.username) + '/" tabindex="-1" aria-hidden="true"><img class="launch__av" src="' + esc(API + e.avatar) + '" alt="" width="24" height="24" loading="lazy"></a>' : '';
     var tags = tagsFor(e, assigned).map(function (x) { return '<li><a class="cat tc-' + esc(String(x).toLowerCase().replace(/ /g, '-')) + '" href="/blog/?tag=' + encodeURIComponent(String(x).toLowerCase().replace(/ /g, '-')) + '">' + esc(x) + '</a></li>'; }).join('');
-    return '<li><article class="launch launch--b"><div class="launch__mediawrap">' + media(e, clips || {}, icons, href) + '<span class="launch__day">Day ' + t + '</span></div>' +
+    return '<li><article class="launch launch--b"><div class="launch__mediawrap">' + media(e, clips || {}, icons, href) + '<span class="launch__day">Day ' + t + (e.bonus ? ' bonus' : '') + '</span></div>' +
       '<div class="launch__body"><div class="launch__head">' + badge(e, icons, href) +
       '<h3 class="launch__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h3></div>' +
       '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' +
@@ -148,7 +148,7 @@
       '<p class="launch__pitch">' + esc(e.pitch || '') + '</p>' + clip(e, clips || {}, href) +
       '<ul class="launch__tags" aria-label="Categories">' + tags + '</ul>' +
       '<p class="launch__by">' + av + '<span>by <a href="/u/' + encodeURIComponent(e.username) + '/">' + esc(e.display_name || e.username) + '</a></span></p></div>' +
-      '<div class="launch__meta"><span class="label">Day ' + t + '</span>' +
+      '<div class="launch__meta"><span class="label">Day ' + t + (e.bonus ? ' bonus' : '') + '</span>' +
       // Christmas Day launch badge: every launch posted for Day 28 (25 Dec 2026).
       (e.day === 28 ? '<img class="launch__xmas" src="/brand/badges/christmas-day.svg" alt="Launched on Christmas Day, 25 December" width="120" height="41" loading="lazy">' : '') + '</div>' +
       '</article></li>';

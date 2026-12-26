@@ -784,5 +784,6 @@
       "poster": "/launch-clips/desktop/marcush-29.jpg"
     },
     "auto": true
-  }
+  },
+  "malgordon/30-bonus": {"src": "/launch-clips/malgordon-30-bonus.mp4", "poster": "/launch-clips/malgordon-30-bonus.jpg", "alt": "Tiny Car Collection in use: scrolling through photos of carded toy cars, then a 3D pickup truck turning and coming apart.", "desktop": {"src": "/launch-clips/desktop/malgordon-30-bonus.mp4", "poster": "/launch-clips/desktop/malgordon-30-bonus.jpg"}}
 }

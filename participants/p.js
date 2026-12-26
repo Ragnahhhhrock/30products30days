@@ -18,7 +18,7 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, ok: r.ok, data: d }; }); })
         .catch(function () { return { status: 0, ok: false, data: { error: "Network problem. Try again." } }; });
     },
-    img: function (p) { return p ? API + p : ""; },
+    img: function (p) { return p ? (/^https?:/.test(p) ? p : API + p) : ""; },
     perthToday: function () { return new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(new Date()); },
     dayDate: function (n) { var d = new Date(START + (n - 1) * 864e5); return { iso: d.toISOString().slice(0, 10), label: d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] }; },
     inline: function (s) {

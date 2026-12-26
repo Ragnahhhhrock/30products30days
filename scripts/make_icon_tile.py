@@ -200,6 +200,8 @@ def sweep():
     for p in api("/api/public/participants")["participants"]:
         u = p["username"]
         for e in api(f"/api/public/u/{u}").get("entries", []):
+            if e.get("bonus"):
+                continue   # bonus launches get their tile and tags by hand, under their own key
             if f"{u}/{e['day']}" not in icons or f"{u}/{e['day']}" not in tags:
                 changed |= ensure_tile(u, int(e["day"]), e.get("product_name", ""), e.get("pitch", ""), e.get("type", "Digital"))
                 icons, tags = json.loads(ICONS_JSON.read_text()), json.loads(TAGS_JSON.read_text())

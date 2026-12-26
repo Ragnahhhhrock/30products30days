@@ -30,7 +30,7 @@
     return RULES.filter(function (r) { return r[1].test(text); }).map(function (r) { return r[0]; }).slice(0, 3);
   }
   function tagsFor(e, assigned) {
-    var raw = assigned[e.username + '/' + e.day] || autoTags(e), mf = raw.indexOf('Mobile first') >= 0; // Mobile first sits outside the 3-tag cap
+    var raw = assigned[e.username + '/' + (e.key || e.day)] || autoTags(e), mf = raw.indexOf('Mobile first') >= 0; // Mobile first sits outside the 3-tag cap
     var t = raw.filter(function (x) { return x !== 'Mobile first'; }).slice(0, 3);
     if (e.type && e.type !== 'Digital' && t.indexOf(e.type) < 0) t.unshift(e.type);
     if (!t.length) t = [e.type || 'Digital'];
@@ -55,7 +55,7 @@
   function tile(e, icons, assigned, clips) {
     var href = /^https:\/\//i.test(e.product_url || '') ? e.product_url : '';
     var name = esc(e.product_name || 'Untitled');
-    var src = icons[e.username + '/' + e.day];
+    var src = icons[e.username + '/' + (e.key || e.day)];
     var bg = TILES[e.day % 3];
     var art = src
       ? '<span class="tile__art"><img src="' + esc(src) + '" alt="" width="52" height="52" loading="lazy"></span>'
@@ -63,7 +63,7 @@
     var icon = href
       ? '<a class="tile__icon" href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="Open ' + name + '">' + art + '</a>'
       : '<span class="tile__icon">' + art + '</span>';
-    var c = clipFor(clips[e.username + '/' + e.day]), vid = '';
+    var c = clipFor(clips[e.username + '/' + (e.key || e.day)]), vid = '';
     if (c) {
       var v = '<video class="tile__video" muted loop playsinline preload="none" width="640" height="360"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') +
         ' aria-label="' + esc(c.alt) + '"><source src="' + esc(c.src) + '" type="video/mp4"></video>';
@@ -81,7 +81,7 @@
     li.className = 'tile';
     li.setAttribute('data-tags', tags.map(slug).join(' '));
     li.setAttribute('data-text', [e.product_name, e.pitch, e.display_name, e.username, tags.join(' ')].join(' ').toLowerCase());
-    li.innerHTML = vid + '<p class="tile__day">Day ' + pad(e.day) + '</p>' +
+    li.innerHTML = vid + '<p class="tile__day">Day ' + pad(e.day) + (e.bonus ? ' bonus' : '') + '</p>' +
       '<div class="tile__body"><div class="tile__head">' + icon +
       '<h2 class="tile__title">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</h2></div>' +
       '<p class="tile__pitch">' + esc(e.pitch || '') + '</p>' +

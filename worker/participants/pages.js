@@ -5,6 +5,7 @@
 // Only published, visible entries whose date has arrived are ever rendered (same rule as the JSON API).
 
 import { BADGES, earnedBadges, badgeById } from "./badges.js";
+import { bonusFor, bonusUsers } from "./bonus.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const pad = (n) => (n < 10 ? "0" : "") + n;
@@ -125,7 +126,7 @@ const linksHtml = (p, name) => {
 const badgesHtml = (ids, name) => ids.length
   ? `<section class="streaks" aria-label="Badges earned by ${esc(name)}"><ul class="streaks__list">${ids.map((id) => { const b = badgeById(id); return `<li class="streak"><img src="/brand/badges/${id}.svg" alt="${esc(b.desc)}" width="133" height="45"></li>`; }).join("")}</ul></section>`
   : "";
-const imgAbs = (c, e) => (e.image_key ? `${c.api}/api/img/${e.image_key}` : null);
+const imgAbs = (c, e) => e.image || (e.image_key ? `${c.api}/api/img/${e.image_key}` : null);
 
 function html(body, status, extra) {
   return new Response(body, { status: status || 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": status && status !== 200 ? "no-store" : "public, max-age=300, s-maxage=300", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", ...(extra || {}) } });
@@ -177,7 +178,7 @@ export async function handlePublic(request, env, c) {
   if (path === "/sitemap-participants.xml") return sitemap(env, c);
   if (path === "/u" || path === "/u/") return Response.redirect(c.site + "/community/", 302);
 
-  const m = path.match(/^\/u\/([a-z0-9-]{3,24})(?:\/(day-(\d{2})))?(\/?)$/);
+  const m = path.match(/^\/u\/([a-z0-9-]{3,24})(?:\/(day-(\d{2}(?:-bonus)?)))?(\/?)$/);
   if (!m) return notFound(c);
   const [, user, sub, dayStr, slash] = m;
   if (!slash) return Response.redirect(`${c.site}${path}/`, 301);
@@ -187,6 +188,7 @@ export async function handlePublic(request, env, c) {
   const { p, entries } = person;
   const name = p.display_name || p.username;
   const byDay = {}; entries.forEach((e) => { byDay[e.day] = e; });
+  const bonus = bonusFor(user);   // extra launches: listed, but not counted in "N of 30 shipped"
   const shipped = entries.length;
   const base = `/u/${user}/`;
   const bio = p.bio || "One product a day for thirty days.";
@@ -194,11 +196,11 @@ export async function handlePublic(request, env, c) {
   const authorLd = { "@type": "Person", name, url: c.site + base, ...(avatar ? { image: avatar } : {}), ...(profileLinks(p).length ? { sameAs: profileLinks(p).map(([k]) => p[k]) } : {}) };
 
   if (sub && sub.startsWith("day-")) {
-    const day = Number(dayStr), e = byDay[day];
+    const day = parseInt(dayStr, 10), e = dayStr.endsWith("-bonus") ? bonus.find((b) => b.key === dayStr) : byDay[day];
     if (!e) return notFound(c);
-    const d = dayDate(c, day), t = pad(day), path2 = `${base}day-${t}/`, pageUrl = c.site + path2, img = imgAbs(c, e);
+    const d = dayDate(c, day), t = pad(day) + (e.bonus ? " bonus" : ""), path2 = `${base}day-${dayStr}/`, pageUrl = c.site + path2, img = imgAbs(c, e);
     const clips = await loadClips(c);
-    const clip = clipHtml(c, clips[`${user}/${day}`], e.product_name || "This product", /^https?:\/\//i.test(e.product_url || "") ? e.product_url : "");
+    const clip = clipHtml(c, clips[`${user}/${e.key || day}`], e.product_name || "This product", /^https?:\/\//i.test(e.product_url || "") ? e.product_url : "");
     const body = `<header class="hero"><div class="wrap"><div class="hero__text"><p class="label">Day ${t} &middot; ${d.label} 2026 &middot; ${esc(e.type)}</p><h1>${esc(e.product_name)}</h1><p class="lead">${esc(e.pitch)}</p></div>${badge(day, 120)}</div></header>
 <main class="wrap" style="padding-bottom:var(--space-6)">
 <p class="help">By <a href="${base}">${esc(name)}</a></p>
@@ -223,9 +225,9 @@ ${shareBar(pageUrl, `Day ${t}: ${e.product_name} by ${name} #30products30days`, 
 
   // blog index
   const pageUrl = c.site + base;
-  const list = entries.slice().reverse().map((e) => {
-    const t = pad(e.day);
-    return `<li><a class="item" href="${base}day-${t}/">${badge(e.day, 64)}<div><h2>${esc(e.product_name)}</h2><p>${esc(e.pitch)}</p></div></a></li>`;
+  const list = bonus.concat(entries.slice().reverse()).map((e) => {
+    const t = e.key || pad(e.day);
+    return `<li><a class="item" href="${base}day-${t}/">${badge(e.day, 64)}<div><h2>${esc(e.product_name)}${e.bonus ? " (bonus)" : ""}</h2><p>${esc(e.pitch)}</p></div></a></li>`;
   }).join("");
   const body = `${hero("Participant blog", `${esc(name)}<br><mark>blog</mark>`)}
 <main class="wrap" style="padding-top:var(--space-5);padding-bottom:var(--space-6)">
@@ -237,7 +239,7 @@ ${shareBar(pageUrl, `${name}'s 30 Products in 30 Days blog #30products30days`, "
     title: `${name}'s blog | 30 Products in 30 Days`, ogTitle: `${name}'s 30 Products in 30 Days blog`,
     desc: p.bio ? `${p.bio} ${shipped} of 30 products shipped.` : `${shipped} of 30 products shipped. Follow ${name} through the 30 Products in 30 Days challenge.`,
     ld: { "@context": "https://schema.org", "@type": "Blog", name: `${name}: 30 Products in 30 Days`, description: bio, url: pageUrl, author: authorLd,
-      blogPost: entries.map((e) => ({ "@type": "BlogPosting", headline: `Day ${pad(e.day)}: ${e.product_name}`, url: `${c.site}${base}day-${pad(e.day)}/`, datePublished: dayDate(c, e.day).iso })) },
+      blogPost: entries.concat(bonus).map((e) => ({ "@type": "BlogPosting", headline: `Day ${pad(e.day)}${e.bonus ? " bonus" : ""}: ${e.product_name}`, url: `${c.site}${base}day-${e.key || pad(e.day)}/`, datePublished: dayDate(c, e.day).iso })) },
   }));
 }
 
@@ -252,11 +254,15 @@ async function sitemap(env, c) {
     const u = users.get(r.username) || { last: 0, days: [] };
     u.last = Math.max(u.last, r.updated_at); u.days.push(r); users.set(r.username, u);
   }
+  for (const name of bonusUsers()) {
+    const u = users.get(name);
+    if (u) for (const b of bonusFor(name)) { u.last = Math.max(u.last, b.updated_at); u.days.push(b); }
+  }
   const url = (loc, last) => `<url><loc>${c.site}${loc}</loc><lastmod>${iso(last)}</lastmod></url>`;
   let out = "";
   for (const [user, u] of users) {
     out += url(`/u/${user}/`, u.last);
-    for (const r of u.days) out += url(`/u/${user}/day-${pad(r.day)}/`, r.updated_at);
+    for (const r of u.days) out += url(`/u/${user}/day-${r.key || pad(r.day)}/`, r.updated_at);
   }
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${out}</urlset>`,
     { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=3600" } });

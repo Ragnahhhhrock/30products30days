@@ -81,13 +81,14 @@ def review(day):
         for e in d["entries"]:
             if e["day"] != day:
                 continue
-            url = f"{SITE}/u/{u}/day-{day:02d}/"
+            slot = e.get("key") or f"{day:02d}"   # bonus launches have their own key (worker/participants/bonus.js)
+            url = f"{SITE}/u/{u}/day-{slot}/"
             keys = [url, "name:" + " ".join(str(e.get("product_name") or "").lower().split())]
             if any(k in seen for k in keys):
                 continue
             seen.update(keys)
             items.append({"maker": d["profile"].get("display_name") or u, "name": e["product_name"],
-                          "url": e.get("product_url") or "", "own": False, "image": e.get("image"), "thumb_uri": icon_tile(u, day, e["product_name"]), "user": u})
+                          "url": e.get("product_url") or "", "own": False, "image": e.get("image"), "thumb_uri": icon_tile(u, e.get("key") or day, e["product_name"]), "user": u})
     # Malcolm's launch first, then everyone else A to Z.
     items.sort(key=lambda i: (i["user"] != OWNER, i["name"].lower()))
     meta = {"title": "", "type": "", "summary": "", "thumb": None, "slug": f"day-{day:02d}", "day": day}

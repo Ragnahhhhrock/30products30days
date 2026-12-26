@@ -50,7 +50,7 @@
   }
   function tagsFor(e, assigned) {
     var text = [e.product_name, e.pitch].join(" ");
-    var raw = assigned[e.username + "/" + e.day] || RULES.filter(function (r) { return r[1].test(text); }).map(function (r) { return r[0]; }), mf = raw.indexOf("Mobile first") >= 0; // Mobile first sits outside the 3-tag cap
+    var raw = assigned[e.username + "/" + (e.key || e.day)] || RULES.filter(function (r) { return r[1].test(text); }).map(function (r) { return r[0]; }), mf = raw.indexOf("Mobile first") >= 0; // Mobile first sits outside the 3-tag cap
     var t = raw.filter(function (x) { return x !== "Mobile first"; }).slice(0, 3);
     if (e.type && e.type !== "Digital" && t.indexOf(e.type) < 0) t.unshift(e.type);
     if (!t.length) t = [e.type || "Digital"];
@@ -59,10 +59,10 @@
     return t;
   }
   function communityHtml(x, e, tags, ms) {
-    var t = pad(e.day), url = "/u/" + encodeURIComponent(x.username) + "/day-" + t + "/", title = "Day " + t + ": " + (e.product_name || "Untitled");
+    var t = pad(e.day) + (e.bonus ? " bonus" : ""), slot = e.key || pad(e.day), url = "/u/" + encodeURIComponent(x.username) + "/day-" + slot + "/", title = "Day " + t + ": " + (e.product_name || "Untitled");
     var link = /^https:\/\//.test(e.product_url || "") ? e.product_url : "";
     var shot = e.image ? '<figure class="shot"><img src="' + esc(L30.img(e.image)) + '" alt="' + esc(e.product_name) + '" width="1600" height="1000" loading="lazy"></figure>' : "";
-    return '<article class="panel entry" id="' + esc(x.username + "-day-" + t) + '"><header class="entry__head">' + badge(e.day) + "<div>" +
+    return '<article class="panel entry" id="' + esc(x.username + "-day-" + slot) + '"><header class="entry__head">' + badge(e.day) + "<div>" +
       '<div class="meta"><span class="pill">Launch</span><span class="pill">By ' + esc(x.display_name) + "</span>" +
       tags.map(function (g) { return '<a class="pill tc-' + esc(slug(g)) + '" href="/blog/?tag=' + esc(slug(g)) + '">' + esc(g) + "</a>"; }).join("") +
       '<time datetime="' + new Date(ms).toISOString() + '">' + niceWhen(ms) + "</time></div>" +
@@ -181,10 +181,10 @@
         all.forEach(function (x) {
           if (!x) return;
           x.entries.forEach(function (e) {
-            if (x.p.username === OWNER && have[e.day]) return; // already here as a full blog post
+            if (x.p.username === OWNER && have[e.day] && !e.bonus) return; // already here as a full blog post
             var midnight = Date.UTC(2026, 10, 27 + e.day) - PERTH; // Day 1 = 28 Nov 2026, Perth midnight
             var tod = e.updated_at ? ((e.updated_at * 1000 + PERTH) % 864e5) : 10 * 36e5; // time of day of last save; 10:00 if the API does not say
-            var tags = tagsFor({ username: x.p.username, day: e.day, product_name: e.product_name, pitch: e.pitch, type: e.type }, assigned), ms = midnight + tod;
+            var tags = tagsFor({ username: x.p.username, day: e.day, key: e.key, product_name: e.product_name, pitch: e.pitch, type: e.type }, assigned), ms = midnight + tod;
             items.push({ kind: "launch", tags: tags, ms: ms, day: e.day, html: communityHtml(x.p, e, tags, ms) });
           });
         });

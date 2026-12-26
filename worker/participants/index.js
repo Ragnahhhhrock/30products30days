@@ -19,6 +19,7 @@ const SOCIAL = {   // profile links: accept a handle or a link, store a clean ht
 const RESERVED = new Set(["admin", "api", "account", "calendar", "community", "blog", "advent", "register", "contact", "support", "help"]);
 
 import { handlePublic } from "./pages.js";
+import { bonusFor } from "./bonus.js";
 import { earnedBadges, awardBadges, awardMessage, emailBadges, BADGES } from "./badges.js";
 
 const API_ORIGIN = "https://30p30d-participants.malgordonperth.workers.dev";   // serves /api/img for og:image
@@ -183,7 +184,7 @@ export default {
         const p = await env.DB.prepare("SELECT id, username, display_name, bio, avatar_key, website, x_url, instagram_url, linkedin_url FROM participants WHERE username=? AND status='approved'").bind(m[1]).first();
         if (!p) return json({ error: "not_found" }, 404, o);
         const rows = await env.DB.prepare("SELECT * FROM entries WHERE participant_id=? AND status='published' AND hidden=0 AND day<=? ORDER BY day").bind(p.id, td).all();
-        return json({ today_day: td, profile: publicProfile(p), badges: earnedBadges(rows.results.map((e) => e.day)), entries: rows.results.map(publicEntry) }, 200, o);
+        return json({ today_day: td, profile: publicProfile(p), badges: earnedBadges(rows.results.map((e) => e.day)), entries: rows.results.map(publicEntry).concat(bonusFor(p.username).map(({ username, opens, ...b }) => b)) }, 200, o);
       }
 
       // ---------- login ----------
