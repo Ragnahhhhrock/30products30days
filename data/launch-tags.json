@@ -420,5 +420,14 @@
   "Christmas",
   "Mobile first"
  ],
-  "malgordon/30-bonus": ["Photos", "AI", "Mobile first"]
+ "malgordon/30-bonus": [
+  "Photos",
+  "AI",
+  "Mobile first"
+ ],
+ "thatmichaelguy/30": [
+  "Physical",
+  "Creative tools",
+  "Web"
+ ]
 }
