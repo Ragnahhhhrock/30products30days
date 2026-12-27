@@ -1,6 +1,6 @@
 {
  "status": "draft",
- "at": "2026-12-27T14:22:34+00:00",
+ "at": "2026-12-27T14:24:48+00:00",
  "channels": {
   "instagram": true,
   "facebook": true,
@@ -14,9 +14,9 @@
   "story.jpg": true
  },
  "other_networks_for_30p30d": [],
- "instagram": "refused: Invalid post: Video thumbnailUrl is not supported: social networks do not accept custom video thumbnail images, so this value is never sent to the network. Remove thumbnailUrl from the video asset. To pick the video thumbnail, set metadata.thumbnailOffset on the video (offset into the video in milliseconds; supported for Instagram, TikTok, and Pinterest only).",
- "facebook": "refused: Invalid post: Video thumbnailUrl is not supported: social networks do not accept custom video thumbnail images, so this value is never sent to the network. Remove thumbnailUrl from the video asset. To pick the video thumbnail, set metadata.thumbnailOffset on the video (offset into the video in milliseconds; supported for Instagram, TikTok, and Pinterest only).",
- "linkedin": "refused: Invalid post: Video thumbnailUrl is not supported: social networks do not accept custom video thumbnail images, so this value is never sent to the network. Remove thumbnailUrl from the video asset. To pick the video thumbnail, set metadata.thumbnailOffset on the video (offset into the video in milliseconds; supported for Instagram, TikTok, and Pinterest only).",
+ "instagram": "accepted, draft deleted",
+ "facebook": "accepted, draft deleted",
+ "linkedin": "accepted, draft deleted",
  "instagram_story": "accepted, draft deleted",
  "facebook_story": "accepted, draft deleted"
 }
