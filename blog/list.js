@@ -71,7 +71,7 @@
       '<article class="l30-card"><header class="l30-card__head"><span class="l30-card__day">Day ' + t + '</span><span class="l30-card__type">' + esc(e.type || "Digital") + "</span></header>" +
       '<div class="l30-card__body"><h3 class="l30-card__title">' + esc(e.product_name) + '</h3><p class="l30-card__text">' + esc(e.pitch) + "</p>" +
       '<div class="l30-card__foot">' + (link ? '<a class="l30-btn l30-btn--primary" href="' + esc(link) + '" rel="noopener nofollow ugc">Grab it</a>' : "") + "</div></div></article>" +
-      '<p class="entry__link"><a href="' + esc(url) + '">Permalink and share options</a></p></article>';
+      '<p class="entry__link"><a href="' + esc(url) + '#comments">Leave a comment</a> &middot; <a href="' + esc(url) + '">Permalink and share options</a></p></article>';
   }
 
   // Scroll reveal: each entry below the fold rises and fades in as it enters the viewport. Skipped for reduced motion.

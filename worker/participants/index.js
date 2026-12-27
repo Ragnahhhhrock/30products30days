@@ -20,6 +20,7 @@ const RESERVED = new Set(["admin", "api", "account", "calendar", "community", "b
 
 import { handlePublic } from "./pages.js";
 import { bonusFor } from "./bonus.js";
+import { postInfo, listComments, notifyComment, MAX_BODY, MAX_LINKS } from "./comments.js";
 import { earnedBadges, awardBadges, awardMessage, emailBadges, BADGES } from "./badges.js";
 
 const API_ORIGIN = "https://30p30d-participants.malgordonperth.workers.dev";   // serves /api/img for og:image
@@ -136,7 +137,7 @@ async function turnstileOk(env, token, ip) {
 async function readJson(request) { try { return await request.json(); } catch { return null; } }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     // /launches/ was renamed /products/ on 23 Dec 2026 (keeps ?category=).
     if (url.pathname === "/launches" || url.pathname.startsWith("/launches/")) return Response.redirect(SITE + "/products/" + url.search, 301);
@@ -185,6 +186,37 @@ export default {
         if (!p) return json({ error: "not_found" }, 404, o);
         const rows = await env.DB.prepare("SELECT * FROM entries WHERE participant_id=? AND status='published' AND hidden=0 AND day<=? ORDER BY day").bind(p.id, td).all();
         return json({ today_day: td, profile: publicProfile(p), badges: earnedBadges(rows.results.map((e) => e.day)), entries: rows.results.map(publicEntry).concat(bonusFor(p.username).map(({ username, opens, ...b }) => b)) }, 200, o);
+      }
+
+      // ---------- comments ----------
+      if (request.method === "GET" && path === "/api/public/comments") {
+        const who = await auth(request, env);
+        return json({ comments: await listComments(env, String(url.searchParams.get("post") || "").slice(0, 140)),
+          me: who && who.username ? { username: who.username, name: who.display_name || who.username } : null }, 200, o);
+      }
+      if (request.method === "POST" && path === "/api/comments") {
+        const d = await readJson(request);
+        if (!d) return json({ error: "That didn't send. Try again." }, 400, o);
+        const who = await auth(request, env);
+        if (!who && request.headers.get("Authorization")) return json({ error: "Your sign-in has expired. Add your name and post again.", signed_out: true }, 401, o);
+        const member = who && who.username ? who : null;
+        const name = member ? member.display_name || member.username : oneLine(d.name, 60);
+        const body = clean(d.body, MAX_BODY).replace(/\n{3,}/g, "\n\n");
+        if (!name) return json({ error: "Add your name." }, 400, o);
+        if (body.length < 2) return json({ error: "Write a comment first." }, 400, o);
+        if (!member) {
+          if (SPAM.test(`${name} ${body}`)) return json({ error: "That comment looks like spam." }, 400, o);
+          if (!(await turnstileOk(env, d.token, ip))) return json({ error: "The spam check didn't pass. Try again." }, 400, o);
+        }
+        if ((body.match(/https?:\/\/|www\./gi) || []).length > MAX_LINKS) return json({ error: `Use ${MAX_LINKS} links at most.` }, 400, o);
+        if (await limited(env, member ? "cm:" + member.id : "cmip:" + ip, member ? 40 : 10, 3600)) return json({ error: "That's a lot of comments. Try again in an hour." }, 429, o);
+        const post = String(d.post || "").slice(0, 140);
+        const info = await postInfo(env, post, todayDay(), SITE);
+        if (!info) return json({ error: "That post isn't open for comments." }, 404, o);
+        const ts = nowSec();
+        const r = await env.DB.prepare("INSERT INTO comments (post, participant_id, name, body, created_at) VALUES (?, ?, ?, ?, ?)").bind(post, member ? member.id : null, name, body, ts).run();
+        if (!member || !isAdmin(env, member)) ctx.waitUntil(notifyComment(env, adminList(env)[0], FROM, { name, body }, info, SITE));
+        return json({ ok: true, comment: { id: r.meta.last_row_id, name, username: member ? member.username : null, body, created_at: ts } }, 200, o);
       }
 
       // ---------- login ----------
@@ -363,6 +395,16 @@ export default {
         if (request.method === "PATCH" && m) {
           const d = await readJson(request);
           await env.DB.prepare("UPDATE entries SET hidden=? WHERE id=?").bind(d && d.hidden ? 1 : 0, Number(m[1])).run();
+          return json({ ok: true }, 200, o);
+        }
+        if (request.method === "GET" && path === "/api/admin/comments") {
+          const rows = await env.DB.prepare("SELECT id, post, name, participant_id, body, hidden, created_at FROM comments ORDER BY id DESC LIMIT 100").all();
+          return json({ comments: rows.results }, 200, o);
+        }
+        m = path.match(/^\/api\/admin\/comments\/(\d+)$/);
+        if (request.method === "PATCH" && m) {
+          const d = await readJson(request);
+          await env.DB.prepare("UPDATE comments SET hidden=? WHERE id=?").bind(d && d.hidden ? 1 : 0, Number(m[1])).run();
           return json({ ok: true }, 200, o);
         }
       }

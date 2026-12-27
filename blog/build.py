@@ -283,6 +283,18 @@ def share_block(p):
             f'<p class="label" id="share-h">Share this post</p><ul class="share__list">{li}</ul>'
             '<p class="share__status" role="status" aria-live="polite"></p></section>')
 
+def comments_key(p):
+    """One thread per launch: the owner's launch posts share it with /u/<owner>/day-NN/. Other posts use their slug."""
+    return f"{OWNER}/{p['day']}" if p["category"] == "Launch" else f"blog/{p['slug']}"
+
+COMMENTS_CSS = '<link rel="stylesheet" href="/comments/comments.css?v=1">'
+COMMENTS_JS = '<script src="/comments/comments.js?v=1" defer></script>'
+
+def comments_block(p):
+    """Comments section (27 Dec 2026), on every post. Filled in by /comments/comments.js; API in worker/participants/comments.js."""
+    return (f'<section class="cm" id="comments" data-post="{E(comments_key(p))}" aria-labelledby="cm-h"><h2 id="cm-h">Comments</h2>'
+            '<noscript><p>Turn on JavaScript to read and add comments.</p></noscript></section>')
+
 def nice_when(p):
     w = p["when"]; h = w.hour % 12 or 12
     return f"{w.day} {w.strftime('%B %Y')}, {h}:{w.minute:02d} {'am' if w.hour < 12 else 'pm'} AWST"
@@ -321,9 +333,9 @@ def build_post(p):
   <div class="hero__text"><div class="meta"><span class="pill">{E(p['type'])}</span><span class="pill">{E(p['category'])}</span>{"".join(f'<a class="pill tc-{tag_slug(t)}" href="/blog/?tag={tag_slug(t)}">{E(t)}</a>' for t in p['tags'])}<time datetime="{p['when'].isoformat()}+08:00">{nice_when(p)}</time></div>
   <h1>{E(title)}</h1><p class="lead">{E(p['summary'])}</p></div>
 </div></header>"""
-    main = f'{post_shot(p)}<div class="post">{md(p["body"])}</div>\n{post_card(p)}\n{share_block(p)}\n<div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>'
+    main = f'{post_shot(p)}<div class="post">{md(p["body"])}</div>\n{post_card(p)}\n{share_block(p)}\n{comments_block(p)}\n<div class="actions"><a class="l30-btn l30-btn--secondary" href="/blog/">All posts</a></div>'
     d = ROOT / p["slug"]; d.mkdir(exist_ok=True)
-    (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS + '\n<script src="/blog/post-reveal.js" defer></script>'), encoding="utf-8")
+    (d / "index.html").write_text(page(f"{title} | 30 Products in 30 Days", p["summary"], f"/blog/{p['slug']}/", hero, main, script=SHARE_JS + '\n<script src="/blog/post-reveal.js" defer></script>\n' + COMMENTS_JS).replace("</head>", COMMENTS_CSS + "\n</head>", 1), encoding="utf-8")
 
 def tag_pills(p):
     return "".join(f'<a class="pill tc-{tag_slug(t)}" href="/blog/?tag={tag_slug(t)}">{E(t)}</a>' for t in p["tags"])
@@ -336,7 +348,7 @@ def entry(p):
             f'<time datetime="{p["when"].isoformat()}+08:00">{nice_when(p)}</time></div>'
             f'<h2 class="entry__title"><a href="{url}">{E(full_title(p))}</a></h2></div></header>'
             f'{post_shot(p)}<div class="post">{md(p["body"], 3)}</div>\n{post_card(p)}\n'
-            f'<p class="entry__link"><a href="{url}">Permalink and share options</a></p></article>')
+            f'<p class="entry__link"><a href="{url}#comments">Leave a comment</a> &middot; <a href="{url}">Permalink and share options</a></p></article>')
 
 def static_pager(n, total):
     """No-JS fallback: /blog/ and /blog/page/N/. With JavaScript, /blog/list.js replaces it."""

@@ -50,3 +50,14 @@ CREATE TABLE IF NOT EXISTS badges (
   seen INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (participant_id, badge)
 );
+
+CREATE TABLE IF NOT EXISTS comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post TEXT NOT NULL,                        -- "<username>/<day>", "<username>/NN-bonus" or "blog/<slug>"
+  participant_id INTEGER,                    -- set when a signed-in member commented, NULL for a visitor
+  name TEXT NOT NULL,
+  body TEXT NOT NULL,
+  hidden INTEGER NOT NULL DEFAULT 0,         -- set by an admin only
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS comments_post ON comments (post, hidden, created_at);

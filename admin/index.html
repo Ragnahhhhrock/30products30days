@@ -48,6 +48,8 @@ gtag('config','G-FM1RLPT7RK');
       <table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Posts</th><th>Status</th></tr></thead><tbody id="pt"></tbody></table></div></section>
     <section class="panel"><div class="panel__head">Recent posts</div><div class="panel__body" style="overflow-x:auto">
       <table class="tbl"><thead><tr><th>Day</th><th>Product</th><th>By</th><th>Visible</th></tr></thead><tbody id="et"></tbody></table></div></section>
+    <section class="panel"><div class="panel__head">Recent comments</div><div class="panel__body" style="overflow-x:auto">
+      <table class="tbl"><thead><tr><th>Comment</th><th>By</th><th>Post</th><th>Visible</th></tr></thead><tbody id="ct"></tbody></table></div></section>
   </div>
 </main>
 <script src="/participants/p.js"></script>
@@ -74,6 +76,19 @@ gtag('config','G-FM1RLPT7RK');
       }).join("") || "<tr><td colspan=4>No posts yet.</td></tr>";
     });
   }
+  function loadC() {
+    L30.api("/api/admin/comments").then(function (r) {
+      if (!r.ok) return;
+      $("ct").innerHTML = r.data.comments.map(function (c) {
+        var k = c.post.split("/"), url = k[0] === "blog" ? "/blog/" + k[1] + "/" : "/u/" + k[0] + "/day-" + (k[1].length < 2 ? "0" : "") + k[1] + "/";
+        return "<tr><td>" + E(c.body) + "</td><td>" + E(c.name) + (c.participant_id ? " (member)" : "") + "</td><td><a href=\"" + E(url) + "#comments\">" + E(c.post) + "</a></td><td><button class=\"l30-btn l30-btn--secondary\" data-cid=\"" + c.id + "\" data-h=\"" + (c.hidden ? 0 : 1) + "\">" + (c.hidden ? "Hidden: show" : "Shown: hide") + "</button></td></tr>";
+      }).join("") || "<tr><td colspan=4>No comments yet.</td></tr>";
+    });
+  }
+  $("ct").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-cid]"); if (!b) return;
+    L30.api("/api/admin/comments/" + b.dataset.cid, { method: "PATCH", json: { hidden: b.dataset.h === "1" } }).then(loadC);
+  });
   $("addForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var list = $("emails").value.split(/[\s,;]+/).filter(Boolean);
@@ -90,7 +105,7 @@ gtag('config','G-FM1RLPT7RK');
     var b = e.target.closest("button[data-eid]"); if (!b) return;
     L30.api("/api/admin/entries/" + b.dataset.eid, { method: "PATCH", json: { hidden: b.dataset.h === "1" } }).then(loadE);
   });
-  if (!L30.session()) gate(); else { loadP(); loadE(); }
+  if (!L30.session()) gate(); else { loadP(); loadE(); loadC(); }
 })();
 </script>
 </body>

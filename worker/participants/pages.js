@@ -85,6 +85,7 @@ gtag('config','G-FM1RLPT7RK');
 <link rel="stylesheet" href="/design-system/components/bundle.css">
 <link rel="stylesheet" href="/site-nav.css">
 <link rel="stylesheet" href="/participants/p.css?v=20261203b">
+${o.comments ? '<link rel="stylesheet" href="/comments/comments.css?v=1">' : ""}
 ${o.ld ? `<script type="application/ld+json">${ld(o.ld)}</script>` : ""}
 </head>
 <body>
@@ -92,6 +93,7 @@ ${navHtml(o.nav || "/community/")}
 ${o.body}
 <footer><div class="wrap"><img src="/brand/logos/launch-badge.svg" alt="" width="32" height="32"><span>&copy; 2026 30products30days.com</span><a href="/">Home</a><a href="/community/">Community</a><a href="/blog/">Blog</a><span>Another <a href="https://malgordon.com">Mal Gordon</a> creation</span></div></footer>
 <script src="/participants/p.js"></script>
+${o.comments ? '<script src="/comments/comments.js?v=1" defer></script>' : ""}
 ${o.script ? `<script>${o.script}</script>` : ""}
 </body>
 </html>`;
@@ -209,10 +211,11 @@ ${clip}
 <div class="post">${md(e.body)}</div>
 <article class="l30-card" style="margin-top:var(--space-5)"><header class="l30-card__head"><span class="l30-card__day">Day ${t}</span><span class="l30-card__type">${esc(e.type)}</span></header><div class="l30-card__body"><h2 class="l30-card__title">${esc(e.product_name)}</h2><p class="l30-card__text">${esc(e.pitch)}</p><div class="l30-card__foot"><a class="l30-btn l30-btn--primary" href="${esc(e.product_url)}" rel="noopener nofollow ugc">Grab it</a></div></div></article>
 ${shareBar(pageUrl, `Day ${t}: ${e.product_name} by ${name} #30products30days`, "Share this post")}
+<section class="cm" id="comments" data-post="${esc(`${user}/${e.key || day}`)}" aria-labelledby="cm-h"><h2 id="cm-h">Comments</h2><noscript><p>Turn on JavaScript to read and add comments.</p></noscript></section>
 <div class="actions"><a class="l30-btn l30-btn--secondary" href="${base}">More from ${esc(name)}</a></div>
 </main>`;
     return html(shell(c, {
-      path: path2, nav: "/community/", ogType: "article", image: img, body,
+      path: path2, nav: "/community/", comments: true, ogType: "article", image: img, body,
       title: `Day ${t}: ${e.product_name} by ${name} | 30 Products in 30 Days`, ogTitle: `Day ${t}: ${e.product_name}`, desc: e.pitch,
       ld: { "@context": "https://schema.org", "@type": "BlogPosting", headline: `Day ${t}: ${e.product_name}`, description: e.pitch, datePublished: d.iso, dateModified: new Date(e.updated_at * 1000).toISOString(),
         url: pageUrl, mainEntityOfPage: pageUrl, image: img || c.site + "/social/og-image.png", author: authorLd,

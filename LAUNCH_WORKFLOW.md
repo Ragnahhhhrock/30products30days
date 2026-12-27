@@ -122,3 +122,11 @@ Each date heading on the home page links to `/day/NN/`, a page listing only that
 
 ## Products page (23 Dec 2026)
 The Launches page is now **Products** at `/products/` (`products/index.html`, `products/products.js`): yellow hero with counts, search, category pills, three cards per row. The header menu item is "Products" on every page (`blog/build.py`, `participants/p.js`, `worker/participants/pages.js` and the static pages). `/launches/` redirects to `/products/` (301 from the participants Worker, with `launches/index.html` as the fallback) and keeps `?category=`.
+
+## Comments (27 Dec 2026)
+Every post has a comments section: blog posts (`comments_block()` in `blog/build.py`) and launch posts (`worker/participants/pages.js`). Nothing to add per post.
+- Front end: `comments/comments.js` and `comments/comments.css`. API: `worker/participants/comments.js`. Table: `comments` in D1 `30p30d-participants` (migration 005).
+- Visitors add a name and pass Turnstile. Members signed in at `/account/` comment under their profile, with a Maker tag. Comments show straight away as plain text.
+- The organiser gets an email for each new comment and can hide any comment at `/admin/`.
+- One thread per launch: Mal's launch posts on the blog share it with `/u/malgordon/day-NN/`.
+- **Sitemap:** `blog/build.py` rewrites `sitemap.xml` without the `/day/NN/` pages, so run `python3 scripts/build_day_pages.py` after it.
