@@ -5,6 +5,7 @@ type: Announcement
 category: Non-launch
 tags: Community
 time: 10:00
+email: yes
 date: 2026-12-28
 summary: 30 days, 4 makers and {{92}} launches. Here's how it felt from the inside, and we'd love your feedback.
 link: https://30products30days.com/products/
@@ -48,11 +49,11 @@ I'm also really pleased with how much my games improved. Comparing my early ones
 [See Camila's launches](https://30products30days.com/u/camiderey/)
 
 ## See us live in February
-We'll be presenting 30 Products 30 Days live at [Morning Startup Perth](https://www.morningstartup.com/) on Wednesday 10 February 2027. Come along and hear how it went.
+We'll be presenting 30 Products 30 Days live at [Morning Startup Perth](https://www.morningstartup.com/) on Wednesday 10 February 2027, 7:30am at Riff, 45 St Georges Terrace. Come along and hear how it went. Can't make it? We expect it to be livestreamed too.
 
 ## Now it's your turn
 We'd love your feedback. Which product did you like most? What didn't work? What should we fix or build next?
 
-Leave a comment below. Every launch post now has a comments section too, so you can tell a maker directly what you thought of their product.
+Leave a comment on this post. Every launch post now has a comments section too, so you can tell a maker directly what you thought of their product.
 
 Thanks to everyone who followed along, tried something or sent a kind word. [Browse every product here](https://30products30days.com/products/).
