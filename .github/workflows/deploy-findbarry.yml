@@ -1,0 +1,45 @@
+name: Deploy Find Barry
+
+# Builds and publishes the pinned commit of Ragnahhhhrock/findbarry. Update ref to release a new revision.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-findbarry.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-findbarry
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out the Find Barry release
+        uses: actions/checkout@v4
+        with:
+          repository: Ragnahhhhrock/findbarry
+          ref: 4d61b5e5b85a202506039569263f8c4e11805738
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        env:
+          VITE_GA_ID: G-Q3M7SLS0JR
+        run: |
+          npm ci
+          npm run build
+          grep -q 'data-t="bghf5niz"' dist/index.html
+      - name: Publish findbarry.30products30days.com
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: deploy
