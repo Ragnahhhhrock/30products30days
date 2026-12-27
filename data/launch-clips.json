@@ -813,5 +813,15 @@
       "poster": "/launch-clips/desktop/malgordon-30.jpg"
     },
     "auto": true
+  },
+  "marcush/30": {
+    "src": "/launch-clips/marcush-30.mp4",
+    "poster": "/launch-clips/marcush-30.jpg",
+    "alt": "Pocket Maze in use",
+    "desktop": {
+      "src": "/launch-clips/desktop/marcush-30.mp4",
+      "poster": "/launch-clips/desktop/marcush-30.jpg"
+    },
+    "auto": true
   }
 }
