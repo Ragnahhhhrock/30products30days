@@ -6,7 +6,7 @@
   approved  schedules the posts for "due": a reel on Instagram and Facebook, the wide video on LinkedIn, the static image as both stories
   report    asks Buffer whether each post went out, and writes check.json
 X is not connected to Buffer, so its post is text to paste by hand. Post ids are kept in social/posted.json under "wrap-up".
-Media is passed by link so the designed covers are used; Buffer drops links on 14 April 2027 (then: upload and pass ids).
+Networks refuse custom covers, so each cover is baked into the first 4 frames of its video. Media is passed by link; Buffer drops links on 14 April 2027 (then: upload and pass ids).
 """
 import datetime, json, os, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -28,7 +28,7 @@ def mutation(ch, service, kind, cfg, level, draft=False):
         extra = ", shouldShareToFeed: true" if service == "instagram" else ""
         meta = f"metadata: {{ {service}: {{ type: reel{extra} }} }}" if kind == "reel" else ""
         v = "vertical" if kind == "reel" else "wide"
-        thumb = f"thumbnailUrl: {q(m[v + '_cover'])}" if level == 0 else ""
+        thumb = "metadata: { thumbnailOffset: 0 }" if service == "instagram" and level == 0 else ""   # the cover is baked into the first frames
         asset = f"{{ video: {{ url: {q(m[v])} {thumb} }} }}"
     return f"""mutation {{ createPost(input: {{ text: {q(cfg['posts'][service])} channelId: {q(ch['id'])} schedulingType: automatic
       mode: customScheduled dueAt: {q(cfg['due'])} {'saveToDraft: true' if draft else ''} {meta} assets: [{asset}] }}) {{
