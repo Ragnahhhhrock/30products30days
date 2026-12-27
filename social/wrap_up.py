@@ -52,10 +52,10 @@ def main():
     out["media"] = {f: post.wait_live(BASE + f, 10) for f in cfg["media"].values()}
     if cfg["status"] != "approved":
         out["other_networks_for_30p30d"] = sorted({c["service"] for c in chans if "30" in c["name"] and c["service"] not in want})
-        for t in ("CreatePostInput", "AssetInput", "VideoAssetInput", "InstagramPostMetadataInput", "FacebookPostMetadataInput", "PostType", "Post"):
-            d = post.gql('query { __type(name: %s) { inputFields { name } enumValues { name } fields { name } } }' % q(t), key)
+        for t in ("CreatePostInput", "AssetInput", "ImageAssetInput", "VideoAssetInput", "VideoAssetMetadataInput", "VideoMetadataInput", "InstagramPostMetadataInput", "FacebookPostMetadataInput", "PostType", "Post"):
+            d = post.gql('query { __type(name: %s) { inputFields { name type { name kind ofType { name } } } enumValues { name } fields { name } } }' % q(t), key)
             ty = (d.get("data") or {}).get("__type") or {}
-            out[t] = [f["name"] for part in ("inputFields", "enumValues", "fields") for f in ty.get(part) or []]
+            out[t] = [f["name"] + (":" + str((f["type"].get("ofType") or f["type"]).get("name")) if "type" in f else "") for part in ("inputFields", "enumValues", "fields") for f in ty.get(part) or []]
         save(); print(json.dumps(out, indent=1)); return
     if not all(out["channels"].values()) or not all(out["media"].values()):
         save(); sys.exit(f"Not ready: {out}")
