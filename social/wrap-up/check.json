@@ -1,0 +1,102 @@
+{
+ "status": "draft",
+ "at": "2026-12-27T14:18:03+00:00",
+ "channels": {
+  "instagram": true,
+  "facebook": true,
+  "linkedin": true
+ },
+ "media": {
+  "wrap-up-vertical.mp4": true,
+  "cover-vertical.jpg": true,
+  "wrap-up-wide.mp4": true,
+  "cover-wide.jpg": true,
+  "story.jpg": true
+ },
+ "other_networks_for_30p30d": [],
+ "CreatePostInput": [
+  "aiAssisted",
+  "assets",
+  "channelId",
+  "draftId",
+  "dueAt",
+  "ideaId",
+  "metadata",
+  "mode",
+  "needsApproval",
+  "saveToDraft",
+  "schedulingType",
+  "source",
+  "tagIds",
+  "text"
+ ],
+ "AssetInput": [
+  "document",
+  "image",
+  "video"
+ ],
+ "VideoAssetInput": [
+  "id",
+  "metadata"
+ ],
+ "InstagramPostMetadataInput": [
+  "audio",
+  "collaborators",
+  "firstComment",
+  "geolocation",
+  "isAiGenerated",
+  "link",
+  "shouldShareToFeed",
+  "stickerFields",
+  "trialReelGraduationStrategy",
+  "type"
+ ],
+ "FacebookPostMetadataInput": [
+  "annotations",
+  "firstComment",
+  "linkAttachment",
+  "type"
+ ],
+ "PostType": [
+  "carousel",
+  "event",
+  "ghost_post",
+  "offer",
+  "post",
+  "reel",
+  "regularVideo",
+  "short",
+  "story",
+  "thread",
+  "whats_new"
+ ],
+ "Post": [
+  "id",
+  "allowedActions",
+  "assets",
+  "author",
+  "channel",
+  "channelId",
+  "channelService",
+  "contentItemId",
+  "dueAt",
+  "error",
+  "externalLink",
+  "ideaId",
+  "isCustomScheduled",
+  "metadata",
+  "metrics",
+  "metricsUpdatedAt",
+  "notificationStatus",
+  "schedulingType",
+  "sentAt",
+  "sharedNow",
+  "shareMode",
+  "status",
+  "tags",
+  "text",
+  "via",
+  "createdAt",
+  "updatedAt"
+ ]
+}
