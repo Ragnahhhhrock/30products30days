@@ -22,9 +22,11 @@ The idea was simple: make one product, launch it, then do it again the next day.
 ## What the makers thought
 
 ## Malcolm Gordon
-I've been surprised by the enthusiastic response to 30 Products 30 Days.
+I've been surprised by the enthusiastic response to 30 Products 30 Days, and I'm really pleased to see the ingenuity and creativity on display from all the participants. Some really clever, fun and interesting concepts launched.
 
 I had a blast. It was easy, and I was never short of an idea. Judging by the quality of my early products compared to the later ones, I feel I've gotten much better at building, launching and selling products, particularly when it comes to design and user experience.
+
+I'm most pleased with how much my games improved. Comparing my early ones with those I launched towards the end is like comparing day and night. They're worlds apart. I got a lot better at this.
 
 [See Malcolm's launches](https://30products30days.com/u/malgordon/)
 
