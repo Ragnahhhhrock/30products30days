@@ -130,3 +130,6 @@ Every post has a comments section: blog posts (`comments_block()` in `blog/build
 - The organiser gets an email for each new comment and can hide any comment at `/admin/`.
 - One thread per launch: Mal's launch posts on the blog share it with `/u/malgordon/day-NN/`.
 - **Sitemap:** `blog/build.py` rewrites `sitemap.xml` without the `/day/NN/` pages, so run `python3 scripts/build_day_pages.py` after it.
+
+## Blog posts sent as email (27 Dec 2026)
+Add `email: yes` to a non-launch post's front matter to also email it, on its date, to every subscriber and approved participant. Details: `worker/digest/README.md`.

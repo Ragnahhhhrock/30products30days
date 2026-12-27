@@ -13,6 +13,7 @@ Front matter (between --- lines):
   image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000)
   video: /media/name.mp4   (optional; embeds a video player in place of the image. poster: still image, video_caption: caption)
   (no thumb: thumbnails are retired, 7 Dec 2026)
+  email: yes   (optional; also emails the post to subscribers and participants on its date, see worker/digest/README.md)
   (both made by blog/make_images.py)
 A post with an empty link or any {{placeholder}} is refused.
 """
@@ -404,6 +405,11 @@ def build_sitemap(posts):
 """, encoding="utf-8")
 
 
+def build_email_list(posts):
+    """Posts with "email: yes" are emailed on their date by worker/digest/posts.js."""
+    data = [{"slug": p["slug"], "title": full_title(p), "summary": p["summary"], "date": p["date"].isoformat(), "body": p["body"]} for p in posts if p.get("email") == "yes"]
+    (ROOT / "email.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
 def excerpt(body, limit=200):
     """First paragraph as plain text, cut at a word boundary."""
     para = next((x for x in re.split(r"\n\s*\n", body.strip()) if x.strip() and not x.startswith(("#", "-"))), "")
@@ -424,7 +430,7 @@ def main():
     for d in ROOT.iterdir():  # drop pages for posts that were unpublished
         if d.is_dir() and d.name.startswith("day-") and d.name not in live: shutil.rmtree(d)
     for p in posts: build_post(p)
-    build_index(posts); build_feed(posts); build_sitemap(posts); update_home_count(posts)
+    build_index(posts); build_feed(posts); build_sitemap(posts); build_email_list(posts); update_home_count(posts)
     print(f"built {len(posts)} post(s)")
 
 if __name__ == "__main__": main()

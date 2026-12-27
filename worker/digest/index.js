@@ -5,7 +5,8 @@
 //                                     plus the optional MONITOR_EMAIL copy. Nothing is sent when there were no launches.
 // Also serves the unsubscribe page. No Gmail drafts: the Worker sends through Cloudflare Email Service.
 // Bindings: DB (D1 30p30d-signups), EMAIL (Email Service). Secrets: UNSUB_SECRET, DIGEST_ADMIN_TOKEN, optional MONITOR_EMAIL.
-export const CRON_COMPILE = "0 17 * * *", CRON_SEND = "0 0 * * *";
+import { sendDuePosts } from "./posts.js";
+export const CRON_COMPILE = "0 17 * * *", CRON_SEND = "0 0 * * *", CRON_POSTS = "15 2-9 * * *";   // CRON_POSTS: 10:15 to 17:15 Perth, blog posts sent as email
 
 const SITE = "https://30products30days.com";
 const API = "https://30p30d-participants.malgordonperth.workers.dev";
@@ -143,7 +144,10 @@ export function renderEmail(day, launches, unsub) {
 async function sendOne(env, to, day, launches) {
   const unsub = await unsubUrl(env, to);
   const { html, text } = renderEmail(day, launches, unsub);
-  const msg = { to, from: FROM, subject: subjectFor(day, launches.length), text, html };
+  await deliver(env, { to, subject: subjectFor(day, launches.length), text, html }, unsub);
+}
+async function deliver(env, m, unsub) {
+  const msg = { from: FROM, ...m };
   try { await env.EMAIL.send({ ...msg, headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }); }
   catch (e) { await env.EMAIL.send(msg); }   // retry without headers in case the binding rejects them
 }
@@ -187,9 +191,9 @@ async function unsubscribe(request, env, url) {
   if (request.method === "POST") {
     await ensure(env);
     await env.DB.prepare("INSERT OR REPLACE INTO digest_unsub (email, at) VALUES (?,?)").bind(email, new Date().toISOString()).run();
-    return page("Unsubscribed", `<h1>You’re unsubscribed</h1><p>No more daily digest emails to ${esc(email)}.</p><a class="b" href="${SITE}/">Back to the site</a>`);
+    return page("Unsubscribed", `<h1>You’re unsubscribed</h1><p>No more digest or update emails to ${esc(email)}.</p><a class="b" href="${SITE}/">Back to the site</a>`);
   }
-  return page("Unsubscribe", `<h1>Stop the daily digest?</h1><p>This stops the daily launch digest going to ${esc(email)}.</p><form method="post" action="/digest/unsubscribe"><input type="hidden" name="e" value="${esc(email)}"><input type="hidden" name="t" value="${esc(token)}"><button type="submit">Unsubscribe</button></form>`);
+  return page("Unsubscribe", `<h1>Stop these emails?</h1><p>This stops the daily launch digest and challenge updates going to ${esc(email)}.</p><form method="post" action="/digest/unsubscribe"><input type="hidden" name="e" value="${esc(email)}"><input type="hidden" name="t" value="${esc(token)}"><button type="submit">Unsubscribe</button></form>`);
 }
 
 export default {
@@ -215,6 +219,11 @@ export default {
     return new Response("Not found", { status: 404 });
   },
   async scheduled(event, env, ctx) {
+    if (event.cron === CRON_POSTS) {
+      const run = sendDuePosts(env, perthDate(new Date(event.scheduledTime)), async () => (await subscribers(env)).map((s) => s.email), deliver, unsubUrl);
+      ctx.waitUntil(run.then((r) => console.log("post email", JSON.stringify(r)), (e) => { console.error("post email failed", String((e && e.stack) || e)); throw e; }));
+      return;
+    }
     const day = yesterdayDay(new Date(event.scheduledTime));   // both runs fall on the Perth morning after the launch day
     const send = event.cron === CRON_SEND;   // only the 08:00 run ever emails; any other schedule just compiles
     const job = send ? runDigest(env, day) : compileDay(env, day);

@@ -18,13 +18,20 @@ services = [{ binding = "PARTICIPANTS", service = "30p30d-participants" }]
 # Perth is UTC+8 with no daylight saving. 01:00 Perth = 17:00 UTC: compile the previous day's launches.
 # 08:00 Perth = 00:00 UTC: email them to everyone who opted in. Deploying replaces the old 23:00 Perth cron.
 [triggers]
-crons = ["0 17 * * *", "0 0 * * *"]
+# 10:15 to 17:15 Perth, hourly = 02:15 to 09:15 UTC: email any blog post marked "email: yes" and dated today (posts.js), once.
+crons = ["0 17 * * *", "0 0 * * *", "15 2-9 * * *"]
 
 # Subscribers are the signups rows with consent = 1 (followers, builders and digest subscribers), minus digest_unsub.
 [[d1_databases]]
 binding = "DB"
 database_name = "30p30d-signups"
 database_id = "2a9d95ee-f838-4480-b912-b4d88092f023"
+
+# Participant addresses, read only, for blog posts sent as email.
+[[d1_databases]]
+binding = "PDB"
+database_name = "30p30d-participants"
+database_id = "c852b8ca-0a5f-4171-9706-c4a3ece184d1"
 
 # Secrets (kept across deploys): UNSUB_SECRET (signs unsubscribe links), DIGEST_ADMIN_TOKEN (guards the admin routes), optional MONITOR_EMAIL (organiser's copy).
 #   npx wrangler secret put UNSUB_SECRET
