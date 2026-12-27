@@ -16,7 +16,7 @@ const SOCIAL = {   // profile links: accept a handle or a link, store a clean ht
   instagram: { hosts: ["instagram.com"], base: "https://www.instagram.com/", handle: /^[A-Za-z0-9_.]{1,30}$/, name: "Instagram" },
   linkedin: { hosts: ["linkedin.com"], base: "https://www.linkedin.com/in/", handle: /^[A-Za-z0-9-]{3,100}$/, name: "LinkedIn" },
 };
-const RESERVED = new Set(["admin", "api", "account", "calendar", "community", "blog", "advent", "register", "contact", "support", "help"]);
+const RESERVED = new Set(["admin", "api", "account", "calendar", "community", "blog", "page", "advent", "register", "contact", "support", "help"]);
 
 import { handlePublic } from "./pages.js";
 import { bonusFor } from "./bonus.js";

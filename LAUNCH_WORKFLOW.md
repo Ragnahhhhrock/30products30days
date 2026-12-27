@@ -133,3 +133,6 @@ Every post has a comments section: blog posts (`comments_block()` in `blog/build
 
 ## Blog posts sent as email (27 Dec 2026)
 Add `email: yes` to a non-launch post's front matter to also email it, on its date, to every subscriber and approved participant. Details: `worker/digest/README.md`.
+
+## Wrap-up page (27 Dec 2026)
+`/wrap-up/` is built by `python3 scripts/build_wrap_up.py` from `data/wrap-up.json` (every launch, the visitor-board snapshot, extra makers' words under `words`: `{"thatmichaelguy": ["paragraph", ...]}`). Styles and motion: `wrap-up/wrap-up.css`, `wrap-up/wrap-up.js`, `wrap-up/confetti.js`. The home page notification is `wrap-up/banner.js`; it replaced the Christmas banner and effects (`christmas.js`, `christmas.css`, removed). Comments use the key `page/wrap-up`, shared with the blog entry.

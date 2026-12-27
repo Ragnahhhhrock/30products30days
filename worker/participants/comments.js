@@ -3,13 +3,14 @@
 //   POST  /api/comments                     { post, name, body, token }: visitors pass Turnstile; signed-in members post under their profile
 //   GET   /api/admin/comments               latest 100, hidden ones included
 //   PATCH /api/admin/comments/<id>          { hidden }
-// Post keys: "<username>/<day>", "<username>/NN-bonus" or "blog/<slug>" ("blog" is a reserved username, so keys never clash).
+// Post keys: "<username>/<day>", "<username>/NN-bonus" "blog/<slug>" or "page/wrap-up" ("blog" and "page" are reserved usernames, so keys never clash).
 // A launch has one thread, wherever it is shown. Comments are plain text: escaped on render and never turned into links.
 import { bonusFor } from "./bonus.js";
 
 export const MAX_BODY = 2000, MAX_LINKS = 2;
 
 export async function postInfo(env, key, today, site) {
+  if (key === "page/wrap-up") return { url: `${site}/wrap-up/`, title: "the wrap-up page" };
   let m = String(key || "").match(/^blog\/(day-[a-z0-9-]{1,100})$/);
   if (m) {
     const url = `${site}/blog/${m[1]}/`;

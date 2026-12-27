@@ -2,6 +2,7 @@ name: Deploy participants and MCP Workers
 
 # Deploys worker/participants and worker/mcp (they share badges.js) to Cloudflare.
 # Runs on demand, and once when this file itself changes. Ordinary code pushes do not redeploy.
+# 27 Dec 2026: Wrap-up menu item and comments on /wrap-up/.
 # 27 Dec 2026: comments on every post (comments.js, migration 005).
 # 26 Dec 2026: bonus launches (bonus.js).
 # 23 Dec 2026: header menu says Products; /launches/ redirects to /products/.

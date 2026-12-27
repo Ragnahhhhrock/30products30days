@@ -14,6 +14,8 @@ Front matter (between --- lines):
   video: /media/name.mp4   (optional; embeds a video player in place of the image. poster: still image, video_caption: caption)
   (no thumb: thumbnails are retired, 7 Dec 2026)
   email: yes   (optional; also emails the post to subscribers and participants on its date, see worker/digest/README.md)
+  email_date, email_url, email_image, email_button   (optional: send on another date; link the email to another page of this site; picture at the top; button text)
+  comments: page/wrap-up   (optional: share another page's comment thread)   button: Take a look   (optional: card button text)
   (both made by blog/make_images.py)
 A post with an empty link or any {{placeholder}} is refused.
 """
@@ -192,7 +194,7 @@ CSS = """
   @media (prefers-reduced-motion:reduce){.share .l30-btn,.pills .l30-btn,.pager .l30-btn{transition:none}.pills .l30-btn:hover,.pager .l30-btn:hover{transform:none}}
 """
 
-NAV_ITEMS = [('home', '/', 'Home'), ('products', '/products/', 'Products'), ('blog', '/blog/', 'Blog'), ('community', '/community/', 'Community'), ('skills', '/skills/', 'Skills'), ('account', '/account/', 'My account'), ('about', '/about/', 'About'), ('contact', '/contact/', 'Contact')]
+NAV_ITEMS = [('home', '/', 'Home'), ('products', '/products/', 'Products'), ('wrap-up', '/wrap-up/', 'Wrap-up'), ('blog', '/blog/', 'Blog'), ('community', '/community/', 'Community'), ('skills', '/skills/', 'Skills'), ('account', '/account/', 'My account'), ('about', '/about/', 'About'), ('contact', '/contact/', 'Contact')]
 
 def nav(cur):
     li = "".join(f'<li><a class="site-nav__link" href="{h}"{" aria-current=" + chr(34) + "page" + chr(34) if k == cur else ""}>{t}</a></li>' for k, h, t in NAV_ITEMS)
@@ -286,7 +288,7 @@ def share_block(p):
 
 def comments_key(p):
     """One thread per launch: the owner's launch posts share it with /u/<owner>/day-NN/. Other posts use their slug."""
-    return f"{OWNER}/{p['day']}" if p["category"] == "Launch" else f"blog/{p['slug']}"
+    return p["comments"] if p.get("comments") else f"{OWNER}/{p['day']}" if p["category"] == "Launch" else f"blog/{p['slug']}"
 
 COMMENTS_CSS = '<link rel="stylesheet" href="/comments/comments.css?v=1">'
 COMMENTS_JS = '<script src="/comments/comments.js?v=1" defer></script>'
@@ -323,7 +325,7 @@ def post_card(p):
     launch = p["category"] == "Launch"
     return f"""<article class="l30-card"><header class="l30-card__head">{f'<span class="l30-card__day">Day {p["day"]:02d}</span>' if launch else ""}<span class="l30-card__type">{E(p['type'])}</span></header>
 <div class="l30-card__body"><h3 class="l30-card__title">{E(p['title'])}</h3><p class="l30-card__text">{E(p['summary'])}</p>
-<div class="l30-card__foot"><a class="l30-btn l30-btn--primary" href="{E(p['link'])}" rel="noopener">Grab it</a></div></div></article>"""
+<div class="l30-card__foot"><a class="l30-btn l30-btn--primary" href="{E(p['link'])}" rel="noopener">{E(p.get("button") or "Grab it")}</a></div></div></article>"""
 
 def build_post(p):
     n = p["day"]
@@ -397,7 +399,7 @@ def build_feed(posts):
 
 def build_sitemap(posts):
     """Static pages plus every published blog post. Participant pages are listed in /sitemap-participants.xml (served by the Worker)."""
-    pages = [("/", None), ("/products/", None), ("/blog/", None), ("/community/", None), ("/skills/", None)]
+    pages = [("/", None), ("/products/", None), ("/wrap-up/", None), ("/blog/", None), ("/community/", None), ("/skills/", None)]
     pages += [(f"/blog/{p['slug']}/", p["date"]) for p in posts]
     urls = "".join(f"<url><loc>{SITE}{loc}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>" for loc, d in pages)
     (ROOT.parent / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -407,7 +409,7 @@ def build_sitemap(posts):
 
 def build_email_list(posts):
     """Posts with "email: yes" are emailed on their date by worker/digest/posts.js."""
-    data = [{"slug": p["slug"], "title": full_title(p), "summary": p["summary"], "date": p["date"].isoformat(), "body": p["body"]} for p in posts if p.get("email") == "yes"]
+    data = [{"slug": p["slug"], "title": full_title(p), "summary": p["summary"], "date": p.get("email_date") or p["date"].isoformat(), "body": p["body"], **{k: p[f"email_{k}"] for k in ("url", "image", "button") if p.get(f"email_{k}")}} for p in posts if p.get("email") == "yes"]
     (ROOT / "email.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
 def excerpt(body, limit=200):

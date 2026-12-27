@@ -1,0 +1,1494 @@
+{
+ "words": {},
+ "launches": [
+  {
+   "k": "malgordon/1",
+   "u": "malgordon",
+   "day": 1,
+   "bonus": false,
+   "name": "Advent calendar creator",
+   "url": "https://adventcalendarcreator.com",
+   "pitch": "Turn your photos into a 24-door digital advent calendar with snow and stickers.",
+   "cat": "Make & create",
+   "tags": [
+    "Photos",
+    "Christmas",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/2",
+   "u": "malgordon",
+   "day": 2,
+   "bonus": false,
+   "name": "Bauble Smash",
+   "url": "https://baublesmash.com",
+   "pitch": "A festive tap-smash game for your phone: smash the baubles before they hide.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Christmas",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/3",
+   "u": "malgordon",
+   "day": 3,
+   "bonus": false,
+   "name": "My Birthday Video",
+   "url": "https://mybirthdayvideo.com/",
+   "pitch": "Turn photos, a name and an age into a confetti birthday video, right in your browser.",
+   "cat": "Make & create",
+   "tags": [
+    "Video",
+    "Photos",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/4",
+   "u": "malgordon",
+   "day": 4,
+   "bonus": false,
+   "name": "Jingle Flip",
+   "url": "https://jingleflip.com/",
+   "pitch": "A festive pinball game set in Santa's workshop, playable in your browser.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Christmas"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/5",
+   "u": "malgordon",
+   "day": 5,
+   "bonus": false,
+   "name": "Autocue",
+   "url": "https://autocue.me",
+   "pitch": "A teleprompter for your phone. Paste a script, set the speed, read it while you record.",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Video",
+    "Productivity"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/6",
+   "u": "malgordon",
+   "day": 6,
+   "bonus": false,
+   "name": "Bubble Bauble",
+   "url": "https://bubblebauble.com/",
+   "pitch": "A festive bubble shooter puzzle game for your phone browser.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Christmas",
+    "Puzzles",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/7",
+   "u": "malgordon",
+   "day": 7,
+   "bonus": false,
+   "name": "30 Products 30 Days",
+   "url": "https://30products30days.com/",
+   "pitch": "The challenge site itself: one product launched every day for 30 days, with a blog, advent calendar and community launches.",
+   "cat": "Community & web",
+   "tags": [
+    "Community",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/8",
+   "u": "malgordon",
+   "day": 8,
+   "bonus": false,
+   "name": "Santa Putt",
+   "url": "https://santaputt.com/",
+   "pitch": "A Christmas mini golf game with nine festive holes, playable in your browser.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Christmas"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/9",
+   "u": "malgordon",
+   "day": 9,
+   "bonus": false,
+   "name": "Read My Spread",
+   "url": "https://readmyspread.com/",
+   "pitch": "Photograph your tarot spread and get a clear, balanced reading for each card. No account.",
+   "cat": "Life & curiosities",
+   "tags": [
+    "AI",
+    "Photos",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/10",
+   "u": "malgordon",
+   "day": 10,
+   "bonus": false,
+   "name": "Freoport",
+   "url": "https://freoport.com/",
+   "pitch": "A tiny simulated 3D model of Fremantle Port, with ships, cranes, trucks and lighthouses.",
+   "cat": "3D worlds",
+   "tags": [
+    "Creative tools",
+    "Web",
+    "Games"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/11",
+   "u": "malgordon",
+   "day": 11,
+   "bonus": false,
+   "name": "Kickflip City",
+   "url": "https://www.kickflipcity.com",
+   "pitch": "A 3D skateboarding game in your phone's browser. Land tricks, grind rails and win comps.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Web",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/12",
+   "u": "malgordon",
+   "day": 12,
+   "bonus": false,
+   "name": "Breakdance Hero",
+   "url": "https://breakdancehero.com/",
+   "pitch": "A browser rhythm game: tap arrows to 80s electro beats and make your b-boy windmill, headspin and freeze.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Music",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/13",
+   "u": "malgordon",
+   "day": 13,
+   "bonus": false,
+   "name": "Shape Rush",
+   "url": "https://shaperush.me/",
+   "pitch": "Shape cards fall toward the line. Draw each one before it lands, in your phone's browser.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/14",
+   "u": "malgordon",
+   "day": 14,
+   "bonus": false,
+   "name": "Dream Analyser",
+   "url": "https://dreamanalyser.com/",
+   "pitch": "Wake up. Write it down. Work it out. Speak or type your dream and see what it might mean.",
+   "cat": "Life & curiosities",
+   "tags": [
+    "AI",
+    "Health",
+    "Writing"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/15",
+   "u": "malgordon",
+   "day": 15,
+   "bonus": false,
+   "name": "Shape Recall",
+   "url": "https://shaperush.me/recall/",
+   "pitch": "Memorise the shape, then draw it from memory before the timer runs out.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles",
+    "Creative tools",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/16",
+   "u": "malgordon",
+   "day": 16,
+   "bonus": false,
+   "name": "Update Required",
+   "url": "https://update.malgordon.com/",
+   "pitch": "You just want to check your bank balance. Your PC, phone, console and bank app have other plans.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/17",
+   "u": "malgordon",
+   "day": 17,
+   "bonus": false,
+   "name": "Classic Joysticks 3D",
+   "url": "https://joystick.malgordon.com/",
+   "pitch": "Five classic 1980s home-computer joysticks in 3D. Waggle the stick, mash fire, flick on autofire.",
+   "cat": "3D worlds",
+   "tags": [
+    "Games",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/18",
+   "u": "malgordon",
+   "day": 18,
+   "bonus": false,
+   "name": "Handbrake Hero",
+   "url": "https://handbrakehero.com/",
+   "pitch": "A cel-shaded 1990s rally arcade racer. Race the clock, listen to your co-driver, flick the hairpins. In your browser.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/19",
+   "u": "malgordon",
+   "day": 19,
+   "bonus": false,
+   "name": "PopCard",
+   "url": "https://popcard.30products30days.com/",
+   "pitch": "Design a pop-out greeting card by chatting, preview it in 3D, then print it at home.",
+   "cat": "Make & create",
+   "tags": [
+    "Creative tools",
+    "AI",
+    "Service"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/20",
+   "u": "malgordon",
+   "day": 20,
+   "bonus": false,
+   "name": "Doodle Duel",
+   "url": "https://doodleduel.me/",
+   "pitch": "Pictionary against the computer: it draws, you guess, then you draw and it guesses.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "AI",
+    "Creative tools",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/21",
+   "u": "malgordon",
+   "day": 21,
+   "bonus": false,
+   "name": "Tilt Rally",
+   "url": "https://tiltrally.com/",
+   "pitch": "Slide a toy rally car through hairpins, gravel and ice in a tilt-shift miniature world.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/22",
+   "u": "malgordon",
+   "day": 22,
+   "bonus": false,
+   "name": "Sugar Brick Road",
+   "url": "https://sugarbrickroad.com/",
+   "pitch": "Eat the sugar bricks with your face. A phone game you steer by turning your head and opening your mouth.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/23",
+   "u": "malgordon",
+   "day": 23,
+   "bonus": false,
+   "name": "malgordon.com",
+   "url": "https://malgordon.com/",
+   "pitch": "My personal site, rebuilt: every product I've launched in one place, newest first, each with its launch post.",
+   "cat": "Community & web",
+   "tags": [
+    "Web",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/24",
+   "u": "malgordon",
+   "day": 24,
+   "bonus": false,
+   "name": "Tabla Hero",
+   "url": "https://tablahero.com/",
+   "pitch": "A rhythm game for your phone that teaches you to play the Arabic goblet drum.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Music",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/25",
+   "u": "malgordon",
+   "day": 25,
+   "bonus": false,
+   "name": "How Many Drinks",
+   "url": "https://howmanydrinks.com/",
+   "pitch": "Stocktake a drinks fridge in one photo. Every can, bottle and carton counted and sorted in about 30 seconds.",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Productivity",
+    "AI",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/26",
+   "u": "malgordon",
+   "day": 26,
+   "bonus": false,
+   "name": "Bellhop",
+   "url": "https://bellhop.30products30days.com/",
+   "pitch": "Climb five floating cubes with Nori and Pip and ring the Sky Bells in a one-tap browser game where the world turns under you.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/27",
+   "u": "malgordon",
+   "day": 27,
+   "bonus": false,
+   "name": "Find Barry",
+   "url": "https://findbarry.30products30days.com/",
+   "pitch": "Barry is somewhere in the crowd. Spot his yellow hat, teal jumper and moustache before time runs out.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/28",
+   "u": "malgordon",
+   "day": 28,
+   "bonus": false,
+   "name": "Type Rush",
+   "url": "https://typerush.30products30days.com/",
+   "pitch": "Can you recognise a font from one letter? Ten quick rounds against the clock.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/29",
+   "u": "malgordon",
+   "day": 29,
+   "bonus": false,
+   "name": "Kestrel Strike",
+   "url": "https://kestrelstrike.30products30days.com/",
+   "pitch": "A neon arcade flyer: dodge a glowing toy-sized canyon, shoot down fighters, bomb tanks and top the global board.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/30",
+   "u": "malgordon",
+   "day": 30,
+   "bonus": false,
+   "name": "Rave Sim",
+   "url": "https://ravesim.30products30days.com/",
+   "pitch": "Step back onto the floor at Entropy III, Perth's Embassy Ballroom rave of December 1997, rebuilt in 3D.",
+   "cat": "3D worlds",
+   "tags": [
+    "Music",
+    "Video",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "malgordon/30-bonus",
+   "u": "malgordon",
+   "day": 30,
+   "bonus": true,
+   "name": "Tiny Car Collection",
+   "url": "https://tinycarcollection.malgordon.com/",
+   "pitch": "Photograph a Hot Wheels car in the shop and see if the collector you're buying for already has it.",
+   "cat": "Life & curiosities",
+   "tags": [
+    "Photos",
+    "AI",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/1",
+   "u": "marcush",
+   "day": 1,
+   "bonus": false,
+   "name": "Spec Sergeant",
+   "url": "https://specsergeant.marcusholmes.me/",
+   "pitch": "Honing the product idea into something the agent won't mess up.",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Productivity",
+    "AI",
+    "Writing"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/2",
+   "u": "marcush",
+   "day": 2,
+   "bonus": false,
+   "name": "Snaidhm",
+   "url": "https://snaidhm.marcusholmes.me",
+   "pitch": "Celtic knotwork generator with advanced features",
+   "cat": "Make & create",
+   "tags": [
+    "Creative tools",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/3",
+   "u": "marcush",
+   "day": 3,
+   "bonus": false,
+   "name": "The Anglo-Saxon Chronicle",
+   "url": "https://chronicle.marcusholmes.me/",
+   "pitch": "Lead a small Saxon people from 430 to 886, year by year, and try to seize the throne of the West Saxons. A free historical strategy game.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Education"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/4",
+   "u": "marcush",
+   "day": 4,
+   "bonus": false,
+   "name": "Dungeon Chief",
+   "url": "https://dungeonchief.marcusholmes.me/",
+   "pitch": "Your goblins are the bottom of the food chain. Get the monsters to eat each other instead. A free real-time strategy game.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Community"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/5",
+   "u": "marcush",
+   "day": 5,
+   "bonus": false,
+   "name": "Stupidly Easy Analytics",
+   "url": "https://sea.marcusholmes.me/",
+   "pitch": "Free visitor counting your AI agent sets up in one sentence. Did anyone come? No cookies, no banner.",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Web",
+    "Productivity",
+    "AI"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/6",
+   "u": "marcush",
+   "day": 6,
+   "bonus": false,
+   "name": "The Fan Plan",
+   "url": "https://fanplan.marcusholmes.me/",
+   "pitch": "If it hits the fan tomorrow, how long would you last? A calm, private runway planner for Australian households.",
+   "cat": "Money",
+   "tags": [
+    "Finance",
+    "Productivity",
+    "Service"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/7",
+   "u": "marcush",
+   "day": 7,
+   "bonus": false,
+   "name": "Greater Fool",
+   "url": "https://greaterfool.marcusholmes.me/",
+   "pitch": "The AI bubble as a glossy investing app: buy the hype, then find a bigger fool before the fools run out. Daily leaderboard.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Finance",
+    "AI"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/8",
+   "u": "marcush",
+   "day": 8,
+   "bonus": false,
+   "name": "Trolley",
+   "url": "https://trolley.marcusholmes.me/",
+   "pitch": "Plan a week of dinners on a budget, then survive it: guests, the dog, a 38° day. A daily puzzle for anyone who does the weekly shop.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles",
+    "Finance"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/9",
+   "u": "marcush",
+   "day": 9,
+   "bonus": false,
+   "name": "Sleigh Drop",
+   "url": "https://sleighdrop.marcusholmes.me/",
+   "pitch": "A Christmas drop-and-merge game: drop presents into Santa's sleigh, merge matching ones, and make a pavlova to get it delivered.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Christmas",
+    "Puzzles"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/10",
+   "u": "marcush",
+   "day": 10,
+   "bonus": false,
+   "name": "Scrap Crew",
+   "url": "https://scrapcrew.marcusholmes.me/",
+   "pitch": "An idle RPG: your scavenger crew fights through a dead town while you craft their scrap into better gear.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/11",
+   "u": "marcush",
+   "day": 11,
+   "bonus": false,
+   "name": "Silent Night Patrol",
+   "url": "https://nightpatrol.marcusholmes.me/",
+   "pitch": "A Christmas arcade shooter: fly Santa's sleigh, shoot Krampus's imps and catch the falling elves. Hard or cosy, daily board.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Christmas"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/12",
+   "u": "marcush",
+   "day": 12,
+   "bonus": false,
+   "name": "Verge Run",
+   "url": "https://vergerun.marcusholmes.me/",
+   "pitch": "Is it a $2,000 teak sideboard or flat-pack? A Perth verge-collection flipping game where your eye for junk levels up.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/13",
+   "u": "marcush",
+   "day": 13,
+   "bonus": false,
+   "name": "Talk to Time",
+   "url": "https://talktotime.marcusholmes.me/",
+   "pitch": "Give a talk with a moving backdrop instead of slides: one animation that follows your clicker, sentence by sentence, and keeps you on time.",
+   "cat": "Make & create",
+   "tags": [
+    "Productivity",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/14",
+   "u": "marcush",
+   "day": 14,
+   "bonus": false,
+   "name": "Ooh Aah",
+   "url": "https://oohaah.marcusholmes.me/",
+   "pitch": "Run the New Year's Eve fireworks over Perth's Swan River: tap on the beat to the 1812 Overture while the crowd oohs.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Music"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/15",
+   "u": "marcush",
+   "day": 15,
+   "bonus": false,
+   "name": "Fairylit",
+   "url": "https://fairylit.marcusholmes.me/",
+   "pitch": "A daily Christmas puzzle for the Wordle crowd: untangle the fairy lights until no wires cross, and the string switches on.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles",
+    "Christmas"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/16",
+   "u": "marcush",
+   "day": 16,
+   "bonus": false,
+   "name": "30p30d Toolkit",
+   "url": "https://toolkit.marcusholmes.me/",
+   "pitch": "The toolkit for generating a product a day in record time: skills for your agent, a launch checker, every launch file in one zip.",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Productivity",
+    "Creative tools",
+    "AI"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/17",
+   "u": "marcush",
+   "day": 17,
+   "bonus": false,
+   "name": "Stupidly Easy Ad Exchange",
+   "url": "https://seax.marcusholmes.me/",
+   "pitch": "A fair traffic swap for small makers: your site shows another maker's product, and every showing earns one of yours.",
+   "cat": "Community & web",
+   "tags": [
+    "Web",
+    "Community",
+    "Service"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/18",
+   "u": "marcush",
+   "day": 18,
+   "bonus": false,
+   "name": "Silly Season",
+   "url": "https://sillyseason.marcusholmes.me/",
+   "pitch": "A Christmas matching puzzle for an Aussie summer: pair what goes together, with a new twist every level.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles",
+    "Christmas"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/19",
+   "u": "marcush",
+   "day": 19,
+   "bonus": false,
+   "name": "Build Clock",
+   "url": "https://buildclock.marcusholmes.me/",
+   "pitch": "A free Claude Code plugin: your agent estimates from its own measured times, and gets caught when it says there's no time.",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Productivity",
+    "AI",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/20",
+   "u": "marcush",
+   "day": 20,
+   "bonus": false,
+   "name": "Seagull Strike",
+   "url": "https://seagullstrike.marcusholmes.me/",
+   "pitch": "Christmas lunch on an Aussie beach, and the seagulls want it. Splash them out of the sky before they get the prawns.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Christmas"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/21",
+   "u": "marcush",
+   "day": 21,
+   "bonus": false,
+   "name": "Pointy Questions I Ask Every Startup",
+   "url": "https://pointyquestions.marcusholmes.me/",
+   "pitch": "So you think you want to found a startup? The questions I ask every founder, built to talk you out of it. Still keen at the end? You pass.",
+   "cat": "Community & web",
+   "tags": [
+    "Productivity",
+    "Education",
+    "Community"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/22",
+   "u": "marcush",
+   "day": 22,
+   "bonus": false,
+   "name": "Unwritten Rules",
+   "url": "https://unwrittenrules.marcusholmes.me/",
+   "pitch": "Every family has unwritten rules. Find yours, send one link to the family, and see where any two of you will misread each other.",
+   "cat": "Community & web",
+   "tags": [
+    "Social",
+    "Web",
+    "Community"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/23",
+   "u": "marcush",
+   "day": 23,
+   "bonus": false,
+   "name": "Stupidly Easy Bill Splitting",
+   "url": "https://split.marcusholmes.me/",
+   "pitch": "One link for everyone who owes you for the party: who owes what, how to pay, and who's paid. No accounts, free.",
+   "cat": "Money",
+   "tags": [
+    "Finance",
+    "Productivity",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/24",
+   "u": "marcush",
+   "day": 24,
+   "bonus": false,
+   "name": "Bootstrapped",
+   "url": "https://bootstrapped.marcusholmes.me/",
+   "pitch": "An incremental game about growing a business from your kitchen table. Every time you solve it, it becomes a different game.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles",
+    "Productivity"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/25",
+   "u": "marcush",
+   "day": 25,
+   "bonus": false,
+   "name": "Layout Check",
+   "url": "https://toolkit.marcusholmes.me/layout-check",
+   "pitch": "Finds the layout bugs you'd otherwise find on your own phone, at real phone, folding phone, tablet and desktop sizes.",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Web",
+    "Mobile first",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/26",
+   "u": "marcush",
+   "day": 26,
+   "bonus": false,
+   "name": "Stupidly Easy Forums",
+   "url": "https://forums.marcusholmes.me/",
+   "pitch": "A late-90s board plus agent-built homepages for your meetup. You only get in if you turned up in person. No accounts.",
+   "cat": "Community & web",
+   "tags": [
+    "Community",
+    "Web",
+    "Social"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/27",
+   "u": "marcush",
+   "day": 27,
+   "bonus": false,
+   "name": "Gingerbread Gauntlet",
+   "url": "https://gauntlet.marcusholmes.me/",
+   "pitch": "Steer your elf squad up a snowy lane and choose where every snowball goes: the gingerbread horde or the power-ups.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Christmas"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/28",
+   "u": "marcush",
+   "day": 28,
+   "bonus": false,
+   "name": "Arvo",
+   "url": "https://arvo.marcusholmes.me/",
+   "pitch": "A daily Christmas match-3 on a hot Perth afternoon: clear the lunch order in 20 moves, with a ceiling fan that turns the middle.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles",
+    "Christmas"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "marcush/29",
+   "u": "marcush",
+   "day": 29,
+   "bonus": false,
+   "name": "Tree Change",
+   "url": "https://treechange.marcusholmes.me/",
+   "pitch": "The tree-chopping game from the mobile ads, built for real: a Christmas tree farm in the Perth hills. Cut, stack, sell, grow.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Christmas",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/1",
+   "u": "thatmichaelguy",
+   "day": 1,
+   "bonus": false,
+   "name": "ISMART Building Group - New Company Website",
+   "url": "https://ismart-bg.com.au",
+   "pitch": "Nuking a dated, neglected WordPress site in favour of something fresh, fast and purpose-built.",
+   "cat": "Building & construction",
+   "tags": [
+    "Web",
+    "Service"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/2",
+   "u": "thatmichaelguy",
+   "day": 2,
+   "bonus": false,
+   "name": "Scrabfast",
+   "url": "https://scrabfast.com",
+   "pitch": "It's Scrabble, but realtime and massively multiplayer.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Social",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/3",
+   "u": "thatmichaelguy",
+   "day": 3,
+   "bonus": false,
+   "name": "MTR//MAP",
+   "url": "https://thatmichaelguy.github.io/mtrmap2/",
+   "pitch": "Turning Boring Traceroutes Into a 2003 Hacker Movie",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Web",
+    "Creative tools",
+    "Service"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/4",
+   "u": "thatmichaelguy",
+   "day": 4,
+   "bonus": false,
+   "name": "Treewright",
+   "url": "https://thatmichaelguy.github.io/treewright/",
+   "pitch": "Plan and fix your blackhole of directories with Treewright!",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Productivity",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/5",
+   "u": "thatmichaelguy",
+   "day": 5,
+   "bonus": false,
+   "name": "Inframan",
+   "url": "https://inframan.app",
+   "pitch": "The SSH Client That Probably Should Never Exist",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Productivity",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/6",
+   "u": "thatmichaelguy",
+   "day": 6,
+   "bonus": false,
+   "name": "WTProcess",
+   "url": "https://thatmichaelguy.github.io/wtprocess/",
+   "pitch": "Ever thought \"WTF is that process?\". Yeah, same. WTProcess answers those questions.",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Productivity",
+    "AI",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/7",
+   "u": "thatmichaelguy",
+   "day": 7,
+   "bonus": false,
+   "name": "Healthy Building Solutions - New Website!",
+   "url": "https://healthybuildingsolutions.com.au",
+   "pitch": "Replacing another tired and comprimised Wordpress website with something new",
+   "cat": "Building & construction",
+   "tags": [
+    "Web",
+    "Health",
+    "Service"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/8",
+   "u": "thatmichaelguy",
+   "day": 8,
+   "bonus": false,
+   "name": "The Intersection Optimisation Game!",
+   "url": "https://intersection-optimisation.vercel.app/",
+   "pitch": "Ever been stuck at traffic lights, and thought you could have programmed them better? Now you can discover that, in fact, you cannot.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Puzzles"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/9",
+   "u": "thatmichaelguy",
+   "day": 9,
+   "bonus": false,
+   "name": "Professional Profile",
+   "url": "https://thatmichaelguy.github.io/profile/",
+   "pitch": "It's a professional profile page showcasing my experience.",
+   "cat": "Community & web",
+   "tags": [
+    "Web",
+    "Productivity",
+    "Social"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/10",
+   "u": "thatmichaelguy",
+   "day": 10,
+   "bonus": false,
+   "name": "Critical Reactor",
+   "url": "https://criticalreactor.vercel.app/",
+   "pitch": "The space game - It runs, it's rough, and here's how it's built",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/11",
+   "u": "thatmichaelguy",
+   "day": 11,
+   "bonus": false,
+   "name": "Terminal Velocity",
+   "url": "https://terminalvelocity-snowy.vercel.app/",
+   "pitch": "Pull your ripcord at the last possible second: the fastest landing that doesn't end in a splat... wins.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Creative tools"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/12",
+   "u": "thatmichaelguy",
+   "day": 12,
+   "bonus": false,
+   "name": "Split The G!",
+   "url": "https://splittheg-ten.vercel.app/",
+   "pitch": "Split the G is a wee browser game of skill.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/13",
+   "u": "thatmichaelguy",
+   "day": 13,
+   "bonus": false,
+   "name": "PreconST",
+   "url": "https://preconst.buildiy.com.au",
+   "pitch": "Takeoff and estimating for construction teams, now in private Beta!",
+   "cat": "Building & construction",
+   "tags": [
+    "Productivity",
+    "Service"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/14",
+   "u": "thatmichaelguy",
+   "day": 14,
+   "bonus": false,
+   "name": "TPTrack",
+   "url": "https://tptrack.buildiy.com.au/",
+   "pitch": "Big Toilet Paper doesn't want you clean, man. They want you DEPENDENT. Every ply is a lie. Wake up. FOLLOW THE ROLLS.",
+   "cat": "Money",
+   "tags": [
+    "Health",
+    "Community",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/15",
+   "u": "thatmichaelguy",
+   "day": 15,
+   "bonus": false,
+   "name": "Calengen - the Calendar Generator",
+   "url": "https://calengen.buildiy.com.au",
+   "pitch": "Design your own wall calendar with Aussie holidays built in, printed on a tough rigid board and delivered. No sign-up needed.",
+   "cat": "Make & create",
+   "tags": [
+    "Physical",
+    "Creative tools",
+    "Service"
+   ],
+   "type": "Physical"
+  },
+  {
+   "k": "thatmichaelguy/16",
+   "u": "thatmichaelguy",
+   "day": 16,
+   "bonus": false,
+   "name": "ARHS - Augmented Reality Hide n Seek",
+   "url": "https://arhs.buildiy.com.au/",
+   "pitch": "Hide a virtual crystal in a real place. Friends hunt for it with their phone cameras, and the first to tap it wins. No app, no account.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Mobile first",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/17",
+   "u": "thatmichaelguy",
+   "day": 17,
+   "bonus": false,
+   "name": "Avataris",
+   "url": "https://playavataris.com/",
+   "pitch": "A reimagining of the classic MMORPG Tibia as it was in 2004-2007, except you control a team of all four vocations simultaneously.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Community"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/18",
+   "u": "thatmichaelguy",
+   "day": 18,
+   "bonus": false,
+   "name": "#Tibialike.net",
+   "url": "https://tibialike.net",
+   "pitch": "A free news feed for Tibia-inspired (#tibialike) and Open Tibia games. Follow the ones you like, find new ones and get updates in Discord.",
+   "cat": "Community & web",
+   "tags": [
+    "Games",
+    "Community",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/19",
+   "u": "thatmichaelguy",
+   "day": 19,
+   "bonus": false,
+   "name": "Terminal Velocity (With Friends!)",
+   "url": "https://terminalvelocitywf.buildiy.com.au/",
+   "pitch": "Skydive with up to 8 friends. Pull your ripcord as late as you dare. First to land alive wins. Free in your browser, nothing to install.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Social",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/20",
+   "u": "thatmichaelguy",
+   "day": 20,
+   "bonus": false,
+   "name": "Past Midnight",
+   "url": "https://thatmichaelguy.github.io/pastmidnight/",
+   "pitch": "Everyone sees who's arming a missile. Nobody knows at whom. Read the room, form alliances, hack, defend, retaliate.",
+   "cat": "Games",
+   "tags": [
+    "Games",
+    "Social",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/21",
+   "u": "thatmichaelguy",
+   "day": 21,
+   "bonus": false,
+   "name": "ReadyFrame",
+   "url": "https://readyframe.buildiy.com.au/",
+   "pitch": "Standard timber wall frames for Perth builders. Designed as \"off the shelf\" products.",
+   "cat": "Building & construction",
+   "tags": [
+    "Physical",
+    "Service"
+   ],
+   "type": "Physical"
+  },
+  {
+   "k": "thatmichaelguy/22",
+   "u": "thatmichaelguy",
+   "day": 22,
+   "bonus": false,
+   "name": "Wishlist",
+   "url": "https://wishlist.buildiy.com.au",
+   "pitch": "Save finds from any website to one private wishlist, then share a list when you're ready.",
+   "cat": "Community & web",
+   "tags": [
+    "Productivity",
+    "Social",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/23",
+   "u": "thatmichaelguy",
+   "day": 23,
+   "bonus": false,
+   "name": "Out of Office",
+   "url": "https://outofoffice.buildiy.com.au",
+   "pitch": "Plan this week's bills or decades of retirement. See how long your money could last. Free, private, Australian.",
+   "cat": "Money",
+   "tags": [
+    "Finance",
+    "Productivity",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/24",
+   "u": "thatmichaelguy",
+   "day": 24,
+   "bonus": false,
+   "name": "Independent Finance",
+   "url": "https://indfi.buildiy.com.au",
+   "pitch": "Separate accounts, shared bills. Indfi shows what you each chip in, what you each keep and the transfers to set up. Free, private, no login.",
+   "cat": "Money",
+   "tags": [
+    "Finance",
+    "Web",
+    "Productivity"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/25",
+   "u": "thatmichaelguy",
+   "day": 25,
+   "bonus": false,
+   "name": "L2Braid",
+   "url": "https://l2braid.buildiy.com.au/",
+   "pitch": "Learn a three-strand plait, French braid and Dutch braid in 3D. It waits after every move. Free, no sign-up.",
+   "cat": "Make & create",
+   "tags": [
+    "Education",
+    "Creative tools",
+    "Mobile first"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/26",
+   "u": "thatmichaelguy",
+   "day": 26,
+   "bonus": false,
+   "name": "WrapIt",
+   "url": "https://wrapit.buildiy.com.au",
+   "pitch": "Enter your gift's size, get the exact paper to cut, then follow every fold in 3D. Free, no sign-up.",
+   "cat": "Make & create",
+   "tags": [
+    "Creative tools",
+    "Web",
+    "Physical"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/27",
+   "u": "thatmichaelguy",
+   "day": 27,
+   "bonus": false,
+   "name": "DCS - Distributed Cloud Storage",
+   "url": "https://dcs.buildiy.com.au/",
+   "pitch": "DCS syncs a folder between your Windows PCs through cloud storage you own. Encrypted before upload, no account. Free, now in preview.",
+   "cat": "Productivity & dev tools",
+   "tags": [
+    "Productivity",
+    "Service",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/28",
+   "u": "thatmichaelguy",
+   "day": 28,
+   "bonus": false,
+   "name": "Garden Design",
+   "url": "https://gardendesign.buildiy.com.au/",
+   "pitch": "Will that spot get enough sun? Draw your garden, watch the shadows move through the year and find the right place for every plant. Free.",
+   "cat": "Building & construction",
+   "tags": [
+    "Creative tools",
+    "Web",
+    "Productivity"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/29",
+   "u": "thatmichaelguy",
+   "day": 29,
+   "bonus": false,
+   "name": "Steel Detailing by Buildiy",
+   "url": "https://steeldetailing.buildiy.com.au",
+   "pitch": "Model structural steel in 3D or trace a PDF, then get shop drawings, cut lists and DXFs. Free in your browser, with Australian sections.",
+   "cat": "Building & construction",
+   "tags": [
+    "Creative tools",
+    "Productivity",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "thatmichaelguy/30",
+   "u": "thatmichaelguy",
+   "day": 30,
+   "bonus": false,
+   "name": "Archiawn by Buildiy",
+   "url": "https://archiawn.buildiy.com.au",
+   "pitch": "Design custom metal awnings in your browser, with a live 3D preview, price estimate and CAD export. Archiawn is now in beta.",
+   "cat": "Building & construction",
+   "tags": [
+    "Physical",
+    "Creative tools",
+    "Web"
+   ],
+   "type": "Physical"
+  },
+  {
+   "k": "camiderey/8",
+   "u": "camiderey",
+   "day": 8,
+   "bonus": false,
+   "name": "Ambiance",
+   "url": "https://ambiance-seven.vercel.app/",
+   "pitch": "Find your elsewhere - transport yourself to a different scene and relax.",
+   "cat": "3D worlds",
+   "tags": [
+    "Health",
+    "Creative tools",
+    "Web"
+   ],
+   "type": "Digital"
+  },
+  {
+   "k": "camiderey/19",
+   "u": "camiderey",
+   "day": 19,
+   "bonus": false,
+   "name": "Idea Garden",
+   "url": "https://idea-garden-by-cami.vercel.app/",
+   "pitch": "Explore my ideas, water the ones you love, and help me decide what to build next.",
+   "cat": "3D worlds",
+   "tags": [
+    "Creative tools",
+    "Community",
+    "Productivity"
+   ],
+   "type": "Digital"
+  }
+ ],
+ "board": {
+  "date": "27 December 2026, 6pm",
+  "count": 62,
+  "median": 13,
+  "top": [
+   {
+    "name": "Scrabfast",
+    "n": 98
+   },
+   {
+    "name": "30 Products 30 Days",
+    "n": 87
+   },
+   {
+    "name": "Unwritten Rules",
+    "n": 69
+   },
+   {
+    "name": "Read My Spread",
+    "n": 67
+   },
+   {
+    "name": "malgordon.com",
+    "n": 64
+   },
+   {
+    "name": "Kestrel Strike",
+    "n": 44
+   },
+   {
+    "name": "Inframan",
+    "n": 38
+   },
+   {
+    "name": "Stupidly Easy Analytics",
+    "n": 32
+   },
+   {
+    "name": "Stupidly Easy Bill Splitting",
+    "n": 30
+   },
+   {
+    "name": "Seagull Strike",
+    "n": 22
+   }
+  ]
+ }
+}

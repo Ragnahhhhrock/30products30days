@@ -25,19 +25,21 @@ export function mdEmail(body) {
 const mdText = (b) => String(b || "").replace(/\*\*(.+?)\*\*/g, "$1").replace(LINK, (m, t, u) => `${t} (${abs(u)})`).replace(/^## /gm, "");
 
 export function renderPost(p, unsub) {
-  const url = `${SITE}/blog/${p.slug}/`;
+  const url = p.url && p.url.startsWith("/") ? SITE + p.url : `${SITE}/blog/${p.slug}/`;
+  const btn = p.button || "Leave a comment", go = p.button ? url : url + "#comments";
+  const pic = p.image && p.image.startsWith("/") ? `<a href="${esc(url)}"><img src="${esc(SITE + p.image)}" alt="${esc(p.title)}" width="546" style="display:block;width:100%;height:auto;border:3px solid #0F1B3D;border-radius:16px;margin:0 0 20px"></a>` : "";
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#F2F5FA"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F5FA"><tr><td align="center" style="padding:24px 12px">` +
     `<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px">` +
     `<tr><td style="padding:0 0 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFD21F;border:3px solid #0F1B3D;border-radius:28px"><tr><td style="padding:24px">` +
     `<p style="margin:0 0 8px;font:700 13px/1.3 Arial,sans-serif;letter-spacing:2px;color:#0F1B3D">30 PRODUCTS 30 DAYS</p>` +
     `<h1 style="margin:0;font:800 32px/1.1 'Arial Black',Arial,sans-serif;color:#0F1B3D">${esc(p.title)}</h1>` +
     `<p style="margin:12px 0 0;font:400 17px/1.5 Arial,sans-serif;color:#0F1B3D">${esc(p.summary)}</p></td></tr></table></td></tr>` +
-    `<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:3px solid #0F1B3D;border-radius:20px"><tr><td style="padding:24px 24px 28px">${mdEmail(p.body)}` +
-    `<p style="margin:24px 0 0"><a href="${esc(url)}#comments" style="display:inline-block;padding:14px 28px;background:#4B5BFF;color:#FFFFFF;border:3px solid #0F1B3D;border-radius:999px;font:700 15px/1 Arial,sans-serif;text-decoration:none">Leave a comment</a></p>` +
+    `<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:3px solid #0F1B3D;border-radius:20px"><tr><td style="padding:24px 24px 28px">${pic}${mdEmail(p.body)}` +
+    `<p style="margin:24px 0 0"><a href="${esc(go)}" style="display:inline-block;padding:14px 28px;background:#4B5BFF;color:#FFFFFF;border:3px solid #0F1B3D;border-radius:999px;font:700 15px/1 Arial,sans-serif;text-decoration:none">${esc(btn)}</a></p>` +
     `</td></tr></table></td></tr>` +
     `<tr><td style="padding:24px 4px 0;font:400 13px/1.5 Arial,sans-serif;color:#33415F">You get this because you subscribed or signed up to take part at 30products30days.com. <a href="${esc(url)}" style="color:#3A49E6">Read it on the site</a> or <a href="${esc(unsub)}" style="color:#3A49E6">unsubscribe</a>.</td></tr>` +
     `</table></td></tr></table></body></html>`;
-  const text = [p.title, "", p.summary, "", mdText(p.body), "", `Leave a comment: ${url}#comments`, "", `Unsubscribe: ${unsub}`].join("\n");
+  const text = [p.title, "", p.summary, "", mdText(p.body), "", `${btn}: ${go}`, "", `Unsubscribe: ${unsub}`].join("\n");
   return { subject: p.title, html, text };
 }
 

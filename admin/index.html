@@ -80,7 +80,7 @@ gtag('config','G-FM1RLPT7RK');
     L30.api("/api/admin/comments").then(function (r) {
       if (!r.ok) return;
       $("ct").innerHTML = r.data.comments.map(function (c) {
-        var k = c.post.split("/"), url = k[0] === "blog" ? "/blog/" + k[1] + "/" : "/u/" + k[0] + "/day-" + (k[1].length < 2 ? "0" : "") + k[1] + "/";
+        var k = c.post.split("/"), url = k[0] === "page" ? "/" + k[1] + "/" : k[0] === "blog" ? "/blog/" + k[1] + "/" : "/u/" + k[0] + "/day-" + (k[1].length < 2 ? "0" : "") + k[1] + "/";
         return "<tr><td>" + E(c.body) + "</td><td>" + E(c.name) + (c.participant_id ? " (member)" : "") + "</td><td><a href=\"" + E(url) + "#comments\">" + E(c.post) + "</a></td><td><button class=\"l30-btn l30-btn--secondary\" data-cid=\"" + c.id + "\" data-h=\"" + (c.hidden ? 0 : 1) + "\">" + (c.hidden ? "Hidden: show" : "Shown: hide") + "</button></td></tr>";
       }).join("") || "<tr><td colspan=4>No comments yet.</td></tr>";
     });
