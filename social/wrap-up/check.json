@@ -1,17 +1,17 @@
 {
  "status": "draft",
- "at": "2026-12-27T14:25:17+00:00",
+ "at": "2026-12-27T14:26:43+00:00",
  "channels": {
   "instagram": true,
   "facebook": true,
   "linkedin": true
  },
  "media": {
-  "wrap-up-vertical.mp4?v=2": true,
-  "cover-vertical.jpg?v=2": true,
-  "wrap-up-wide.mp4?v=2": true,
-  "cover-wide.jpg?v=2": true,
-  "story.jpg?v=2": true
+  "wrap-up-vertical.mp4?v=3": true,
+  "cover-vertical.jpg?v=3": true,
+  "wrap-up-wide.mp4?v=3": true,
+  "cover-wide.jpg?v=3": true,
+  "story.jpg?v=3": true
  },
  "other_networks_for_30p30d": [],
  "instagram": "accepted, draft deleted",
