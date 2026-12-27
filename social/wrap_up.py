@@ -2,10 +2,11 @@
 """Schedule the challenge wrap-up posts in Buffer. Everything comes from social/wrap-up/posts.json.
 
 "status" in that file decides what a push does (.github/workflows/wrap-up-social.yml):
-  draft     nothing is posted. Checks the channels, the media links and Buffer's fields, and writes social/wrap-up/check.json
+  draft     nothing is posted. Checks the channels and media links, rehearses each post as a private draft that is deleted at once, and writes social/wrap-up/check.json
   approved  schedules the posts for "due": a reel on Instagram and Facebook, the wide video on LinkedIn, the static image as both stories
   report    asks Buffer whether each post went out, and writes check.json
 X is not connected to Buffer, so its post is text to paste by hand. Post ids are kept in social/posted.json under "wrap-up".
+Media is passed by link so the designed covers are used; Buffer drops links on 14 April 2027 (then: upload and pass ids).
 """
 import datetime, json, os, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -16,7 +17,7 @@ JOBS = (("instagram", "instagram", "reel"), ("facebook", "facebook", "reel"), ("
         ("instagram_story", "instagram", "story"), ("facebook_story", "facebook", "story"))
 q = post.q
 
-def mutation(ch, service, kind, cfg, level):
+def mutation(ch, service, kind, cfg, level, draft=False):
     m = {k: BASE + v for k, v in cfg["media"].items()}
     if kind == "story":
         extra = ", shouldShareToFeed: false" if service == "instagram" else ""
@@ -30,7 +31,7 @@ def mutation(ch, service, kind, cfg, level):
         thumb = f"thumbnailUrl: {q(m[v + '_cover'])}" if level == 0 else ""
         asset = f"{{ video: {{ url: {q(m[v])} {thumb} }} }}"
     return f"""mutation {{ createPost(input: {{ text: {q(cfg['posts'][service])} channelId: {q(ch['id'])} schedulingType: automatic
-      mode: customScheduled dueAt: {q(cfg['due'])} {meta} assets: [{asset}] }}) {{
+      mode: customScheduled dueAt: {q(cfg['due'])} {'saveToDraft: true' if draft else ''} {meta} assets: [{asset}] }}) {{
       ... on PostActionSuccess {{ post {{ id }} }} ... on MutationError {{ message }} }} }}"""
 
 def main():
@@ -52,10 +53,16 @@ def main():
     out["media"] = {f: post.wait_live(BASE + f, 10) for f in cfg["media"].values()}
     if cfg["status"] != "approved":
         out["other_networks_for_30p30d"] = sorted({c["service"] for c in chans if "30" in c["name"] and c["service"] not in want})
-        for t in ("CreatePostInput", "AssetInput", "ImageAssetInput", "VideoAssetInput", "VideoAssetMetadataInput", "VideoMetadataInput", "InstagramPostMetadataInput", "FacebookPostMetadataInput", "PostType", "Post"):
-            d = post.gql('query { __type(name: %s) { inputFields { name type { name kind ofType { name } } } enumValues { name } fields { name } } }' % q(t), key)
-            ty = (d.get("data") or {}).get("__type") or {}
-            out[t] = [f["name"] + (":" + str((f["type"].get("ofType") or f["type"]).get("name")) if "type" in f else "") for part in ("inputFields", "enumValues", "fields") for f in ty.get(part) or []]
+        # Rehearsal: save each post as a private Buffer draft (never published), then delete it at once.
+        for k, service, kind in JOBS:
+            d = post.gql(mutation(pick[service], service, kind, cfg, 0, draft=True), key)
+            res = (d.get("data") or {}).get("createPost") or {}
+            if not res.get("post"):
+                out[k] = "refused: " + (res.get("message") or json.dumps(d.get("errors") or d)[:300]); continue
+            pid = res["post"]["id"]
+            x = post.gql("mutation { deletePost(input: { id: %s }) { __typename ... on MutationError { message } } }" % q(pid), key)
+            r = (x.get("data") or {}).get("deletePost") or {}
+            out[k] = "accepted, draft deleted" if r and not r.get("message") else f"accepted, but delete draft {pid} by hand: {r or x.get('errors')}"
         save(); print(json.dumps(out, indent=1)); return
     if not all(out["channels"].values()) or not all(out["media"].values()):
         save(); sys.exit(f"Not ready: {out}")
