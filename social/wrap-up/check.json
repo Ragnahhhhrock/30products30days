@@ -1,6 +1,6 @@
 {
  "status": "draft",
- "at": "2026-12-27T14:21:55+00:00",
+ "at": "2026-12-27T14:22:34+00:00",
  "channels": {
   "instagram": true,
   "facebook": true,
@@ -14,98 +14,9 @@
   "story.jpg": true
  },
  "other_networks_for_30p30d": [],
- "CreatePostInput": [
-  "aiAssisted:Boolean",
-  "assets:None",
-  "channelId:ChannelId",
-  "draftId:DraftId",
-  "dueAt:DateTime",
-  "ideaId:IdeaId",
-  "metadata:PostInputMetaData",
-  "mode:ShareMode",
-  "needsApproval:Boolean",
-  "saveToDraft:Boolean",
-  "schedulingType:SchedulingType",
-  "source:String",
-  "tagIds:None",
-  "text:String"
- ],
- "AssetInput": [
-  "document:DocumentAssetInput",
-  "image:ImageAssetInput",
-  "video:VideoAssetInput"
- ],
- "ImageAssetInput": [
-  "id:AssetId",
-  "metadata:ImageMetadataInput"
- ],
- "VideoAssetInput": [
-  "id:AssetId",
-  "metadata:VideoMetadataInput"
- ],
- "VideoAssetMetadataInput": [],
- "VideoMetadataInput": [
-  "thumbnailOffset:Int",
-  "title:String"
- ],
- "InstagramPostMetadataInput": [
-  "audio:InstagramAudioSelectionInput",
-  "collaborators:None",
-  "firstComment:String",
-  "geolocation:InstagramGeolocationInput",
-  "isAiGenerated:Boolean",
-  "link:String",
-  "shouldShareToFeed:Boolean",
-  "stickerFields:InstagramStickerFieldsInput",
-  "trialReelGraduationStrategy:InstagramTrialReelGraduationStrategy",
-  "type:PostType"
- ],
- "FacebookPostMetadataInput": [
-  "annotations:None",
-  "firstComment:String",
-  "linkAttachment:LinkAttachmentInput",
-  "type:PostTypeFacebook"
- ],
- "PostType": [
-  "carousel",
-  "event",
-  "ghost_post",
-  "offer",
-  "post",
-  "reel",
-  "regularVideo",
-  "short",
-  "story",
-  "thread",
-  "whats_new"
- ],
- "Post": [
-  "id",
-  "allowedActions",
-  "assets",
-  "author",
-  "channel",
-  "channelId",
-  "channelService",
-  "contentItemId",
-  "dueAt",
-  "error",
-  "externalLink",
-  "ideaId",
-  "isCustomScheduled",
-  "metadata",
-  "metrics",
-  "metricsUpdatedAt",
-  "notificationStatus",
-  "schedulingType",
-  "sentAt",
-  "sharedNow",
-  "shareMode",
-  "status",
-  "tags",
-  "text",
-  "via",
-  "createdAt",
-  "updatedAt"
- ]
+ "instagram": "refused: Invalid post: Video thumbnailUrl is not supported: social networks do not accept custom video thumbnail images, so this value is never sent to the network. Remove thumbnailUrl from the video asset. To pick the video thumbnail, set metadata.thumbnailOffset on the video (offset into the video in milliseconds; supported for Instagram, TikTok, and Pinterest only).",
+ "facebook": "refused: Invalid post: Video thumbnailUrl is not supported: social networks do not accept custom video thumbnail images, so this value is never sent to the network. Remove thumbnailUrl from the video asset. To pick the video thumbnail, set metadata.thumbnailOffset on the video (offset into the video in milliseconds; supported for Instagram, TikTok, and Pinterest only).",
+ "linkedin": "refused: Invalid post: Video thumbnailUrl is not supported: social networks do not accept custom video thumbnail images, so this value is never sent to the network. Remove thumbnailUrl from the video asset. To pick the video thumbnail, set metadata.thumbnailOffset on the video (offset into the video in milliseconds; supported for Instagram, TikTok, and Pinterest only).",
+ "instagram_story": "accepted, draft deleted",
+ "facebook_story": "accepted, draft deleted"
 }
