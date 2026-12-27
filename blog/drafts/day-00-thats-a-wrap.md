@@ -26,7 +26,7 @@ I've been surprised by the enthusiastic response to 30 Products 30 Days, and I'm
 
 I had a blast. It was easy, and I was never short of an idea. Judging by the quality of my early products compared to the later ones, I feel I've gotten much better at building, launching and selling products, particularly when it comes to design and user experience.
 
-I'm most pleased with how much my games improved. Comparing my early ones with those I launched towards the end is like comparing day and night. They're worlds apart. I got a lot better at this.
+I'm also really pleased with how much my games improved. Comparing my early ones with those I launched towards the end is like comparing day and night. They're worlds apart. I got a lot better at this.
 
 [See Malcolm's launches](https://30products30days.com/u/malgordon/)
 
