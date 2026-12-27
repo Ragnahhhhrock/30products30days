@@ -4,9 +4,9 @@ title: That's a wrap on 30 Products 30 Days
 type: Announcement
 category: Non-launch
 tags: Community
-time: 23:59
+time: 19:20
 date: 2026-12-27
-summary: 30 days, 4 makers and 91 launches. Watch every one of them in 60 seconds, then see the stats, the highs and the lows.
+summary: 30 days, 4 makers and 92 launches. Watch every one of them in 60 seconds, then see the stats, the highs and the lows.
 link: https://30products30days.com/wrap-up/
 button: See the wrap-up
 video: /wrap-up/media/wrap-up.mp4
@@ -19,14 +19,14 @@ email_url: /wrap-up/
 email_image: /wrap-up/media/og.jpg
 email_button: Watch it and see the lot
 ---
-**The challenge is done.** Four makers took on 30 days, and between them they shipped 91 launches, plus a bonus.
+**The challenge is done.** Four makers took on 30 days, and between them they shipped 92 launches, plus a bonus.
 
 We've put it all on [one page](https://30products30days.com/wrap-up/), with a 60-second video of every single one.
 
 ## The short version
 - **43 games**, from a toy rally car to a flock of prawn-stealing seagulls
 - **12 productivity and dev tools**
-- **Malcolm and Michael** launched every single day
+- **Malcolm, Marcus and Michael** launched every single day
 - **Products actually finished: 0.** We're still tweaking all of them
 
 ## What we thought

@@ -48,7 +48,7 @@ html{scroll-behavior:smooth}
 .wu-makers{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-4)}
 .wu-maker{display:flex;flex-direction:column;background:var(--surface-card);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md);overflow:hidden}
 .wu-maker__pic{background:var(--brand-flamingo);border-bottom:var(--border-w) solid var(--outline)}
-.wu-maker__pic img{display:block;width:100%;height:auto;aspect-ratio:16/11;object-fit:cover;object-position:50% 30%}
+.wu-maker__pic img{display:block;width:100%;height:auto;aspect-ratio:10/9;object-fit:cover;object-position:50% 40%}
 .wu-maker__in{padding:var(--space-4)}
 .wu-maker h3{font:800 28px/1.1 var(--font-display);letter-spacing:-.8px;margin:0 0 8px}.wu-maker h3 a{color:var(--ink)}
 .wu-maker p{margin:0 0 12px;font-size:17px}
