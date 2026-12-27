@@ -1,6 +1,6 @@
 {
  "status": "draft",
- "at": "2026-12-27T14:18:03+00:00",
+ "at": "2026-12-27T14:21:55+00:00",
  "channels": {
   "instagram": true,
   "facebook": true,
@@ -15,47 +15,56 @@
  },
  "other_networks_for_30p30d": [],
  "CreatePostInput": [
-  "aiAssisted",
-  "assets",
-  "channelId",
-  "draftId",
-  "dueAt",
-  "ideaId",
-  "metadata",
-  "mode",
-  "needsApproval",
-  "saveToDraft",
-  "schedulingType",
-  "source",
-  "tagIds",
-  "text"
+  "aiAssisted:Boolean",
+  "assets:None",
+  "channelId:ChannelId",
+  "draftId:DraftId",
+  "dueAt:DateTime",
+  "ideaId:IdeaId",
+  "metadata:PostInputMetaData",
+  "mode:ShareMode",
+  "needsApproval:Boolean",
+  "saveToDraft:Boolean",
+  "schedulingType:SchedulingType",
+  "source:String",
+  "tagIds:None",
+  "text:String"
  ],
  "AssetInput": [
-  "document",
-  "image",
-  "video"
+  "document:DocumentAssetInput",
+  "image:ImageAssetInput",
+  "video:VideoAssetInput"
+ ],
+ "ImageAssetInput": [
+  "id:AssetId",
+  "metadata:ImageMetadataInput"
  ],
  "VideoAssetInput": [
-  "id",
-  "metadata"
+  "id:AssetId",
+  "metadata:VideoMetadataInput"
+ ],
+ "VideoAssetMetadataInput": [],
+ "VideoMetadataInput": [
+  "thumbnailOffset:Int",
+  "title:String"
  ],
  "InstagramPostMetadataInput": [
-  "audio",
-  "collaborators",
-  "firstComment",
-  "geolocation",
-  "isAiGenerated",
-  "link",
-  "shouldShareToFeed",
-  "stickerFields",
-  "trialReelGraduationStrategy",
-  "type"
+  "audio:InstagramAudioSelectionInput",
+  "collaborators:None",
+  "firstComment:String",
+  "geolocation:InstagramGeolocationInput",
+  "isAiGenerated:Boolean",
+  "link:String",
+  "shouldShareToFeed:Boolean",
+  "stickerFields:InstagramStickerFieldsInput",
+  "trialReelGraduationStrategy:InstagramTrialReelGraduationStrategy",
+  "type:PostType"
  ],
  "FacebookPostMetadataInput": [
-  "annotations",
-  "firstComment",
-  "linkAttachment",
-  "type"
+  "annotations:None",
+  "firstComment:String",
+  "linkAttachment:LinkAttachmentInput",
+  "type:PostTypeFacebook"
  ],
  "PostType": [
   "carousel",
