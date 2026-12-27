@@ -47,6 +47,9 @@ I'm also really pleased with how much my games improved. Comparing my early ones
 
 [See Camila's launches](https://30products30days.com/u/camiderey/)
 
+## See us live in February
+We'll be presenting 30 Products 30 Days live at [Morning Startup Perth](https://www.morningstartup.com/) on Wednesday 10 February 2027. Come along and hear how it went.
+
 ## Now it's your turn
 We'd love your feedback. Which product did you like most? What didn't work? What should we fix or build next?
 
