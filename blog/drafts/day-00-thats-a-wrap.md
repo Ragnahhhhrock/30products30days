@@ -19,6 +19,8 @@ The idea was simple: make one product, launch it, then do it again the next day.
 - **4 makers**
 - **{{3}} makers** who launched every single day
 
+Curious who came to whose thing? The [30 Products 30 Days board](https://sea.marcusholmes.me/b/30p30d) shows visitor numbers for the products that joined it, side by side. It runs on Stupidly Easy Analytics, a Day 5 launch by [The Gentleman Technologist](https://30products30days.com/u/marcush/).
+
 ## What the makers thought
 
 ## Malcolm Gordon
