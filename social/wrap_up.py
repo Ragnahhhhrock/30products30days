@@ -34,6 +34,12 @@ def mutation(ch, service, kind, cfg, level, draft=False):
       mode: customScheduled dueAt: {q(cfg['due'])} {'saveToDraft: true' if draft else ''} {meta} assets: [{asset}] }}) {{
       ... on PostActionSuccess {{ post {{ id }} }} ... on MutationError {{ message }} }} }}"""
 
+def tags(pid, key):
+    """The company tags Buffer has on a LinkedIn post."""
+    d = post.gql("query { post(input: { id: %s }) { status text externalLink metadata { ... on LinkedInPostMetadata { annotations { content text url serviceEntityId indices type } } } } }" % q(pid), key)
+    p = (d.get("data") or {}).get("post")
+    return {"status": p["status"], "link": p.get("externalLink"), "end": p["text"][-170:], "annotations": (p.get("metadata") or {}).get("annotations")} if p else d.get("errors")
+
 def main():
     cfg = json.loads((HERE / "posts.json").read_text(encoding="utf-8"))
     key = os.environ.get("BUFFER_API_KEY") or sys.exit("BUFFER_API_KEY is not set")
@@ -53,6 +59,10 @@ def main():
     out["media"] = {f: post.wait_live(BASE + f, 10) for f in cfg["media"].values()}
     if cfg["status"] != "approved":
         out["other_networks_for_30p30d"] = sorted({c["service"] for c in chans if "30" in c["name"] and c["service"] not in want})
+        out["earlier_linkedin_tags"] = {k: tags(v["linkedin"], key) for k, v in list(state.items())[-3:] if v.get("linkedin")}
+        for t in ("AnnotationInputLinkedIn",):
+            ty = (post.gql('query { __type(name: %s) { inputFields { name type { name kind ofType { name kind } } } } }' % q(t), key).get("data") or {}).get("__type") or {}
+            out[t] = [f"{f['name']}: {f['type'].get('name') or (f['type'].get('ofType') or {}).get('name')}" for f in ty.get("inputFields") or []]
         # Rehearsal: save each post as a private Buffer draft (never published), then delete it at once.
         for k, service, kind in JOBS:
             d = post.gql(mutation(pick[service], service, kind, cfg, 0, draft=True), key)
@@ -60,6 +70,8 @@ def main():
             if not res.get("post"):
                 out[k] = "refused: " + (res.get("message") or json.dumps(d.get("errors") or d)[:300]); continue
             pid = res["post"]["id"]
+            if service == "linkedin":
+                out["linkedin_tags"] = tags(pid, key)
             x = post.gql("mutation { deletePost(input: { id: %s }) { __typename ... on MutationError { message } } }" % q(pid), key)
             r = (x.get("data") or {}).get("deletePost") or {}
             out[k] = "accepted, draft deleted" if r and not r.get("message") else f"accepted, but delete draft {pid} by hand: {r or x.get('errors')}"
