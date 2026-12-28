@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Ragnahhhhrock/revenue-raisers
-          ref: 6836e50ea2073f19e70bf286610c68c9e69b50f1
+          ref: d726a6bb0015fd1d77e1202f19c5601a4b8ac2eb
           persist-credentials: false
       - name: Test the game
         run: npm test
