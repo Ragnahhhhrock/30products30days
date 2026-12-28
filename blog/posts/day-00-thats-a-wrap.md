@@ -14,7 +14,7 @@ poster: /wrap-up/media/wrap-up-poster.jpg
 video_caption: Every launch in 60 seconds.
 comments: page/wrap-up
 email: yes
-email_date: 2026-12-28
+email_date: 2026-12-29
 email_url: /wrap-up/
 email_image: /wrap-up/media/og.jpg
 email_button: Watch it and see the lot
