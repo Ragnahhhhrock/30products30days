@@ -8,6 +8,7 @@ Front matter (between --- lines):
   day: 7            title: Product name      type: Digital | Physical | Service
   tags: Games, Christmas   (required for non-launch posts, from data/launch-tag-list.json; launches take theirs from data/launch-tags.json; or set in blog/post-meta.json)
   time: 10:00   (optional, Perth time; orders same-day posts)
+  sort_time: 23:59   (optional; list order only, the shown time stays as "time". Keeps a post above that day's launches)
   category: Launch | Non-launch   (optional; Day 0 posts default to Non-launch, everything else to Launch)
   date: 2026-12-04  summary: One sentence.   link: https://...
   image: /blog/img/day-07-name.webp   (product screenshot, 1600x1000)
@@ -63,6 +64,8 @@ def parse(path):
     try: tm = dt.time.fromisoformat(meta.get("time") or extra.get("time") or "10:00")
     except ValueError: sys.exit(f"{path.name}: 'time' must be HH:MM (Perth time)")
     meta["when"] = dt.datetime.combine(meta["date"], tm)  # Perth time; drives the blog order
+    try: meta["sort_when"] = dt.datetime.combine(meta["date"], dt.time.fromisoformat(meta["sort_time"])) if meta.get("sort_time") else meta["when"]
+    except ValueError: sys.exit(f"{path.name}: 'sort_time' must be HH:MM (Perth time)")
     meta["body"] = m.group(2).strip()
     return meta
 
@@ -377,7 +380,7 @@ def build_index(posts):
         return
     tags_used = [t for t in TAG_LIST if any(t in p["tags"] for p in posts)]
     data = {"owner": OWNER, "tags": TAG_LIST, "posts": [{"slug": p["slug"], "day": p["day"], "category": p["category"], "tags": p["tags"],
-            "ms": int(p["when"].replace(tzinfo=dt.timezone(dt.timedelta(hours=8))).timestamp() * 1000), "html": entry(p)} for p in posts]}
+            "ms": int(p["sort_when"].replace(tzinfo=dt.timezone(dt.timedelta(hours=8))).timestamp() * 1000), "html": entry(p)} for p in posts]}
     (ROOT / "posts.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     total = -(-len(posts) // PER_PAGE)
     for n in range(1, total + 1):
@@ -427,7 +430,7 @@ def update_home_count(posts):
     h.write_text(s, encoding="utf-8")
 
 def main():
-    posts = sorted((parse(f) for f in (ROOT / "posts").glob("*.md")), key=lambda p: (p["when"], p["day"]), reverse=True)  # newest first, by date and time of post
+    posts = sorted((parse(f) for f in (ROOT / "posts").glob("*.md")), key=lambda p: (p["sort_when"], p["day"]), reverse=True)  # newest first, by date and time of post
     live = {p["slug"] for p in posts}
     for d in ROOT.iterdir():  # drop pages for posts that were unpublished
         if d.is_dir() and d.name.startswith("day-") and d.name not in live: shutil.rmtree(d)

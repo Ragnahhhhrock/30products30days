@@ -5,6 +5,7 @@ type: Announcement
 category: Non-launch
 tags: Community
 time: 19:20
+sort_time: 23:59
 date: 2026-12-27
 summary: 30 days, 4 makers and 93 launches (92 + 1 bonus launch). Watch every one of them in 60 seconds, then see the stats, the highs and the lows.
 link: https://30products30days.com/wrap-up/
