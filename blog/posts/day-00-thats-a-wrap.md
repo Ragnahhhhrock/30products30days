@@ -6,7 +6,7 @@ category: Non-launch
 tags: Community
 time: 19:20
 date: 2026-12-27
-summary: 30 days, 4 makers and 92 launches. Watch every one of them in 60 seconds, then see the stats, the highs and the lows.
+summary: 30 days, 4 makers and 93 launches (92 + 1 bonus launch). Watch every one of them in 60 seconds, then see the stats, the highs and the lows.
 link: https://30products30days.com/wrap-up/
 button: See the wrap-up
 video: /wrap-up/media/wrap-up.mp4
@@ -19,7 +19,7 @@ email_url: /wrap-up/
 email_image: /wrap-up/media/og.jpg
 email_button: Watch it and see the lot
 ---
-**The challenge is done.** Four makers took on 30 days, and between them they shipped 92 launches, plus a bonus.
+**The challenge is done.** Four makers took on 30 days, and between them they shipped 93 launches (92 + 1 bonus launch).
 
 We've put it all on [one page](https://30products30days.com/wrap-up/), with a 60-second video of every single one.
 

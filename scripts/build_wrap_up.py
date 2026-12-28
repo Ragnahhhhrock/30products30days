@@ -37,7 +37,7 @@ grid = ('<div class="wu-scroll"><div class="wu-run" role="img" aria-label="Launc
 top = W["board"]["top"]; bm = top[0]["n"]
 board = '<div class="wu-bars wu-bars--b" role="img" aria-label="Most visited: ' + ", ".join(f'{E(t["name"])} {t["n"]}' for t in top) + '">' + "".join(
     f'<div class="wu-bar" style="--v:{t["n"]/bm:.4f};--i:{i}" title="{E(t["name"])}: {t["n"]}"><span class="wu-bar__n">{link(t["name"])}</span><span class="wu-bar__t"><span class="wu-bar__f"></span><b data-count="{t["n"]}">{t["n"]}</b></span></div>' for i, t in enumerate(top)) + "</div>"
-tiles = [(N, "launches"), (cat["Games"], "games"), (cat["Productivity & dev tools"], "productivity and dev tools"), (sum("Christmas" in l["tags"] for l in L), "with a Christmas theme"), (sum(l["type"] == "Physical" for l in L), "you can hold or build"), (len(FULL), "makers who launched all 30 days")]
+tiles = [(len(L), "launches" + (f" ({N} + {BON} bonus launch)" if BON else "")), (cat["Games"], "games"), (cat["Productivity & dev tools"], "productivity and dev tools"), (sum("Christmas" in l["tags"] for l in L), "with a Christmas theme"), (sum(l["type"] == "Physical" for l in L), "you can hold or build"), (len(FULL), "makers who launched all 30 days")]
 stat = '<dl class="wu-tiles">' + "".join(f'<div class="draw" style="--i:{i}"><dt>{E(t)}</dt><dd data-count="{n}">{n}</dd></div>' for i, (n, t) in enumerate(tiles)) + "</dl>"
 
 # ---- makers and their words
@@ -79,7 +79,7 @@ every = "".join(f'<h3 class="wu-sub" id="cat-{i}">{E(c)} <span class="wu-n">{cat
 
 TOC = [("numbers", "The numbers"), ("makers", "The makers"), ("words", "In our words"), ("highs", "Highs and lows"), ("every", "Every launch"), ("next", "What's next"), ("comments", "Comments")]
 hero = f"""<header class="hero wu-hero"><div class="wrap"><div class="hero__text"><p class="label">28 November to 27 December 2026</p>
-<h1 class="wu-title" aria-label="That's a wrap!"><span aria-hidden="true">That's a</span> <mark aria-hidden="true">wrap!</mark></h1><p class="lead">30 days. 4 makers. <b data-count="{N}">{N}</b> launches. Here's everything we made, how it went and what we thought.</p></div>
+<h1 class="wu-title" aria-label="That's a wrap!"><span aria-hidden="true">That's a</span> <mark aria-hidden="true">wrap!</mark></h1><p class="lead">30 days. 4 makers. <b data-count="{len(L)}">{len(L)}</b> launches{f" ({N} + {BON} bonus launch)" if BON else ""}. Here's everything we made, how it went and what we thought.</p></div>
 <div class="wu-hero__badge" aria-hidden="true">{bb.badge(30, 190)}</div></div></header>"""
 share = bb.share_block({"slug": "x", "category": "Non-launch", "title": "That's a wrap on 30 Products 30 Days", "day": 0}).replace(bb.SITE + "/blog/x/", bb.SITE + "/wrap-up/").replace("%2Fblog%2Fx%2F", "%2Fwrap-up%2F").replace("Share this post", "Share this page")
 main = f"""<figure class="shot wu-video draw"><video controls playsinline preload="metadata" width="1280" height="720" poster="/wrap-up/media/wrap-up-poster.jpg" aria-label="Every launch from 30 Products 30 Days in 60 seconds"><source src="/wrap-up/media/wrap-up.mp4" type="video/mp4"><a href="/wrap-up/media/wrap-up.mp4">Watch the video (MP4)</a></video><figcaption>Every launch in 60 seconds. Sound on.</figcaption></figure>
@@ -92,7 +92,7 @@ main = f"""<figure class="shot wu-video draw"><video controls playsinline preloa
 {sec("next", "Come and say hello", "What&#39;s next", '<div class="wu-next draw"><h3>See us live on 10 February</h3><p>We&#39;ll be presenting 30 Products 30 Days live at <a href="https://www.morningstartup.com/" target="_blank" rel="noopener">Morning Startup Perth</a> on Wednesday 10 February 2027, 7:30am at Riff, 45 St Georges Terrace. Can&#39;t make it? We expect it to be livestreamed too.</p><a class="l30-btn l30-btn--primary" href="https://www.morningstartup.com/" target="_blank" rel="noopener">Morning Startup Perth</a></div><p>Thanks to everyone who followed along, tried something or sent a kind word. We&#39;d love your feedback: which product did you like most, what didn&#39;t work, and what should we fix or build next? Tell us below. Every launch post has a comments section too, so you can tell a maker directly.</p>')}
 {share}
 <section class="cm" id="comments" data-post="page/wrap-up" aria-labelledby="cm-h"><h2 id="cm-h">Comments</h2><noscript><p>Turn on JavaScript to read and add comments.</p></noscript></section>"""
-desc = f"30 days, 4 makers and {N} launches: the stats, the highs and lows, every product, and a 60-second video of the lot."
+desc = f"30 days, 4 makers and {len(L)} launches: the stats, the highs and lows, every product, and a 60-second video of the lot."
 out = bb.page("That's a wrap! | 30 Products in 30 Days", desc, "/wrap-up/", hero, main, ogimg="/wrap-up/media/og.jpg", current="wrap-up", script=bb.SHARE_JS + '\n<script src="/comments/comments.js?v=1" defer></script>\n<script src="/wrap-up/wrap-up.js?v=1" defer></script>')
 out = out.replace("</head>", '<link rel="stylesheet" href="/comments/comments.css?v=1">\n<link rel="stylesheet" href="/wrap-up/wrap-up.css?v=1">\n<script>document.documentElement.classList.add("js")</script>\n</head>', 1)
-(ROOT / "wrap-up").mkdir(exist_ok=True); (ROOT / "wrap-up" / "index.html").write_text(out, encoding="utf-8"); print("wrap-up", N, "launches,", len(out) // 1024, "KB")
+(ROOT / "wrap-up").mkdir(exist_ok=True); (ROOT / "wrap-up" / "index.html").write_text(out, encoding="utf-8"); print("wrap-up", len(L), "launches,", len(out) // 1024, "KB")
