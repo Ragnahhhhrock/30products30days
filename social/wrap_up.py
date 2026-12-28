@@ -80,6 +80,17 @@ def main():
         save(); sys.exit(f"Not ready: {out}")
     if cfg["due"] <= datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"):
         sys.exit("The due time has passed; set a new one")
+    # A higher "revision" replaces posts that are still waiting: each old one is deleted before its new copy is made.
+    rev = cfg.get("revision", 1)
+    if done and state.get("wrap-up-revision", 1) != rev:
+        for k in list(done):
+            x = post.gql("mutation { deletePost(input: { id: %s }) { __typename ... on MutationError { message } } }" % q(done[k]), key)
+            r = (x.get("data") or {}).get("deletePost") or {}
+            if not r or r.get("message"):
+                save(); sys.exit(f"Could not delete {k} ({done[k]}): {r or x.get('errors')}. Nothing new was made for it.")
+            out.setdefault("replaced", {})[k] = done.pop(k); state["wrap-up"] = done
+            post.STATE.write_text(json.dumps(state, indent=2) + "\n")
+    state["wrap-up-revision"] = rev
     for k, service, kind in JOBS:
         if k in done:
             continue
@@ -90,6 +101,7 @@ def main():
                 done[k] = res["post"]["id"]; state["wrap-up"] = done
                 post.STATE.write_text(json.dumps(state, indent=2) + "\n"); break
             out[k + "_error"] = res.get("message") or json.dumps(d.get("errors") or d)[:300]
+    out["scheduled_posts"] = {k: (post.gql("query { post(input: { id: %s }) { status dueAt text } }" % q(i), key).get("data") or {}).get("post") for k, i in done.items()}
     out["scheduled"] = sorted(done); save(); print(json.dumps(out, indent=1))
     if len(done) < len(JOBS):
         sys.exit("Some posts were not scheduled; see check.json")
