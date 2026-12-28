@@ -18,13 +18,13 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
     steps:
       - name: Check out the Rave Simulator release
         uses: actions/checkout@v4
         with:
           repository: Ragnahhhhrock/ravesimulator
-          ref: a0f6d586cb1436dbb64ab9ec4ee4d54de7936173
+          ref: e32e54a684a578e4eb8767f132427975011747b7
           persist-credentials: false
       - name: Check the site and recordings
         run: |
