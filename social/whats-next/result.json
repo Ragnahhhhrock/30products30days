@@ -1,0 +1,32 @@
+{
+ "instagram": {
+  "status": "sent",
+  "sentAt": "2026-12-30T02:35:00.369Z",
+  "externalLink": "https://www.instagram.com/p/Dhjl2aWoenk/",
+  "error": null
+ },
+ "facebook": {
+  "status": "sent",
+  "sentAt": "2026-12-30T02:35:02.409Z",
+  "externalLink": "https://facebook.com/1507997959054292_122124513561549380",
+  "error": null
+ },
+ "linkedin": {
+  "status": "sent",
+  "sentAt": "2026-12-30T02:35:25.160Z",
+  "externalLink": "https://www.linkedin.com/feed/update/urn:li:share:7543867309002498048",
+  "error": null
+ },
+ "instagram_story": {
+  "status": "sent",
+  "sentAt": "2026-12-30T02:35:20.945Z",
+  "externalLink": "https://www.instagram.com/stories/30products30days/4063257950193926969",
+  "error": null
+ },
+ "facebook_story": {
+  "status": "sent",
+  "sentAt": "2026-12-30T02:35:26.931Z",
+  "externalLink": "https://facebook.com/stories/122100753027549380/UzpfSVNDOjI0MDQ1ODUwOTcwNDMxNTM=/?view_single=1",
+  "error": null
+ }
+}
