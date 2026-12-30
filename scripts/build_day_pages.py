@@ -44,6 +44,9 @@ def page(src, n):
             f'    <nav class="day-hero__nav" aria-label="Other days">{prev}<a href="/products/">All products</a>{nxt}</nav>\n  </header>')
     s, k = re.subn(r'<header class="home-hero">.*?</header>', hero, s, count=1, flags=re.S)
     assert k == 1, "home hero not found"
+    # The "What's next" notification is for the home page only.
+    s = re.sub(r'  <section class="next-up".*?</section>\n\n', '', s, count=1, flags=re.S)
+    s = re.sub(r"\n  /\* What's next notification.*?(?=\n</style>)", '', s, count=1, flags=re.S)
     s, k = re.subn(r'<script src="/home-list\.js', f'<script>window.HOME_DAY = {n};</script>\n<script src="/home-list.js', s, count=1)
     assert k == 1, "home-list.js script not found"
     return s

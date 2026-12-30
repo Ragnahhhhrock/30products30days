@@ -372,6 +372,23 @@ gtag('config','G-FM1RLPT7RK');
   .day-hero__nav{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);font:700 15px/1.3 var(--font-body)}
   .day-hero__nav a{color:var(--brand-orbit)}
   .day-empty{padding:var(--space-5) 0}
+  /* What's next notification (30 Dec 2026): where to follow the makers now the challenge is over. Home page only. */
+  .next-up{margin:var(--space-4) 0;padding:var(--space-4);background:var(--brand-orbit);color:var(--on-orbit);border:var(--border-w) solid var(--outline);border-radius:var(--radius-lg);box-shadow:var(--shadow-hard-md)}
+  .next-up__tag{display:inline-block;margin:0 0 var(--space-3);padding:6px 14px;background:var(--brand-launch);color:#0F1B3D;border:2px solid #0F1B3D;border-radius:var(--radius-pill);font:700 13px/1 var(--font-body);letter-spacing:2px;text-transform:uppercase}
+  .next-up h2{margin:0 0 var(--space-2);font:800 clamp(32px,4vw,48px)/1 var(--font-display);letter-spacing:-.03em;color:inherit}
+  .next-up p{margin:0 0 var(--space-4);font-size:20px;line-height:1.45;max-width:60ch}
+  .next-up ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+  .next-up li{display:flex;min-width:0}
+  .next-up a{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:44px;padding:var(--space-3) 20px;background:#FFFFFF;color:#0F1B3D;border:var(--border-w) solid #0F1B3D;border-radius:var(--radius-md);box-shadow:4px 4px 0 0 #0F1B3D;text-decoration:none}
+  .next-up a:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 0 #0F1B3D}
+  .next-up a:active{transform:translate(4px,4px);box-shadow:none}
+  .next-up a:focus-visible{outline:3px solid var(--brand-launch);outline-offset:3px;border-radius:var(--radius-md)}
+  .next-up__who{min-width:0}
+  .next-up__who b{display:block;font:800 22px/1.15 var(--font-display)}
+  .next-up__who span{display:block;margin-top:4px;font:500 16px/1.35 var(--font-body);color:#33415F;overflow-wrap:anywhere}
+  .next-up__go{flex:none;font:800 22px/1 var(--font-display)}
+  @media (max-width:760px){.next-up ul{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){.next-up a:hover,.next-up a:active{transform:none}}
 </style>
 <link rel="stylesheet" href="/site-nav.css">
 <link rel="stylesheet" href="/tag-colors.css">
@@ -384,6 +401,17 @@ gtag('config','G-FM1RLPT7RK');
 <body>
 <header class="site-nav"><div class="site-nav__in"><a class="site-nav__brand" href="/"><img src="/brand/logos/launch-badge.svg" alt="" width="36" height="36"><span>30 Products 30 Days</span></a><nav aria-label="Main"><ul class="site-nav__list"><li><a class="site-nav__link" href="/" aria-current="page">Home</a></li><li><a class="site-nav__link" href="/products/">Products</a></li><li><a class="site-nav__link" href="/wrap-up/">Wrap-up</a></li><li><a class="site-nav__link" href="/blog/">Blog</a></li><li><a class="site-nav__link" href="/community/">Community</a></li><li><a class="site-nav__link" href="/skills/">Skills</a></li><li><a class="site-nav__link" href="/account/">My account</a></li><li><a class="site-nav__link" href="/about/">About</a></li><li><a class="site-nav__link" href="/contact/">Contact</a></li></ul></nav></div></header>
 <main class="wrap wrap--wide" style="max-width:1100px">
+  <section class="next-up" aria-labelledby="next-up-title">
+    <span class="next-up__tag">What&rsquo;s next</span>
+    <h2 id="next-up-title">The challenge is over. The launches aren&rsquo;t.</h2>
+    <p>Stay up to date with new launches from the participants on their own sites.</p>
+    <ul>
+      <li><a href="https://malgordon.com/" target="_blank" rel="noopener"><span class="next-up__who"><b>Mal Gordon</b><span>malgordon.com</span></span><span class="next-up__go" aria-hidden="true">&#8599;</span></a></li>
+      <li><a href="https://marcusholmes.me/" target="_blank" rel="noopener"><span class="next-up__who"><b>Marcus Holmes</b><span>marcusholmes.me</span></span><span class="next-up__go" aria-hidden="true">&#8599;</span></a></li>
+      <li><a href="https://thatmichaelguy.github.io/profile/" target="_blank" rel="noopener"><span class="next-up__who"><b>Michael Williams</b><span>thatmichaelguy.github.io</span></span><span class="next-up__go" aria-hidden="true">&#8599;</span></a></li>
+    </ul>
+  </section>
+
   <header class="home-hero">
     <div class="home-hero__text">
       <h1>Made today, live tonight.</h1>
