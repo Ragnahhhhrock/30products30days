@@ -1,0 +1,40 @@
+name: What's next social posts
+# Posts the "What's next" notice at once when its text or script changes; anything already posted is skipped.
+on:
+  push:
+    branches: [main]
+    paths: ['social/whats-next/posts.json', 'social/whats_next.py']
+concurrency:
+  group: social-digest
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Post now
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORGANIZATION_ID: ${{ vars.BUFFER_ORGANIZATION_ID }}
+          BUFFER_INSTAGRAM_CHANNEL: ${{ vars.BUFFER_INSTAGRAM_CHANNEL || '6b0a78a18541f09ecbcf5144' }}
+          BUFFER_FACEBOOK_CHANNEL: ${{ vars.BUFFER_FACEBOOK_CHANNEL || '6b0a790d8541f09ecbcf53dc' }}
+          BUFFER_LINKEDIN_CHANNEL: ${{ vars.BUFFER_LINKEDIN_CHANNEL || '6b0a81258541f09ecbcfb9e9' }}
+        run: |
+          git pull --rebase origin main
+          python3 social/whats_next.py
+      - name: Record the result
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add social/whats-next/result.json social/posted.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record what's next social result [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
