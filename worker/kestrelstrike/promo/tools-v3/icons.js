@@ -1,0 +1,1 @@
+const {open}=require('./lib'),fs=require('fs');(async()=>{const{p,done}=await open(720,1280,5,1);fs.mkdirSync('icons',{recursive:true});const u=await p.evaluate(()=>__e('PUURL'));for(const k in u)fs.writeFileSync('icons/'+k+'.png',Buffer.from(u[k].split(',')[1],'base64'));await done();})();
